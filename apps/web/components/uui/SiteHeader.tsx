@@ -9,87 +9,9 @@ import {
   AlertTriangle, ArrowRight, ChevronRight, SearchLg, File06, Building07, CheckVerified01, ChevronDown, Clock, FileSearch02, Globe02, Image01, Map01, MarkerPin04, Menu02, Phone01,
   Scales02, ShoppingCart01, Compass03, Calendar, LineChartUp01, Sun, Ticket01, Trash03, User01, Users01, Waves, Wind01, XClose, Building02, Mail01, Edit05, Database01,
 } from '@untitledui/icons';
-import type { Icon } from './index';
+import { DEFAULT_NAV, matchOf, type HeaderBlock, type Nav } from '@/lib/siteBlocks';
+import { iconOf } from '@/lib/siteIcons';
 
-type Item = { href: string; label: string; desc?: string; icon?: Icon; badge?: string };
-type Group = { title: string; items: Item[] };
-type Feature = { title: string; more?: { href: string; label: string }; cards: { img: string; title: string; text: string; href: string; cta: string }[] };
-type Nav = { label: string; href?: string; groups?: Group[]; feature?: Feature; match?: string[] };
-
-export const NAV: Nav[] = [
-  { label: 'Naslovna', href: '/', match: [] },
-  { label: 'Vijesti', href: '/vijesti', match: ['/vijesti'] },
-  {
-    label: 'E-usluge i registri', match: ['/e-usluge', '/registri', '/zivotne-situacije', '/transparentnost'],
-    groups: [
-      { title: 'E-usluge', items: [
-        { href: '/zivotne-situacije', label: 'Životne situacije', desc: 'Šta vam treba, korak po korak.', icon: Compass03 },
-        { href: '/e-usluge', label: 'Centar e-usluga', desc: 'Registri, obrasci i javni uvidi na jednom mjestu.', icon: Globe02 },
-        { href: '/e-usluge/obrasci', label: 'Elektronski zahtjevi', desc: 'Podnesite zahtjev i pratite status predmeta.', icon: Edit05 },
-        { href: '/javni-pozivi', label: 'Javni pozivi', desc: 'Otvoreni pozivi, rokovi i online prijava.', icon: Ticket01 },
-        { href: '/propisi', label: 'Propisi i obrasci', desc: 'Zakoni, pravilnici i obrasci zahtjeva.', icon: File06 },
-        { href: '/transparentnost', label: 'Transparentnost', desc: 'Budžet, nabavke i pristup informacijama.', icon: Scales02 },
-      ] },
-      { title: 'Registri', items: [
-        { href: '/registri', label: 'Svi registri', desc: 'Pretraga, CSV i otvoreni podaci.', icon: Database01 },
-        { href: '/registri/okolisne-dozvole', label: 'Okolišne dozvole', desc: 'Javni registar izdatih dozvola.', icon: FileSearch02 },
-        { href: '/registri/ugostiteljski-objekti', label: 'Ugostiteljski objekti', desc: 'Kategorizirani smještaj, izvoz u CSV.', icon: Building07 },
-        { href: '/turisticki-vodici', label: 'Turistički vodiči', desc: 'Stručni ispit i licenciranje.', icon: Users01 },
-        { href: '/registri/turisticke-zajednice', label: 'Turističke zajednice', desc: 'Upisnik i kontakti.', icon: Building07 },
-        { href: '/registri/upravljanje-otpadom', label: 'Upravljanje otpadom', desc: 'Registar operatera otpada.', icon: Trash03, badge: 'Faza 2' },
-      ] },
-    ],
-    feature: { title: 'Brzi pristup', cards: [
-      { img: '/hero/neretva-m.jpg', title: 'Prijava ekološkog incidenta', text: 'Deponija, požar ili zagađenje vode: pošaljite lokaciju i fotografiju.', href: '/eko-rizik/prijava', cta: 'Prijavi incident' },
-      { img: '/hero/mostar-m.jpg', title: 'Interaktivna GIS karta', text: 'Dozvole, objekti i zaštićena područja na jednoj karti.', href: '/mapa', cta: 'Otvori kartu' },
-    ] },
-  },
-  { label: 'Natječaji', href: '/javni-pozivi', match: ['/javni-pozivi'] },
-  { label: 'Propisi i obrasci', href: '/propisi', match: ['/propisi'] },
-  { label: 'Trgovina', href: '/trgovina', match: ['/trgovina', '/inspekcija'] },
-  {
-    label: 'Turizam i baština', match: ['/turizam-i-bastina', '/turisticki-vodici', '/foto-albumi'],
-    groups: [
-      { title: 'Turizam', items: [
-        { href: '/turizam-i-bastina', label: 'Turizam i baština', desc: 'Destinacija HNK, UNESCO baština i poticaji.', icon: Sun },
-        { href: '/turisticki-vodici', label: 'Turistički vodiči', desc: 'Ispit, licence i registar vodiča.', icon: Users01 },
-        { href: '/registri/ugostiteljski-objekti', label: 'Ugostiteljski objekti', desc: 'Kategorizacija smještaja.', icon: Building07 },
-        { href: '/turizam-i-bastina/boravisna-taksa', label: 'Boravišna taksa', desc: 'Prijava gostiju na prijava.ba.', icon: File06 },
-      ] },
-      { title: 'Baština i priroda', items: [
-        { href: '/foto-albumi/hutovo-blato', label: 'Foto albumi', desc: 'Galerije zaštićenih područja.', icon: Image01 },
-        { href: '/zastita-okolisa#podrucja', label: 'Zaštićena područja', desc: 'Blidinje, Hutovo blato, Kanjon Neretve.', icon: Waves },
-        { href: '/mapa', label: 'GIS karta', desc: 'Turističke lokacije na karti.', icon: Map01 },
-      ] },
-    ],
-    feature: { title: 'Destinacije', more: { href: '/turizam-i-bastina', label: 'Sve destinacije' }, cards: [
-      { img: '/hero/mostar-m.jpg', title: 'Stari most, Mostar', text: 'UNESCO svjetska baština u srcu kantona.', href: '/turizam-i-bastina', cta: 'Saznaj više' },
-      { img: '/hero/pocitelj-m.jpg', title: 'Počitelj', text: 'Kulturno-historijska cjelina na Neretvi.', href: '/turizam-i-bastina', cta: 'Saznaj više' },
-    ] },
-  },
-  {
-    label: 'Zaštita okoliša', match: ['/zastita-okolisa', '/eko-rizik', '/mapa'],
-    groups: [
-      { title: 'Okoliš', items: [
-        { href: '/zastita-okolisa', label: 'Zaštita okoliša', desc: 'Dozvole, javni uvidi i zaštićena područja.', icon: Waves },
-        { href: '/registri/okolisne-dozvole', label: 'Okolišne dozvole', desc: 'Registar s rokovima i dosjeima.', icon: FileSearch02 },
-        { href: '/registri/upravljanje-otpadom', label: 'Upravljanje otpadom', desc: 'Registar operatera otpada.', icon: Trash03, badge: 'Faza 2' },
-      ] },
-      { title: 'Rizici', items: [
-        { href: '/eko-rizik', label: 'Eko-rizik HNK', desc: 'Požari, poplave, klizišta i kvalitet zraka.', icon: AlertTriangle },
-        { href: '/zastita-okolisa/kvalitet-zraka', label: 'Kvalitet zraka', desc: 'Indeks po općinama, pragovi i prognoza.', icon: Wind01 },
-        { href: '/eko-rizik/prijava', label: 'Prijava incidenta', desc: 'Prijavite deponiju, požar ili zagađenje.', icon: MarkerPin04 },
-        { href: '/mapa', label: 'GIS karta', desc: 'Dozvole i zaštićena područja na karti.', icon: Map01 },
-      ] },
-    ],
-    feature: { title: 'Uživo', more: { href: '/eko-rizik/krizni', label: 'Krizni prikaz' }, cards: [
-      { img: '/hero/neretva-m.jpg', title: 'Protok Neretve i rizici', text: 'Satelitska žarišta, meteo upozorenja i GloFAS prognoza.', href: '/eko-rizik', cta: 'Otvori Eko-rizik' },
-      { img: '/fig/tile-hutovo.jpg', title: 'Hutovo blato', text: 'Ramsarsko stanište uz donji tok Neretve.', href: '/foto-albumi/hutovo-blato', cta: 'Foto album' },
-    ] },
-  },
-  { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
-  { label: 'Kontakt', href: '/o-nama#kontakt', match: [] },
-];
 
 export type TopInfo = { aqi: number | null; aqiLabel: string; aqiTone: 'success' | 'warning' | 'error' | 'gray'; level: 1 | 2 | 3 };
 
@@ -114,7 +36,7 @@ function MegaPanel({ n, onClose }: { n: Nav; onClose: () => void }) {
               {g.items.map((i) => (
                 <li key={i.href + i.label}>
                   <Link href={i.href} onClick={onClose} className="group flex gap-4 rounded-[8px] p-3 hover:bg-[#fafafa]">
-                    {i.icon && <i.icon size={24} className="mt-0.5 shrink-0 text-[var(--br-600)]" />}
+                    {i.icon && (() => { const I = iconOf(i.icon); return <I size={24} className="mt-0.5 shrink-0 text-[var(--br-600)]" />; })()}
                     <span>
                       <span className="flex items-center gap-2 text-[16px] leading-6 font-semibold text-[#181d27]">{i.label}{i.badge && <span className="rounded-full bg-[#fafafa] px-2 py-0.5 text-[12px] leading-[18px] font-medium text-[#414651] ring-1 ring-inset ring-[#e9eaeb]">{i.badge}</span>}</span>
                       {i.desc && <span className="mt-0.5 block text-[14px] leading-5 text-[#535862]">{i.desc}</span>}
@@ -182,10 +104,11 @@ function localizeNav(nav: Nav[], tr: (s: string) => string): Nav[] {
   }));
 }
 
-export default function SiteHeader({ info, lang = 'bs' }: { info?: TopInfo; lang?: Lang }) {
+export default function SiteHeader({ info, lang = 'bs', header }: { info?: TopInfo; lang?: Lang; header?: HeaderBlock }) {
+  const NAV = useMemo(() => (header?.nav ?? DEFAULT_NAV).filter((n) => !n.hidden), [header]);
   const path = stripLang(usePathname());
   const tr = useMemo(() => translator(lang), [lang]);
-  const nav = useMemo(() => localizeNav(NAV, tr), [tr]);
+  const nav = useMemo(() => localizeNav(NAV, tr), [tr, NAV]);
   const [open, setOpen] = useState(false);
   const [sub, setSub] = useState<string | null>(null);
   const [mega, setMega] = useState<string | null>(null);
@@ -201,7 +124,7 @@ export default function SiteHeader({ info, lang = 'bs' }: { info?: TopInfo; lang
     document.addEventListener('mousedown', out); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', out); document.removeEventListener('keydown', esc); };
   }, []);
-  const isActive = (n: Nav) => (n.href === '/' ? path === '/' : (n.match ?? []).some((m) => path.startsWith(m)));
+  const isActive = (n: Nav) => (n.href === '/' ? path === '/' : matchOf(n).some((m) => path.startsWith(m)));
   const lv = LVL[info?.level ?? 1];
   const alarm = 'bg-white text-[#414651] ring-1 ring-inset ring-[#d5d7da] shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05)] hover:bg-[#fafafa] hover:text-[#252b37] transition-colors';
   const primary = 'bg-[var(--br-600)] text-white shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] ring-2 ring-inset ring-white/10 hover:bg-[var(--br-700)] transition-colors';
@@ -212,13 +135,13 @@ export default function SiteHeader({ info, lang = 'bs' }: { info?: TopInfo; lang
       {/* TOP BAR */}
       <div className="bg-[#101828] text-[var(--br-100)]">
         <div className="mx-auto flex h-10 max-w-[1344px] items-center justify-between gap-3 px-4 md:px-8">
-          <span className="hidden items-center gap-2 text-[13px] font-medium sm:flex"><CheckVerified01 size={16} className="text-[var(--gr-400)]" />{tr('Službeni portal Ministarstva')} · {tr('Hercegovačko-neretvanski kanton')}</span>
+          <span className="hidden items-center gap-2 text-[13px] font-medium sm:flex"><CheckVerified01 size={16} className="text-[var(--gr-400)]" />{header?.topText ? tr(header.topText) : `${tr('Službeni portal Ministarstva')} · ${tr('Hercegovačko-neretvanski kanton')}`}</span>
           <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end">
-            <Link href="/eko-rizik" className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ring-1 ring-inset ${AQI_RING[info?.aqiTone ?? 'gray']}`} title="Europski indeks kvalitete zraka (Copernicus CAMS)">
+            {header?.showAqi !== false && <Link href="/eko-rizik" className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ring-1 ring-inset ${AQI_RING[info?.aqiTone ?? 'gray']}`} title="Europski indeks kvalitete zraka (Copernicus CAMS)">
               <Wind01 size={14} />{tr('Zrak Mostar')}{info?.aqi != null ? `: AQI ${info.aqi} · ${info.aqiLabel.toLowerCase()}` : ''}
-            </Link>
-            <Link href="/eko-rizik" className="hidden items-center gap-1.5 text-[12px] hover:text-white md:flex"><span className={`size-1.5 rounded-full ${lv[0]}`} />{tr('Eko-rizik')}: {tr(lv[1])}</Link>
-            <Clock24 />
+            </Link>}
+            {header?.showRisk !== false && <Link href="/eko-rizik" className="hidden items-center gap-1.5 text-[12px] hover:text-white md:flex"><span className={`size-1.5 rounded-full ${lv[0]}`} />{tr('Eko-rizik')}: {tr(lv[1])}</Link>}
+            {header?.showClock !== false && <Clock24 />}
             <Langs lang={lang} />
           </div>
         </div>
@@ -259,7 +182,7 @@ export default function SiteHeader({ info, lang = 'bs' }: { info?: TopInfo; lang
             <SearchBox onNavigate={() => setOpen(false)} placeholder={tr('Pretraga vijesti, propisa, registara, usluga')} />
           </div>
           <ul className="flex flex-col px-2 py-3">
-            {nav.filter((_, i) => NAV[i].label !== 'Kontakt').map((n) => (
+            {nav.filter((_, i) => NAV[i].href !== '/o-nama#kontakt').map((n) => (
               <li key={n.label}>
                 {n.groups ? (
                   <>
@@ -274,7 +197,7 @@ export default function SiteHeader({ info, lang = 'bs' }: { info?: TopInfo; lang
                             <p className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{g.title}</p>
                             <ul className="mt-1">
                               {g.items.map((i) => (
-                                <li key={i.href + i.label}><Link href={i.href} className="flex items-center gap-3 rounded-[6px] py-2.5 hover:bg-[#fafafa]">{i.icon && <i.icon size={20} className="text-[#717680]" />}<span className="text-[16px] leading-6 font-semibold text-[#414651]">{i.label}</span>{i.badge && <span className="rounded-full bg-[#fafafa] px-2 py-0.5 text-[12px] font-medium text-[#414651] ring-1 ring-inset ring-[#e9eaeb]">{i.badge}</span>}</Link></li>
+                                <li key={i.href + i.label}><Link href={i.href} className="flex items-center gap-3 rounded-[6px] py-2.5 hover:bg-[#fafafa]">{i.icon && (() => { const I = iconOf(i.icon); return <I size={20} className="text-[#717680]" />; })()}<span className="text-[16px] leading-6 font-semibold text-[#414651]">{i.label}</span>{i.badge && <span className="rounded-full bg-[#fafafa] px-2 py-0.5 text-[12px] font-medium text-[#414651] ring-1 ring-inset ring-[#e9eaeb]">{i.badge}</span>}</Link></li>
                               ))}
                             </ul>
                           </div>

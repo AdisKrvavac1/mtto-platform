@@ -513,6 +513,23 @@ export interface Sectors {
   tenantId: Generated<string>;
 }
 
+export interface SiteBlockHistory {
+  data: Json;
+  id: string;
+  key: string;
+  savedAt: Generated<Timestamp>;
+  savedBy: string | null;
+  tenantId: Generated<string>;
+}
+
+export interface SiteBlocks {
+  data: Json;
+  key: string;
+  tenantId: Generated<string>;
+  updatedAt: Generated<Timestamp>;
+  updatedBy: string | null;
+}
+
 export interface SourceCache {
   alertedAt: Timestamp | null;
   checkedAt: Timestamp | null;
@@ -588,6 +605,8 @@ export interface DB {
   search_queries: SearchQueries;
   search_state: SearchState;
   sectors: Sectors;
+  site_block_history: SiteBlockHistory;
+  site_blocks: SiteBlocks;
   source_cache: SourceCache;
   tenants: Tenants;
   users: Users;

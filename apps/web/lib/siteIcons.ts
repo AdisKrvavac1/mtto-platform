@@ -1,0 +1,60 @@
+/* Ikone koje urednik bira u builderu (Untitled UI). Uvoz je pojedinačan da paket ostane mali. */
+import {
+  AlertTriangle, Announcement01, ArrowRight, ArrowUpRight, Award01, Bell01, BookOpen01, Building02, Building07, Calendar, ChartBreakoutSquare, CheckVerified01, Compass03,
+  Database01, Download01, Edit05, File06, FileSearch02, Globe02, Image01, Map01, Map02, MarkerPin02, MarkerPin04, MessageSmileCircle, Phone01, Scales02, Send01,
+  ShoppingCart01, Sun, Ticket01, Trash03, Users01, Waves, Wind01, Zap, ZapFast, Mail01, Clock, Truck01, Shield01, Route, Bus, Camera01, Home02, Briefcase01,
+} from '@untitledui/icons';
+import type { ComponentType, SVGProps } from 'react';
+
+export type IconCmp = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
+
+export const SITE_ICONS: Record<string, { label: string; I: IconCmp }> = {
+  'book-open': { label: 'Knjiga', I: BookOpen01 },
+  zap: { label: 'Munja', I: Zap },
+  'zap-fast': { label: 'Brza munja', I: ZapFast },
+  'message-smile': { label: 'Poruka', I: MessageSmileCircle },
+  'chart-breakout': { label: 'Grafikon', I: ChartBreakoutSquare },
+  building: { label: 'Zgrada', I: Building07 },
+  'building-2': { label: 'Ustanova', I: Building02 },
+  file: { label: 'Dokument', I: File06 },
+  'file-search': { label: 'Pretraga dokumenta', I: FileSearch02 },
+  users: { label: 'Ljudi', I: Users01 },
+  map: { label: 'Karta', I: Map02 },
+  'map-1': { label: 'Karta 2', I: Map01 },
+  pin: { label: 'Lokacija', I: MarkerPin02 },
+  'pin-alert': { label: 'Lokacija s oznakom', I: MarkerPin04 },
+  waves: { label: 'Valovi / voda', I: Waves },
+  wind: { label: 'Vjetar / zrak', I: Wind01 },
+  sun: { label: 'Sunce / turizam', I: Sun },
+  compass: { label: 'Kompas', I: Compass03 },
+  globe: { label: 'Globus', I: Globe02 },
+  ticket: { label: 'Poziv / ulaznica', I: Ticket01 },
+  scales: { label: 'Vaga / pravo', I: Scales02 },
+  cart: { label: 'Trgovina', I: ShoppingCart01 },
+  trash: { label: 'Otpad', I: Trash03 },
+  alert: { label: 'Upozorenje', I: AlertTriangle },
+  bell: { label: 'Zvono', I: Bell01 },
+  announcement: { label: 'Obavijest', I: Announcement01 },
+  award: { label: 'Nagrada', I: Award01 },
+  verified: { label: 'Potvrđeno', I: CheckVerified01 },
+  calendar: { label: 'Kalendar', I: Calendar },
+  clock: { label: 'Sat', I: Clock },
+  database: { label: 'Baza / registar', I: Database01 },
+  edit: { label: 'Uređivanje / zahtjev', I: Edit05 },
+  image: { label: 'Slika', I: Image01 },
+  camera: { label: 'Kamera', I: Camera01 },
+  phone: { label: 'Telefon', I: Phone01 },
+  mail: { label: 'E-mail', I: Mail01 },
+  send: { label: 'Pošalji', I: Send01 },
+  download: { label: 'Preuzmi', I: Download01 },
+  truck: { label: 'Kamion', I: Truck01 },
+  shield: { label: 'Štit / zaštita', I: Shield01 },
+  route: { label: 'Ruta', I: Route },
+  bus: { label: 'Autobus', I: Bus },
+  home: { label: 'Kuća', I: Home02 },
+  briefcase: { label: 'Aktovka / privreda', I: Briefcase01 },
+  'arrow-right': { label: 'Strelica desno', I: ArrowRight },
+  'arrow-up-right': { label: 'Strelica gore desno', I: ArrowUpRight },
+};
+
+export const iconOf = (name: string | null | undefined, fallback = 'file'): IconCmp => (SITE_ICONS[name ?? ''] ?? SITE_ICONS[fallback]).I;

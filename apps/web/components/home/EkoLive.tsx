@@ -53,21 +53,21 @@ function Change({ v, trend }: { v: number | null; trend?: boolean }) {
   return (
     <span className="flex items-center gap-2 whitespace-nowrap">
       <span className={cx('flex items-center gap-0.5 text-[14px] leading-5 font-medium', trend ? (up ? 'text-[#4ade80]' : 'text-[#f87171]') : (up ? 'text-[#f87171]' : 'text-[#4ade80]'))}><I size={16} />{Math.abs(v)}%</span>
-      <span className="text-[14px] leading-5 font-medium text-[#a3a3a3]">vs jučer</span>
+      <span className="text-[14px] leading-5 font-medium text-[#a3a3a3]">u odnosu na jučer</span>
     </span>
   );
 }
 
 const card = 'flex flex-col overflow-hidden rounded-[12px] bg-[#0a0a0a]/50 ring-1 ring-inset ring-[#262626]';
 
-export default function EkoLive({ stations, rivers, today }: { stations: AirStation[]; rivers: RiverLite[]; today: string }) {
+export default function EkoLive({ stations, rivers, today, eyebrow = 'Mreža mjernih podataka', title = 'Eko-monitoring uživo', text = 'Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona.' }: { stations: AirStation[]; rivers: RiverLite[]; today: string; eyebrow?: string; title?: string; text?: string }) {
   const [pol, setPol] = useState<PolKey>('pm10Mean');
   const meta = POL.find((p) => p.key === pol)!;
   return (
     <section id="eko-monitoring" className="bg-[#0f172a] py-10 md:py-24">
       <div className={cx(wrap, 'flex flex-col gap-16')}>
-        <SectionHead dark eyebrow="Mreža mjernih podataka" title="Eko-monitoring uživo"
-          text={<span className="text-[14px] leading-5 md:text-[20px] md:leading-[30px]">Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona.</span>}
+        <SectionHead dark eyebrow={eyebrow} title={title}
+          text={text ? <span className="text-[14px] leading-5 md:text-[20px] md:leading-[30px]">{text}</span> : undefined}
           action={
             <div className="flex shrink-0 gap-2">
               <Link href="/eko-rizik/prijava" className={cx(btn.md, btn.primary, 'flex-1 lg:flex-none')}><Send01 size={20} className="opacity-60" /><span className="px-0.5">Prijavi incident</span></Link>
@@ -85,28 +85,27 @@ export default function EkoLive({ stations, rivers, today }: { stations: AirStat
             ))}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-4" role="tabpanel" aria-label={meta.title}>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="tabpanel" aria-label={meta.title}>
             {stations.map((s) => {
               const series = s.days.map((d) => d[pol]);
               const ti = s.days.findIndex((d) => d.date === today);
               let i = ti; if (i < 0) for (let k = s.days.length - 1; k >= 0; k--) if (!s.days[k].forecast) { i = k; break; }
               const v = i >= 0 ? s.days[i][pol] : null;
               const ch = i > 0 ? pct(v, s.days[i - 1][pol]) : null;
-              const worse = (ch ?? 0) > 0;
-              const color = worse ? '#f87171' : '#4ade80';
+              const color = (ch ?? 0) > 0 ? '#f87171' : '#4ade80';
               return (
                 <div key={s.key} className={card}>
-                  <div className="flex flex-col gap-5 p-5">
+                  <div className="flex flex-col gap-5 px-4 py-5">
                     <p className="text-[16px] leading-6 font-semibold text-[#fafafa]">{s.name}</p>
-                    <div className="flex items-end justify-between gap-4">
-                      <div className="flex min-w-0 flex-col gap-3">
+                    <div className="flex flex-col gap-4">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <p className="flex items-baseline gap-1.5 text-[30px] leading-[38px] font-semibold text-[#fafafa]">{v ?? '—'}<span className="text-[14px] leading-5 font-medium text-[#a3a3a3]">µg/m³</span></p>
                         <Change v={ch} />
                       </div>
-                      <Spark values={series} mark={i} color={color} fill={color} w={112} h={56} className="shrink-0" />
+                      <Spark values={series} mark={i} color={color} fill={color} w={276} h={48} className="h-12 w-full" />
                     </div>
                   </div>
-                  <div className="mt-auto border-t border-[#262626] px-5 py-4">
+                  <div className="mt-auto border-t border-[#262626] p-4">
                     <Link href="/zastita-okolisa/kvalitet-zraka" className="text-[14px] leading-5 font-semibold text-[#d4d4d4] hover:text-white">{i >= 0 ? `Procjena za ${fmtDay(s.days[i].date)}` : 'Kvalitet zraka po općinama'}</Link>
                   </div>
                 </div>
@@ -121,17 +120,17 @@ export default function EkoLive({ stations, rivers, today }: { stations: AirStat
               const ch = i > 0 ? pct(v, r.discharge[i - 1]) : null;
               return (
                 <div key={r.key} className={card}>
-                  <div className="flex flex-col gap-5 p-5">
+                  <div className="flex flex-col gap-4 px-4 py-5 md:gap-5 md:p-5">
                     <div className="flex flex-col gap-2">
                       <p className="text-[14px] leading-5 font-medium text-[#a3a3a3]">{r.name}</p>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 md:justify-start">
                         <p className="text-[30px] leading-[38px] font-semibold text-[#fafafa]">{v != null ? `${Math.round(v)} m³/s` : '—'}</p>
                         <Change v={ch} trend />
                       </div>
                     </div>
                     <Spark values={r.discharge} mark={i} color="#60a5fa" fill="#38bdf8" w={371} h={72} className="h-[72px] w-full" />
                   </div>
-                  <div className="mt-auto flex items-center justify-between gap-4 border-t border-[#262626] py-4 pl-5 pr-5">
+                  <div className="mt-auto hidden items-center justify-between gap-4 border-t border-[#262626] py-4 pl-4 pr-5 md:flex">
                     <span className="text-[12px] leading-[18px] text-[#737373]">GloFAS · {r.days[i] ? fmtDay(r.days[i]) : ''}</span>
                     <Link href="/eko-rizik" className={cx('inline-flex h-9 items-center rounded-[8px] bg-[#0a0a0a] px-3 text-[14px] leading-5 font-semibold text-[#d4d4d4] ring-1 ring-inset ring-[#404040] transition-colors hover:text-white')}><span className="px-0.5">Detalji</span></Link>
                   </div>
