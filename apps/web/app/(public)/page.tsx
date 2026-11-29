@@ -108,7 +108,7 @@ export default async function Home() {
       return (
         <section key="hero" className="relative isolate min-h-[751px] overflow-hidden md:min-h-[767px]">
           <HeroSlider slides={h.slides.filter((x) => x.src)} interval={Math.max(3, Number(h.interval) || 5) * 1000} />
-          <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(23,23,23,0)_0%,rgba(23,23,23,0.88)_100%)]" />
+          <span aria-hidden className="absolute inset-0 -z-10" style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(h.overlayColor ?? '') ? h.overlayColor : '#171717', opacity: Math.min(90, Math.max(0, Number(h.overlayOpacity ?? 60))) / 100 }} />
           <div className={cx(wrap, 'pb-20 pt-16 md:pb-28 md:pt-36')}>
             <div className="flex min-h-[518px] flex-col justify-center gap-6 md:min-h-[448px]">
               {(h.badge || h.badgeText) && (

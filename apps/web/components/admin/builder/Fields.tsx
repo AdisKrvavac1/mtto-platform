@@ -143,6 +143,18 @@ export function Fields({ fields, value, onChange, disabled }: { fields: Field[];
             {f.t === 'text' && <input id={id} className={input} value={v ?? ''} disabled={disabled} onChange={(e) => set(f.k, e.target.value)} />}
             {f.t === 'url' && <input id={id} className={`${input} font-mono text-[13px]`} value={v ?? ''} disabled={disabled} placeholder="/stranica ili https://…" onChange={(e) => set(f.k, e.target.value)} />}
             {f.t === 'number' && <input id={id} type="number" min={1} max={60} className={`${input} max-w-[160px]`} value={v ?? ''} disabled={disabled} onChange={(e) => set(f.k, e.target.value === '' ? '' : Number(e.target.value))} />}
+            {f.t === 'color' && (
+              <div className="flex items-center gap-2">
+                <input id={id} type="color" className="h-10 w-12 cursor-pointer rounded-[8px] border border-[#d4d4d4] bg-white p-1" value={/^#[0-9a-f]{6}$/i.test(v ?? '') ? v : '#171717'} disabled={disabled} onChange={(e) => set(f.k, e.target.value)} />
+                <input aria-label={`${f.label} (HEX)`} className={`${input} max-w-[120px] font-mono text-[13px] uppercase`} value={v ?? ''} maxLength={7} placeholder="#171717" disabled={disabled} onChange={(e) => set(f.k, e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`)} />
+              </div>
+            )}
+            {f.t === 'range' && (
+              <div className="flex items-center gap-3">
+                <input id={id} type="range" min={f.min} max={f.max} step={f.step ?? 1} className="w-full max-w-[320px] accent-[#7f56d9]" value={Number(v ?? f.min)} disabled={disabled} onChange={(e) => set(f.k, Number(e.target.value))} />
+                <span className="w-14 text-right text-[14px] font-semibold tabular-nums text-[#171717]">{Number(v ?? f.min)}{f.unit ?? ''}</span>
+              </div>
+            )}
             {f.t === 'textarea' && <textarea id={id} rows={3} className={`${input} h-auto min-h-[84px] py-2`} value={v ?? ''} disabled={disabled} onChange={(e) => set(f.k, e.target.value)} />}
             {f.t === 'select' && <select id={id} className={input} value={v ?? f.options[0][0]} disabled={disabled} onChange={(e) => set(f.k, e.target.value)}>{f.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}
             {f.t === 'image' && <ImageField value={v ?? ''} onChange={(x) => set(f.k, x)} disabled={disabled} />}

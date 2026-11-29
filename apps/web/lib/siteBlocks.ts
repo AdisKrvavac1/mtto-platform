@@ -25,7 +25,7 @@ export type Head = { eyebrow: string; title: string; text: string; moreLabel?: s
 
 export type HomeBlock = {
   sections: { id: SectionId; enabled: boolean }[];
-  hero: { badge: string; badgeText: string; badgeHref: string; title: string; titleAccent: string; text: string; primaryLabel: string; primaryHref: string; primaryIcon: string; secondaryLabel: string; secondaryHref: string; secondaryIcon: string; interval: number; slides: Img[] };
+  hero: { badge: string; badgeText: string; badgeHref: string; title: string; titleAccent: string; text: string; primaryLabel: string; primaryHref: string; primaryIcon: string; secondaryLabel: string; secondaryHref: string; secondaryIcon: string; interval: number; overlayColor: string; overlayOpacity: number; slides: Img[] };
   destinations: { cta: string; items: Card[] };
   sectors: { icon: string; title: string; text: string; cta: string; items: Omit<IconCard, 'cta'>[] };
   news: Head & { callsTitle: string; archiveLabel: string; archiveHref: string; showDemoCalls: boolean; infoTitle: string; infoText: string; phone: string };
@@ -142,6 +142,8 @@ export const DEFAULT_HOME: HomeBlock = {
     primaryLabel: 'Istraži zaštićena područja', primaryHref: '/zastita-okolisa', primaryIcon: 'map',
     secondaryLabel: 'Eko-monitoring uživo', secondaryHref: '/eko-rizik', secondaryIcon: 'waves',
     interval: 5,
+    overlayColor: '#171717',
+    overlayOpacity: 60,
     slides: [
       { src: '/hero/blagaj-tekija.jpg', srcMobile: '/hero/blagaj-tekija-m.jpg', alt: 'Vrelo Bune i tekija u Blagaju' },
       { src: '/hero/neum-aerial.jpg', alt: 'Neumski zaljev iz zraka' },

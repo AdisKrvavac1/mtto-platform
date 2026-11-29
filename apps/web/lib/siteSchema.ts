@@ -2,7 +2,8 @@
 import type { SectionId } from './siteBlocks';
 
 export type Field =
-  | { k: string; label: string; t: 'text' | 'textarea' | 'url' | 'image' | 'icon' | 'bool' | 'number'; hint?: string; wide?: boolean }
+  | { k: string; label: string; t: 'text' | 'textarea' | 'url' | 'image' | 'icon' | 'bool' | 'number' | 'color'; hint?: string; wide?: boolean }
+  | { k: string; label: string; t: 'range'; min: number; max: number; step?: number; unit?: string; hint?: string; wide?: boolean }
   | { k: string; label: string; t: 'select'; options: [string, string][]; hint?: string }
   | { k: string; label: string; t: 'list'; item: Field[]; itemTitle: string; add: string; max?: number; hint?: string; empty?: Record<string, unknown> }
   | { k: string; label: string; t: 'group'; fields: Field[] };
@@ -26,6 +27,8 @@ export const HOME_SCHEMA: Record<SectionId, Field[]> = {
     { k: 'slides', label: 'Fotografije (izmjena svakih nekoliko sekundi)', t: 'list', itemTitle: 'alt', add: 'Dodaj fotografiju', max: 8, hint: 'Preporuka: 4–5 fotografija, najmanje 2000 px širine.', empty: { src: '', srcMobile: '', alt: '' },
       item: [{ k: 'src', label: 'Fotografija (desktop)', t: 'image', wide: true }, { k: 'srcMobile', label: 'Fotografija za mobilni (opcionalno, uspravnija)', t: 'image', wide: true }, { k: 'alt', label: 'Opis fotografije', t: 'text', wide: true }] },
     { k: 'interval', label: 'Trajanje jedne fotografije (sekunde)', t: 'number' },
+    { k: 'overlayColor', label: 'Boja preklopa preko fotografije', t: 'color', hint: 'Tamnija boja daje bolju čitljivost bijelog teksta.' },
+    { k: 'overlayOpacity', label: 'Prozirnost preklopa', t: 'range', min: 0, max: 90, step: 5, unit: '%', hint: 'Ispod 40 % tekst na svijetlim fotografijama postaje teško čitljiv.' },
     { k: 'badge', label: 'Značka', t: 'text' },
     { k: 'badgeText', label: 'Tekst uz značku', t: 'text' },
     { k: 'badgeHref', label: 'Značka vodi na', t: 'url' },
