@@ -31,7 +31,10 @@ export class PublicController {
     if (q.category) w.add(`"category"=?`, q.category);
     if (q.q) w.add(`("title" ILIKE ? OR "excerpt" ILIKE ?)`, `%${q.q}%`, `%${q.q}%`);
     const l = lang(q.lang);
-    const rows = await this.db.q(`SELECT ${POST_LIST_COLS}, (SELECT count(*)::int FROM documents d WHERE d."postId"=posts."id" AND d."accessLevel"='JAVNO' AND d."disposedAt" IS NULL) AS "attachmentCount" FROM posts ${w.sql} ORDER BY "publishedAt" DESC LIMIT ${take} OFFSET ${(page - 1) * take}`, w.params);
+    // Redoslijed samo s bijele liste; offset (ako je zadan) ima prednost nad stranicom.
+    const order = ({ najstarije: '"publishedAt" ASC', najcitanije: '"views" DESC, "publishedAt" DESC' } as Record<string, string>)[q.sort] ?? '"publishedAt" DESC';
+    const offset = q.offset !== undefined ? Math.max(0, toInt(q.offset, 0)) : (page - 1) * take;
+    const rows = await this.db.q(`SELECT ${POST_LIST_COLS}, (SELECT count(*)::int FROM documents d WHERE d."postId"=posts."id" AND d."accessLevel"='JAVNO' AND d."disposedAt" IS NULL) AS "attachmentCount" FROM posts ${w.sql} ORDER BY ${order} LIMIT ${take} OFFSET ${offset}`, w.params);
     const items = rows.map((r: any) => localize(r, l, ['title', 'excerpt']));
     const total = await this.db.count(`SELECT count(*) n FROM posts ${w.sql}`, w.params);
     return { items, total, page, pages: Math.max(1, Math.ceil(total / take)) };

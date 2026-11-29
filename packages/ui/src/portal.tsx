@@ -418,6 +418,74 @@ export function NewsCard({ p, label, badges, rowOnMobile }: { p: PostLike; label
     </article>
   );
 }
+/* ── Vijesti (Figma „Vijesti — Desktop/Mobilni“ 189:100533) ───────────── */
+export type BlogTone = 'brand' | 'indigo' | 'pink' | 'success' | 'warning' | 'gray';
+const BLOG_TONE: Record<BlogTone, string> = {
+  brand: 'bg-[var(--br-50)] text-[var(--br-600)] ring-[var(--br-200)]',
+  indigo: 'bg-[#eef2ff] text-[#4338ca] ring-[#c7d2fe]',
+  pink: 'bg-[#fdf2f8] text-[#be185d] ring-[#fbcfe8]',
+  success: 'bg-[#ecfdf3] text-[#067647] ring-[#abefc6]',
+  warning: 'bg-[#fffaeb] text-[#b54708] ring-[#fedf89]',
+  gray: 'bg-[#fafafa] text-[#404040] ring-[#e5e5e5]',
+};
+export function BlogTag({ tone = 'brand', children }: { tone?: BlogTone; children: ReactNode }) {
+  return <span className={cx('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[14px] leading-5 font-medium ring-1 ring-inset', BLOG_TONE[tone])}>{children}</span>;
+}
+/** Kartica objave (Figma „Blog post card“): obrub, slika 3:2, rubrika, naslov sa strelicom, sažetak i oznake ili autor. */
+export function BlogCard({ p, label, tags, author }: { p: PostLike; label?: string; tags?: ReactNode; author?: boolean }) {
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-[16px] border border-black/10 bg-white transition-shadow hover:shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)]">
+      <div className="aspect-[3/2] overflow-hidden border-b-[0.5px] border-black/10 bg-[#f5f5f5]">
+        {p.coverImage ? <img src={p.coverImage} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <Cover />}
+      </div>
+      <div className="flex flex-1 flex-col gap-6 p-6">
+        <div className="flex flex-col gap-2">
+          <p className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{label || p.category}</p>
+          <div className="flex flex-col gap-1">
+            <Link href={`/vijesti/${p.slug}`} className="flex items-start gap-4 after:absolute after:inset-0">
+              <h3 className="min-w-0 flex-1 text-[18px] leading-7 font-semibold text-[#171717] line-clamp-2 group-hover:text-[var(--br-700)]">{p.title}</h3>
+              <ArrowUpRight size={20} className="mt-1 shrink-0 text-[#a3a3a3] group-hover:text-[var(--br-700)]" />
+            </Link>
+            {p.excerpt && <p className="text-[16px] leading-6 text-[#525252] line-clamp-2">{p.excerpt}</p>}
+          </div>
+        </div>
+        {author ? <AuthorRow name={p.authorName} date={p.publishedAt} /> : tags ? <div className="relative mt-auto flex flex-wrap gap-2">{tags}</div> : null}
+      </div>
+    </article>
+  );
+}
+/** Istaknuta objava (Figma „Featured article“): slika 1216 × 720, tekst u donjem panelu, autor, datum i rubrike. */
+export function FeaturedArticle({ p, tags }: { p: PostLike; tags?: ReactNode }) {
+  const lbl = 'text-[14px] leading-5 font-semibold text-white/80';
+  return (
+    <article className="group relative isolate aspect-[1216/720] w-full overflow-hidden rounded-[16px] border-[0.5px] border-black/10 bg-[#0a0d12]">
+      {p.coverImage ? <img src={p.coverImage} alt="" className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" /> : <span className="absolute inset-0 -z-10"><Cover logo="h-24" /></span>}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-b from-black/0 to-black/60 pt-24">
+        <div className="flex flex-col gap-6 p-8 text-white">
+          <div className="flex flex-col gap-2">
+            <Link href={`/vijesti/${p.slug}`} className="flex items-start gap-4 after:absolute after:inset-0">
+              <h2 className="min-w-0 flex-1 text-[24px] leading-8 font-semibold">{p.title}</h2>
+              <ArrowUpRight size={24} className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+            {p.excerpt && <p className="max-w-[880px] text-[16px] leading-6 text-white/80 line-clamp-2">{p.excerpt}</p>}
+          </div>
+          <div className="flex items-start gap-6">
+            <div className="flex min-w-0 flex-1 gap-8">
+              <div className="flex flex-col gap-2"><p className={lbl}>Objavio</p>
+                <span className="flex items-center gap-2"><span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-inset ring-black/10"><img src="/mtto-grb.svg" alt="" className="h-6" /></span><b className="whitespace-nowrap text-[14px] leading-5 font-semibold">{p.authorName || 'MTTO HNK'}</b></span>
+              </div>
+              <div className="flex flex-col gap-2"><p className={lbl}>Objavljeno</p><p className="flex h-10 items-center text-[16px] leading-6 font-semibold whitespace-nowrap"><time dateTime={p.publishedAt}>{fmtDate(p.publishedAt)}</time></p></div>
+            </div>
+            {tags && <div className="relative flex shrink-0 flex-col gap-2"><p className={lbl}>Rubrika</p><div className="flex h-10 items-center gap-2">{tags}</div></div>}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+/** Oznaka preko tamne slike (bijeli obrub 30 %). */
+export const GlassTag = ({ children }: { children: ReactNode }) => <span className="inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] leading-[18px] font-medium text-white ring-1 ring-inset ring-white/30">{children}</span>;
+
 /** Istaknuta objava s tekstom preko slike (Untitled "Blog section – featured"). */
 export function FeaturedOverlay({ p, tags = [], badges, compact }: { p: PostLike; tags?: string[]; badges?: ReactNode; compact?: boolean }) {
   return (
