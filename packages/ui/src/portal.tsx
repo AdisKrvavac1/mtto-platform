@@ -11,7 +11,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /* ── Raspored ─────────────────────────────────────────── */
 export function Container({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={cx('mx-auto w-full max-w-[1376px] px-4 md:px-8', className)}>{children}</div>;
+  return <div className={cx('mx-auto w-full max-w-[1344px] px-4 md:px-8', className)}>{children}</div>;
 }
 /** Gradijent iz MTTO Figme: tamna plava baza, zeleni sjaj gore lijevo, plavi dolje desno (Untitled Blue + Green). */
 export const GRAD = 'bg-[#062343] bg-[radial-gradient(ellipse_at_0%_0%,rgba(9,146,80,0.32)_0%,transparent_45%),radial-gradient(ellipse_at_100%_100%,rgba(21,112,239,0.28)_0%,transparent_55%)]';

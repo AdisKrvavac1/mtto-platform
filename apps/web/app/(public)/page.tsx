@@ -1,211 +1,278 @@
-/* Naslovna – kostur MTTO Figme (verzija 2), elementi u Untitled UI stilu, boje Untitled Blue + Green. */
+/* Naslovna po Figmi „MTTO dizajn sistem“ (Početna, desktop 1440 i mobilni 390, 2026-11). Elementi su Untitled UI iz Foundations. */
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { apiSafe, type MapPoint, type PostListItem } from '@/lib/api';
-import { EMPTY, aqiClass, type RiskSummary } from '@/lib/risk';
-import { POST_TYPE, dateLong, dateShort } from '@/lib/format';
+import { EMPTY, type RiskSummary } from '@/lib/risk';
+import { POST_TYPE, dateShort } from '@/lib/format';
 import MapSection from '@/components/site/MapSection';
-import { Badge, Card, Container, CountUp, FeaturedIcon, FeaturedOverlay, GRAD, HB1, NewsCard } from '@/components/uui';
-import EkoMonitoring from '@/components/uui/EkoMonitoring';
-import ProtectedAreas from '@/components/uui/ProtectedAreas';
+import { CategoryBadge, FileTypeIcon } from '@/components/uui';
+import EkoLive, { type AirStation } from '@/components/home/EkoLive';
+import AreasCarousel, { type Area } from '@/components/home/AreasCarousel';
+import { FeatureCard, MoreLink, Pill, SectionHead, SKEU, btn, cx, wrap, type PillTone } from '@/components/home/ui';
 import {
-  ArrowRight, ArrowUpRight, Award01, Compass03, Building07, Calendar, CheckVerified01, Download01, File06, Globe01, LayersThree01, Map01,
-  MarkerPin02, Phone01, Ticket01, Users01, Waves, Wind01, Mail01, Bell01, Send01,
+  ArrowRight, ArrowUpRight, BookOpen01, Building07, ChartBreakoutSquare, Download01, File06, Map02, MarkerPin02, MessageSmileCircle, Phone01, Users01, Waves, Zap, ZapFast,
 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 
 type Stats = { posts: number; calls: number; documents: number; permits: number; permitsRenewal: number; facilities: number; locations: number };
-type Call = { href: string; kind: string; tone: 'success' | 'warning' | 'brand'; title: string; text: string; deadline: string | null; file: string; demo: boolean; ripple: boolean };
+type AirOverview = { points: (AirStation & { lat: number; lng: number })[] };
+type Call = { href: string; kind: string; tone: PillTone; title: string; text: string; deadline: string | null; file: { name: string; meta: string; ext: string } | null; demo: boolean };
 
-const btn = 'inline-flex items-center justify-center gap-1.5 rounded-[8px] font-semibold whitespace-nowrap transition-colors';
-const skeu = 'border-2 border-white/10 shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)]';
-const green = `${btn} ${skeu} bg-[var(--br-600)] text-white hover:bg-[var(--br-700)]`;
-const glass = `${btn} bg-white/10 text-white ring-1 ring-inset ring-white/25 backdrop-blur-md hover:bg-white/15`;
+const DESTINATIONS = [
+  { img: '/hero/neum-aerial.jpg', alt: 'Neumski zaljev iz zraka', title: 'Neumski zaljev', text: 'Jedini izlaz Bosne i Hercegovine na Jadransko more i kupališni turizam.', href: '/turizam-i-bastina' },
+  { img: '/hero/neretva-m.jpg', alt: 'Kanjon rijeke Neretve', title: 'Kanjon Neretve', text: 'Smaragdni riječni koridor od Konjica do Čapljine, rafting i kajak.', href: '/zastita-okolisa' },
+  { img: '/fig/tile-hutovo.jpg', alt: 'Park prirode Hutovo blato', title: 'Hutovo blato', text: 'Ramsarsko područje i park prirode, zimovalište ptica selica.', href: '/foto-albumi/hutovo-blato' },
+];
 
-function Head({ k, t, s, dark, action }: { k: string; t: string; s?: string; dark?: boolean; action?: ReactNode }) {
+const SECTORS = [
+  { icon: BookOpen01, title: 'Sektor za trgovinu i tržišni nadzor', text: 'Provedba propisa o unutarnjoj trgovini, nadzor radnog vremena i neradne nedjelje, zaštita potrošača i praćenje cijena osnovnih namirnica.', href: '/trgovina' },
+  { icon: Zap, title: 'Sektor za turizam i ugostiteljstvo', text: 'Razvoj i promocija turizma, kategorizacija ugostiteljskih objekata, stručni ispiti za turističke vodiče i razvoj cikloturizma.', href: '/turizam-i-bastina' },
+  { icon: MessageSmileCircle, title: 'Sektor za zaštitu okoliša i prirode', text: 'Okolišne dozvole, planiranje upravljanja otpadom, praćenje stanja okoliša sliva Neretve i parkovi prirode Hutovo blato i Blidinje.', href: '/zastita-okolisa' },
+  { icon: ChartBreakoutSquare, title: 'Sektor za pravne, opće i financijske poslove', text: 'Usklađenost s propisima Vlade HNK, javne nabavke, pisarnica, budžet i zahtjevi za slobodan pristup informacijama.', href: '/transparentnost' },
+];
+
+const AREAS: Area[] = [
+  { title: 'Blidinje i Čvrsnica', text: 'Planinski plato i nekropola stećaka.', img: '/fig/pa-blidinje.jpg', alt: 'Park prirode Blidinje', href: '/zastita-okolisa' },
+  { title: 'Hutovo blato', text: 'Submediteranska močvara i stanište ptica.', img: '/fig/tile-hutovo.jpg', alt: 'Park prirode Hutovo blato', href: '/foto-albumi/hutovo-blato' },
+  { title: 'Vrelo Bune, Blagaj', text: 'Krško vrelo i tekija pod liticom.', img: '/hero/blagaj-m.jpg', alt: 'Vrelo Bune i tekija u Blagaju', href: '/turizam-i-bastina' },
+  { title: 'Kanjon Neretve', text: 'Riječni koridor od Konjica do Čapljine.', img: '/hero/neretva-m.jpg', alt: 'Kanjon Neretve', href: '/zastita-okolisa' },
+  { title: 'Počitelj', text: 'Kulturno-historijska cjelina na lijevoj obali Neretve.', img: '/hero/pocitelj-2.jpg', alt: 'Počitelj na Neretvi', href: '/turizam-i-bastina' },
+  { title: 'Neumsko primorje', text: 'Obala i more pod posebnom zaštitom prostornog plana.', img: '/hero/neum-m.jpg', alt: 'Neumsko primorje', href: '/turizam-i-bastina' },
+];
+
+const sarajevoToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Sarajevo' });
+
+/** Untitled „Blog post card“ (slika 3:2, tekst ispod). */
+function PostCard({ p, big }: { p: PostListItem; big?: boolean }) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div>
-        <p className={`text-[14px] leading-5 font-semibold ${dark ? 'text-[var(--gr-300)]' : 'text-[var(--br-700)]'}`}>{k}</p>
-        <h2 className={`mt-2 text-[30px] leading-[38px] md:text-[36px] md:leading-[44px] font-semibold tracking-[-0.02em] ${dark ? 'text-white' : 'text-[#171717]'}`}>{t}</h2>
-        {s && <p className={`mt-3 max-w-[720px] text-[16px] leading-6 md:text-[18px] md:leading-7 ${dark ? 'text-[var(--br-200)]' : 'text-[#525252]'}`}>{s}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}
-const More = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link href={href} className="inline-flex shrink-0 items-center gap-1.5 text-[16px] font-semibold text-[var(--br-700)] hover:text-[var(--br-800)] [&>svg]:transition-transform hover:[&>svg]:translate-x-1">{children}<ArrowRight size={20} /></Link>
-);
-
-function Featured({ p }: { p: PostListItem }) {
-  return (
-    <Link href={`/vijesti/${p.slug}`} className="group relative flex h-[360px] items-end overflow-hidden rounded-[16px] bg-[#062343] md:h-[440px]">
-      <img src={p.coverImage || '/hero/mostar-m.jpg'} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-      <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
-      <span className="relative m-3 flex w-full items-center justify-between gap-4 rounded-[16px] bg-white/15 px-4 py-3 text-white ring-1 ring-inset ring-white/30 backdrop-blur-md md:m-4 md:px-6 md:py-4">
-        <span className="min-w-0">
-          <span className="flex flex-wrap gap-2 text-[12px] leading-[18px]"><span className="rounded-full bg-[var(--gr-50)] px-2 py-0.5 font-medium text-[var(--gr-700)]">Istaknuto</span>{p.category && <span className="rounded-full bg-white/15 px-2 py-0.5 ring-1 ring-inset ring-white/30">{p.category}</span>}<span className="text-white/80">{dateLong(p.publishedAt)}</span></span>
-          <span className="mt-1.5 block line-clamp-2 text-[17px] leading-6 md:text-[20px] md:leading-[30px] font-semibold">{p.title}</span>
+    <Link href={`/vijesti/${p.slug}`} className="group flex flex-col overflow-hidden rounded-[16px] bg-white ring-1 ring-inset ring-black/10">
+      <span className="block aspect-[3/2] overflow-hidden border-b border-black/10 bg-[#f5f5f5]">
+        {p.coverImage ? <img src={p.coverImage} alt="" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /> : <span className="flex size-full items-center justify-center bg-gradient-to-br from-[var(--br-50)] to-[var(--br-100)]"><img src="/mtto-logo.svg" alt="" className="h-14 opacity-60" /></span>}
+      </span>
+      <span className="flex flex-1 flex-col gap-6 p-6">
+        <span className="flex flex-col gap-2">
+          <span className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{POST_TYPE[p.type] ?? 'Vijest'} • {dateShort(p.publishedAt)}</span>
+          <span className="flex flex-col gap-1">
+            <span className="flex items-start justify-between gap-4">
+              <span className={cx('text-[18px] leading-7 font-semibold text-[#171717]', !big && 'line-clamp-2')}>{p.title}</span>
+              <ArrowUpRight size={20} className="mt-1 shrink-0 text-[#a3a3a3] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--br-600)]" />
+            </span>
+            {p.excerpt && <span className={cx('text-[16px] leading-6 text-[#525252]', big ? 'line-clamp-2' : 'line-clamp-3')}>{p.excerpt}</span>}
+          </span>
         </span>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-inset ring-white/30 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"><ArrowUpRight size={20} /></span>
+        <span className="mt-auto flex flex-wrap gap-2">
+          {p.category && <CategoryBadge name={p.category} size="md" />}
+          {p.isDemo && <Pill tone="yellow">Demo</Pill>}
+        </span>
       </span>
     </Link>
   );
 }
-function PostSmall({ p }: { p: PostListItem }) {
-  return (
-    <Link href={`/vijesti/${p.slug}`} className="group uui-lift flex flex-col overflow-hidden rounded-[12px] bg-white ring-1 ring-inset ring-[#e5e5e5] shadow-[0_1px_2px_rgba(10,13,18,0.05)]">
-      <span className="block aspect-[16/10] overflow-hidden bg-[#f5f5f5]"><img src={p.coverImage || '/hero/neretva-m.jpg'} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" /></span>
-      <span className="flex flex-1 flex-col p-4">
-        <span className="text-[14px] font-semibold text-[var(--br-700)]">{p.category}</span>
-        <span className="mt-2 flex justify-between gap-3 text-[16px] leading-6 font-semibold text-[#171717]"><span className="line-clamp-2">{p.title}</span><ArrowUpRight size={20} className="shrink-0 text-[#a3a3a3] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--br-600)]" /></span>
-        <span className="mt-auto flex items-center gap-1.5 pt-3 text-[14px] text-[#737373]"><Calendar size={16} />{dateShort(p.publishedAt)}</span>
-      </span>
-    </Link>
-  );
-}
+
 function CallItem({ c }: { c: Call }) {
   return (
-    <li>
-      <Link href={c.href} className="group block px-5 py-4 transition-colors hover:bg-[#fafafa]">
-        <span className="flex items-start gap-3">
-          <FeaturedIcon icon={c.tone === 'warning' ? LayersThree01 : c.tone === 'brand' ? File06 : Ticket01} tone={c.tone} size="md" ripple={c.ripple} />
-          <span className="flex flex-wrap gap-1.5"><Badge tone={c.tone} dot={c.tone === 'success'}>{c.kind}</Badge>{c.deadline && <Badge tone="error">Rok {c.deadline}</Badge>}{c.demo && <Badge tone="gray">Demo</Badge>}</span>
+    <li className="border-b border-[#e5e5e5]">
+      <Link href={c.href} className="group flex flex-col gap-5 p-6 transition-colors hover:bg-[#fafafa]">
+        <span className="flex flex-col gap-2">
+          <span className="flex flex-wrap gap-2"><Pill tone={c.tone} dot>{c.kind}</Pill>{c.deadline && <Pill tone="yellow" dot>Rok {c.deadline}</Pill>}{c.demo && <Pill tone="gray">Demo</Pill>}</span>
+          <span className="flex flex-col gap-1">
+            <span className="flex items-start justify-between gap-4"><span className="text-[16px] leading-6 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{c.title}</span><ArrowUpRight size={20} className="mt-1 shrink-0 text-[#a3a3a3]" /></span>
+            {c.text && <span className="line-clamp-3 text-[16px] leading-6 text-[#525252]">{c.text}</span>}
+          </span>
         </span>
-        <span className="mt-3 block line-clamp-2 text-[16px] leading-6 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{c.title}</span>
-        <span className="mt-1 block line-clamp-2 text-[14px] leading-5 text-[#525252]">{c.text}</span>
-        <span className="mt-3 flex items-center justify-between text-[14px]"><span className="flex items-center gap-1.5 text-[#737373]"><File06 size={16} />{c.file}</span><span className="font-semibold text-[var(--br-700)]">{c.file.startsWith('Komentiraj') ? 'Otvori nacrt' : 'Preuzmi'}</span></span>
+        {c.file && (
+          <span className="flex items-center gap-3">
+            <FileTypeIcon ext={c.file.ext} />
+            <span className="min-w-0"><span className="block truncate text-[14px] leading-5 font-medium text-[#404040]">{c.file.name}</span><span className="block text-[14px] leading-5 text-[#525252]">{c.file.meta}</span></span>
+          </span>
+        )}
       </Link>
     </li>
   );
 }
 
 export default async function Home() {
-  const [news, callsRes, stats, points, risk] = await Promise.all([
+  const [news, callsRes, stats, points, risk, air] = await Promise.all([
     apiSafe<{ items: PostListItem[] }>('/posts?limit=12', { items: [] }),
     apiSafe<{ items: PostListItem[] }>('/posts?type=JAVNI_POZIV&limit=3', { items: [] }),
     apiSafe<Stats>('/stats', { posts: 0, calls: 0, documents: 0, permits: 0, permitsRenewal: 0, facilities: 0, locations: 0 }),
     apiSafe<MapPoint[]>('/map', []),
     apiSafe<RiskSummary>('/risk/summary', EMPTY),
+    apiSafe<AirOverview>('/air', { points: [] }),
   ]);
   const posts = news.items.filter((p) => p.type !== 'JAVNI_POZIV' && !/^test/i.test(p.title));
   const featured = posts.find((p) => p.coverImage) ?? posts[0];
   const rest = posts.filter((p) => p !== featured).slice(0, 4);
-  const openCalls = callsRes.items.filter((c) => !c.deadline || new Date(c.deadline) > new Date());
   const realCall = callsRes.items[0];
   const calls: Call[] = [
-    ...callsRes.items.slice(0, 1).map((c) => ({ href: `/vijesti/${c.slug}`, kind: 'Otvoreni poziv', tone: 'success' as const, title: c.title, text: c.excerpt ?? '', deadline: c.deadline ? dateShort(c.deadline) : null, file: c.attachmentCount ? `Dokumenti (${c.attachmentCount})` : 'Tekst poziva', demo: false, ripple: !c.deadline || new Date(c.deadline) > new Date() })),
-    { href: '/javni-pozivi', kind: 'Otvoreni poziv', tone: 'success', title: 'Izrada stručne podloge za zaštitu područja Plato Rujišta – Bijela', text: 'Studija izvodljivosti valorizacije endemskog bora munike i krškog staništa.', deadline: '15. 12. 2026.', file: 'PDF 2,4 MB', demo: true, ripple: true },
-    { href: '/zastita-okolisa', kind: 'Javna rasprava', tone: 'warning', title: 'Proglašenje zaštićenog staništa Vrtaljica, Konjic', text: 'Uvid u nacrt rješenja i elaborat o zaštiti rijetke flore i dolomitnih tala.', deadline: '10. 12. 2026.', file: 'PDF 1,8 MB', demo: true, ripple: true },
-    { href: '/zastita-okolisa', kind: 'Strateški dokument', tone: 'brand', title: 'Plan upravljanja otpadom HNK 2025–2030 (javni uvid)', text: 'Građani i pravne osobe mogu dostaviti pisane primjedbe resornom povjerenstvu.', deadline: null, file: 'Komentiraj online', demo: true, ripple: false },
+    ...callsRes.items.slice(0, 1).map((c) => ({
+      href: `/vijesti/${c.slug}`, kind: 'Otvoreni poziv', tone: 'green' as const, title: c.title, text: c.excerpt ?? '', deadline: c.deadline ? dateShort(c.deadline) : null, demo: false,
+      file: c.attachmentCount ? { name: 'Dokumentacija poziva', meta: `${c.attachmentCount} ${c.attachmentCount === 1 ? 'dokument' : c.attachmentCount < 5 ? 'dokumenta' : 'dokumenata'}`, ext: 'PDF' } : null,
+    })),
+    { href: '/javni-pozivi', kind: 'Otvoreni poziv', tone: 'green', title: 'Izrada stručne podloge za zaštitu područja Plato Rujišta – Bijela', text: 'Studija izvodljivosti valorizacije endemskog bora munike i krškog staništa.', deadline: '15. 12. 2026.', demo: true, file: { name: 'Projektni zadatak.pdf', meta: '2,4 MB', ext: 'PDF' } },
+    { href: '/zastita-okolisa', kind: 'Javna rasprava', tone: 'purple', title: 'Proglašenje zaštićenog staništa Vrtaljica, Konjic', text: 'Uvid u nacrt rješenja i elaborat o zaštiti rijetke flore i dolomitnih tala.', deadline: '10. 12. 2026.', demo: true, file: { name: 'Nacrt rješenja.pdf', meta: '1,8 MB', ext: 'PDF' } },
   ].slice(0, 3) as Call[];
+
+  const today = risk.today || sarajevoToday();
+  const stations = ['mostar', 'capljina', 'konjic', 'neum'].map((k) => air.points.find((p) => p.key === k)).filter((p): p is AirOverview['points'][number] => !!p).map((p) => ({ key: p.key, name: p.name, days: p.days }));
+  const rivers = ['konjic', 'mostar', 'buna'].map((k) => risk.rivers.items.find((r) => r.key === k)).filter((r): r is NonNullable<typeof r> => !!r);
 
   return (
     <>
-      {/* HERO – gradijent iz Figme */}
-      <section className={`relative isolate overflow-hidden ${GRAD}`}>
-        <div aria-hidden className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent_60%)]" />
-        <Container className="relative grid gap-10 pb-12 pt-12 md:pt-20 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-          <div>
-            <Link href="/zastita-okolisa" className="inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-[14px] font-medium text-white ring-1 ring-inset ring-white/20 backdrop-blur-md hover:bg-white/15">
-              <span className="flex items-center gap-1.5 rounded-full bg-[var(--gr-50)] px-2 py-0.5 text-[12px] text-[var(--gr-700)]"><span className="size-1.5 rounded-full bg-[var(--gr-500)]" />Održivi razvoj</span><span className="truncate">Prirodna baština HNK</span><ArrowRight size={16} className="shrink-0" />
+      {/* HERO: fotografija + tamni gradijent */}
+      <section className="relative isolate overflow-hidden">
+        <picture><source media="(max-width: 767px)" srcSet="/hero/blagaj-tekija-m.jpg" /><img src="/hero/blagaj-tekija.jpg" alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" /></picture>
+        <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(23,23,23,0.68)_60.577%)]" />
+        <div className={cx(wrap, 'pb-20 pt-16 md:pb-28 md:pt-36')}>
+          <div className="flex flex-col gap-6 md:min-h-[448px] md:justify-center">
+            <Link href="/zastita-okolisa" className="inline-flex max-w-full items-center gap-2 self-start rounded-full bg-[#f9fafb] py-1 pl-1 pr-2.5 ring-1 ring-inset ring-[#eaecf0] transition-colors hover:bg-white">
+              <span className="rounded-full bg-[#eff8ff] px-2.5 py-0.5 text-[14px] leading-5 font-medium text-[#175cd3] ring-1 ring-inset ring-[#b2ddff]">Održivi razvoj</span>
+              <span className="flex items-center gap-1 truncate text-[12px] leading-[18px] font-medium text-[#344054]">Prirodna baština HNK<ArrowRight size={16} className="shrink-0 text-[#667085]" /></span>
             </Link>
-            <h1 className="mt-6 text-[36px] leading-[44px] md:text-[56px] md:leading-[64px] font-semibold tracking-[-0.02em] text-white">Prirodna baština, održivi turizam i transparentna uprava: <span className="text-[var(--gr-300)]">od Makljena do Jadranskog mora</span></h1>
-            <p className="mt-6 max-w-[600px] text-[18px] leading-7 md:text-[20px] md:leading-[30px] text-[var(--br-100)]">Ravnoteža turističkog rasta, očuvanja kraških krajolika i smaragdnog kanjona Neretve, uz europske standarde zaštite prirode u srcu Hercegovine.</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row md:mt-10">
-              <Link href="/zastita-okolisa" className={`${green} h-12 px-5 text-[16px]`}><Map01 size={20} />Istraži zaštićena područja</Link>
-              <Link href="/eko-rizik" className={`${glass} h-12 px-5 text-[16px]`}><Waves size={20} />Eko-monitoring uživo</Link>
+            <h1 className="max-w-[1004px] text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-white md:text-[60px] md:leading-[72px]">Prirodna baština, održivi turizam i transparentna uprava: <span className="text-[var(--mtto-green-300)]">od Makljena do Jadranskog mora</span></h1>
+            <p className="max-w-[540px] text-[14px] leading-5 font-semibold text-white md:text-[18px] md:leading-7">Ravnoteža turističkog rasta, očuvanja kraških krajolika i smaragdnog kanjona Neretve, uz europske standarde zaštite prirode u srcu Hercegovine.</p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/zastita-okolisa" className={cx(btn.md, 'md:h-11 md:gap-1.5 md:px-4 md:text-[16px] md:leading-6', 'bg-[var(--br-600)] text-white ring-1 ring-inset ring-[var(--br-500)] shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:bg-[var(--br-700)]')}><Map02 size={20} /><span className="px-0.5">Istraži zaštićena područja</span></Link>
+              <Link href="/eko-rizik" className={cx(btn.md, 'md:h-11 md:gap-1.5 md:px-4 md:text-[16px] md:leading-6', 'bg-white text-[var(--br-700)] ring-1 ring-inset ring-[var(--br-200)] shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:bg-[var(--br-25)]')}><Waves size={20} /><span className="px-0.5">Eko-monitoring uživo</span></Link>
             </div>
           </div>
-          <Link href="/turizam-i-bastina" className="group uui-lift overflow-hidden rounded-[16px] bg-white/10 ring-1 ring-inset ring-white/20 backdrop-blur-xl">
-            <span className="block aspect-[16/9] overflow-hidden"><img src="/hero/mostar-m.jpg" alt="Stari most u Mostaru" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /></span>
-            <span className="block p-5 md:p-6"><span className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--gr-300)]"><CheckVerified01 size={14} />UNESCO svjetska baština</span><span className="mt-1 block text-[22px] md:text-[24px] font-semibold text-white">Mostar i Radimlja</span><span className="mt-1 block text-[16px] text-[var(--br-100)]">Stari most u Mostaru i nekropola stećaka Radimlja kod Stoca.</span></span>
-          </Link>
-        </Container>
-        <Container className="relative grid grid-cols-2 gap-3 pb-4 md:gap-4 lg:grid-cols-4">
-          {[['Hidrološki biser', 'Kanjon Neretve', '/fig/tile-neretva.jpg', '/zastita-okolisa'], ['Visokogorje', 'Prenj i Rujišta', '/fig/tile-prenj.jpg', '/turizam-i-bastina'], ['Ramsar močvara', 'Hutovo blato', '/fig/tile-hutovo.jpg', '/foto-albumi/hutovo-blato'], ['Jadranski koridor', 'Neumski zaljev', '/fig/tile-neum.jpg', '/turizam-i-bastina']].map(([k, t, img, href]) => (
-            <Link key={t} href={href} className="group uui-lift relative h-[120px] overflow-hidden rounded-[12px] ring-1 ring-inset ring-white/20 md:h-[150px]">
-              <img src={img} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" /><span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-              <span className="absolute bottom-3 left-3 right-3 text-white md:left-4"><span className="block text-[12px] font-semibold text-[var(--gr-200)]">{k}</span><span className="text-[16px] md:text-[18px] font-semibold">{t}</span></span>
-            </Link>
-          ))}
-        </Container>
-        <Container className="relative grid grid-cols-2 gap-3 pb-24 md:gap-4 md:pb-28 lg:grid-cols-4">
-          {([[Building07, 'Teritorij', '9', 'općina i gradova'], [Users01, 'Stanovništvo', '222.007', 'prema popisu 2013.'], [Award01, 'Svjetska baština', '2', 'lokaliteta na UNESCO listi'], [Globe01, 'Zaštićena priroda', '2', 'parka prirode']] as const).map(([I, k, v, l]) => (
-            <div key={k} className="rounded-[12px] bg-white/10 p-4 ring-1 ring-inset ring-white/20 backdrop-blur-md md:p-5"><p className="flex items-center justify-between text-[14px] font-medium text-[var(--br-200)]">{k}<I size={20} className="text-[var(--gr-300)]" /></p><p className="mt-2 text-[28px] leading-9 md:text-[36px] md:leading-[44px] font-semibold text-white"><CountUp value={v} /></p><p className="text-[14px] text-[var(--br-100)]">{l}</p></div>
-          ))}
-        </Container>
+        </div>
       </section>
 
-      {/* BRZE USLUGE */}
-      <Container className="relative z-10 -mt-14">
-        <div className="grid gap-2 rounded-[16px] bg-white p-3 ring-1 ring-inset ring-[#e5e5e5] shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)] sm:grid-cols-2 lg:grid-cols-4 md:p-4">
-          {([[Ticket01, 'Javni natječaji', 'Sufinanciranja i javne nabavke', '/javni-pozivi', openCalls.length ? `${openCalls.length} otvoren${openCalls.length === 1 ? '' : 'a'}` : null, 'success'], [File06, 'Obrasci i dozvole', 'Okolišne dozvole i zahtjevi', '/propisi?docType=OBRAZAC', null, ''], [Compass03, 'Šta vam treba?', 'Životne situacije korak po korak', '/zivotne-situacije', null, ''], [Calendar, 'Neradna nedjelja', 'Kalendar neradnih dana i izuzeci', '/trgovina/neradni-dani', null, '']] as const).map(([I, t, s, href, b, tone], k) => (
-            <Link key={t} href={href} className="group flex gap-4 rounded-[12px] p-3 transition-colors hover:bg-[#fafafa] md:p-4">
-              <FeaturedIcon icon={I} tone={k === 0 ? 'success' : 'brand'} size="md" ripple={k === 0 && openCalls.length > 0} />
-              <span><span className="block text-[16px] font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{t}</span><span className="block text-[14px] text-[#525252]">{s}</span>{b && <span className="mt-2 block"><Badge tone={tone as 'success' | 'gray'} dot={tone === 'success'}>{b}</Badge></span>}</span>
-            </Link>
-          ))}
+      {/* DESTINACIJE: kartica preko donjeg ruba hero sekcije */}
+      <div className="bg-white pb-10">
+        <div className={wrap}>
+          <div className="relative z-10 -mt-[62px] grid rounded-[16px] bg-white p-3 shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03),inset_0_0_0_1px_#e5e5e5] lg:grid-cols-3">
+            {DESTINATIONS.map((d) => (
+              <Link key={d.title} href={d.href} className="group flex items-center gap-3 rounded-[8px] p-3 transition-colors hover:bg-[#fafafa]">
+                <span className="block h-[116px] w-[161px] shrink-0 overflow-hidden rounded-[6px] md:h-24 md:w-[162px]"><img src={d.img} alt={d.alt} className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" /></span>
+                <span className="flex min-w-0 flex-col gap-3">
+                  <span className="flex flex-col gap-1">
+                    <span className="text-[14px] leading-5 font-semibold text-[#171717]">{d.title}</span>
+                    <span className="line-clamp-2 text-[14px] leading-5 text-[#525252]">{d.text}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[14px] leading-5 font-semibold text-[var(--br-700)]">Saznaj više<ArrowUpRight size={20} className="text-[var(--br-600)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
-      </Container>
+      </div>
 
-      {/* AKTUALNOSTI (Untitled blog kartice) + NATJEČAJI I JAVNI UVIDI */}
-      <section className="pb-16 pt-16 md:pb-24 md:pt-20">
-        <Container>
-          <Head k="Informativni bilten" t="Aktualnosti i vijesti resora" s="Najnovije vijesti, saopćenja i javni pozivi Ministarstva." action={<Link href="/vijesti" className={`${HB1} shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)]`}>Sve objave<ArrowRight size={20} /></Link>} />
-          <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
-            <div className="min-w-0">
-              {featured && <FeaturedOverlay compact p={featured} tags={[featured.category, POST_TYPE[featured.type] ?? 'Vijest'].filter(Boolean) as string[]} badges={featured.isDemo ? <Badge tone="warning">Demo</Badge> : undefined} />}
-              <div className="mt-6 grid gap-x-8 gap-y-5 divide-y divide-[#e9eaeb] sm:mt-12 sm:gap-y-12 sm:divide-y-0 sm:grid-cols-2 [&>*]:pt-5 [&>*:first-child]:pt-0 sm:[&>*]:pt-0">
-                {rest.map((p) => <NewsCard key={p.id} rowOnMobile p={p} label={p.category || POST_TYPE[p.type]} badges={p.isDemo ? <Badge tone="warning">Demo</Badge> : undefined} />)}
-              </div>
-              {posts.length === 0 && <p className="mt-8 text-[16px] text-[#525252]">Još nema objavljenih vijesti.</p>}
+      {/* SEKTORI */}
+      <section className="bg-white py-10">
+        <div className={cx(wrap, 'flex flex-col gap-10 lg:flex-row lg:gap-16')}>
+          <div className="flex flex-col gap-4 md:gap-5 lg:w-[360px] lg:shrink-0">
+            <div className="flex flex-col gap-5">
+              <span className="flex size-10 items-center justify-center rounded-full bg-[var(--br-50)] text-[var(--br-600)] md:size-14"><ZapFast size={20} className="md:size-7" /></span>
+              <h2 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] md:text-[36px] md:leading-[44px]">Četiri temeljna sektora ministarstva</h2>
             </div>
-            <aside className="flex flex-col gap-6 lg:sticky lg:top-40 lg:self-start">
-              <Card className="overflow-hidden">
-                <div className="flex items-center justify-between border-b border-[#e5e5e5] px-5 py-4"><h3 className="text-[18px] font-semibold text-[#171717]">Natječaji i javni uvidi</h3><Badge tone="success" dot>Aktivno</Badge></div>
-                <ul className="divide-y divide-[#e5e5e5]">{calls.map((c) => <CallItem key={c.title} c={c} />)}</ul>
-                <div className="p-4"><Link href="/javni-pozivi" className="flex h-10 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[14px] font-semibold text-[var(--br-700)] hover:bg-[var(--br-100)]">Arhiva natječaja i odluka</Link></div>
-              </Card>
-              <div className={`rounded-[16px] p-6 text-white ${GRAD}`}>
-                <p className="flex items-center gap-2 text-[18px] font-semibold"><Phone01 size={20} className="text-[var(--br-300)]" />Info-desk Ministarstva</p>
-                <p className="mt-2 text-[14px] text-[var(--br-100)]">Rad sa strankama radnim danom 08:30–12:00, Braće Fejića bb, Mostar.</p>
-                <a href="tel:+38736551823" className="mt-4 block text-[20px] font-semibold hover:text-[var(--br-200)]">+387 36 551 823</a>
-                <a href="mailto:info@mtto.gov.ba" className="flex items-center gap-1.5 text-[14px] text-[var(--br-200)] hover:text-white"><Mail01 size={16} />info@mtto.gov.ba</a>
+            <p className="text-[16px] leading-6 text-[#525252] md:text-[18px] md:leading-7">Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima.</p>
+          </div>
+          <div className="grid flex-1 gap-8 md:grid-cols-2">
+            {SECTORS.map((s) => <FeatureCard key={s.title} icon={s.icon} title={s.title} text={s.text} href={s.href} cta="Saznaj više" />)}
+          </div>
+        </div>
+      </section>
+
+      {/* AKTUALNOSTI + KONKURSI */}
+      <section className="bg-[#fafafa] py-10 md:py-16">
+        <div className={cx(wrap, 'flex flex-col gap-10 md:gap-16')}>
+          <SectionHead eyebrow="Informativni bilten" title="Aktualnosti i vijesti resora" text="Najnovije vijesti, saopćenja i javni pozivi Ministarstva." action={<MoreLink href="/vijesti">Sve objave</MoreLink>} />
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="flex min-w-0 flex-col gap-8">
+              {featured && <PostCard p={featured} big />}
+              {rest.length > 0 && <div className="grid gap-8 sm:grid-cols-2">{rest.map((p) => <PostCard key={p.id} p={p} />)}</div>}
+              {posts.length === 0 && <p className="text-[16px] text-[#525252]">Još nema objavljenih vijesti.</p>}
+            </div>
+            <aside className="flex flex-col gap-8 lg:sticky lg:top-[96px] lg:self-start">
+              <div className="overflow-hidden rounded-[16px] bg-white ring-1 ring-inset ring-black/10">
+                <div className="flex items-center justify-between gap-3 border-b border-black/10 bg-[#e2e8f0] p-6">
+                  <h3 className="text-[20px] leading-[30px] font-semibold text-[#171717]">Konkursi i javni uvidi</h3>
+                  <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-white px-2 py-0.5 text-[14px] leading-5 font-medium text-[#404040] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-inset ring-[#d4d4d4]"><span className="size-1.5 rounded-full bg-[#22c55e]" />Aktivno</span>
+                </div>
+                <ul>{calls.map((c) => <CallItem key={c.title} c={c} />)}</ul>
+                <div className="bg-[#f5f5f5] p-6"><Link href="/javni-pozivi" className={cx(btn.md, btn.secondary, 'w-full')}><span className="px-0.5">Arhiva natječaja i odluka</span></Link></div>
+              </div>
+              <div className="flex flex-col gap-3 rounded-[12px] bg-[#fafafa] p-4 shadow-[0_12px_16px_-4px_rgba(0,0,0,0.08),0_4px_6px_-2px_rgba(0,0,0,0.03),0_2px_2px_-1px_rgba(0,0,0,0.04)] ring-1 ring-black/10">
+                <div className="flex gap-3">
+                  <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-white text-[#404040] ring-1 ring-inset ring-[#d4d4d4]', SKEU)}><Phone01 size={20} /></span>
+                  <div className="flex flex-col gap-0.5"><p className="text-[14px] leading-5 font-semibold text-[#404040]">Info-desk Ministarstva</p><p className="text-[16px] leading-6 text-[#525252]">Rad sa strankama radnim danom 08:30–12:00, Braće Fejića bb, Mostar.</p></div>
+                </div>
+                <a href="tel:+38736551823" className={cx(btn.md, btn.primary, 'w-full')}><span className="px-0.5">+387 36 551 823</span></a>
               </div>
             </aside>
           </div>
-        </Container>
+        </div>
       </section>
 
-      <EkoMonitoring risk={risk} />
+      <EkoLive stations={stations} rivers={rivers} today={today} />
 
       {/* ZAŠTIĆENA PODRUČJA */}
-      <section className="bg-[#fafafa] py-16 md:py-24">
-        <Container>
-          <ProtectedAreas points={points} />
+      <section className="flex flex-col gap-16 overflow-hidden bg-white py-10 md:py-24">
+        <div className={wrap}><SectionHead width="max-w-[663px]" eyebrow="Resor zaštite okoliša i prirode" title="Zaštićena područja i prirodni rezervati" text="Čuvarske službe, valorizacija kraških fenomena i planovi upravljanja zaštićenim krajolicima." action={<MoreLink href="/zastita-okolisa">Zaštita okoliša</MoreLink>} /></div>
+        <AreasCarousel items={AREAS} />
+      </section>
 
-          {/* REGISTRI */}
-          <div className="mt-16">
-            <Head k="Administrativne baze podataka" t="Službeni registri i e-evidencije" action={<More href="/e-usluge">Centar e-usluga</More>} />
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {([[Building07, 'Registar ugostiteljskih objekata', `${stats.facilities} kategoriziranih objekata u 9 općina i gradova.`, '/registri/ugostiteljski-objekti', 'Pretraži registar'], [File06, 'Registar okolišnih dozvola', `${stats.permits} dozvola za postrojenja, energetske objekte i deponije.`, '/registri/okolisne-dozvole', 'Uvid u dozvole'], [Users01, 'Ispiti za turističke vodiče', 'Stručni ispit za turističke vodiče i rokovi prijave.', '/turisticki-vodici', 'Prijavi ispit']] as const).map(([I, t, d, href, cta]) => (
-                <Link key={t} href={href} className="group uui-lift flex flex-col rounded-[12px] bg-white p-6 ring-1 ring-inset ring-[#e5e5e5] shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><FeaturedIcon icon={I} size="md" /><span className="mt-4 text-[18px] font-semibold text-[#171717]">{t}</span><span className="mt-1 text-[14px] text-[#525252]">{d}</span><span className="mt-auto flex items-center gap-1.5 pt-4 text-[14px] font-semibold text-[var(--br-700)]">{cta}<ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></span></Link>
-              ))}
+      {/* GIS REGISTAR */}
+      <section className="bg-white pb-10 md:pb-24">
+        <div className="bg-[#fafafa] pb-10 pt-10 md:pb-40 md:pt-24">
+          <div className={wrap}><SectionHead eyebrow="WGS-84" eyebrowClass="text-[var(--br-700)]" title="GIS registar zaštićenih područja" text="Dozvole, ugostiteljski objekti, zaštićena područja i projekti na jednoj karti." /></div>
+        </div>
+        <div className={cx(wrap, 'flex flex-col gap-10 md:-mt-24 lg:flex-row')}>
+          <div className="min-h-[453px] min-w-0 flex-1 overflow-hidden rounded-[16px] ring-1 ring-inset ring-black/10 md:min-h-[490px]"><MapSection points={points} compact title={false} height={490} /></div>
+          <Link href="/mapa" className="group flex flex-col overflow-hidden rounded-[16px] bg-white ring-1 ring-inset ring-black/10 lg:w-[411px] lg:shrink-0">
+            <span className="relative block h-[239px] overflow-hidden border-b border-black/10 md:h-[274px]">
+              <img src="/fig/pa-blidinje.jpg" alt="Park prirode Blidinje" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <span className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2 md:bottom-6 md:left-6">{['Posušje', 'Tomislavgrad', 'Jablanica'].map((m) => <Pill key={m} tone="sky" size="sm">{m}</Pill>)}</span>
+            </span>
+            <span className="flex flex-1 flex-col gap-5 px-4 py-6 md:p-6">
+              <span className="flex flex-col gap-2">
+                <span className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">Park prirode</span>
+                <span className="flex flex-col gap-1">
+                  <span className="flex items-start justify-between gap-4"><span className="text-[18px] leading-7 font-semibold text-[#171717]">Blidinje i Masna Luka</span><ArrowUpRight size={20} className="mt-1 shrink-0 text-[#a3a3a3]" /></span>
+                  <span className="text-[16px] leading-6 text-[#525252]">Planinski plato između Čvrsnice i Vran planine, stanište munike i nekropole stećaka.</span>
+                </span>
+              </span>
+              <span className={cx(btn.md, btn.secondary, 'mt-auto w-full')}><MarkerPin02 size={20} className="text-[#a3a3a3]" /><span className="px-0.5">Otvori punu GIS kartu</span></span>
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      {/* REGISTRI */}
+      <section className="bg-[#e5e5e5] py-10 md:py-24">
+        <div className={cx(wrap, 'flex flex-col gap-10 md:gap-16')}>
+          <SectionHead width="max-w-[663px]" eyebrow="Administrativne baze podataka" title="Službeni registri i e-evidencije" text="Javni registri s pretragom, izvozom u CSV i otvorenim podacima." action={<MoreLink href="/e-usluge">Centar e-usluga</MoreLink>} />
+          <div className="grid gap-8 md:grid-cols-3">
+            <FeatureCard icon={Building07} title="Registar ugostiteljskih objekata" text={`${stats.facilities} kategoriziranih objekata u 9 općina i gradova, s pretragom i izvozom u CSV.`} href="/registri/ugostiteljski-objekti" cta="Pretraži registar" />
+            <FeatureCard icon={File06} title="Registar okolišnih dozvola" text={`${stats.permits} dozvola za postrojenja, energetske objekte i deponije, s rokovima važenja.`} href="/registri/okolisne-dozvole" cta="Uvid u dozvole" />
+            <FeatureCard icon={Users01} title="Ispiti za turističke vodiče" text="Stručni ispit za turističke vodiče, rokovi prijave i registar licenciranih vodiča." href="/turisticki-vodici" cta="Prijavi ispit" />
+          </div>
+        </div>
+      </section>
+
+      {/* JAVNI POZIV (CTA) */}
+      {realCall && (
+        <section className="flex flex-col bg-[#0f172a] lg:flex-row">
+          <div className="aspect-square w-full overflow-hidden lg:order-2 lg:aspect-auto lg:w-1/2"><img src={realCall.coverImage || '/hero/pocitelj.jpg'} alt="" className="size-full object-cover" /></div>
+          <div className="flex w-full px-4 py-8 md:px-20 md:py-24 lg:w-1/2 lg:justify-end">
+            <div className="flex w-full max-w-[560px] flex-col gap-10">
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-4">
+                  <span className="self-start"><Pill tone="sky" size="lg">Za udruženja i privredu</Pill></span>
+                  <h2 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[var(--br-50)] md:text-[36px] md:leading-[44px]">{realCall.title}</h2>
+                </div>
+                {realCall.excerpt && <p className="text-[16px] leading-6 text-white md:text-[18px] md:leading-7">{realCall.excerpt}</p>}
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href={`/vijesti/${realCall.slug}#prijava`} className={cx(btn.xl, btn.primary)}><span className="px-0.5">Prijavi projekt online</span></Link>
+                <Link href={`/vijesti/${realCall.slug}#dokumenti`} className={cx(btn.xl, 'text-[var(--mtto-blue-400)] ring-1 ring-inset ring-[var(--br-500)] hover:bg-white/5', SKEU)}><Download01 size={20} /><span className="px-0.5">Kriteriji i upute</span></Link>
+              </div>
             </div>
           </div>
-
-          {/* CTA */}
-          {realCall && (
-            <div className={`mt-16 flex flex-col gap-8 rounded-[24px] p-6 md:p-10 lg:flex-row lg:items-center lg:justify-between ${GRAD}`}>
-              <div className="max-w-[720px]"><Badge tone="success">Za udruženja i privredu</Badge><p className="mt-4 text-[24px] leading-8 md:text-[30px] md:leading-[38px] font-semibold text-white">{realCall.title}</p>{realCall.excerpt && <p className="mt-3 text-[16px] text-[var(--br-100)]">{realCall.excerpt}</p>}</div>
-              <div className="flex shrink-0 flex-col gap-3 sm:flex-row"><Link href={`/vijesti/${realCall.slug}#dokumenti`} className={`${glass} h-12 px-5 text-[16px]`}><Download01 size={20} />Kriteriji i upute</Link><Link href={`/vijesti/${realCall.slug}#prijava`} className={`${green} h-12 px-5 text-[16px]`}>Prijavi projekt online</Link></div>
-            </div>
-          )}
-        </Container>
-      </section>
+        </section>
+      )}
     </>
   );
 }

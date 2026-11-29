@@ -6,7 +6,7 @@ import { SearchLg } from '@untitledui/icons';
 
 type Sug = { kind: string; kindLabel: string; title: string; url: string; meta: string | null };
 
-export function SearchBox({ initial = '', size = 'md', placeholder = 'Pretraga vijesti, propisa, registara, usluga', onNavigate }: { initial?: string; size?: 'md' | 'lg'; placeholder?: string; onNavigate?: () => void }) {
+export function SearchBox({ initial = '', size = 'md', placeholder = 'Pretraga vijesti, propisa, registara, usluga', onNavigate, autoFocus }: { initial?: string; size?: 'md' | 'lg'; placeholder?: string; onNavigate?: () => void; autoFocus?: boolean }) {
   const router = useRouter();
   const id = useId();
   const [q, setQ] = useState(initial);
@@ -55,7 +55,7 @@ export function SearchBox({ initial = '', size = 'md', placeholder = 'Pretraga v
       <form action="/pretraga" role="search" onSubmit={submit}
         className={`flex items-center gap-2 rounded-[8px] bg-white px-3.5 ring-1 ring-inset ring-[#d5d7da] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus-within:ring-2 focus-within:ring-[var(--br-500)] ${lg ? 'h-14' : 'h-11'}`}>
         <SearchLg size={lg ? 22 : 20} className="shrink-0 text-[#a4a7ae]" />
-        <input name="q" value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={key}
+        <input name="q" autoFocus={autoFocus} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={key}
           role="combobox" aria-expanded={show} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={act >= 0 ? `${id}-${act}` : undefined}
           aria-label="Pretraga portala" placeholder={placeholder} autoComplete="off" enterKeyHint="search"
           className={`min-w-0 flex-1 border-0 bg-transparent p-0 text-[#181d27] placeholder:text-[#717680] !shadow-none focus:outline-none focus:ring-0 ${lg ? 'text-[18px]' : 'text-[16px]'}`} />

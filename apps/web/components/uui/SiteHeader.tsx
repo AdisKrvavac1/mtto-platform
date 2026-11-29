@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGS, stripLang, translator, type Lang } from '@/lib/i18n';
 import {
-  AlertTriangle, ArrowRight, ChevronRight, File06, Building07, CheckVerified01, ChevronDown, Clock, FileSearch02, Globe02, Image01, Map01, MarkerPin04, Menu02, Phone01,
+  AlertTriangle, ArrowRight, ChevronRight, SearchLg, File06, Building07, CheckVerified01, ChevronDown, Clock, FileSearch02, Globe02, Image01, Map01, MarkerPin04, Menu02, Phone01,
   Scales02, ShoppingCart01, Compass03, Calendar, LineChartUp01, Sun, Ticket01, Trash03, User01, Users01, Waves, Wind01, XClose, Building02, Mail01, Edit05, Database01,
 } from '@untitledui/icons';
 import type { Icon } from './index';
@@ -19,7 +19,6 @@ type Nav = { label: string; href?: string; groups?: Group[]; feature?: Feature; 
 export const NAV: Nav[] = [
   { label: 'Naslovna', href: '/', match: [] },
   { label: 'Vijesti', href: '/vijesti', match: ['/vijesti'] },
-  { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
   {
     label: 'E-usluge i registri', match: ['/e-usluge', '/registri', '/zivotne-situacije', '/transparentnost'],
     groups: [
@@ -88,6 +87,7 @@ export const NAV: Nav[] = [
       { img: '/fig/tile-hutovo.jpg', title: 'Hutovo blato', text: 'Ramsarsko stanište uz donji tok Neretve.', href: '/foto-albumi/hutovo-blato', cta: 'Foto album' },
     ] },
   },
+  { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
   { label: 'Kontakt', href: '/o-nama#kontakt', match: [] },
 ];
 
@@ -96,7 +96,7 @@ export type TopInfo = { aqi: number | null; aqiLabel: string; aqiTone: 'success'
 function Trigger({ n, active, open, onOpen }: { n: Nav; active: boolean; open: boolean; onOpen: (v: boolean) => void }) {
   return (
     <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => onOpen(!open)} onMouseEnter={() => onOpen(true)}
-      className={`flex items-center gap-1 rounded-[6px] px-3 py-2 text-[15px] leading-6 font-semibold whitespace-nowrap ${active || open ? 'bg-[var(--br-50)] text-[var(--br-700)]' : 'text-[#404040] hover:bg-[#fafafa] hover:text-[#262626]'}`}>
+      className={`flex items-center gap-0.5 rounded-[8px] px-2 py-1 text-[14px] leading-5 font-semibold whitespace-nowrap transition-colors ${active || open ? 'bg-[var(--br-50)] text-[var(--br-700)]' : 'text-[#404040] hover:bg-[#fafafa] hover:text-[#171717]'}`}>
       {n.label}<ChevronDown size={16} className={`transition-transform duration-200 ${active || open ? 'text-[var(--br-500)]' : 'text-[#a3a3a3]'} ${open ? 'rotate-180' : ''}`} />
     </button>
   );
@@ -105,7 +105,7 @@ function Trigger({ n, active, open, onOpen }: { n: Nav; active: boolean; open: b
 /** Untitled "Header navigation – mega menu": grupe s naslovom u boji brenda, stavke s ikonom i opisom, desno sivi panel s istaknutim sadržajem. */
 function MegaPanel({ n, onClose }: { n: Nav; onClose: () => void }) {
   return (
-    <div className="mx-auto grid max-w-[1376px] gap-8 px-4 py-8 md:px-8 lg:grid-cols-[1fr_minmax(0,520px)]">
+    <div className="mx-auto grid max-w-[1344px] gap-8 px-4 py-8 md:px-8 lg:grid-cols-[1fr_minmax(0,520px)]">
       <div className={`grid gap-8 ${n.groups!.length > 1 ? 'sm:grid-cols-2' : ''}`}>
         {n.groups!.map((g) => (
           <div key={g.title}>
@@ -189,14 +189,15 @@ export default function SiteHeader({ info, lang = 'bs' }: { info?: TopInfo; lang
   const [open, setOpen] = useState(false);
   const [sub, setSub] = useState<string | null>(null);
   const [mega, setMega] = useState<string | null>(null);
+  const [search, setSearch] = useState(false);
   const [menuTop, setMenuTop] = useState(112);
   const toggleMenu = () => { setMenuTop(Math.max(0, Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 112))); setOpen((o) => !o); };
   const headerRef = useRef<HTMLElement>(null);
-  useEffect(() => { setOpen(false); setMega(null); }, [path]);
+  useEffect(() => { setOpen(false); setMega(null); setSearch(false); }, [path]);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
   useEffect(() => {
-    const out = (e: MouseEvent) => { if (!headerRef.current?.contains(e.target as Node)) setMega(null); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMega(null); setOpen(false); } };
+    const out = (e: MouseEvent) => { if (!headerRef.current?.contains(e.target as Node)) { setMega(null); setSearch(false); } };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMega(null); setOpen(false); setSearch(false); } };
     document.addEventListener('mousedown', out); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', out); document.removeEventListener('keydown', esc); };
   }, []);
@@ -209,8 +210,8 @@ export default function SiteHeader({ info, lang = 'bs' }: { info?: TopInfo; lang
   return (
     <>
       {/* TOP BAR */}
-      <div className="bg-[#062343] text-[var(--br-100)]">
-        <div className="mx-auto flex h-10 max-w-[1376px] items-center justify-between gap-3 px-4 md:px-8">
+      <div className="bg-[#101828] text-[var(--br-100)]">
+        <div className="mx-auto flex h-10 max-w-[1344px] items-center justify-between gap-3 px-4 md:px-8">
           <span className="hidden items-center gap-2 text-[13px] font-medium sm:flex"><CheckVerified01 size={16} className="text-[var(--gr-400)]" />{tr('Službeni portal Ministarstva')} · {tr('Hercegovačko-neretvanski kanton')}</span>
           <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end">
             <Link href="/eko-rizik" className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ring-1 ring-inset ${AQI_RING[info?.aqiTone ?? 'gray']}`} title="Europski indeks kvalitete zraka (Copernicus CAMS)">
@@ -223,25 +224,26 @@ export default function SiteHeader({ info, lang = 'bs' }: { info?: TopInfo; lang
         </div>
       </div>
 
-      {/* LOGO + PRETRAGA + AKCIJE + NAVIGACIJA */}
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#e9eaeb] bg-white/95 backdrop-blur" onMouseLeave={() => setMega(null)}>
-        <div className="mx-auto flex h-[72px] max-w-[1376px] items-center justify-between gap-4 px-4 md:px-8">
-          <Link href="/" className="shrink-0" aria-label="MTTO HNK – naslovna"><img src="/mtto-logo.svg" alt="Ministarstvo trgovine, turizma i zaštite okoliša HNK" className="h-10 w-auto md:h-12" /></Link>
-          <div className="flex items-center gap-3">
-            <div className="hidden w-[360px] lg:block xl:w-[420px]"><SearchBox placeholder={tr('Pretraga vijesti, propisa, registara, usluga')} /></div>
-            <Link href="/eko-rizik/prijava" className={`hidden h-11 items-center gap-2 rounded-[8px] px-4 text-[16px] font-semibold sm:inline-flex ${alarm}`}><span aria-hidden className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#f04438] opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-[#f04438]" /></span>{tr('Eko-alarm')}</Link>
-            <Link href="/admin/prijava" className="hidden size-11 items-center justify-center rounded-[8px] text-[#535862] ring-1 ring-inset ring-[#d5d7da] shadow-[0_1px_2px_rgba(10,13,18,0.05)] hover:bg-[#fafafa] sm:flex" title={tr('Prijava za službenike')} aria-label={tr('Prijava za službenike')}><User01 size={20} /></Link>
-            <button type="button" className="flex size-11 items-center justify-center rounded-[8px] text-[#414651] hover:bg-[#fafafa] xl:hidden" onClick={toggleMenu} aria-label={tr(open ? 'Zatvori meni' : 'Otvori meni')} aria-expanded={open}>{open ? <XClose size={24} /> : <Menu02 size={24} />}</button>
+      {/* LOGO + NAVIGACIJA + PRETRAGA (jedan red, Figma „Full-width header navigation“) */}
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#e9eaeb] bg-white/95 backdrop-blur-[8px]" onMouseLeave={() => setMega(null)}>
+        <div className="mx-auto flex h-[72px] max-w-[1344px] items-center justify-between gap-4 px-4 md:px-8">
+          <Link href="/" className="shrink-0" aria-label="MTTO HNK – naslovna"><img src="/mtto-logo.svg" alt="Ministarstvo trgovine, turizma i zaštite okoliša HNK" className="h-10 w-auto xl:h-[42px]" /></Link>
+          <div className="flex items-center gap-2">
+            <nav aria-label={tr('Glavna navigacija')} className="hidden items-center gap-0.5 xl:flex">
+              {nav.map((n) => n.groups ? <Trigger key={n.label} n={n} active={isActive(n)} open={mega === n.label} onOpen={(v) => { setSearch(false); setMega(v ? n.label : null); }} /> : (
+                <Link key={n.label} href={n.href!} aria-current={isActive(n) ? 'page' : undefined} onMouseEnter={() => setMega(null)}
+                  className={`rounded-[8px] px-2 py-1 text-[14px] leading-5 font-semibold whitespace-nowrap transition-colors ${isActive(n) ? 'bg-[var(--br-50)] text-[var(--br-700)]' : 'text-[#404040] hover:bg-[#fafafa] hover:text-[#171717]'}`}>{n.label}</Link>
+              ))}
+            </nav>
+            <button type="button" onClick={() => { setMega(null); setSearch((v) => !v); }} aria-expanded={search} aria-controls="site-search" aria-label={tr('Pretraga')} title={tr('Pretraga')}
+              className={`flex size-10 items-center justify-center rounded-[8px] transition-colors ${search ? 'bg-[var(--br-50)] text-[var(--br-700)]' : 'text-[#525252] hover:bg-[#fafafa] hover:text-[#171717]'}`}>{search ? <XClose size={20} /> : <SearchLg size={20} />}</button>
+            <button type="button" className="flex size-11 items-center justify-center rounded-[8px] text-[#404040] hover:bg-[#fafafa] xl:hidden" onClick={toggleMenu} aria-label={tr(open ? 'Zatvori meni' : 'Otvori meni')} aria-expanded={open}>{open ? <XClose size={24} /> : <Menu02 size={24} />}</button>
           </div>
         </div>
-        <nav aria-label={tr('Glavna navigacija')} className="hidden border-t border-[#f5f5f5] xl:block">
-          <div className="mx-auto flex h-14 max-w-[1376px] items-center gap-0.5 px-4 md:px-8">
-            {nav.map((n) => n.groups ? <Trigger key={n.label} n={n} active={isActive(n)} open={mega === n.label} onOpen={(v) => setMega(v ? n.label : null)} /> : (
-              <Link key={n.label} href={n.href!} aria-current={isActive(n) ? 'page' : undefined} onMouseEnter={() => setMega(null)}
-                className={`rounded-[6px] px-3 py-2 text-[15px] leading-6 font-semibold whitespace-nowrap ${isActive(n) ? 'bg-[var(--br-50)] text-[var(--br-700)]' : 'text-[#414651] hover:bg-[#fafafa] hover:text-[#181d27]'}`}>{n.label}</Link>
-            ))}
-          </div>
-        </nav>
+        {/* PRETRAGA (panel ispod zaglavlja) */}
+        <div id="site-search" className={`absolute inset-x-0 top-full border-b border-[#e9eaeb] bg-white shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)] transition-all duration-200 ${search ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0'}`}>
+          <div className="mx-auto max-w-[1344px] px-4 py-4 md:px-8 md:py-6">{search && <SearchBox autoFocus onNavigate={() => setSearch(false)} placeholder={tr('Pretraga vijesti, propisa, registara, usluga')} />}</div>
+        </div>
         {/* MEGA MENI (desktop) */}
         <div className={`absolute inset-x-0 top-full hidden border-b border-[#e9eaeb] bg-white shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)] transition-all duration-200 xl:block ${megaNav ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0'}`}>
           {megaNav && <MegaPanel n={megaNav} onClose={() => setMega(null)} />}
