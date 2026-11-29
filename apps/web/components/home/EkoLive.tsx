@@ -26,8 +26,8 @@ function Spark({ values, mark, color, fill, w, h, className }: { values: (number
   const pts = values.map((v, i) => [i, v] as const).filter((p): p is readonly [number, number] => p[1] != null);
   if (pts.length < 2) return <div style={{ width: w, height: h }} className={className} />;
   const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
-  const pad = 6, n = values.length - 1 || 1;
-  const xy = pts.map(([i, v]) => [pad + (i / n) * (w - 2 * pad), h - pad - ((v - lo) / (hi - lo || 1)) * (h - 2 * pad)] as const);
+  const pad = 6, i0 = pts[0][0], n = pts[pts.length - 1][0] - i0 || 1;
+  const xy = pts.map(([i, v]) => [((i - i0) / n) * w, h - pad - ((v - lo) / (hi - lo || 1)) * (h - 2 * pad)] as const);
   let d = `M${xy[0][0]},${xy[0][1]}`;
   for (let k = 0; k < xy.length - 1; k++) {
     const p0 = xy[k - 1] ?? xy[k], p1 = xy[k], p2 = xy[k + 1], p3 = xy[k + 2] ?? p2;
@@ -51,9 +51,9 @@ function Change({ v, trend }: { v: number | null; trend?: boolean }) {
   const up = v > 0;
   const I = trend ? (up ? TrendUp01 : TrendDown01) : (up ? ArrowUp : ArrowDown);
   return (
-    <span className="flex items-center gap-2 whitespace-nowrap">
-      <span className={cx('flex items-center gap-0.5 text-[14px] leading-5 font-medium', trend ? (up ? 'text-[#4ade80]' : 'text-[#f87171]') : (up ? 'text-[#f87171]' : 'text-[#4ade80]'))}><I size={16} />{Math.abs(v)}%</span>
-      <span className="text-[14px] leading-5 font-medium text-[#a3a3a3]">u odnosu na jučer</span>
+    <span className="flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap">
+      <span className={cx('flex shrink-0 items-center gap-0.5 text-[14px] leading-5 font-medium', trend ? (up ? 'text-[#4ade80]' : 'text-[#f87171]') : (up ? 'text-[#f87171]' : 'text-[#4ade80]'))}><I size={16} />{Math.abs(v)}%</span>
+      <span className="min-w-0 truncate text-[14px] leading-5 font-medium text-[#a3a3a3]">u odnosu na jučer</span>
     </span>
   );
 }
@@ -75,7 +75,7 @@ export default function EkoLive({ stations, rivers, today, eyebrow = 'Mreža mje
             </div>
           } />
 
-        <div className="flex flex-col gap-4 md:gap-8">
+        <div className="flex flex-col gap-4">
           <div role="tablist" aria-label="Zagađivač" className="flex self-stretch rounded-[12px] bg-[#0a0a0a]/50 ring-1 ring-inset ring-[#404040] md:self-end">
             {POL.map((p) => (
               <button key={p.key} type="button" role="tab" aria-selected={pol === p.key} onClick={() => setPol(p.key)} title={p.title}
@@ -98,22 +98,22 @@ export default function EkoLive({ stations, rivers, today, eyebrow = 'Mreža mje
                   <div className="flex flex-col gap-5 px-4 py-5">
                     <p className="text-[16px] leading-6 font-semibold text-[#fafafa]">{s.name}</p>
                     <div className="flex flex-col gap-4">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <p className="flex items-baseline gap-1.5 text-[30px] leading-[38px] font-semibold text-[#fafafa]">{v ?? '—'}<span className="text-[14px] leading-5 font-medium text-[#a3a3a3]">µg/m³</span></p>
+                      <div className="flex items-center gap-3">
+                        <p className="shrink-0 text-[30px] leading-[38px] font-semibold text-[#fafafa]" title={v != null ? `${v} µg/m³` : undefined}>{v ?? '—'}</p>
                         <Change v={ch} />
                       </div>
                       <Spark values={series} mark={i} color={color} fill={color} w={276} h={48} className="h-12 w-full" />
                     </div>
                   </div>
-                  <div className="mt-auto border-t border-[#262626] p-4">
-                    <Link href="/zastita-okolisa/kvalitet-zraka" className="text-[14px] leading-5 font-semibold text-[#d4d4d4] hover:text-white">{i >= 0 ? `Procjena za ${fmtDay(s.days[i].date)}` : 'Kvalitet zraka po općinama'}</Link>
+                  <div className="mt-auto flex justify-end border-t border-[#262626] p-4">
+                    <Link href="/zastita-okolisa/kvalitet-zraka" className="text-[12px] leading-[18px] font-semibold text-[#d4d4d4] hover:text-white">{i >= 0 ? `Procjena za ${fmtDay(s.days[i].date)} · µg/m³` : 'Kvalitet zraka po općinama'}</Link>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3 md:gap-6">
+          <div className="grid gap-6 md:grid-cols-3 md:gap-4">
             {rivers.map((r) => {
               const i = r.todayIndex >= 0 ? r.todayIndex : 0;
               const v = r.discharge[i];
