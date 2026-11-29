@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { api } from '@/lib/api';
 import { AUDIENCE, type LifeEventDetail } from '@/lib/lifeEvents';
 import { dateLong } from '@/lib/format';
-import { Container } from '@/components/uui';
+import { Container, PageHero } from '@/components/uui';
 import { AlertCircle, ArrowRight, Building07, LinkExternal01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
@@ -28,19 +28,19 @@ const LinkBtn = ({ l }: { l: { label: string; url: string } }) => {
 export default async function LifeEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const e = await load((await params).slug);
   return (
-    <section className="bg-white pb-20 pt-10 md:pt-14">
+    <>
+    <PageHero
+      crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Životne situacije', href: '/zivotne-situacije' }, { label: AUDIENCE[e.audience], href: `/zivotne-situacije#${e.audience === 'PRIVREDA' ? 'privreda' : 'gradjani'}` }, { label: e.title }]}
+      eyebrow={AUDIENCE[e.audience]}
+      title={e.title}
+    >
+      {e.summary}
+    </PageHero>
+    <section className="bg-white pb-20 pt-12 md:pt-16">
       <Container>
-        <nav aria-label="Putanja" className="text-[14px] text-[#737373]"><Link href="/" className="hover:text-[#171717]">Naslovna</Link> / <Link href="/zivotne-situacije" className="hover:text-[#171717]">Životne situacije</Link> / <Link href={`/zivotne-situacije#${e.audience === 'PRIVREDA' ? 'privreda' : 'gradjani'}`} className="hover:text-[#171717]">{AUDIENCE[e.audience]}</Link></nav>
-        <div className="mt-6 flex items-start gap-5">
-          <span aria-hidden className="hidden size-14 shrink-0 items-center justify-center rounded-[14px] bg-[var(--br-50)] text-[var(--br-700)] sm:flex"><span className="material-symbols-outlined !text-[30px] !leading-none">{e.icon}</span></span>
-          <div>
-            <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.02em] text-[#171717] md:text-[40px]">{e.title}</h1>
-            <p className="mt-3 max-w-[720px] text-[18px] leading-7 text-[#525252]">{e.summary}</p>
-          </div>
-        </div>
-        {!e.verified && <p className="mt-6 flex max-w-[760px] items-start gap-2 rounded-[8px] bg-[#fffcf5] p-3 text-[14px] text-[#b54708] ring-1 ring-inset ring-[#fedf89]"><AlertCircle size={18} className="mt-0.5 shrink-0" />Opis je u pripremi i Ministarstvo ga još potvrđuje. Za rokove i uslove provjerite propise ili pitajte nadležni sektor.</p>}
+        {!e.verified && <p className="mb-10 flex max-w-[760px] items-start gap-2 rounded-[8px] bg-[#fffcf5] p-3 text-[14px] text-[#b54708] ring-1 ring-inset ring-[#fedf89]"><AlertCircle size={18} className="mt-0.5 shrink-0" />Opis je u pripremi i Ministarstvo ga još potvrđuje. Za rokove i uslove provjerite propise ili pitajte nadležni sektor.</p>}
 
-        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
           <ol className="relative space-y-0">
             {e.steps.map((s, i) => (
               <li key={i} className="relative flex gap-5 pb-10 last:pb-0">
@@ -73,5 +73,6 @@ export default async function LifeEventPage({ params }: { params: Promise<{ slug
         </div>
       </Container>
     </section>
+    </>
   );
 }

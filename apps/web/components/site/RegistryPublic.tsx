@@ -5,8 +5,8 @@ import { api } from '@/lib/api';
 import { dateLong, dateShort } from '@/lib/format';
 import { type PublicRegistry, type RegEntry, type RegField, listFields, show, titleOf } from '@/lib/registry';
 import MapSection from '@/components/site/MapSection';
-import { GRAD, HB1, HB2, Badge, Button, Card, Container, FilterField, PageHero, TableCard, inputCls, td, th } from '@/components/uui';
-import { ArrowLeft, Code02, Download01, FilterLines, MarkerPin02, SearchLg, Table, XClose } from '@untitledui/icons';
+import { HB1, HB2, Badge, Button, Card, Container, FilterField, PageHero, TableCard, inputCls, td, th } from '@/components/uui';
+import { Code02, Download01, FilterLines, MarkerPin02, SearchLg, Table, XClose } from '@untitledui/icons';
 
 type Page = { items: RegEntry[]; total: number; page: number; limit: number };
 const fmt = (n: number) => n.toLocaleString('bs-BA');
@@ -162,16 +162,14 @@ export async function RegistryDossier({ slug, id, back }: { slug: string; id: st
   const chips = reg.fields.filter((f) => f.filter && e.data[f.key] !== undefined);
   return (
     <>
-      <section className={`relative isolate overflow-hidden pb-12 pt-10 text-white md:pb-14 md:pt-14 ${GRAD}`}>
-        <Container>
-          <Link href={back ?? `/registri/${slug}`} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-200)] hover:text-white"><ArrowLeft size={20} />{reg.name}</Link>
-          <div className="mt-8 max-w-[820px]">
-            <div className="flex flex-wrap gap-2">{chips.map((f) => <Badge key={f.key} tone="gray" size="md">{f.options?.every((o) => /^\d+$/.test(o)) ? `${f.label}: ${e.data[f.key]}` : show(f, e.data[f.key])}</Badge>)}{e.isDemo && <Badge tone="warning" size="md">Demo</Badge>}</div>
-            <h1 className="mt-4 text-[30px] font-semibold leading-[38px] tracking-[-0.02em] text-white md:text-[48px] md:leading-[60px]">{title}</h1>
-            <p className="mt-3 text-[16px] text-[var(--br-100)]">Zapis u registru ažuriran {dateLong(e.updatedAt).replace(/\.$/, '')}.</p>
-          </div>
-        </Container>
-      </section>
+      <PageHero
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: reg.name, href: back ?? `/registri/${slug}` }, { label: title }]}
+        eyebrow={e.isDemo ? 'Demo' : reg.name}
+        title={title}
+        stats={chips.slice(0, 4).map((f) => ({ label: f.label, value: String(show(f, e.data[f.key]) ?? '—') }))}
+      >
+        Zapis u registru ažuriran {dateLong(e.updatedAt).replace(/\.$/, '')}.
+      </PageHero>
       <section className="bg-[#fafafa] py-12 md:py-16">
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">

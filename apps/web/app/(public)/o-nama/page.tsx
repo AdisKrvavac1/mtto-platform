@@ -2,7 +2,7 @@ import Link from 'next/link';
 import MapSection from '@/components/site/MapSection';
 import InquiryForm from '@/components/figma/InquiryForm';
 import type { MapPoint } from '@/lib/api';
-import { Badge, Card, Container, FeaturedIcon, GRAD, Head } from '@/components/uui';
+import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero } from '@/components/uui';
 import { AlertTriangle, ArrowRight, Building07, CheckCircle, Clock, File06, Mail01, MarkerPin02, Phone01, Scales02, ShieldTick, ShoppingBag02, Sun, Ticket01, Waves } from '@untitledui/icons';
 
 export const metadata = { title: 'O nama i kontakti' };
@@ -27,33 +27,20 @@ const DIRECTORY: [string, string, string, boolean?][] = [
 export default function ONamaPage() {
   return (
     <>
-      {/* HERO – institucionalni profil */}
-      <section className="bg-[#fafafa] py-12 md:py-16">
-        <Container>
-          <nav aria-label="Putanja" className="mb-6 flex items-center gap-2 text-[14px] font-medium text-[#525252]"><Link href="/" className="hover:text-[#262626]">Naslovna</Link><span className="text-[#d4d4d4]">/</span><span className="font-semibold text-[var(--br-700)]">O nama</span></nav>
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-            <div>
-              <Badge tone="brand" dot>Institucionalni profil i uprava</Badge>
-              <h1 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[60px] font-semibold tracking-[-0.02em] text-[#171717]">Ministarstvo trgovine, turizma i zaštite okoliša HNK</h1>
-              <p className="mt-4 text-[18px] leading-7 text-[#525252]">Od obronaka Makljena i vrhova Prenja do obale Jadranskog mora u Neumu – vodimo politiku održivog privrednog razvoja, očuvanja kulturno-historijske baštine i zaštite okoliša Hercegovačko-neretvanskog kantona.</p>
-              <div className="mt-8 grid gap-4 sm:grid-cols-3">
-                {([[ShoppingBag02, 'Regulatorna snaga', 'Transparentno tržište i nadzor radnog vremena.'], [Waves, 'Eko-integritet', 'Monitoring sliva Neretve i zaštita Hutovog blata.'], [Sun, 'Turistički skok', 'Kategorizacija i certificirani vodiči.']] as const).map(([I, t, d]) => (
-                  <Card key={t} className="uui-lift p-4"><FeaturedIcon icon={I} tone="brand" size="md" ripple={false} /><p className="mt-3 text-[16px] font-semibold text-[#171717]">{t}</p><p className="mt-1 text-[14px] text-[#525252]">{d}</p></Card>
-                ))}
-              </div>
-            </div>
-            <div className="relative overflow-hidden rounded-[24px]">
-              <img src="/hero/mostar-m.jpg" alt="Mostar i dolina Neretve" className="aspect-[4/3] w-full object-cover" />
-              <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#062343]/90 to-transparent" />
-              <div className="absolute inset-x-4 bottom-4 rounded-[16px] bg-white/10 p-5 text-white ring-1 ring-inset ring-white/25 backdrop-blur-md">
-                <p className="text-[12px] font-semibold text-[var(--gr-200)]">Teritorijalni opseg</p>
-                <p className="mt-1 text-[22px] font-semibold">4.401 km² prirodnog i povijesnog blaga</p>
-                <p className="mt-1 text-[14px] text-[var(--br-100)]">9 općina i gradova: Mostar, Konjic, Jablanica, Prozor-Rama, Čitluk, Čapljina, Stolac, Neum i Ravno.</p>
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
+      <PageHero
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'O nama' }]}
+        eyebrow="Institucionalni profil i uprava"
+        title="Ministarstvo trgovine, turizma i zaštite okoliša HNK"
+        stats={[
+          { label: 'Površina kantona', value: '4.401 km²' },
+          { label: 'Općina i gradova', value: 9 },
+          { label: 'Resornih sektora', value: 3 },
+          { label: 'UNESCO lokaliteta', value: 2 },
+        ]}
+        actions={<><Link href="#sektori" className={HB2}><Building07 size={20} />Sektori</Link><Link href="#kontakt" className={HB1}><Mail01 size={20} />Kontakt</Link></>}
+      >
+        Od obronaka Makljena i vrhova Prenja do obale Jadranskog mora u Neumu – vodimo politiku održivog privrednog razvoja, očuvanja kulturno-historijske baštine i zaštite okoliša Hercegovačko-neretvanskog kantona.
+      </PageHero>
 
       {/* KABINET */}
       <section id="kabinet" className="scroll-mt-28 bg-white py-16 md:py-24">

@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 import { api, type Permit } from '@/lib/api';
 import { PERMIT_STATUS, dateLong, dateShort, daysUntil, fileExt, fileSize } from '@/lib/format';
 import MapSection from '@/components/site/MapSection';
-import { GRAD, HB1, HB2, Badge, Button, Card, Container, Feature, Section, SectionHeader, TableCard, td, th } from '@/components/uui';
-import { AlertTriangle, ArrowLeft, Building07, Calendar, ClipboardCheck, Download01, File06, Map01, MarkerPin02, Trash03, Wind01 } from '@untitledui/icons';
+import { PageHero, HB1, HB2, Badge, Button, Card, Container, Feature, Section, SectionHeader, TableCard, td, th } from '@/components/uui';
+import { AlertTriangle, Building07, Calendar, ClipboardCheck, Download01, File06, Map01, Trash03, Wind01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +13,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   try { const p = await api<Permit>(`/permits/${encodeURIComponent(id)}`); return { title: `${p.registerNumber} – ${p.operator}` }; } catch { return { title: 'Okolišna dozvola' }; }
 }
 
-const TONE: Record<string, 'success' | 'warning' | 'error'> = { VAZECA: 'success', U_OBNOVI: 'warning', ISTEKLA: 'error' };
 
 export default async function PermitDossier({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,32 +37,15 @@ export default async function PermitDossier({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <section className={`relative isolate overflow-hidden pt-10 pb-12 text-white md:pt-14 md:pb-14 ${GRAD}`}>
-        <Container>
-          <Link href="/registri/okolisne-dozvole" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-200)] hover:text-white"><ArrowLeft size={20} />Registar okolišnih dozvola</Link>
-          <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-[768px]">
-              <div className="flex flex-wrap gap-2">
-                <Badge tone={TONE[p.status] ?? 'success'} dot size="md">{st.label} do {dateShort(p.validUntil)}</Badge>
-                <Badge tone="gray" size="md">{p.activity}</Badge>
-                {p.isDemo && <Badge tone="warning" size="md">Demo</Badge>}
-              </div>
-              <h1 className="mt-4 text-[30px] leading-[38px] md:text-[48px] md:leading-[60px] font-semibold tracking-[-0.02em] text-white">{p.operator}</h1>
-              <p className="mt-3 text-[18px] leading-7 md:text-[20px] md:leading-[30px] text-[var(--br-100)]">{p.facility}</p>
-              <p className="mt-3 flex items-center gap-1.5 text-[16px] text-[var(--br-100)]"><MarkerPin02 size={20} className="text-[var(--gr-300)]" />{p.address ? `${p.address}, ` : ''}{p.municipality}</p>
-            </div>
-            <div className="flex flex-col-reverse gap-3 sm:flex-row">
-              <Link href="/eko-rizik/prijava" className={HB2}><AlertTriangle size={20} />Prijavi nepravilnost</Link>
-              {docs[0] && <a href={`/api/documents/${docs[0].id}/file`} className={HB1}><Download01 size={20} />Preuzmi rješenje</a>}
-            </div>
-          </div>
-          <div className="mt-10 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-            {stats.map(([k, v, n, c]) => (
-              <div key={k} className="rounded-[12px] bg-white/10 p-4 ring-1 ring-inset ring-white/15 backdrop-blur-md"><p className="text-[14px] font-medium text-[var(--br-200)]">{k}</p><p className={`mt-1 text-[20px] leading-[30px] font-semibold text-white break-words ${c ?? ''}`}>{v}</p><p className="text-[12px] text-[var(--gr-300)]">{n}</p></div>
-            ))}
-          </div>
-        </Container>
-      </section>
+      <PageHero
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Okolišne dozvole', href: '/registri/okolisne-dozvole' }, { label: p.operator }]}
+        eyebrow={`${p.isDemo ? 'Demo · ' : ''}${st.label} do ${dateShort(p.validUntil)}`}
+        title={p.operator}
+        stats={stats.map(([label, value]) => ({ label, value }))}
+        actions={<><Link href="/eko-rizik/prijava" className={HB2}><AlertTriangle size={20} />Prijavi nepravilnost</Link>{docs[0] && <a href={`/api/documents/${docs[0].id}/file`} className={HB1}><Download01 size={20} />Preuzmi rješenje</a>}</>}
+      >
+        {p.facility}, {p.address ? `${p.address}, ` : ''}{p.municipality}
+      </PageHero>
 
       <Section tone="gray" className="!py-12 md:!py-16">
         <div className="grid gap-8 lg:grid-cols-12">

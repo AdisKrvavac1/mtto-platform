@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { apiSafe, type Doc } from '@/lib/api';
 import { DOC_TYPE, dateShort, fileExt, fileSize } from '@/lib/format';
-import { Badge, Button, Card, Container, FeaturedIcon, GRAD, Head, HeroInfo, PageHero, TableCard, td, th } from '@/components/uui';
+import { Badge, Button, Card, Container, FeaturedIcon, GRAD, Head, PageHero, TableCard, td, th } from '@/components/uui';
 import { BankNote01, Building07, CheckCircle, Clock, Download01, File06, Mail01, MarkerPin02, Monitor01, Phone01, Scales02, SearchLg, Send01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
@@ -31,12 +31,11 @@ export default async function PropisiPage({ searchParams }: { searchParams: Prom
         crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Propisi i obrasci' }]}
         eyebrow="Normativni okvir i e-uprava"
         title="Službeni propisi, zakoni i obrasci zahtjeva"
-        aside={<HeroInfo icon={CheckCircle} label="Ažurnost arhiva" value={latest ? dateShort(latest) : '—'}>Zadnji učitani dokument</HeroInfo>}
         stats={[
-          { label: 'Važećih zakona', value: count('ZAKON'), sub: 'Hercegovačko-neretvanski kanton', icon: Scales02 },
-          { label: 'Pravilnika i akata', value: count('PRAVILNIK') + count('ODLUKA'), sub: 'Turizam, okoliš i trgovina', icon: File06 },
-          { label: 'Obrazaca', value: count('OBRAZAC'), sub: 'Spremni za preuzimanje', icon: Download01 },
-          { label: 'Pisarnica Mostar', value: '08–16 h', sub: 'Rad sa strankama radnim danom', icon: Building07 },
+          { label: 'Važećih zakona', value: count('ZAKON')},
+          { label: 'Pravilnika i akata', value: count('PRAVILNIK') + count('ODLUKA')},
+          { label: 'Obrazaca', value: count('OBRAZAC')},
+          { label: 'Pisarnica Mostar', value: '08–16 h'},
         ]}
       >
         Važeći kantonalni zakoni, podzakonski akti, pravilnici, odluke Vlade i službeni obrasci za građane i privredne subjekte, spremni za preuzimanje.

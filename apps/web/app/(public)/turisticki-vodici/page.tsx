@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { apiSafe } from '@/lib/api';
-import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, HeroInfo, PageHero, TableCard, th } from '@/components/uui';
+import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero, TableCard, th } from '@/components/uui';
 import { Award01, BookOpen01, Building07, Compass03, Edit04, File06, Home03, Mail01, MessageChatCircle, Phone, SearchLg, Star01, Users01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +15,7 @@ export default async function Page() {
         eyebrow="Sektor za turizam i ugostiteljstvo"
         title="Stručni ispiti, licenciranje vodiča i kategorizacija objekata"
         actions={<><Link href="/propisi?q=vodi" className={HB1}><File06 size={20} />Obrasci za ispit</Link><Link href="/registri/ugostiteljski-objekti" className={HB2}><Building07 size={20} />Registar objekata</Link></>}
-        stats={[{ label: 'Kategoriziranih objekata', value: String(stats.facilities), icon: Building07 }, { label: 'Licencirani vodiči', value: 'Faza 2', icon: Users01 }, { label: 'Dijelova ispita', value: '3', icon: BookOpen01 }, { label: 'UNESCO lokaliteta', value: '2', icon: Award01 }]}
+        stats={[{ label: 'Kategoriziranih objekata', value: String(stats.facilities)}, { label: 'Licencirani vodiči', value: 'Faza 2'}, { label: 'Dijelova ispita', value: '3'}, { label: 'UNESCO lokaliteta', value: '2'}]}
       >
         Kako položiti stručni ispit za turističkog vodiča, dobiti službenu iskaznicu i podnijeti zahtjev za kategorizaciju ugostiteljskog objekta u HNK.
       </PageHero>

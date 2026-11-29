@@ -93,33 +93,9 @@ export function SectionHeader({ eyebrow, title, children, align = 'left', action
   );
 }
 
-/** Zaglavlje podstranice (Untitled "Header section"): eyebrow, display naslov, podnaslov, opcionalni sadržaj ispod. */
-export function PageHeader({ eyebrow, title, children, actions, crumbs, align = 'left', after }: { eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; actions?: ReactNode; crumbs?: { label: string; href?: string }[]; align?: 'left' | 'center'; after?: ReactNode }) {
-  return (
-    <section className="bg-white pt-12 pb-12 md:pt-16 md:pb-16">
-      <Container>
-        {crumbs && (
-          <nav aria-label="Putanja" className="mb-8 flex flex-wrap items-center gap-2 text-[14px] leading-5 font-medium text-[#525252]">
-            {crumbs.map((c, i) => (
-              <span key={i} className="flex items-center gap-2">
-                {i > 0 && <span className="text-[#d4d4d4]">/</span>}
-                {c.href ? <Link href={c.href} className="hover:text-[#262626]">{c.label}</Link> : <span className="text-[var(--br-700)] font-semibold" aria-current="page">{c.label}</span>}
-              </span>
-            ))}
-          </nav>
-        )}
-        <div className={cx('flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between', align === 'center' && 'lg:!flex-col lg:!items-center text-center')}>
-          <div className={cx('flex flex-col max-w-[768px]', align === 'center' && 'items-center')}>
-            {eyebrow && <p className="text-[14px] leading-5 md:text-[16px] md:leading-6 font-semibold text-[var(--br-700)]">{eyebrow}</p>}
-            <h1 className={cx('text-[36px] leading-[44px] md:text-[48px] md:leading-[60px] font-semibold tracking-[-0.02em] text-[#171717] text-balance', !!eyebrow && 'mt-3')}>{title}</h1>
-            {children && <div className="mt-4 md:mt-6 text-[18px] leading-7 md:text-[20px] md:leading-[30px] text-[#525252]">{children}</div>}
-          </div>
-          {actions && <div className="flex flex-wrap gap-3 shrink-0">{actions}</div>}
-        </div>
-        {after && <div className="mt-10 md:mt-12">{after}</div>}
-      </Container>
-    </section>
-  );
+/** Zaglavlje podstranice: isto što i PageHero (jedan dizajn zaglavlja za cijeli portal). */
+export function PageHeader({ eyebrow, title, children, actions, crumbs, stats }: { eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; actions?: ReactNode; crumbs?: Crumb[]; stats?: HeroStat[] }) {
+  return <PageHero eyebrow={eyebrow} title={title} actions={actions} crumbs={crumbs} stats={stats}>{children}</PageHero>;
 }
 
 /* ── Kartice ─────────────────────────────────────────── */
@@ -284,50 +260,55 @@ export function FeaturedPost({ href, image, title, excerpt, category, date, badg
   );
 }
 
-/** Zaglavlje podstranice po MTTO Figma kosturu: gradijent, oznaka, naslov, uvod, desna kartica i red statistika. */
-export type HeroStat = { label: string; value: string | number; sub?: string; icon?: Icon };
-export function PageHero({ crumbs, eyebrow, title, children, aside, stats, actions }: { crumbs?: { label: string; href?: string }[]; eyebrow?: string; title: ReactNode; children?: ReactNode; aside?: ReactNode; stats?: HeroStat[]; actions?: ReactNode }) {
+/** Zaglavlje podstranice (Figma „Headers“ 183:95551): tamna podloga, putanja, oznaka, naslov, uvod,
+    najviše dva dugmeta i do četiri statistike (oznaka + vrijednost) u mreži 2 × 2 desno. */
+export type HeroStat = { label: string; value: string | number };
+export type Crumb = { label: string; href?: string };
+export function PageHero({ crumbs, eyebrow, title, children, stats, actions }: { crumbs?: Crumb[]; eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; stats?: HeroStat[]; actions?: ReactNode }) {
+  const st = (stats ?? []).slice(0, 4);
   return (
-    <section className={cx('relative isolate overflow-hidden text-white', GRAD)}>
-      <div aria-hidden className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
-      <Container className="relative pb-12 pt-10 md:pb-16 md:pt-14">
-        {crumbs && (
-          <nav aria-label="Putanja" className="mb-6 flex flex-wrap items-center gap-2 text-[14px] leading-5 font-medium text-[var(--br-200)]">
-            {crumbs.map((c, i) => <span key={i} className="flex items-center gap-2">{i > 0 && <span className="text-white/30">/</span>}{c.href ? <Link href={c.href} className="hover:text-white">{c.label}</Link> : <span className="font-semibold text-white" aria-current="page">{c.label}</span>}</span>)}
+    <section className="bg-[#0f172a] py-16 text-white md:py-24">
+      <Container className="flex flex-col gap-10 md:gap-8">
+        {crumbs && crumbs.length > 0 && (
+          <nav aria-label="Putanja" className="flex flex-wrap items-center gap-2 text-[14px] leading-5 font-medium">
+            {crumbs.map((c, i) => (
+              <span key={i} className="flex items-center gap-2">
+                {i > 0 && <span aria-hidden className="text-white/30">/</span>}
+                {c.href && i < crumbs.length - 1 ? <Link href={c.href} className="text-[var(--br-200)] hover:text-white">{c.label}</Link> : <span className="font-semibold text-white" aria-current="page">{c.label}</span>}
+              </span>
+            ))}
           </nav>
         )}
-        <div className={cx('grid gap-8', !!aside && 'lg:grid-cols-[1fr_auto] lg:items-start')}>
-          <div className="max-w-[820px]">
-            {eyebrow && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gr-500)]/15 px-2.5 py-0.5 text-[12px] leading-[18px] font-semibold text-[var(--gr-200)] ring-1 ring-inset ring-[var(--gr-500)]/40"><span className="size-1.5 rounded-full bg-[var(--gr-400)]" />{eyebrow}</span>}
-            <h1 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[60px] font-semibold tracking-[-0.02em] text-white text-balance">{title}</h1>
-            {children && <div className="mt-4 max-w-[720px] text-[18px] leading-7 text-[var(--br-100)]">{children}</div>}
-            {actions && <div className="mt-8 flex flex-col gap-3 sm:flex-row">{actions}</div>}
-          </div>
-          {aside}
-        </div>
-        {stats && stats.length > 0 && (
-          <div className={cx('mt-10 grid grid-cols-2 gap-3 md:gap-4', stats.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
-            {stats.map((s) => (
-              <div key={s.label} className="rounded-[12px] bg-white/10 p-4 ring-1 ring-inset ring-white/15 backdrop-blur-md md:p-5">
-                <p className="flex items-center justify-between gap-2 text-[14px] font-medium text-[var(--br-200)]">{s.label}{s.icon && <s.icon size={20} className="shrink-0 text-[var(--gr-300)]" />}</p>
-                <p className="mt-2 text-[26px] leading-8 md:text-[30px] md:leading-[38px] font-semibold text-white"><CountUp value={s.value} /></p>
-                {s.sub && <p className="mt-1 text-[12px] leading-[18px] font-medium text-[var(--gr-300)]">{s.sub}</p>}
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
+          <div className="flex min-w-0 flex-1 flex-col gap-8 md:gap-12">
+            <div className="flex max-w-[768px] flex-col gap-4 md:gap-6">
+              <div className="flex flex-col items-start gap-3">
+                {eyebrow && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#3b82f6] py-0.5 pl-1.5 pr-2 text-[12px] leading-[18px] font-medium text-[#93c5fd]">
+                    <span aria-hidden className="size-1.5 rounded-full bg-[#3b82f6] m-[1px]" />{eyebrow}
+                  </span>
+                )}
+                <h1 className="text-[36px] leading-[44px] tracking-[-0.72px] md:text-[48px] md:leading-[60px] md:tracking-[-0.96px] font-semibold text-white text-balance">{title}</h1>
               </div>
-            ))}
+              {children && <div className="text-[16px] leading-6 md:text-[20px] md:leading-[30px] text-white">{children}</div>}
+            </div>
+            {actions && (
+              <div className="flex flex-col gap-3 md:flex-row md:flex-wrap [&>*]:w-full md:[&>*]:w-auto [&>*:nth-child(n+3)]:hidden [&>.hb-1]:order-first md:[&>.hb-1]:order-last">{actions}</div>
+            )}
           </div>
-        )}
+          {st.length > 0 && (
+            <dl className="grid grid-cols-2 gap-4 lg:shrink-0 lg:grid-cols-[repeat(2,minmax(200px,max-content))]">
+              {st.map((s) => (
+                <div key={s.label} className="flex min-h-[107px] min-w-0 flex-col rounded-[12px] border border-[rgba(0,171,235,0.5)] bg-[rgba(21,112,239,0.1)] p-5 backdrop-blur-[12px]">
+                  <dt className="text-[14px] leading-5 text-[#53b1fd] lg:max-w-[240px]">{s.label}</dt>
+                  <dd className="pt-2 text-[18px] leading-7 md:text-[24px] md:leading-8 font-semibold text-white break-words lg:whitespace-nowrap"><CountUp value={s.value} /></dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
       </Container>
     </section>
-  );
-}
-
-/** Staklena info-kartica za desnu stranu PageHero (npr. "Ažurnost arhiva"). */
-export function HeroInfo({ icon: I, label, value, children }: { icon: Icon; label: string; value: ReactNode; children?: ReactNode }) {
-  return (
-    <div className="flex items-start gap-4 rounded-[16px] bg-white/10 p-5 ring-1 ring-inset ring-white/20 backdrop-blur-md lg:min-w-[300px]">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-[var(--gr-600)] text-white"><I size={24} /></span>
-      <div><p className="text-[12px] font-semibold text-[var(--gr-200)]">{label}</p><p className="text-[20px] leading-[30px] font-semibold text-white">{value}</p>{children && <div className="mt-1 text-[14px] text-[var(--br-100)]">{children}</div>}</div>
-    </div>
   );
 }
 
@@ -345,9 +326,9 @@ export function Head({ k, t, s, dark, action }: { k?: string; t: ReactNode; s?: 
   );
 }
 
-/** Gumbi za tamni (GRAD) hero: primarni zeleni i staklasti sekundarni */
-export const HB1 = 'inline-flex h-11 items-center justify-center gap-1.5 rounded-[8px] border-2 border-white/10 bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white transition-colors hover:bg-[var(--br-700)]';
-export const HB2 = 'inline-flex h-11 items-center justify-center gap-1.5 rounded-[8px] bg-white/10 px-4 text-[16px] font-semibold text-white ring-1 ring-inset ring-white/25 backdrop-blur-md transition-colors hover:bg-white/15';
+/** Gumbi zaglavlja (Figma Headers): primarni plavi i bijeli sekundarni, veličina lg 48 px. */
+export const HB1 = 'hb-1 inline-flex h-12 items-center justify-center gap-1.5 rounded-[8px] border-2 border-white/[0.12] bg-[var(--br-600)] px-[18px] text-[16px] leading-6 font-semibold text-white shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] transition-colors hover:bg-[var(--br-700)]';
+export const HB2 = 'hb-2 inline-flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-[#d4d4d4] bg-white px-[18px] text-[16px] leading-6 font-semibold text-[#404040] shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] transition-colors hover:bg-[#fafafa] hover:text-[#262626]';
 
 /* ── Untitled UI: Tag, kategorija i ikona tipa datoteke ───────────── */
 /** Tag (Untitled "Tags"): bijela podloga, sivi obrub, opcionalna tačka i broj. */

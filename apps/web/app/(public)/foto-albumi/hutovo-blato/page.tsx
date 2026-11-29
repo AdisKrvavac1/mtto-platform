@@ -19,7 +19,6 @@ export default function Page() {
         eyebrow="Ramsarsko područje · zaštićena prirodna baština"
         title="Park prirode Hutovo blato"
         actions={<><Link href="/mapa" className={HB1}><Map01 size={20} />Prikaži na karti</Link><Link href="/zastita-okolisa#podrucja" className={HB2}>Zaštićena područja</Link></>}
-        aside={<div className="hidden w-[360px] overflow-hidden rounded-[16px] ring-1 ring-white/20 lg:block"><img src="/fig/tile-hutovo.jpg" alt="Hutovo blato" className="aspect-[4/3] w-full object-cover" /></div>}
       >
         Močvarno stanište uz donji tok Neretve, jedno od najvažnijih zimovališta ptica u regiji. Album prikazuje krajolik, staništa i posjetiteljsku infrastrukturu parka.
       </PageHero>

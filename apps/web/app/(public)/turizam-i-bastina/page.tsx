@@ -3,8 +3,8 @@ import { apiSafe, type PostListItem, type Facility } from '@/lib/api';
 import { EMPTY, type RiskSummary } from '@/lib/risk';
 import { dateLong, dateShort, daysUntil } from '@/lib/format';
 import EkoMonitoring from '@/components/uui/EkoMonitoring';
-import { Badge, Button, Card, Container, CountUp, FeaturedIcon, GRAD, Head, TableCard, td, th } from '@/components/uui';
-import { ArrowRight, Award01, Building07, Calendar, CheckCircle, Clock, Download01, Edit05, File06, Mail01, Map01, MarkerPin02, Phone01, Route, SearchLg, Sun, Ticket01, Users01 } from '@untitledui/icons';
+import { Badge, Button, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero, TableCard, td, th } from '@/components/uui';
+import { ArrowRight, Award01, Building07, Calendar, CheckCircle, Clock, Download01, Edit05, File06, Mail01, Map01, MarkerPin02, Phone01, Route, SearchLg, Ticket01, Users01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Turizam i baština' };
@@ -28,35 +28,20 @@ export default async function TurizamPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      {/* HERO */}
-      <section className={`relative isolate overflow-hidden text-white ${GRAD}`}>
-        <div aria-hidden className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent_60%)]" />
-        <Container className="relative pb-10 pt-10 md:pt-14">
-          <nav aria-label="Putanja" className="mb-6 flex items-center gap-2 text-[14px] font-medium text-[var(--br-200)]"><Link href="/" className="hover:text-white">Naslovna</Link><span className="text-white/30">/</span><span className="font-semibold text-white">Turizam i baština</span></nav>
-          <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gr-500)]/15 px-2.5 py-0.5 text-[12px] font-semibold text-[var(--gr-200)] ring-1 ring-inset ring-[var(--gr-500)]/40"><span className="size-1.5 rounded-full bg-[var(--gr-400)]" />Sektor za turizam, ugostiteljstvo i kulturno-historijsko naslijeđe</span>
-              <h1 className="mt-4 text-[36px] leading-[44px] md:text-[56px] md:leading-[64px] font-semibold tracking-[-0.02em]">Održivi turizam i baština: <span className="text-[var(--gr-300)]">od Makljena do Jadranskog mora</span></h1>
-              <p className="mt-4 max-w-[680px] text-[18px] leading-7 text-[var(--br-100)]">Službeni informacijski sustav za turističku privredu: kategorizacija objekata, licenciranje vodiča i poticaji za razvoj turističke ponude kantona.</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href="/registri/ugostiteljski-objekti" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[8px] border-2 border-white/10 bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><Building07 size={20} />Istraži kategorizirane objekte</Link>
-                <Link href="/turisticki-vodici" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[8px] bg-white/10 px-4 text-[16px] font-semibold ring-1 ring-inset ring-white/25 backdrop-blur-md hover:bg-white/15"><Users01 size={20} />Ispit za vodiče</Link>
-                <Link href="/javni-pozivi" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[8px] bg-white/10 px-4 text-[16px] font-semibold ring-1 ring-inset ring-white/25 backdrop-blur-md hover:bg-white/15"><Ticket01 size={20} />Sufinanciranje i grantovi</Link>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 rounded-[16px] bg-white/10 p-3 ring-1 ring-inset ring-white/15 backdrop-blur-md">
-              {([[String(stats.facilities), 'Kategoriziranih objekata', 'Javni registar'], ['Faza 2', 'Licencirani vodiči', 'Registar u izradi'], ['2', 'UNESCO lokaliteta', 'Mostar i Radimlja'], ['4.401 km²', 'Površina kantona', '9 općina i gradova']] as const).map(([v, l, s]) => (
-                <div key={l} className="rounded-[12px] bg-white/5 p-4"><p className="text-[28px] leading-9 font-semibold"><CountUp value={v} /></p><p className="text-[14px] font-medium text-[var(--br-100)]">{l}</p><p className="text-[12px] text-[var(--gr-300)]">{s}</p></div>
-              ))}
-            </div>
-          </div>
-          <div className="mt-10 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-            {[['UNESCO baština', 'Stari most, Mostar', '/hero/mostar-m.jpg'], ['Kulturni krajolik', 'Vrelo Bune, Blagaj', '/hero/blagaj-m.jpg'], ['Ramsar močvara', 'Hutovo blato', '/fig/tile-hutovo.jpg'], ['Jadranski koridor', 'Neumski zaljev', '/hero/neum-m.jpg']].map(([k, t, img]) => (
-              <div key={t} className="group uui-lift relative h-[130px] overflow-hidden rounded-[12px] ring-1 ring-inset ring-white/20 md:h-[150px]"><img src={img} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" /><span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" /><span className="absolute bottom-3 left-3 text-white md:left-4"><span className="block text-[12px] font-semibold text-[var(--gr-200)]">{k}</span><span className="text-[16px] md:text-[18px] font-semibold">{t}</span></span></div>
-            ))}
-          </div>
-        </Container>
-      </section>
+      <PageHero
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Turizam i baština' }]}
+        eyebrow="Sektor za turizam i ugostiteljstvo"
+        title="Održivi turizam i baština"
+        stats={[
+          { label: 'Kategoriziranih objekata', value: stats.facilities },
+          { label: 'Licencirani vodiči', value: 'Faza 2' },
+          { label: 'UNESCO lokaliteta', value: 2 },
+          { label: 'Površina kantona', value: '4.401 km²' },
+        ]}
+        actions={<><Link href="/turisticki-vodici" className={HB2}><Users01 size={20} />Ispit za vodiče</Link><Link href="/registri/ugostiteljski-objekti" className={HB1}><Building07 size={20} />Istraži kategorizirane objekte</Link></>}
+      >
+        Službeni informacijski sustav za turističku privredu: kategorizacija objekata, licenciranje vodiča i poticaji za razvoj turističke ponude kantona.
+      </PageHero>
 
       {/* BRZI LINKOVI */}
       <section className="border-b border-[#e5e5e5] bg-white">

@@ -55,7 +55,7 @@ export default async function NonWorkingDays() {
         crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Trgovina', href: '/trgovina' }, { label: 'Neradna nedjelja i praznici' }]}
         eyebrow="Radno vrijeme u trgovini" title="Neradna nedjelja i praznici"
         stats={[
-          { label: 'Sljedeći neradni dan', value: nextOff ? `${day(nextOff.date).getDate()}. ${day(nextOff.date).getMonth() + 1}.` : '—', sub: nextOff ? nextOff.name : undefined, icon: Calendar },
+          { label: 'Sljedeći neradni dan', value: nextOff ? `${day(nextOff.date).getDate()}. ${day(nextOff.date).getMonth() + 1}.` : '—'},
           { label: 'Neradnih dana u 12 mjeseci', value: String(days.length) },
           ...(totals.naloga ? [{ label: 'Prekršajnih naloga u kontrolama', value: km(totals.naloga) }] : []),
         ]}

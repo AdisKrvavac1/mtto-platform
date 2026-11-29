@@ -103,10 +103,10 @@ export default async function TrgovinaPage() {
         title="Trgovina i zaštita potrošača"
         actions={<><Link href="/trgovina/neradni-dani" className={HB1}><Calendar size={20} />Rade li trgovine u nedjelju?</Link><Link href="/e-usluge/prijava-inspekciji" className={HB2}><AlertTriangle size={20} />Prijavi nepravilnost</Link></>}
         stats={[
-          { label: 'Neradnih nedjelja do kraja godine', value: String(left), icon: Calendar },
-          { label: 'Proizvoda u potrošačkoj korpi', value: String(BASKET.length), sub: 'Demo podaci', icon: ShoppingCart01 },
-          { label: 'Koraka do otvaranja trgovine', value: String(STEPS.length), icon: Building07 },
-          { label: 'Neradna nedjelja u primjeni', value: '2 godine', sub: 'Od 17. 11. 2024.', icon: Clock },
+          { label: 'Neradnih nedjelja do kraja godine', value: String(left)},
+          { label: 'Proizvoda u potrošačkoj korpi', value: String(BASKET.length)},
+          { label: 'Koraka do otvaranja trgovine', value: String(STEPS.length)},
+          { label: 'Neradna nedjelja u primjeni', value: '2 godine'},
         ]}
       >
         Radno vrijeme i neradni dani, cijene osnovnih proizvoda, prava potrošača i vodič za trgovce na jednom mjestu.

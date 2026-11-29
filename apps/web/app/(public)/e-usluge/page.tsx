@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { apiSafe, type Doc, type Facility, type Permit, type PostListItem } from '@/lib/api';
 import { dateLong, daysUntil, fileExt, fileSize } from '@/lib/format';
-import { Badge, Button, Card, Container, FeaturedIcon, GRAD, Head, PageHero, FileTypeIcon } from '@/components/uui';
+import { Badge, Button, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero, FileTypeIcon } from '@/components/uui';
 import {
   ArrowRight, Building07, Calendar, CheckVerified01, Clock, Download01, Edit05, File06, FileSearch02, FilterLines, MarkerPin02, Phone01, SearchLg, ShieldTick, Trash03, UploadCloud02, Users01,
 } from '@untitledui/icons';
@@ -42,12 +42,12 @@ export default async function EUslugePage() {
         crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'E-usluge i registri' }]}
         eyebrow="Regulatorni centar · Hercegovačko-neretvanski kanton"
         title="Digitalni centar e-usluga i javnih registara"
-        actions={<><Button href="/registri/okolisne-dozvole" size="lg" icon={CheckVerified01} className="!bg-[var(--br-600)] hover:!bg-[var(--br-700)]">Provjeri dozvolu</Button><Button href="/e-usluge/obrasci" size="lg" variant="secondary" icon={Edit05}>Elektronski zahtjevi</Button></>}
+        actions={<><Link href="/e-usluge/obrasci" className={HB2}><Edit05 size={20} />Elektronski zahtjevi</Link><Link href="/registri/okolisne-dozvole" className={HB1}><CheckVerified01 size={20} />Provjeri dozvolu</Link></>}
         stats={[
-          { label: 'Okolišnih dozvola', value: stats.permits, sub: 'U javnom registru', icon: FileSearch02 },
-          { label: 'Obrazaca', value: forms.length || docs.length, sub: 'Spremni za preuzimanje', icon: File06 },
-          { label: 'Javnih poziva', value: openCalls.length, sub: 'Trenutno otvoreno', icon: Calendar },
-          { label: 'Ugostiteljskih objekata', value: stats.facilities, sub: 'Kategorizirano', icon: Building07 },
+          { label: 'Okolišnih dozvola', value: stats.permits},
+          { label: 'Obrazaca', value: forms.length || docs.length},
+          { label: 'Javnih poziva', value: openCalls.length},
+          { label: 'Ugostiteljskih objekata', value: stats.facilities},
         ]}
       >
         Jedinstvena službena tačka pristupa bazama podataka, elektronskim obrascima, licencama i javnim uvidima Ministarstva.

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { apiSafe, type PostListItem } from '@/lib/api';
 import { POST_TYPE, daysUntil } from '@/lib/format';
-import { Badge, Button, CATEGORY_TONE, Container, FeaturedOverlay, NewsCard, Tag } from '@/components/uui';
+import { Badge, Button, CATEGORY_TONE, Container, FeaturedOverlay, NewsCard, PageHero, Tag } from '@/components/uui';
 import { ArrowLeft, ArrowRight, SearchLg } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
@@ -39,20 +39,23 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <section className="bg-white pt-10 md:pt-14">
+      <PageHero
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: isCalls ? 'Javni pozivi' : 'Vijesti' }]}
+        eyebrow="Press centar Ministarstva"
+        title={isCalls ? 'Javni pozivi i natječaji' : 'Vijesti, saopćenja i javni pozivi'}
+      >
+        {isCalls ? 'Otvoreni i završeni pozivi za sufinansiranje, s tekstom poziva, obrascima i rokovima prijave.' : 'Aktuelnosti iz rada Ministarstva trgovine, turizma i zaštite okoliša Hercegovačko-neretvanskog kantona.'}
+      </PageHero>
+      {(sp.bilten || featured) && <section className="bg-white pt-12 md:pt-16">
         <Container>
-          <nav aria-label="Putanja" className="flex items-center gap-2 text-[14px] font-medium text-[#535862]"><Link href="/" className="hover:text-[#181d27]">Naslovna</Link><span className="text-[#d5d7da]">/</span><span className="font-semibold text-[var(--br-700)]">{isCalls ? 'Javni pozivi' : 'Vijesti'}</span></nav>
-          <p className="mt-8 text-[16px] font-semibold text-[var(--br-700)]">Press centar Ministarstva</p>
-          <h1 className="mt-3 text-[36px] leading-[44px] md:text-[48px] md:leading-[60px] font-semibold tracking-[-0.02em] text-[#181d27]">{isCalls ? 'Javni pozivi i natječaji' : 'Vijesti, saopćenja i javni pozivi'}</h1>
-          <p className="mt-4 max-w-[768px] text-[18px] leading-7 md:text-[20px] md:leading-[30px] text-[#535862]">{isCalls ? 'Otvoreni i završeni pozivi za sufinansiranje, s tekstom poziva, obrascima i rokovima prijave.' : 'Aktuelnosti iz rada Ministarstva trgovine, turizma i zaštite okoliša Hercegovačko-neretvanskog kantona.'}</p>
-          {sp.bilten && <p className="mt-6 rounded-[12px] bg-[var(--br-25)] px-4 py-3 text-[14px] text-[var(--br-800)] ring-1 ring-inset ring-[var(--br-200)]"><b>E-bilten je u pripremi (Faza 2).</b> Vaša adresa nije sačuvana; pretplatu ćete moći potvrditi kad se servis pokrene.</p>}
+          {sp.bilten && <p className="rounded-[12px] bg-[var(--br-25)] px-4 py-3 text-[14px] text-[var(--br-800)] ring-1 ring-inset ring-[var(--br-200)]"><b>E-bilten je u pripremi (Faza 2).</b> Vaša adresa nije sačuvana; pretplatu ćete moći potvrditi kad se servis pokrene.</p>}
           {featured && (
-            <div className="mt-12 md:mt-16">
+            <div className={sp.bilten ? 'mt-8' : ''}>
               <FeaturedOverlay p={featured} tags={[featured.category, typeLabel(featured.type)].filter(Boolean) as string[]} badges={badgesFor(featured)} />
             </div>
           )}
         </Container>
-      </section>
+      </section>}
 
       <section className="bg-white pb-16 pt-12 md:pb-24 md:pt-16">
         <Container>

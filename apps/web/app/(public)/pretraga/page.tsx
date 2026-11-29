@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { apiSafe } from '@/lib/api';
 import { dateShort } from '@/lib/format';
-import { Badge, Container } from '@/components/uui';
+import { Badge, Container, PageHero } from '@/components/uui';
 import { SearchBox } from '@/components/site/SearchBox';
 import { ArrowRight } from '@untitledui/icons';
 
@@ -71,23 +71,28 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   );
 
   return (
-    <section className="bg-white pb-20 pt-10 md:pt-14">
+    <>
+    <PageHero
+      crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Pretraga' }]}
+      eyebrow="Pretraga portala"
+      title={q ? `Rezultati za „${q}“` : 'Pretraga'}
+      actions={<div className="md:!w-full max-w-[760px]"><SearchBox initial={q} size="lg" /></div>}
+    >
+      Pretražite vijesti, propise, registre, javne pozive i elektronske zahtjeve. Kvačice nisu obavezne, a možete pisati i ćirilicom.
+    </PageHero>
+    <section className="bg-white pb-20 pt-12 md:pt-16">
       <Container>
-        <nav aria-label="Putanja" className="text-[14px] text-[#737373]"><Link href="/" className="hover:text-[#171717]">Naslovna</Link> / Pretraga</nav>
-        <h1 className="mt-3 text-[30px] font-semibold tracking-[-0.02em] text-[#171717] md:text-[36px]">Pretraga</h1>
-        <div className="mt-6 max-w-[760px]"><SearchBox initial={q} size="lg" /></div>
-
         {!q && (
-          <div className="mt-10">
-            <p className="text-[16px] text-[#525252]">Pretražite vijesti, propise, registre, javne pozive i elektronske zahtjeve. Kvačice nisu obavezne, a možete pisati i ćirilicom.</p>
-            <ul className="mt-6 flex flex-wrap gap-2">{POPULAR.map(([l, h]) => <li key={h}><Link href={h} className="inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]">{l}</Link></li>)}</ul>
+          <div>
+            <p className="text-[16px] font-semibold text-[#171717]">Često traženo</p>
+            <ul className="mt-4 flex flex-wrap gap-2">{POPULAR.map(([l, h]) => <li key={h}><Link href={h} className="inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]">{l}</Link></li>)}</ul>
           </div>
         )}
 
-        {q && !r && <p className="mt-10 text-[16px] text-[#b42318]">Pretraga trenutno nije dostupna. Pokušajte ponovo za nekoliko trenutaka.</p>}
+        {q && !r && <p className="text-[16px] text-[#b42318]">Pretraga trenutno nije dostupna. Pokušajte ponovo za nekoliko trenutaka.</p>}
 
         {r && r.total === 0 && (
-          <div className="mt-10 max-w-[760px]">
+          <div className="max-w-[760px]">
             <p className="text-[18px] font-semibold text-[#171717]">Nema rezultata za „{q}“</p>
             {r.suggestion && <p className="mt-2 text-[16px] text-[#525252]">Da li ste mislili: <Link href={`/pretraga?q=${encodeURIComponent(r.suggestion)}`} className="font-semibold text-[var(--br-700)] underline underline-offset-2">{r.suggestion}</Link>?</p>}
             <ul className="mt-4 list-disc space-y-1 pl-5 text-[16px] text-[#525252]">
@@ -99,7 +104,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         )}
 
         {r && r.total > 0 && (
-          <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
+          <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
             <aside aria-label="Filteri" className="hidden space-y-6 lg:sticky lg:top-24 lg:block lg:self-start">{facets}</aside>
             <details className="rounded-[8px] ring-1 ring-inset ring-[#e5e5e5] lg:hidden" open={active.length > 0}>
               <summary className="cursor-pointer px-4 py-3 text-[15px] font-semibold text-[#171717]">Filteri{active.length ? ` (${active.length})` : ''}</summary>
@@ -138,6 +143,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         )}
       </Container>
     </section>
+    </>
   );
 }
 

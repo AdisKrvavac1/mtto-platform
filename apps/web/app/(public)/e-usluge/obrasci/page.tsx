@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { apiSafe } from '@/lib/api';
 import type { PublicForm } from '@/lib/cases';
-import { Badge, Container, PageHero } from '@/components/uui';
+import { Badge, Container, HB2, PageHero } from '@/components/uui';
 import { ArrowRight, Clock, File06, SearchLg } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +12,7 @@ export default async function FormsIndex() {
   return (
     <>
       <PageHero crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'E-usluge', href: '/e-usluge' }, { label: 'Elektronski zahtjevi' }]} eyebrow="E-uprava" title="Elektronski zahtjevi"
-        actions={<Link href="/e-usluge/status" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[8px] bg-white/10 px-4 text-[16px] font-semibold text-white ring-1 ring-inset ring-white/25 hover:bg-white/15"><SearchLg size={20} />Status predmeta</Link>}>
+        actions={<Link href="/e-usluge/status" className={HB2}><SearchLg size={20} />Status predmeta</Link>}>
         Zahtjev podnosite bez dolaska u Ministarstvo. Odmah dobijate broj predmeta i kod kojim pratite status i dostavljate dopune.
       </PageHero>
       <section className="bg-white py-12 md:py-16">

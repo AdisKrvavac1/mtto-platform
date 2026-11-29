@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero, HeroInfo, TableCard, td, th } from '@/components/uui';
+import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero, TableCard, td, th } from '@/components/uui';
 import { AlertTriangle, Database01, Download01, File06, FileCheck02, Mail01, Package, Phone, SearchLg, Trash01, Truck01 } from '@untitledui/icons';
 
 export const metadata = { title: 'Registar dozvola za upravljanje otpadom' };
@@ -19,7 +19,6 @@ export default function Page() {
         eyebrow="Službeni registar operatera · Faza 2"
         title="Registar dozvola za upravljanje otpadom"
         actions={<><Link href="/propisi?q=otpad" className={HB1}><File06 size={20} />Propisi i obrasci</Link><Link href="/eko-rizik/prijava?vrsta=DEPONIJA" className={HB2}><AlertTriangle size={20} />Prijavi divlju deponiju</Link></>}
-        aside={<HeroInfo icon={Database01} label="Status registra" value="Faza 2">Evidencija se prenosi iz arhive Sektora za zaštitu okoliša i objavljuje nakon provjere podataka.</HeroInfo>}
       >
         Javna evidencija pravnih lica s dozvolom za sakupljanje, skladištenje, obradu i zbrinjavanje opasnog i neopasnog otpada na području Hercegovačko-neretvanskog kantona.
       </PageHero>

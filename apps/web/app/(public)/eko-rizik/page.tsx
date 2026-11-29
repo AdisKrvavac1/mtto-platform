@@ -1,18 +1,16 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { apiSafe } from '@/lib/api';
-import { EMPTY, LEVEL, LS_STATUS, REPORT_STATUS, WARN_COLOR, fireConfidence, fireTime, fmtTime, peakForecast, type RiskSummary, down } from '@/lib/risk';
+import { EMPTY, LEVEL, LS_STATUS, REPORT_STATUS, WARN_COLOR, fireConfidence, fireTime, fmtTime, type RiskSummary, down } from '@/lib/risk';
 import RiverChart from '@/components/risk/RiverChart';
-import RiskStatus from '@/components/risk/RiskStatus';
 import RiverFlow from '@/components/risk/RiverFlow';
 import RiskMap from '@/components/risk/RiskMapLazy';
-import { GRAD, HB1, HB2, Badge, BadgeGroup, Button, Card, Container, FeaturedIcon, Section, SectionHeader } from '@/components/uui';
-import { Activity, AlertTriangle, CheckCircle, CloudOff, CloudRaining01, ThermometerWarm, MarkerPin04, LayersThree01, Phone01, RefreshCw01, Waves } from '@untitledui/icons';
+import { PageHero, HB1, HB2, Badge, Button, Card, Container, FeaturedIcon, Section, SectionHeader } from '@/components/uui';
+import { Activity, AlertTriangle, CheckCircle, CloudOff, ThermometerWarm, MarkerPin04, LayersThree01, Phone01, RefreshCw01, Waves } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Eko-rizik HNK – požari, poplave i klizišta', description: 'Pregled rizika od požara, poplava i klizišta na području Hercegovačko-neretvanskog kantona: satelitska žarišta, meteo upozorenja, protok Neretve i prijave građana.' };
 
-const LV_TONE = { 1: 'success', 2: 'warning', 3: 'error' } as const;
 
 const SourceNote = ({ err, at, src, stale }: { err: string | null; at: string; src: string; stale?: boolean }) => (
   <p className="flex items-center gap-1.5 text-[14px] leading-5 text-[#737373]">
@@ -33,57 +31,31 @@ function Warn({ w }: { w: RiskSummary['warnings']['items'][number] }) {
   );
 }
 
-function Kpi({ icon: I, label, value, sub, tone }: { icon: any; label: string; value: string; sub: string; tone: 'gray' | 'warning' | 'error' }) {
-  const c = tone === 'error' ? 'text-[#d92d20]' : tone === 'warning' ? 'text-[#dc6803]' : 'text-[#171717]';
-  return (
-    <Card className="flex min-w-0 flex-col gap-2 p-5 md:p-6">
-      <div className="flex items-center justify-between gap-2"><p className="text-[14px] leading-5 font-medium text-[#525252]">{label}</p><I size={20} className="text-[#a3a3a3]" /></div>
-      <p className={`text-[30px] leading-[38px] md:text-[36px] md:leading-[44px] font-semibold tracking-[-0.02em] ${c}`}>{value}</p>
-      <p className="truncate text-[14px] leading-5 text-[#525252]" title={sub}>{sub}</p>
-    </Card>
-  );
-}
 
 export default async function EkoRizikPage() {
   const d = await apiSafe<RiskSummary>('/risk/summary', EMPTY);
   const lvKey = (d.level in LEVEL ? d.level : 1) as 1 | 2 | 3;
   const lv = LEVEL[lvKey];
   const mostar = d.rivers.items.find((r) => r.key === 'mostar') ?? d.rivers.items[0];
-  const activeLs = d.landslides.filter((l) => l.status !== 'SANIRANO').length;
   const warn = d.warnings.items;
   const fires = d.fires.items;
 
   return (
     <>
-      {/* Hero */}
-      <section className={`relative isolate overflow-hidden pt-10 pb-14 text-white md:pt-14 md:pb-16 ${GRAD}`}>
-        <div aria-hidden className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
-        <Container className="relative">
-          <nav aria-label="Putanja" className="mb-8 flex items-center gap-2 text-[14px] font-medium text-[var(--br-200)]"><Link href="/" className="hover:text-white">Naslovna</Link><span className="text-white/30">/</span><span className="font-semibold text-white" aria-current="page">Eko-rizik HNK</span></nav>
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-[768px]">
-              <BadgeGroup label={lv.short} tone={LV_TONE[lvKey]}>Ažurirano {fmtTime(d.generatedAt)}</BadgeGroup>
-              <h1 className="mt-4 text-[36px] leading-[44px] md:text-[60px] md:leading-[72px] font-semibold tracking-[-0.02em] text-white">Eko-rizik HNK</h1>
-              <p className="mt-4 md:mt-6 text-[18px] leading-7 md:text-[20px] md:leading-[30px] text-[var(--br-100)]">Požari, poplave i klizišta na jednom mjestu: satelitska žarišta, upozorenja Federalnog hidrometeorološkog zavoda, prognoza protoka Neretve i prijave građana.</p>
-              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
-                <Link href="/eko-rizik/krizni" className={HB2}><Activity size={20} />Krizni prikaz</Link>
-                <Link href="/eko-rizik/prijava" className={HB1}><MarkerPin04 size={20} />Prijavi incident</Link>
-              </div>
-            </div>
-            <RiskStatus d={d} />
-          </div>
-        </Container>
-      </section>
-
-      {/* KPI */}
-      <Section tone="gray" className="!py-12 md:!py-16">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <Kpi icon={ThermometerWarm} label="Satelitska žarišta (72 h)" value={down(d.fires) ? '—' : String(fires.length)} sub={down(d.fires) ? 'NASA FIRMS nedostupan' : `${d.fires.last24h} u zadnja 24 sata`} tone={fires.length ? 'error' : 'gray'} />
-          <Kpi icon={CloudRaining01} label="Meteo upozorenja" value={down(d.warnings) ? '—' : String(warn.length)} sub={warn[0] ? `${warn[0].event} · ${warn[0].region}` : 'Nema aktivnih upozorenja'} tone={warn.some((w) => w.level >= 3) ? 'error' : warn.length ? 'warning' : 'gray'} />
-          <Kpi icon={Waves} label="Neretva kod Mostara" value={mostar ? `${Math.round(mostar.discharge[mostar.todayIndex] ?? 0)} m³/s` : '—'} sub={mostar ? `Vrh prognoze ${peakForecast(mostar)} m³/s (10 dana)` : 'Model GloFAS'} tone={mostar?.status === 'VISOKO' ? 'error' : mostar?.status === 'POVISENO' ? 'warning' : 'gray'} />
-          <Kpi icon={LayersThree01} label="Klizišta u registru" value={String(d.landslides.length)} sub={`${activeLs} aktivno ili u praćenju`} tone={activeLs ? 'warning' : 'gray'} />
-        </div>
-      </Section>
+      <PageHero
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Eko-rizik HNK' }]}
+        eyebrow={`${lv.short} · ažurirano ${fmtTime(d.generatedAt)}`}
+        title="Eko-rizik HNK"
+        stats={[
+          { label: 'Satelitska žarišta (72 h)', value: down(d.fires) ? '—' : String(fires.length) },
+          { label: 'Meteo upozorenja', value: down(d.warnings) ? '—' : String(warn.length) },
+          { label: 'Neretva kod Mostara', value: mostar ? `${Math.round(mostar.discharge[mostar.todayIndex] ?? 0)} m³/s` : '—' },
+          { label: 'Klizišta u registru', value: String(d.landslides.length) },
+        ]}
+        actions={<><Link href="/eko-rizik/krizni" className={HB2}><Activity size={20} />Krizni prikaz</Link><Link href="/eko-rizik/prijava" className={HB1}><MarkerPin04 size={20} />Prijavi incident</Link></>}
+      >
+        Požari, poplave i klizišta na jednom mjestu: satelitska žarišta, upozorenja Federalnog hidrometeorološkog zavoda, prognoza protoka Neretve i prijave građana.
+      </PageHero>
 
       {/* Karta */}
       <Section>
