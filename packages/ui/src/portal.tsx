@@ -267,7 +267,7 @@ export type Crumb = { label: string; href?: string };
 export function PageHero({ crumbs, eyebrow, title, children, stats, actions }: { crumbs?: Crumb[]; eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; stats?: HeroStat[]; actions?: ReactNode }) {
   const st = (stats ?? []).slice(0, 4);
   return (
-    <section className="bg-[#0f172a] py-16 text-white md:py-24">
+    <section className="bg-[#0f172a] py-10 text-white md:py-20">
       <Container className="flex flex-col gap-10 md:gap-8">
         {crumbs && crumbs.length > 0 && (
           <nav aria-label="Putanja" className="flex flex-wrap items-center gap-2 text-[14px] leading-5 font-medium">
