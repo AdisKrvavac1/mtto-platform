@@ -1,0 +1,67 @@
+# MTTO Digital Platform 2027
+
+Portal i vlastiti CMS za Ministarstvo trgovine, turizma i zaštite okoliša HNK (mtto.gov.ba).
+Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprint.
+
+## Stack i struktura
+
+- `apps/web`: Next.js 15 (App Router). Javni portal je u `app/(public)`, CMS u `app/admin`.
+- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0018) i pokreću se same pri startu.
+- `packages/ui` (`@mtto/ui`): dizajn sistem.
+  - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
+  - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
+- Odluke su zapisane u `docs/adr/` (0001–0020, indeks u README). Runbook je u `docs/runbook/`.
+
+## Komande
+
+- Lokalno: `npm run dev:api` i `npm run dev:web` (env u `apps/api/.env`). Produkcijski start: `npm run build && npm start`.
+- Testovi API-ja: `npm test -w apps/api` (node --test nad dist). Tipovi web aplikacije: `npx tsc --noEmit -p apps/web`.
+- Nakon promjene sheme: `npm run db:types -w apps/api -- --url $DATABASE_URL` (CI provjerava da su tipovi ažurni).
+- CI (`.github/workflows/ci.yml`) provjerava migracije dvaput, tokene, axe, Storybook i `npm audit`, i tek nakon toga radi deploy na Render. **Deploy ide samo kroz CI na `main`**, nikad ručno.
+
+## Produkcija
+
+- Render, regija Frankfurt (EU). Podaci ostaju u EU. Adresa: https://mtto-platform.onrender.com
+- Web servis `srv-dbvh286k1f9s73chtojg`, Postgres `dpg-dbvh11m7bikc738j84u0-a`, workspace `tea-dbt31ruc6qcc73aje7b0`.
+- Build pokreće `npm run build`. `prebuild` kopira MapLibre worker u `apps/web/public/vendor/`, koji je u .gitignore.
+
+## Pravila (obavezno)
+
+- Nikad tajne u kodu. Ključevi (NASA FIRMS, Google i ostali) su samo u Render env. Lozinke, tokene i ključeve korisnik upisuje sam.
+- Nikad ne traži niti koristi Untitled UI licencni ključ. Ne diraj `mtto-backup.key`.
+- Nema izmišljenih osoba ni fotografija. Demo podaci se označavaju kao demo. Ne preuzimaj fotografije javnih ličnosti.
+- Kad nadležnost nije jasna, napiši „provjeriti s Ministarstvom“.
+- Prije kreiranja naloga ili promjene postavki pitaj korisnika.
+- Jezici su samo bs, hr i en (`lib/i18n.ts`, middleware s prefiksima `/hr` i `/en`; stari `sr`/`sr-cyrl` vraćaju 308).
+- Commit poruke piši na bosanskom, kratko i opisno.
+
+## Dizajn
+
+- Figma: https://www.figma.com/design/938QlLK0kCtFD9IVII2u3f (tim Mayven), fajl „MTTO dizajn sistem“. Stranice:
+  - **Foundations**: 131 varijabla (Primitives; Brand s modovima Portal = plava i CMS = ljubičasta; Dimenzije), 30 text stilova (Inter), 5 sjena, ikone Untitled UI. Code syntax varijabli odgovara CSS varijablama (`--mtto-*`, `--br-*`).
+  - **Portal**: Button, Badge, FeaturedIcon, Input, Card, NewsCard, SectionHeader, HeroStat, PageHero.
+  - **CMS**: PageTitle, CardHeader, MetricCard, Tab, ćelije tabele, EmptyState, Toast, Avatar.
+  - **Referenca (stanje koda)**: snimci 65 stranica (desktop 1440 i mobilni 390), obični slojevi.
+- Inventar dizajna iz koda (Sheets): https://claude.ai/artifact/TjHtvUaFr7qmmdSKa2U9ym
+- Glavni nalazi inventara: dvije sive palete, 72 boje van tokena, veličine 13/15/28 px van skale, dvije biblioteke ikona (Untitled UI i Material Symbols), SiteHeader i SiteFooter u po 4 verzije.
+- **Stari kod za brisanje nakon unifikacije:** `apps/web/components/stitch`, `components/figma`, stari `components/site` (SiteHeader i SiteFooter), `app/stitch.css` i Material tokeni u `app/tokens.css`. Aktivne portal komponente su u `components/uui`.
+- Material Symbols ikone mijenjaju `display`, pa za centriranje trebaju omotač (span).
+
+## Stanje (29. 11. 2026.)
+
+- Završeni su sprintovi do Sprinta 10 (F2-06, F2-07, F2-08, F2-10, F2-16, F2-17, F2-18, F2-21). Svi CI-jevi su zeleni, a zadnji commit je deployan.
+- F2-09 Umami je blokiran dok platforma ne prođe tehnički prijem (bez dodatnih troškova). Poslije ide na Render Frankfurt.
+- Praćenje zadataka: Claude Docs workbook (sheet „Zadaci“, kolone F Status, G Odgovoran, H Rok, I Završeno, J Napomena, K Sprint). Tamo je i sve što još treba pitati Ministarstvo.
+
+## Sljedeće (dogovoreni redoslijed)
+
+0. **U toku:** korisnik unificira dizajn sistem u Figmi i radi strukturne izmjene stranica. Kad pošalje link, izmjene se prenose u `tokens.json` i komponente, stari kod se briše, a šabloni stranica se grade od komponenti.
+1. Temelji: staging, Sentry i monitoring, SAST i SBOM, ostaci.
+2. Zajedničko: F4-11 obavijesti, F4-12 otvoreni podaci i API, F4-13 zaštita podataka.
+3. Turizam: F4-01, F4-02.
+4. Trgovina: F4-03, F4-04, F4-05.
+5. Okoliš: F4-06, F4-07, F4-08.
+6. Inspekcija: F4-09, F4-10, a uz nju Keycloak F4-14.
+7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F3-05 incidenti, F4-15 WAF, F3-06 uklanjanje demo podataka, obuka, pentest, domena. Oko 11. 12. CSP prebaciti s report-only na enforce.
+
+Otvorena pitanja za Ministarstvo: potvrda životnih situacija, stvarni budžet i javne nabavke, službenik za informisanje (ZOSPI), indeks-registar, te P0-12 i P0-15.
