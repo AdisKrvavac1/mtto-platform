@@ -21,7 +21,7 @@ const fmtDay = (d: string) => { const [, m, day] = d.split('-'); return `${Numbe
 const pct = (a: number | null, b: number | null) => (a == null || b == null || b === 0 ? null : Math.round(((a - b) / b) * 100));
 
 /** Glatka linija (Catmull-Rom) kroz tačke, s ispunom ispod i markerom na zadnjoj stvarnoj vrijednosti. */
-function Spark({ values, mark, color, fill, w, h, className }: { values: (number | null)[]; mark: number; color: string; fill: string; w: number; h: number; className?: string }) {
+function Spark({ values, mark, color, fill, w, h, className, flow }: { values: (number | null)[]; mark: number; color: string; fill: string; w: number; h: number; className?: string; flow?: boolean }) {
   const id = useId();
   const pts = values.map((v, i) => [i, v] as const).filter((p): p is readonly [number, number] => p[1] != null);
   if (pts.length < 2) return <div style={{ width: w, height: h }} className={className} />;
@@ -39,6 +39,16 @@ function Spark({ values, mark, color, fill, w, h, className }: { values: (number
     <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} className={cx('overflow-visible', className)} aria-hidden preserveAspectRatio="none">
       <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={fill} stopOpacity="0.18" /><stop offset="1" stopColor={fill} stopOpacity="0" /></linearGradient></defs>
       <path d={area} fill={`url(#${id})`} />
+      {flow && (
+        <g clipPath={`url(#${id}-c)`} aria-hidden>
+          <clipPath id={`${id}-c`}><path d={area} /></clipPath>
+          {[0.45, 0.62, 0.78, 0.92].map((y, k) => {
+            const yy = h * y, a = 2 + k * 0.6, len = 22 + k * 6;
+            const wave = `M${-40},${yy} ` + Array.from({ length: Math.ceil((w + 80) / 40) }, (_, j) => `q10,${j % 2 ? a : -a} 20,0 t20,0`).join(' ');
+            return <path key={k} d={wave} fill="none" stroke="#7dd3fc" strokeOpacity={0.35 - k * 0.05} strokeWidth="1.25" strokeLinecap="round" strokeDasharray={`${len} ${len * 1.8}`} className="eko-flow" style={{ ['--eko-d' as string]: `${7 + k * 2.5}s`, animationDelay: `${-k * 1.7}s` }} vectorEffect="non-scaling-stroke" />;
+          })}
+        </g>
+      )}
       <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       <circle cx={m[0]} cy={m[1]} r="8.5" fill="none" stroke={color} strokeOpacity="0.2" strokeWidth="2" />
       <circle cx={m[0]} cy={m[1]} r="4.5" fill="#0a0a0a" stroke={color} strokeWidth="2" />
@@ -58,7 +68,28 @@ function Change({ v, trend }: { v: number | null; trend?: boolean }) {
   );
 }
 
-const card = 'flex flex-col overflow-hidden rounded-[12px] bg-[#0a0a0a]/50 ring-1 ring-inset ring-[#262626]';
+/** Pragovi Evropskog indeksa kvaliteta zraka (µg/m³) i boje razreda. */
+const BANDS: Record<PolKey, number[]> = { pm10Mean: [20, 40, 50, 100, 150], pm25Mean: [10, 20, 25, 50, 75], o3Max8h: [50, 100, 130, 240, 380], no2Max: [40, 90, 120, 230, 340] };
+const BAND_COLOR = ['#4ade80', '#a3e635', '#facc15', '#fb923c', '#f87171', '#c084fc'];
+const level = (pol: PolKey, v: number | null) => (v == null ? -1 : BANDS[pol].findIndex((t) => v <= t) === -1 ? 5 : BANDS[pol].findIndex((t) => v <= t));
+/** Deterministički „slučajni“ brojevi (isti na serveru i u pregledniku). */
+const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+
+/** Čestice koje lebde iza sadržaja kartice; boja i broj prate razred zagađenja. */
+function Particles({ lvl }: { lvl: number }) {
+  if (lvl < 0) return null;
+  const color = BAND_COLOR[lvl], n = 8 + lvl * 4;
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {Array.from({ length: n }, (_, i) => {
+        const size = 2 + rnd(i, 1) * 3;
+        return <span key={i} className="eko-particle absolute rounded-full" style={{ left: `${rnd(i, 2) * 100}%`, top: `${25 + rnd(i, 3) * 60}%`, width: size, height: size, background: color, boxShadow: `0 0 ${size * 2}px ${color}`, ['--eko-o' as string]: String(0.25 + rnd(i, 4) * 0.45), ['--eko-d' as string]: `${5 + rnd(i, 5) * 6}s`, ['--eko-delay' as string]: `${-rnd(i, 6) * 10}s`, ['--eko-dx' as string]: `${(rnd(i, 7) - 0.5) * 24}px` }} />;
+      })}
+    </span>
+  );
+}
+
+const card = 'relative flex flex-col overflow-hidden rounded-[12px] bg-[#0a0a0a]/50 ring-1 ring-inset ring-[#262626]';
 
 export default function EkoLive({ stations, rivers, today, eyebrow = 'Mreža mjernih podataka', title = 'Eko-monitoring uživo', text = 'Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona.' }: { stations: AirStation[]; rivers: RiverLite[]; today: string; eyebrow?: string; title?: string; text?: string }) {
   const [pol, setPol] = useState<PolKey>('pm10Mean');
@@ -95,7 +126,8 @@ export default function EkoLive({ stations, rivers, today, eyebrow = 'Mreža mje
               const color = (ch ?? 0) > 0 ? '#f87171' : '#4ade80';
               return (
                 <div key={s.key} className={card}>
-                  <div className="flex flex-col gap-5 px-4 py-5">
+                  <Particles key={pol} lvl={level(pol, v)} />
+                  <div className="relative flex flex-col gap-5 px-4 py-5">
                     <p className="text-[16px] leading-6 font-semibold text-[#fafafa]">{s.name}</p>
                     <div className="flex flex-col gap-4">
                       <div className="flex items-center gap-3">
@@ -105,7 +137,7 @@ export default function EkoLive({ stations, rivers, today, eyebrow = 'Mreža mje
                       <Spark values={series} mark={i} color={color} fill={color} w={276} h={48} className="h-12 w-full" />
                     </div>
                   </div>
-                  <div className="mt-auto flex justify-end border-t border-[#262626] p-4">
+                  <div className="relative mt-auto flex justify-end border-t border-[#262626] p-4">
                     <Link href="/zastita-okolisa/kvalitet-zraka" className="text-[12px] leading-[18px] font-semibold text-[#d4d4d4] hover:text-white">{i >= 0 ? `Procjena za ${fmtDay(s.days[i].date)} · µg/m³` : 'Kvalitet zraka po općinama'}</Link>
                   </div>
                 </div>
@@ -128,7 +160,7 @@ export default function EkoLive({ stations, rivers, today, eyebrow = 'Mreža mje
                         <Change v={ch} trend />
                       </div>
                     </div>
-                    <Spark values={r.discharge} mark={i} color="#60a5fa" fill="#38bdf8" w={371} h={72} className="h-[72px] w-full" />
+                    <Spark values={r.discharge} mark={i} color="#60a5fa" fill="#38bdf8" w={371} h={72} className="h-[72px] w-full" flow />
                   </div>
                   <div className="mt-auto hidden items-center justify-between gap-4 border-t border-[#262626] py-4 pl-4 pr-5 md:flex">
                     <span className="text-[12px] leading-[18px] text-[#737373]">GloFAS · {r.days[i] ? fmtDay(r.days[i]) : ''}</span>

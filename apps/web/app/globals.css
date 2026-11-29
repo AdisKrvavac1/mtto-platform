@@ -69,3 +69,18 @@
 
 /* Karta u vlastitom sloju, da kontrole i oblačići ne prelaze preko menija i headera. */
 .maplibregl-map { isolation: isolate; z-index: 0; }
+
+/* Eko-monitoring: mikro animacije (čestice zraka i tok vode). Isključene uz smanjeno kretanje. */
+@keyframes eko-float {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: var(--eko-o, 0.6); }
+  85% { opacity: var(--eko-o, 0.6); }
+  100% { transform: translate3d(var(--eko-dx, 8px), -56px, 0); opacity: 0; }
+}
+@keyframes eko-flow { to { stroke-dashoffset: -240; } }
+.eko-particle { animation: eko-float var(--eko-d, 7s) ease-in-out var(--eko-delay, 0s) infinite; will-change: transform, opacity; }
+.eko-flow { animation: eko-flow var(--eko-d, 9s) linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .eko-particle, .eko-flow { animation: none; }
+  .eko-particle { opacity: 0.35; }
+}
