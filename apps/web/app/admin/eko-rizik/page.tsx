@@ -61,7 +61,7 @@ export default function RiskAdmin() {
         <a href="/eko-rizik" target="_blank" rel="noopener" className={btnSecondary}><Globe01 />Javni prikaz</a>
       </PageTitle>
 
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
         <MetricCard title="Nove prijave" value={fresh} footer={fresh ? <Badge tone="error" dot>Čeka obradu</Badge> : 'Sve obrađeno'} />
         <MetricCard title="Ukupno prijava" value={reports.length} footer={`${reports.filter((r) => r.isPublic).length} javno na karti`} />
         <MetricCard title="Aktivna klizišta" value={ls.filter((l) => l.status === 'AKTIVNO').length} footer={`${ls.filter((l) => l.status === 'PRACENJE').length} u praćenju`} />

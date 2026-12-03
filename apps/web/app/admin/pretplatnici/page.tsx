@@ -29,7 +29,7 @@ export default function SubscribersAdmin() {
       <PageTitle crumbs={['Pretplatnici']} title="Pretplatnici na obavijesti" kicker="Dnevni pregled novih objava ide od 08:00, samo pretplatnicima koji su potvrdili adresu i samo kad ima novih objava izabranih vrsta. Adrese su djelomično skrivene.">
         <a href="/rss.xml" target="_blank" rel="noreferrer" className={btnSecondary}><Rss01 />RSS feed</a>
       </PageTitle>
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
         <MetricCard title="Aktivne pretplate" value={s.active ?? '—'} icon={Mail01} />
         <MetricCard title="Vijesti" value={s.VIJEST ?? '—'} />
         <MetricCard title="Javni pozivi" value={s.JAVNI_POZIV ?? '—'} />

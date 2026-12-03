@@ -26,7 +26,7 @@ export default function Multimedija() {
         {canWrite && <button type="button" className={btnPrimary} onClick={create}><Plus />Novi album</button>}
       </PageTitle>
       {!rows ? <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : rows.length === 0 ? <Card><EmptyState icon={Image01} title="Još nema albuma">Napravite album i učitajte fotografije. Objavljuju se samo fotografije s poznatim autorom.</EmptyState></Card> : (
-        <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
           {rows.map((a) => (
             <li key={a.id}>
               <Link href={`/admin/multimedija/${a.id}`} className="group block overflow-hidden rounded-[12px] bg-white ring-1 ring-inset ring-[#e5e5e5] hover:ring-[#d6bbfb]">

@@ -18,7 +18,7 @@ export default function CallsAdmin() {
       <PageTitle kicker="Javni pozivi za sufinansiranje: rok, online prijava kroz e-pisarnicu i objava liste korisnika s iznosima." crumbs={['Javni pozivi']} title="Javni pozivi">
         {canWrite && <Link href="/admin/pozivi/novi" className={btnPrimary}><Plus />Novi poziv</Link>}
       </PageTitle>
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
         <MetricCard title="Otvoreni pozivi" value={open.length} footer={km(open.reduce((t, c) => t + (c.budget ?? 0), 0))} />
         <MetricCard title="Prijave u otvorenim" value={open.reduce((t, c) => t + (c.applications ?? 0), 0)} footer="kroz e-pisarnicu" />
         <MetricCard title="Čeka listu korisnika" value={(rows ?? []).filter((c) => c.phase === 'ZATVOREN').length} footer="zatvoreni, bez objavljene liste" />

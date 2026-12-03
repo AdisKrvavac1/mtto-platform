@@ -84,7 +84,7 @@ export default function RegistryAdmin() {
         {canEdit && <button type="button" onClick={() => setForm({ ...EMPTY })} className={btnPrimary}><Plus />Nova dozvola</button>}
       </PageTitle>
 
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
         <MetricCard title="Ukupno dozvola" value={rows.length} footer={`${rows.filter((r) => r.status === 'VAZECA').length} važećih`} />
         <MetricCard title="U obnovi" value={rows.filter((r) => r.status === 'U_OBNOVI').length} footer="Postupak u toku" />
         <MetricCard title="Ističe za 90 dana" value={expiring.length} footer={expiring.length ? <span className="text-[#d92d20]">Potrebna obnova</span> : 'Nema upozorenja'} />

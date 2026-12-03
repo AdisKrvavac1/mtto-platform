@@ -77,7 +77,7 @@ export default function Dashboard() {
       <Overview />
 
       <h2 className="mb-5 text-[18px] font-semibold text-[#171717]">Ukupno u sistemu</h2>
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
         <MetricCard title="Objavljeno" value={d.published.toLocaleString('bs-BA')} trend={trend} spark={all} href="/admin/objave" />
         <MetricCard title="Pregledi objava" value={d.views.toLocaleString('bs-BA')} footer={d.pending ? `${d.pending} čeka odobrenje · ${d.scheduled} zakazano` : `${d.drafts} nacrta · ${d.scheduled} zakazano`} spark={all.map((v, i) => v + i)} href="/admin/objave" />
         <MetricCard title="Okolišne dozvole" value={d.permits} footer={d.expiring.length ? <span className="text-[#d92d20]">{d.expiring.length} ističe u 60 dana</span> : 'Nijedna ne ističe uskoro'} href="/admin/registri" />

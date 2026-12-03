@@ -42,7 +42,7 @@ export default function CasesInbox() {
         <Link href="/admin/predmeti/obrasci" className={btnSecondary}><File06 />{canForms ? 'Obrasci' : 'Pregled obrazaca'}</Link>
       </PageTitle>
 
-      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-8 grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
         <MetricCard title="Novi (zaprimljeni)" value={c.ZAPRIMLJEN ?? 0} footer="Čekaju referenta" />
         <MetricCard title="U obradi" value={c.U_OBRADI ?? 0} footer={`${c.DOPUNA ?? 0} čeka dopunu`} />
         <MetricCard title="Rok istekao" value={res?.overdue ?? 0} footer={res?.overdue ? <span className="text-[#b42318]">Potrebna hitna obrada</span> : 'Svi u roku'} />

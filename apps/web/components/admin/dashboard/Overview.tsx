@@ -49,8 +49,8 @@ export default function Overview() {
         <ButtonGroup items={[{ value: '7', label: '7 dana' }, { value: '30', label: '30 dana' }, { value: '90', label: '90 dana' }]} value={days} onChange={setDays} />
       </div>
       {!o ? <div className="h-40 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : <>
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-          {o.metrics.map((m) => <MetricCard key={m.key} title={m.label} value={m.value} trend={m.change} trendLabel={PERIOD[days]} href={m.href} footer={m.change == null && m.prev === 0 && m.value > 0 ? 'Novo u odnosu na prethodni period' : undefined} />)}
+        <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-3 2xl:grid-cols-6">
+          {o.metrics.map((m) => <MetricCard key={m.key} title={m.label} value={m.value} trend={m.change} trendLabel={PERIOD[days]} href={m.href} footer={m.change == null && m.prev === 0 && m.value > 0 ? 'Novo u ovom periodu' : undefined} />)}
         </div>
         <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_400px]">
           {o.series.length > 0 && (

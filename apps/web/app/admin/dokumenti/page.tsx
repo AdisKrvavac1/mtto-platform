@@ -93,15 +93,15 @@ function DocumentsAdmin() {
         {canEdit && <button type="button" onClick={() => fileInput.current?.click()} className={btnPrimary}><UploadCloud02 />Učitaj dokument</button>}
       </PageTitle>
 
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
         <MetricCard title="Ukupno dokumenata" value={all?.length ?? '–'} footer={`${(all ?? []).filter((d) => d.status === 'VAZECI').length} važećih`} />
         <MetricCard title="PDF" value={byExt(['PDF'])} footer="Akti i rješenja" />
         <MetricCard title="Word i Excel" value={byExt(['DOC', 'DOCX', 'XLS', 'XLSX'])} footer="Obrasci i tablice" />
-        <Card className="flex flex-col p-5 md:p-6">
-          <h3 className="text-[16px] font-semibold text-[#171717]">Prostor</h3>
-          <p className="mt-5 text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717]">{fileSize(total)}</p>
-          <div className="mt-3"><ProgressBar value={pct} /></div>
-          <p className="mt-2 text-[14px] text-[#525252]">{pct < 1 ? '<1' : pct.toFixed(0)}% od 1 GB</p>
+        <Card className="flex min-w-0 flex-col p-4 md:p-6">
+          <h3 className="text-[14px] font-semibold text-[#171717] md:text-[16px]">Prostor</h3>
+          <p className="mt-2 text-[24px] leading-8 font-semibold tracking-[-0.02em] text-[#171717] md:mt-5 md:text-[30px] md:leading-[38px]">{fileSize(total)}</p>
+          <div className="mt-2 md:mt-3"><ProgressBar value={pct} /></div>
+          <p className="mt-1 text-[12px] text-[#525252] md:mt-2 md:text-[14px]">{pct < 1 ? '<1' : pct.toFixed(0)}% od 1 GB</p>
         </Card>
       </div>
 

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AlertCircle, ArrowDown, ArrowUp, CheckCircle, ChevronRight, Clock, DotsVertical, HomeLine } from '@untitledui/icons';
+import { AlertCircle, ArrowDown, ArrowUp, CheckCircle, ChevronRight, Clock, HomeLine } from '@untitledui/icons';
 import { Badge, CountUp, FeaturedIcon } from './portal';
 
 export { Badge, FeaturedIcon };
@@ -67,36 +67,37 @@ export function CardHeader({ title, badge, description, actions, menu = false }:
         <div className="flex flex-wrap items-center gap-2"><h2 className="text-[18px] leading-7 font-semibold text-[#171717]">{title}</h2>{badge}</div>
         {description && <p className="mt-1 text-[14px] leading-5 text-[#525252]">{description}</p>}
       </div>
-      {(actions || menu) && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}{menu && <button type="button" className={iconBtn} aria-label="Više opcija"><DotsVertical /></button>}</div>}
+      {/* menu: zadržano radi kompatibilnosti; dugme s tri tačke se ne prikazuje dok nema stvarnih radnji */}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
     </div>
   );
 }
 
 /** Metrička kartica (Untitled "Metric item" s trendom i sparkline grafom). */
-export function MetricCard({ title, value, trend, trendLabel = 'prošli mjesec', spark, href, icon, footer }: { title: string; value: ReactNode; trend?: number | null; trendLabel?: string; spark?: number[]; href?: string; icon?: Icon; footer?: ReactNode }) {
+export function MetricCard({ title, value, trend, trendLabel = 'prošli mjesec', spark, href, icon, footer, wide }: { title: string; value: ReactNode; trend?: number | null; trendLabel?: string; spark?: number[]; href?: string; icon?: Icon; footer?: ReactNode; wide?: boolean }) {
   const up = (trend ?? 0) >= 0;
+  // Mobilni: kartice idu po dvije u redu, pa su razmaci i slova manji; grafikon se prikazuje od sm naviše
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2">
-        {icon ? <FeaturedIcon icon={icon} size="md" /> : <h3 className="text-[16px] leading-6 font-semibold text-[#171717]">{title}</h3>}
-        <span className={iconBtn + ' -mr-2 -mt-2'} aria-hidden><DotsVertical /></span>
-      </div>
-      {icon && <h3 className="mt-4 text-[14px] leading-5 font-medium text-[#525252]">{title}</h3>}
-      <div className={`${icon ? 'mt-2' : 'mt-5'} flex items-end justify-between gap-4`}>
+      {icon ? <FeaturedIcon icon={icon} size="md" /> : <h3 className="text-[14px] leading-5 font-semibold text-[#171717] md:text-[16px] md:leading-6">{title}</h3>}
+      {icon && <h3 className="mt-3 text-[13px] leading-5 font-medium text-[#525252] md:mt-4 md:text-[14px]">{title}</h3>}
+      <div className={`${icon ? 'mt-1 md:mt-2' : 'mt-2 md:mt-5'} flex items-end justify-between gap-4`}>
         <div className="min-w-0">
-          <p className="text-[30px] leading-[38px] lg:text-[36px] lg:leading-[44px] font-semibold tracking-[-0.02em] text-[#171717]">{typeof value === 'string' || typeof value === 'number' ? <CountUp value={value} /> : value}</p>
+          <p className="text-[24px] leading-8 md:text-[30px] md:leading-[38px] lg:text-[36px] lg:leading-[44px] font-semibold tracking-[-0.02em] text-[#171717]">{typeof value === 'string' || typeof value === 'number' ? <CountUp value={value} /> : value}</p>
           {trend != null && (
-            <p className="mt-2 flex items-center gap-2 text-[14px] leading-5 font-medium text-[#525252]">
-              <span className={`flex items-center gap-0.5 ${up ? 'text-[#067647]' : 'text-[#d92d20]'}`}>{up ? <ArrowUp size={16} /> : <ArrowDown size={16} />}{Math.abs(trend)}%</span>vs {trendLabel}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] leading-[18px] font-medium text-[#525252] md:mt-2 md:text-[14px] md:leading-5">
+              <span className={`flex items-center gap-0.5 ${up ? 'text-[#067647]' : 'text-[#d92d20]'}`}>{up ? <ArrowUp size={14} /> : <ArrowDown size={14} />}{Math.abs(trend)}%</span>vs {trendLabel}
             </p>
           )}
-          {footer && <div className="mt-2 text-[14px] leading-5 text-[#525252]">{footer}</div>}
+          {footer && <div className="mt-1 text-[12px] leading-[18px] text-[#525252] md:mt-2 md:text-[14px] md:leading-5">{footer}</div>}
         </div>
-        {spark && spark.length > 1 && <Sparkline data={spark} up={up} />}
+        {spark && spark.length > 1 && <span className="hidden sm:block"><Sparkline data={spark} up={up} /></span>}
       </div>
     </>
   );
-  const cls = 'flex flex-col rounded-[12px] bg-white p-5 ring-1 ring-inset ring-[#e5e5e5] shadow-[0_1px_2px_rgba(10,13,18,0.05)] md:p-6';
+  // Na mobitelu kartica zauzima cijeli red kad bi se tekst u pola širine gomilao (dug naslov, opis ili vrijednost)
+  const long = wide ?? (title.length > 24 || (typeof footer === 'string' && footer.length > 34) || String(value).length > 8);
+  const cls = (long ? 'col-span-2 sm:col-span-1 ' : '') + 'flex min-w-0 flex-col rounded-[12px] bg-white p-4 ring-1 ring-inset ring-[#e5e5e5] shadow-[0_1px_2px_rgba(10,13,18,0.05)] md:p-6';
   return href ? <Link href={href} className={`${cls} uui-lift hover:ring-[#d4d4d4]`}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 

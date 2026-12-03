@@ -81,7 +81,7 @@ export default function PostsAdmin() {
         {canPost && <Link href="/admin/objave/nova" className={btnPrimary}><Plus />Nova objava</Link>}
       </PageTitle>
 
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
         <MetricCard title="Objavljeno" value={n('OBJAVLJENO')} footer="Vidljivo na portalu" />
         <MetricCard title="Nacrti" value={n('NACRT')} footer="Čeka uređivanje" />
         <MetricCard title="Zakazano" value={n('ZAKAZANO')} footer="Automatsko objavljivanje" />
