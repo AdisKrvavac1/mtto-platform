@@ -16,7 +16,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   PREGLED: 'Samo pregled',
 };
 
-export const MODULES = ['kontrolna', 'objave', 'dokumenti', 'mediji', 'registri', 'eko', 'uvoz', 'korisnici', 'dnevnik', 'predmeti', 'pozivi', 'portal', 'pretplate'] as const;
+export const MODULES = ['kontrolna', 'objave', 'dokumenti', 'mediji', 'registri', 'eko', 'uvoz', 'korisnici', 'dnevnik', 'predmeti', 'pozivi', 'portal', 'pretplate', 'zastita'] as const;
 export type Module = (typeof MODULES)[number];
 export type Action = 'read' | 'write' | 'delete' | 'publish';
 

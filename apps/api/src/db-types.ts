@@ -437,6 +437,14 @@ export interface PostVersions {
   version: number;
 }
 
+export interface PrivacyRuns {
+  affected: Generated<number>;
+  error: string | null;
+  id: Generated<Int8>;
+  ranAt: Generated<Timestamp>;
+  rule: string;
+}
+
 export interface Registries {
   createdAt: Generated<Timestamp>;
   description: Generated<string>;
@@ -616,6 +624,7 @@ export interface DB {
   permits: Permits;
   post_versions: PostVersions;
   posts: Posts;
+  privacy_runs: PrivacyRuns;
   registries: Registries;
   registry_entries: RegistryEntries;
   schema_migrations: SchemaMigrations;

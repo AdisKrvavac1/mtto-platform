@@ -214,8 +214,7 @@ export class DigestScheduler implements OnModuleInit {
   async tick(max = 200, force = false) {
     let sent = 0;
     await this.db.system(() => this.db.withLock(727020, async () => {
-      // Čuvanje podataka: nepotvrđeni zahtjevi 7 dana, dokaz odjave 30 dana (obećano na stranici Obavijesti).
-      await this.db.q(`DELETE FROM subscribers WHERE ("status"='CEKA_POTVRDU' AND "createdAt" < now() - interval '7 days') OR ("status"='ODJAVLJENA' AND "unsubscribedAt" < now() - interval '30 days')`);
+      // Brisanje nepotvrđenih i odjavljenih pretplata radi RetentionScheduler (privacy.ts, pravila čuvanja).
       const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Sarajevo' }).format(new Date()));
       if (!force && (hour < 8 || hour >= 20)) return;
       const due = await this.db.q<{ id: string; tenantId: string; email: string; token: string; topics: string[]; since: string }>(
