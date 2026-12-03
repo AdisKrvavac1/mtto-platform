@@ -63,7 +63,7 @@ export default function CategorizationPanel({ caseId, data, open, editable, onCh
                 {i.findings && <p className="mt-2 whitespace-pre-wrap text-[14px] text-[#404040]">{i.findings}</p>}
                 {can && i.status === 'PLANIRAN' && !rec && (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" className={btnSecondary} onClick={() => setRec({ id: i.id, status: 'OBAVLJEN', recommended: '', findings: '' })}><CheckCircle />Upiši nalaz</button>
+                    <button type="button" className={btnPrimary} onClick={() => setRec({ id: i.id, status: 'OBAVLJEN', recommended: '', findings: '' })}><CheckCircle />Upiši nalaz</button>
                     <button type="button" className={btnSecondary} onClick={() => setRec({ id: i.id, status: 'OTKAZAN', recommended: '', findings: '' })}><XClose />Otkaži termin</button>
                   </div>
                 )}

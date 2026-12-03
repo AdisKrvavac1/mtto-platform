@@ -3,7 +3,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { adminFetch, getUser, inMySectors, useCan } from '@/lib/adminApi';
 import type { Registry } from '@/lib/registry';
-import { Badge, PageTitle, Tabs, btnDanger, btnSecondary, useToast } from '@/components/admin/ui';
+import { Badge, PageTitle, Tabs, btnDanger, btnPrimary, btnSecondary, useToast } from '@/components/admin/ui';
 import RegistryEntries from '@/components/admin/RegistryEntries';
 import RegistryImport from '@/components/admin/RegistryImport';
 import RegistrySettings from '@/components/admin/RegistrySettings';
@@ -41,7 +41,7 @@ export default function RegistryPage() {
         badge={<>{reg.public ? <Badge tone="success" dot>Objavljen</Badge> : <Badge tone="gray">Interni</Badge>}{reg.isDemo && <Badge tone="warning">Demo podaci</Badge>}</>}
       >
         <a className={btnSecondary} href={`/api/admin/registries/${reg.id}/export.csv`}><Download01 />Izvoz CSV</a>
-        {reg.public && <a className={btnSecondary} href={`/registri/${reg.slug}`} target="_blank" rel="noopener"><LinkExternal01 />Na portalu</a>}
+        {reg.public && <a className={btnPrimary} href={`/registri/${reg.slug}`} target="_blank" rel="noopener"><LinkExternal01 />Na portalu</a>}
         {canPublish && count === 0 && <button type="button" className={btnDanger} onClick={remove}><Trash01 />Obriši</button>}
       </PageTitle>
       {!inScope && canWrite && <p className="mb-6 rounded-[8px] bg-[#fafafa] p-3 text-[14px] text-[#404040] ring-1 ring-inset ring-[#e5e5e5]">Registar pripada sektoru „{reg.sector}“. Zapise možete pregledati, a mijenjaju ih korisnici tog sektora.</p>}

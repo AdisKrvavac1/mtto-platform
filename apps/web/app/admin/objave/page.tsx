@@ -106,7 +106,7 @@ export default function PostsAdmin() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--br-200)] bg-[var(--br-50)] px-4 py-3 md:px-6">
             <span className="text-[14px] font-semibold text-[var(--br-700)]">Odabrano: {picked.size}</span>
             <div className="flex flex-wrap gap-2">
-              {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'publish')} className={btnSecondary}><UploadCloud02 />Objavi</button>}
+              {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'publish')} className={btnPrimary}><UploadCloud02 />Objavi</button>}
               {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'withdraw')} className={btnSecondary}><Archive />Povuci s portala</button>}
               <button type="button" onClick={() => removeMany([...picked])} className={`${btnSecondary} !text-[#b42318] [&_svg]:!text-[#d92d20]`}><Trash01 />Obriši</button>
             </div>

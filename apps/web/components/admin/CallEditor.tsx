@@ -127,7 +127,7 @@ export function AwardsEditor({ call, onSaved }: { call: CmsCallDetail; onSaved: 
       <Card className="overflow-hidden">
         <CardHeader title="Lista korisnika i iznosa" badge={<Badge tone={over ? 'error' : 'brand'}>{rows.length} · {km(total)}</Badge>}
           description={call.resultsPublished ? 'Lista je javna. Izmjene su vidljive na portalu čim ih spremite.' : 'Lista nije javna dok je ne objavite. Fizička lica se na portalu prikazuju bez imena.'}
-          actions={canWrite ? <div className="flex flex-wrap gap-2"><button type="button" className={btnSecondary} onClick={() => setCsv(csv == null ? '' : null)}><UploadCloud02 />CSV</button><button type="button" className={btnSecondary} onClick={() => setRows([...rows, { beneficiary: '', beneficiaryType: 'PRAVNO', municipality: null, project: '', amount: null }])}><Plus />Red</button></div> : undefined} />
+          actions={canWrite ? <div className="flex flex-wrap gap-2"><button type="button" className={btnSecondary} onClick={() => setCsv(csv == null ? '' : null)}><UploadCloud02 />CSV</button><button type="button" className={btnPrimary} onClick={() => setRows([...rows, { beneficiary: '', beneficiaryType: 'PRAVNO', municipality: null, project: '', amount: null }])}><Plus />Red</button></div> : undefined} />
         {csv != null && (
           <div className="space-y-3 border-b border-[#e5e5e5] bg-[#fafafa] p-4 md:p-6">
             <Field label="Zalijepite CSV" hint="Kolone: korisnik; općina; projekat; iznos; vrsta (pravno ili fizičko lice). Zamjenjuje listu u tabeli dok je ne spremite.">

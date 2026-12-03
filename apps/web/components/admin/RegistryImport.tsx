@@ -117,7 +117,7 @@ export default function RegistryImport({ reg, toast, onDone }: { reg: Registry; 
           </ul>
           <p>U Excelu: Datoteka → Sačuvaj kao → <span className="font-medium">CSV UTF-8</span>.</p>
           <div className="flex flex-col gap-2">
-            <a className={btnSecondary} href={`/api/admin/registries/${reg.id}/template.csv`}><Download01 />Prazan predložak</a>
+            <a className={btnPrimary} href={`/api/admin/registries/${reg.id}/template.csv`}><Download01 />Prazan predložak</a>
             <a className={btnSecondary} href={`/api/admin/registries/${reg.id}/export.csv`}><Download01 />Interni izvoz (s id-om)</a>
           </div>
         </div>

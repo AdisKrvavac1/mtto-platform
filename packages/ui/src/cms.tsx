@@ -146,7 +146,7 @@ export function BarChart({ labels, series, height = 220 }: { labels: string[]; s
 /** Untitled "Button group" (segmentirani filter). */
 export function ButtonGroup<T extends string>({ items, value, onChange }: { items: { value: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="inline-flex max-w-full overflow-x-auto rounded-[8px] shadow-[0_1px_2px_rgba(10,13,18,0.05)] ring-1 ring-inset ring-[#d4d4d4] [scrollbar-width:none]" role="group">
+    <div className="inline-flex max-w-full overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-[8px] shadow-[0_1px_2px_rgba(10,13,18,0.05)] ring-1 ring-inset ring-[#d4d4d4] [scrollbar-width:none]" role="group">
       {items.map((it, i) => (
         <button key={it.value} type="button" onClick={() => onChange(it.value)} aria-pressed={value === it.value}
           className={`flex h-10 items-center gap-2 whitespace-nowrap px-4 text-[14px] leading-5 font-semibold ${i ? 'border-l border-[#d4d4d4]' : ''} ${i === 0 ? 'rounded-l-[8px]' : ''} ${i === items.length - 1 ? 'rounded-r-[8px]' : ''} ${value === it.value ? 'bg-[#fafafa] text-[#262626]' : 'bg-white text-[#404040] hover:bg-[#fafafa]'}`}>
@@ -160,10 +160,10 @@ export function ButtonGroup<T extends string>({ items, value, onChange }: { item
 /** Untitled "Tabs – underline". */
 export function Tabs<T extends string>({ items, value, onChange }: { items: { value: T; label: ReactNode; count?: number }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-3 overflow-x-auto border-b border-[#e5e5e5] [scrollbar-width:none]" role="tablist">
+    <div className="flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pt-1 shadow-[inset_0_-1px_0_#e5e5e5] [scrollbar-width:none]" role="tablist">
       {items.map((it) => (
-        <button key={it.value} role="tab" type="button" aria-selected={value === it.value} onClick={() => onChange(it.value)}
-          className={`-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-1 pb-3 text-[14px] leading-5 font-semibold ${value === it.value ? 'border-[var(--br-600)] text-[var(--br-700)]' : 'border-transparent text-[#737373] hover:text-[#404040]'}`}>
+        <button key={it.value} role="tab" type="button" aria-selected={value === it.value} onClick={(e) => { onChange(it.value); e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); }}
+          className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-1 pt-1 pb-3.5 text-[14px] leading-5 font-semibold ${value === it.value ? 'border-[var(--br-600)] text-[var(--br-700)]' : 'border-transparent text-[#737373] hover:text-[#404040]'}`}>
           {it.label}{it.count != null && <span className={`rounded-full px-2 text-[12px] leading-[18px] font-medium ring-1 ring-inset ${value === it.value ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-200)]' : 'bg-[#fafafa] text-[#404040] ring-[#e5e5e5]'}`}>{it.count}</span>}
         </button>
       ))}

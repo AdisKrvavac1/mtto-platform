@@ -58,7 +58,7 @@ export default function RiskAdmin() {
     <>
       <PageTitle kicker="Prijave građana, registar klizišta, izvori podataka i mjerenja kvaliteta zraka." crumbs={['Eko-rizik i prijave']} title="Eko-rizik i prijave">
         <a href="/eko-rizik/krizni" target="_blank" rel="noopener" className={btnSecondary}><Activity />Krizni prikaz</a>
-        <a href="/eko-rizik" target="_blank" rel="noopener" className={btnSecondary}><Globe01 />Javni prikaz</a>
+        <a href="/eko-rizik" target="_blank" rel="noopener" className={btnPrimary}><Globe01 />Javni prikaz</a>
       </PageTitle>
 
       <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">

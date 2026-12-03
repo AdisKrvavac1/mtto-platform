@@ -55,7 +55,7 @@ export default function ResorniOdjeli() {
     <>
       <PageTitle kicker="Organizaciona struktura, nadležnosti i kontakti sektora na stranici O nama. Prava urednika po sektorima su u Korisnici i dnevnik." crumbs={['Resorni odjeli']} title="Resorni odjeli">
         <Link href="/admin/korisnici" className={btnSecondary}><Users01 />Korisnici i sektori</Link>
-        <a href="/o-nama#sektori" target="_blank" className={btnSecondary}><LinkExternal01 />O nama</a>
+        <a href="/o-nama#sektori" target="_blank" className={btnPrimary}><LinkExternal01 />O nama</a>
       </PageTitle>
       {!rows ? <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : rows.length === 0 ? (
         <Card className="p-8 text-center"><Building07 className="mx-auto size-7 text-[#a3a3a3]" /><p className="mt-3 text-[14px] text-[#525252]">Nema sektora. Dodaje ih administrator u Korisnici i dnevnik.</p></Card>
