@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DOC_SUBNAV, type SubLink } from '@/lib/docFolders';
 import { can, getUser, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
-import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01 } from '@untitledui/icons';
+import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 type Item = { href: string; label: string; icon: Icon; f2?: boolean; perm?: Module; sub?: SubLink[] };
@@ -20,6 +20,7 @@ const NAV: { group?: string; items: Item[] }[] = [
       { href: '/admin/objave', label: 'Objave i vijesti', icon: Announcement01, perm: 'objave' },
       { href: '/admin/zivotne-situacije', label: 'Životne situacije', icon: Compass03, perm: 'objave' },
       { href: '/admin/konsultacije', label: 'Javne konsultacije', icon: MessageChatSquare, perm: 'objave' },
+      { href: '/admin/kalendar', label: 'Kalendar', icon: Calendar, perm: 'kalendar' },
       { href: '/admin/dokumenti', label: 'Dokumenti i propisi', icon: Folder, perm: 'dokumenti', sub: DOC_SUBNAV },
       { href: '/admin/multimedija', label: 'Multimedija', icon: Image01, perm: 'mediji' },
       { href: '/admin/mapa', label: 'Lokacije na karti', icon: Map01, perm: 'registri' },

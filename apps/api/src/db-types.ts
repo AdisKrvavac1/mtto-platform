@@ -59,6 +59,34 @@ export interface AuditLog {
   userName: string;
 }
 
+export interface CalendarEvents {
+  allDay: Generated<boolean>;
+  archived: Generated<boolean>;
+  createdAt: Generated<Timestamp>;
+  description: Generated<string>;
+  endsAt: Timestamp;
+  id: string;
+  kind: Generated<string>;
+  link: Generated<string>;
+  location: Generated<string>;
+  ownerId: string;
+  ownerName: Generated<string>;
+  sector: string | null;
+  startsAt: Timestamp;
+  tenantId: Generated<string>;
+  title: string;
+  updatedAt: Generated<Timestamp>;
+  visibility: Generated<string>;
+}
+
+export interface CalendarEventUsers {
+  addedAt: Generated<Timestamp>;
+  canEdit: Generated<boolean>;
+  eventId: string;
+  tenantId: Generated<string>;
+  userId: string;
+}
+
 export interface CallAwards {
   amount: Numeric;
   beneficiary: string;
@@ -745,6 +773,8 @@ export interface Users {
 export interface DB {
   air_readings: AirReadings;
   audit_log: AuditLog;
+  calendar_event_users: CalendarEventUsers;
+  calendar_events: CalendarEvents;
   call_awards: CallAwards;
   calls: Calls;
   case_counters: CaseCounters;
