@@ -19,14 +19,14 @@ const EMAIL_RE = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/;
 
 export const mailConfigured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD && process.env.MAIL_FROM);
 
-export type Mail = { to: string; subject: string; text: string; replyTo?: string | null; ref?: string | null };
+export type Mail = { to: string; subject: string; text: string; replyTo?: string | null; ref?: string | null; headers?: Record<string, string> | null };
 
 /** Upis u red za slanje. Neispravna adresa se preskače (vraća false), ne ruši posao koji je pozvao slanje. */
 export async function queueMail(db: Db, m: Mail): Promise<boolean> {
   const to = String(m.to ?? '').trim().toLowerCase();
   if (!EMAIL_RE.test(to) || to.length > 200) return false;
   const subject = m.subject.replace(/[\r\n]+/g, ' ').slice(0, 200);
-  await db.insert('mail_outbox', { id: id(), to, subject, text: m.text.slice(0, 20_000), replyTo: m.replyTo ?? process.env.MAIL_REPLY_TO ?? null, ref: m.ref ?? null }, `"id"`);
+  await db.insert('mail_outbox', { id: id(), to, subject, text: m.text.slice(0, 20_000), replyTo: m.replyTo ?? process.env.MAIL_REPLY_TO ?? null, ref: m.ref ?? null, headers: m.headers ? JSON.stringify(m.headers) : null }, `"id"`);
   return true;
 }
 
@@ -82,12 +82,12 @@ export class MailScheduler implements OnModuleInit {
     }
     let sent = 0, failed = 0;
     await this.db.system(() => this.db.withLock(727011, async () => {
-      const due = await this.db.q<{ id: string; to: string; subject: string; text: string; replyTo: string | null; attempts: number }>(
-        `SELECT "id","to","subject","text","replyTo","attempts" FROM mail_outbox WHERE "status"='CEKA' AND "nextAttemptAt" <= now() ORDER BY "createdAt" LIMIT ${max}`,
+      const due = await this.db.q<{ id: string; to: string; subject: string; text: string; replyTo: string | null; attempts: number; headers: Record<string, string> | null }>(
+        `SELECT "id","to","subject","text","replyTo","attempts","headers" FROM mail_outbox WHERE "status"='CEKA' AND "nextAttemptAt" <= now() ORDER BY "createdAt" LIMIT ${max}`,
       );
       for (const m of due) {
         try {
-          await this.getTransport().sendMail({ from: process.env.MAIL_FROM, to: m.to, subject: m.subject, text: m.text, replyTo: m.replyTo || undefined });
+          await this.getTransport().sendMail({ from: process.env.MAIL_FROM, to: m.to, subject: m.subject, text: m.text, replyTo: m.replyTo || undefined, headers: m.headers ?? undefined });
           await this.db.q(`UPDATE mail_outbox SET "status"='POSLANO', "sentAt"=now(), "attempts"="attempts"+1, "lastError"=NULL WHERE "id"=$1`, [m.id]);
           sent++;
         } catch (e: any) {

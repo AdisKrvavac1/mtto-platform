@@ -22,11 +22,10 @@ export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER }: { l
             <h2 className="flex flex-wrap items-center gap-3 text-[24px] leading-8 font-semibold text-[#171717] md:text-[30px] md:leading-[38px]">{tr(f.newsletterTitle)}{f.newsletterBadge && <span className="rounded-full bg-[#fafafa] px-2.5 py-0.5 text-[14px] leading-5 font-medium text-[#404040] ring-1 ring-inset ring-[#e5e5e5]">{tr(f.newsletterBadge)}</span>}</h2>
             <p className="mt-4 text-[16px] leading-6 text-[#525252] md:text-[20px] md:leading-[30px]">{tr(f.newsletterText)}</p>
           </div>
-          <form className="flex w-full flex-col gap-4 sm:flex-row lg:w-[400px] lg:pr-8 xl:pr-0" aria-describedby="obavijesti-uskoro">
+          <form action="/obavijesti" method="get" className="flex w-full flex-col gap-4 sm:flex-row lg:w-[400px] lg:pr-8 xl:pr-0">
             <label className="sr-only" htmlFor="obavijesti-email">{tr('E-mail adresa')}</label>
-            <input id="obavijesti-email" type="email" disabled placeholder={tr('Vaša e-mail adresa')} className={`${field} sm:w-[260px]`} />
-            <button type="submit" disabled className={btnPrimary}>{tr('Pretplati se')}</button>
-            <span id="obavijesti-uskoro" className="sr-only">{tr('Prijava na obavijesti još nije dostupna.')}</span>
+            <input id="obavijesti-email" name="email" type="email" required autoComplete="email" placeholder={tr('Vaša e-mail adresa')} className={`${field} sm:w-[260px]`} />
+            <button type="submit" className={btnPrimary}>{tr('Pretplati se')}</button>
           </form>
         </div>
       </div>}

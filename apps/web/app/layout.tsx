@@ -30,6 +30,7 @@ export const metadata: Metadata = {
   title: { default: 'MTTO HNK – Ministarstvo trgovine, turizma i zaštite okoliša', template: '%s · MTTO HNK' },
   description: 'Službeni portal Ministarstva trgovine, turizma i zaštite okoliša Hercegovačko-neretvanskog kantona.',
   metadataBase: new URL('https://mtto-platform.onrender.com'),
+  alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'MTTO HNK — objave' }] } },
   openGraph: {
     type: 'website', siteName: 'MTTO HNK', locale: 'bs_BA', url: '/',
     title: 'MTTO HNK – Trgovina, turizam i okoliš Hercegovine',

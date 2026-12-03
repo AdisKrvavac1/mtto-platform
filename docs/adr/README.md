@@ -26,3 +26,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0019](0019-sprint9-okolis-pozivi-karte.md) | Vanjski izvori, kvalitet zraka, javni pozivi, MapLibre karte | Prihvaćena |
 | [0020](0020-sprint10-portal.md) | Pretraga, životne situacije, transparentnost, jezici | Prihvaćena |
 | [0021](0021-temelji-sast-sbom-greske.md) | Temelji: CodeQL, SBOM, Dependabot, greške iz preglednika | Prihvaćena |
+| [0022](0022-pretplate-i-obavijesti.md) | Pretplate na obavijesti (e-mail i RSS) | Prihvaćena |

@@ -119,7 +119,7 @@ export const DEFAULT_NAV: Nav[] = [
 export const DEFAULT_HEADER: HeaderBlock = { topText: 'Službeni portal Ministarstva · Hercegovačko-neretvanski kanton', showAqi: true, showRisk: true, showClock: true, nav: DEFAULT_NAV };
 
 export const DEFAULT_FOOTER: FooterBlock = {
-  newsletterTitle: 'Novosti Ministarstva na e-mail', newsletterText: 'Vijesti, javni pozivi i upozorenja direktno u vaš sandučić.', newsletterBadge: 'Uskoro', showNewsletter: true,
+  newsletterTitle: 'Novosti Ministarstva na e-mail', newsletterText: 'Vijesti, javni pozivi i upozorenja direktno u vaš sandučić.', newsletterBadge: '', showNewsletter: true,
   about: 'Službeni portal Ministarstva nadležnog za unutarnju trgovinu, razvoj održivog turizma i očuvanje prirodne baštine sliva Neretve i jadranskog primorja.',
   phoneLabel: 'Info-desk', phone: '+387 36 551 823',
   columns: [

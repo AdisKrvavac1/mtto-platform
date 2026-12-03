@@ -28,6 +28,7 @@ import { SourceHub } from './sources';
 import { AdminSearchController, SearchController, SearchIndexer } from './search';
 import { LifeEventsController, PublicLifeEventsController } from './life-events.controller';
 import { PublicSiteBlocksController, SiteBlocksController } from './site-blocks';
+import { DigestScheduler, SubscriptionsAdminController, SubscriptionsController } from './subscriptions';
 import { TransparencyController } from './transparency.controller';
 import { CallsController, PublicCallsController } from './calls.controller';
 import { AdminAirController, AirController, AirService } from './air';
@@ -39,7 +40,7 @@ if (!secret || secret.length < 32) {
 
 @Module({
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]), JwtModule.register({ global: true, secret: secret || 'dev-only-secret-dev-only-secret-0000', signOptions: { expiresIn: '8h' } })],
-  controllers: [CasesController, PublicCasesController, RegistriesController, PublicRegistriesController, SectorsController, DocumentsController, PostsController, PreviewController, TenantController, AuditController, UsersController, SecurityController, HealthController, GeoController, AuthController, PublicController, AdminController, RiskController, AdminRiskController, AirController, AdminAirController, CallsController, PublicCallsController, SearchController, AdminSearchController, PublicLifeEventsController, LifeEventsController, TransparencyController, PublicSiteBlocksController, SiteBlocksController],
-  providers: [{ provide: APP_GUARD, useClass: IpThrottlerGuard }, Db, FileStore, AuditService, BackupScheduler, StorageMigrator, PostScheduler, MailScheduler, AuthGuard, SessionGuard, MttoImporter, SourceHub, AirService, RiskService, SearchIndexer],
+  controllers: [CasesController, PublicCasesController, RegistriesController, PublicRegistriesController, SectorsController, DocumentsController, PostsController, PreviewController, TenantController, AuditController, UsersController, SecurityController, HealthController, GeoController, AuthController, PublicController, AdminController, RiskController, AdminRiskController, AirController, AdminAirController, CallsController, PublicCallsController, SearchController, AdminSearchController, PublicLifeEventsController, LifeEventsController, TransparencyController, PublicSiteBlocksController, SiteBlocksController, SubscriptionsController, SubscriptionsAdminController],
+  providers: [{ provide: APP_GUARD, useClass: IpThrottlerGuard }, Db, FileStore, AuditService, BackupScheduler, StorageMigrator, PostScheduler, MailScheduler, DigestScheduler, AuthGuard, SessionGuard, MttoImporter, SourceHub, AirService, RiskService, SearchIndexer],
 })
 export class AppModule {}

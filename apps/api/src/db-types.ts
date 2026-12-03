@@ -330,6 +330,7 @@ export interface LifeEvents {
 export interface MailOutbox {
   attempts: Generated<number>;
   createdAt: Generated<Timestamp>;
+  headers: Json | null;
   id: string;
   lastError: string | null;
   nextAttemptAt: Generated<Timestamp>;
@@ -540,6 +541,23 @@ export interface SourceCache {
   okAt: Timestamp | null;
 }
 
+export interface Subscribers {
+  confirmedAt: Timestamp | null;
+  consentText: string;
+  consentVersion: string;
+  createdAt: Generated<Timestamp>;
+  email: string;
+  id: string;
+  ipHash: string | null;
+  lang: Generated<string>;
+  lastDigestAt: Timestamp | null;
+  status: Generated<string>;
+  tenantId: Generated<string>;
+  token: string;
+  topics: string[];
+  unsubscribedAt: Timestamp | null;
+}
+
 export interface Tenants {
   active: Generated<boolean>;
   createdAt: Generated<Timestamp>;
@@ -608,6 +626,7 @@ export interface DB {
   site_block_history: SiteBlockHistory;
   site_blocks: SiteBlocks;
   source_cache: SourceCache;
+  subscribers: Subscribers;
   tenants: Tenants;
   users: Users;
 }
