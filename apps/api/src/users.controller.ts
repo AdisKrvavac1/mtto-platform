@@ -8,6 +8,7 @@ import * as bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { Db, currentTenant, id } from './db';
 import { AuthGuard, inviteHash, newInviteToken } from './auth';
+import { mailConfigured, queueMail } from './mail';
 import { AuditService } from './audit';
 import { Can, ROLES, ROLE_LABELS, type Role } from './rbac';
 
@@ -18,16 +19,40 @@ function publicBase() {
   return (process.env.PUBLIC_URL || 'https://mtto-platform.onrender.com').replace(/\/$/, '');
 }
 
+/** Poruka s linkom za aktivaciju naloga u CMS-u. */
+export function inviteMail(name: string, link: string, again: boolean) {
+  return {
+    subject: again ? 'Novi link za prijavu u CMS portala MTTO' : 'Pristup CMS-u portala Ministarstva (MTTO)',
+    text: [
+      `Poštovani/a ${name},`,
+      '',
+      again
+        ? 'administrator portala napravio je novi link za postavljanje lozinke za vaš nalog u CMS-u.'
+        : 'administrator portala Ministarstva trgovine, turizma i zaštite okoliša HNK otvorio vam je nalog u CMS-u.',
+      '',
+      'Lozinku postavljate sami na ovom linku:',
+      link,
+      '',
+      `Link važi ${INVITE_HOURS} sata i može se iskoristiti samo jednom. Nakon postavljanja lozinke uključujete dvofaktorsku prijavu (aplikacija za autentifikaciju na telefonu).`,
+      '',
+      'Ako niste očekivali ovu poruku, zanemarite je i javite administratoru.',
+    ].join('\n'),
+  };
+}
+
 @Controller('admin/users')
 @UseGuards(AuthGuard)
 export class UsersController {
   constructor(private db: Db, private audit: AuditService) {}
 
-  private async invite(userId: string) {
+  private async invite(userId: string, to: { email: string; name: string }, again = false) {
     const token = newInviteToken();
     await this.db.q(`UPDATE users SET "inviteHash"=$2, "inviteExpires"=now() + interval '${INVITE_HOURS} hours' WHERE "id"=$1`, [userId, inviteHash(token)]);
     // token u # dijelu adrese: ne šalje se serveru u zahtjevu za stranicu, ne ostaje u logovima ni u Refereru
-    return { link: `${publicBase()}/admin/aktivacija#t=${token}`, expiresInHours: INVITE_HOURS };
+    const link = `${publicBase()}/admin/aktivacija#t=${token}`;
+    // Link ide korisniku e-mailom; administrator ga i dalje vidi jednom, ako mail ne stigne.
+    const mailed = await queueMail(this.db, { to: to.email, ref: `korisnik:${userId}`, ...inviteMail(to.name, link, again) });
+    return { link, expiresInHours: INVITE_HOURS, mailed, mailConfigured: mailConfigured() };
   }
 
   private async assertNotLastAdmin(userId: string) {
@@ -56,7 +81,7 @@ export class UsersController {
     const passwordHash = await bcrypt.hash(randomBytes(32).toString('base64'), 10);
     const u = await this.db.insert('users', { id: id(), email, name, role, passwordHash, active: true, createdBy: req.user.sub }, COLS);
     await this.audit.log(req, { action: `Kreirao/la korisnika (${ROLE_LABELS[role]})`, entity: 'korisnik', entityId: u.id, target: email, after: { email, name, role } });
-    return { user: u, ...(await this.invite(u.id)) };
+    return { user: u, ...(await this.invite(u.id, { email, name })) };
   }
 
   @Patch(':id')
@@ -92,7 +117,7 @@ export class UsersController {
   @Post(':id/invite')
   @Can('korisnici', 'write')
   async reinvite(@Param('id') userId: string, @Body() b: any, @Req() req: any) {
-    const u = await this.db.one<any>(`SELECT "id","email","active" FROM users WHERE "id"=$1`, [userId]);
+    const u = await this.db.one<any>(`SELECT "id","email","name","active" FROM users WHERE "id"=$1`, [userId]);
     if (!u) throw new NotFoundException();
     if (userId === req.user.sub) throw new ForbiddenException('Vlastitu lozinku i drugi faktor mijenjate na stranici Sigurnost.');
     const resetMfa = b?.resetMfa !== false;
@@ -100,7 +125,7 @@ export class UsersController {
     await this.db.q(`UPDATE users SET "passwordHash"=$2, "sessionVersion"="sessionVersion"+1, "active"=true
       ${resetMfa ? `, "mfaEnabled"=false, "mfaSecret"=NULL, "mfaPendingSecret"=NULL, "mfaRecovery"='[]'::jsonb` : ''} WHERE "id"=$1`, [userId, passwordHash]);
     await this.audit.log(req, { action: resetMfa ? 'Poslao/la novi link za aktivaciju i poništio/la drugi faktor' : 'Poslao/la novi link za aktivaciju', entity: 'korisnik', entityId: userId, target: u.email });
-    return this.invite(userId);
+    return this.invite(userId, u, true);
   }
 
   /** Pravila institucije (npr. četiri oka za objave). */

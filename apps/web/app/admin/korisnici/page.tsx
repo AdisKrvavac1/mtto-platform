@@ -1,16 +1,16 @@
 'use client';
 // F1-04: korisnici, uloge i dnevnik aktivnosti. Vidi samo administrator; server provjerava svako pravo.
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { adminFetch, can, getUser, resetSectors, type CmsUser, type Sector } from '@/lib/adminApi';
 import { dateTime } from '@/lib/format';
 import { Avatar, Badge, Card, CardHeader, EmptyState, Field, PageTitle, btnPrimary, btnSecondary, btnTertiary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
-import { AlertTriangle, ChevronDown, Copy01, Download01, Lock01, Plus, RefreshCw01, ShieldTick, UserPlus01, Users01, XClose } from '@untitledui/icons';
+import { AlertTriangle, ChevronDown, Copy01, Download01, Lock01, Mail01, Plus, RefreshCw01, ShieldTick, UserPlus01, Users01, XClose } from '@untitledui/icons';
 
 type U = { id: string; email: string; name: string; role: string; active: boolean; mfaEnabled: boolean; lastLoginAt: string | null; createdAt: string; invitePending: boolean; inviteExpires: string | null; sectors: string[] };
 type Role = { value: string; label: string };
 type A = { seq: number; id: string; createdAt: string; userId: string | null; userName: string; action: string; entity: string | null; entityId: string | null; target: string; changes: Record<string, [unknown, unknown]> | null; ip: string | null };
 type Verify = { ok: boolean; total: number; brokenAt: number[] };
-type Invite = { link: string; expiresInHours: number; email: string };
+type Invite = { link: string; expiresInHours: number; email: string; mailed?: boolean; mailConfigured?: boolean };
 
 /** Šta svaka uloga može (isto kao matrica prava na serveru, src/rbac.ts). */
 const ROLE_INFO: Record<string, string> = {
@@ -49,7 +49,10 @@ function InviteLink({ inv, onClose }: { inv: Invite; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="space-y-4">
-      <p className="text-[14px] leading-5 text-[#525252]">Pošaljite ovaj link korisniku <strong className="text-[#171717]">{inv.email}</strong> službenim e-mailom. Link važi {inv.expiresInHours} sata i može se iskoristiti samo jednom. Nakon aktivacije korisnik će morati uključiti dvofaktorsku prijavu.</p>
+      {inv.mailed && inv.mailConfigured
+        ? <p className="flex items-start gap-2 rounded-[8px] bg-[#ecfdf3] p-3 text-[14px] leading-5 text-[#067647] ring-1 ring-inset ring-[#abefc6]"><Mail01 size={20} className="shrink-0" />Link je poslan na <strong>{inv.email}</strong>. Ako poruka ne stigne za nekoliko minuta (provjeriti i neželjenu poštu), pošaljite link ispod.</p>
+        : <p className="flex items-start gap-2 rounded-[8px] bg-[#fffaeb] p-3 text-[14px] leading-5 text-[#b54708] ring-1 ring-inset ring-[#fedf89]"><AlertTriangle size={20} className="shrink-0" />Slanje e-maila nije podešeno, pa poruka čeka u redu. Pošaljite link ispod korisniku sami.</p>}
+      <p className="text-[14px] leading-5 text-[#525252]">Korisnik: <strong className="text-[#171717]">{inv.email}</strong>. Link važi {inv.expiresInHours} sata i može se iskoristiti samo jednom. Nakon aktivacije korisnik će morati uključiti dvofaktorsku prijavu.</p>
       <div className="flex items-center gap-2 rounded-[8px] bg-[#fafafa] p-3 ring-1 ring-inset ring-[#e5e5e5]">
         <code className="min-w-0 flex-1 break-all text-[13px] leading-5 text-[#171717]">{inv.link}</code>
         <button type="button" className={btnSecondary} onClick={() => { navigator.clipboard?.writeText(inv.link); setCopied(true); }}><Copy01 />{copied ? 'Kopirano' : 'Kopiraj'}</button>
@@ -63,18 +66,36 @@ function InviteLink({ inv, onClose }: { inv: Invite; onClose: () => void }) {
 /** Izbor sektora korisnika (prazno = svi sektori). */
 function SectorPicker({ u, sectors, disabled, onSave }: { u: U; sectors: Sector[]; disabled?: boolean; onSave: (keys: string[]) => void }) {
   const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number }>({ left: 0 });
+  // Popover je fixed (izvan okvira tabele koja ima overflow), pa ga okvir ne siječe.
+  useEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = btn.current?.getBoundingClientRect(); if (!r) return;
+      const left = Math.min(r.left, window.innerWidth - 272);
+      setPos(window.innerHeight - r.bottom < 320 ? { left, bottom: window.innerHeight - r.top + 4 } : { left, top: r.bottom + 4 });
+    };
+    place();
+    const outside = (e: MouseEvent) => { if (!pop.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    window.addEventListener('scroll', place, true); window.addEventListener('resize', place);
+    document.addEventListener('mousedown', outside); document.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place); document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', esc); };
+  }, [open]);
   const [sel, setSel] = useState<string[]>(u.sectors ?? []);
   useEffect(() => setSel(u.sectors ?? []), [u.sectors]);
   const label = !u.sectors?.length ? 'Svi sektori' : u.sectors.map((k) => sectors.find((x) => x.key === k)?.name ?? k).join(', ');
   if (u.role === 'ADMIN') return <span className="text-[14px] text-[#525252]">Svi (administrator)</span>;
   return (
     <div className="relative">
-      <button type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}
+      <button ref={btn} type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}
         className="flex h-9 w-[200px] items-center justify-between gap-2 rounded-[8px] bg-white px-3 text-left text-[14px] text-[#404040] ring-1 ring-inset ring-[#d4d4d4] disabled:opacity-60">
         <span className="truncate">{label}</span><ChevronDown size={16} className="shrink-0 text-[#a3a3a3]" />
       </button>
       {open && (
-        <div role="dialog" aria-label={`Sektori: ${u.name}`} className="absolute left-0 top-10 z-20 w-64 rounded-[8px] bg-white p-3 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-[#e5e5e5]">
+        <div ref={pop} style={pos} role="dialog" aria-label={`Sektori: ${u.name}`} className="fixed z-50 w-64 rounded-[8px] bg-white p-3 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-[#e5e5e5]">
           <p className="mb-2 text-[12px] leading-[18px] text-[#525252]">Bez označenog sektora korisnik radi nad svim sektorima.</p>
           {sectors.filter((x) => x.active).map((x) => (
             <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1 py-1.5 text-[14px] text-[#404040] hover:bg-[#fafafa]">
@@ -211,7 +232,7 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
           <div role="dialog" aria-modal="true" aria-labelledby="user-dlg" className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[520px] flex-col bg-white shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
             <div className="flex items-start justify-between gap-4 border-b border-[#e5e5e5] px-4 py-5 md:px-6">
               <div className="flex items-start gap-4"><span className="flex size-12 items-center justify-center rounded-[10px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UserPlus01 size={24} /></span>
-                <div><h2 id="user-dlg" className="text-[18px] leading-7 font-semibold text-[#171717]">{invite ? 'Link za aktivaciju' : 'Novi korisnik'}</h2><p className="text-[14px] text-[#525252]">{invite ? 'Korisnik sam postavlja lozinku.' : 'Korisnik dobija link i sam postavlja lozinku.'}</p></div></div>
+                <div><h2 id="user-dlg" className="text-[18px] leading-7 font-semibold text-[#171717]">{invite ? 'Link za aktivaciju' : 'Novi korisnik'}</h2><p className="text-[14px] text-[#525252]">{invite ? 'Korisnik sam postavlja lozinku.' : 'Korisnik dobija link na e-mail i sam postavlja lozinku.'}</p></div></div>
               <button type="button" onClick={close} className={iconBtn} aria-label="Zatvori"><XClose /></button>
             </div>
             <div className="flex-1 overflow-y-auto px-4 py-6 md:px-6">
@@ -233,7 +254,7 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
             </div>
             {!invite && <div className="flex justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
               <button type="button" className={btnSecondary} onClick={close}>Odustani</button>
-              <button form="user-form" className={btnPrimary} disabled={busy}>{busy ? 'Kreiranje…' : 'Kreiraj i napravi link'}</button>
+              <button form="user-form" className={btnPrimary} disabled={busy}>{busy ? 'Kreiranje…' : 'Kreiraj i pošalji link'}</button>
             </div>}
           </div>
         </>

@@ -27,3 +27,12 @@ test('prekinuto slanje klijenta nije greška servera', async () => {
   assert.equal(isClientAbort(Object.assign(new Error('x'), { code: 'ECONNRESET' }), {}), false);
   assert.equal(isClientAbort(new Error('relation "media" does not exist')), false);
 });
+
+test('poziv novom korisniku sadrži link i rok', async () => {
+  const { inviteMail } = await import('./users.controller');
+  const m = inviteMail('Ana Test', 'https://x/admin/aktivacija#t=abc', false);
+  assert.match(m.subject, /CMS/);
+  assert.ok(m.text.includes('https://x/admin/aktivacija#t=abc'));
+  assert.ok(m.text.startsWith('Poštovani/a Ana Test,'));
+  assert.match(inviteMail('A', 'l', true).subject, /Novi link/);
+});
