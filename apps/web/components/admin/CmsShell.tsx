@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DOC_SUBNAV, type SubLink } from '@/lib/docFolders';
 import { can, getUser, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
-import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar } from '@untitledui/icons';
+import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01 } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 type Item = { href: string; label: string; icon: Icon; f2?: boolean; perm?: Module; sub?: SubLink[] };
@@ -122,6 +122,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
           <ul className="flex flex-col gap-0.5">
             <li><a href="/" target="_blank" rel="noopener" className={item(false)}><LinkExternal01 size={20} className="text-[#a3a3a3]" /><span className="flex-1">Javni portal</span></a></li>
             {can(user, 'dnevnik') && <li><Link href="/admin/korisnici#dnevnik" className={item(false)}><ClockRewind size={20} className="text-[#a3a3a3]" /><span className="flex-1">Dnevnik aktivnosti</span></Link></li>}
+            <li><Link href="/admin/postavke" aria-current={path.startsWith('/admin/postavke') ? 'page' : undefined} className={item(path.startsWith('/admin/postavke'))}><Settings01 size={20} className="text-[#a3a3a3]" /><span className="flex-1">Postavke</span></Link></li>
             <li><Link href="/admin/sigurnost" aria-current={path.startsWith('/admin/sigurnost') ? 'page' : undefined} className={item(path.startsWith('/admin/sigurnost'))}><ShieldTick size={20} className="text-[#a3a3a3]" /><span className="flex-1">Sigurnost naloga</span>{user && !user.mfaEnabled && <span className="size-2 rounded-full bg-[#f79009]" aria-label="MFA nije uključen" />}</Link></li>
           </ul>
           <div className="relative flex items-center gap-3 rounded-[12px] p-3 ring-1 ring-inset ring-[#e5e5e5]">

@@ -36,3 +36,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0029](0029-inspekcija.md) | Inspekcija: javne kontrolne liste i zbirni rezultati nadzora | Prihvaćena |
 | [0030](0030-cms-faza-2.md) | CMS: preostale stavke Faze 2 usklađene s portalom | Prihvaćena |
 | [0031](0031-kalendar.md) | Kalendar CMS-a s dijeljenjem među korisnicima | Prihvaćena |
+| [0032](0032-postavke-zaposleni.md) | Postavke, zaposleni, radne grupe i interne obavijesti | Prihvaćena |

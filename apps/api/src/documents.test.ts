@@ -28,13 +28,13 @@ test('dokumenti: verzije, interni se ne vide javno, izlučivanje samo po isteku 
     await withTenant('mtto', async () => {
       const d = await ctl.upload(pdf('v1'), { title: 'Pravilnik (automatski test)', docType: 'PRAVILNIK', keywords: 'turizam, Taksa ,turizam' }, req);
       ids.push(d.id);
-      let full = await ctl.get(d.id);
+      let full = await ctl.get(d.id, req);
       assert.equal(full.retentionClass, 'TRAJNO', 'pravilnik se čuva trajno');
       assert.deepEqual(full.keywords, ['turizam', 'taksa']);
 
       const v2 = await ctl.replaceFile(d.id, pdf('v2'), { note: 'Ispravljena greška u čl. 3' }, req);
       assert.equal(v2.version, 2);
-      full = await ctl.get(d.id);
+      full = await ctl.get(d.id, req);
       assert.equal(full.versions.length, 1);
       assert.equal(full.versions[0].note, 'Ispravljena greška u čl. 3');
 
@@ -56,7 +56,7 @@ test('dokumenti: verzije, interni se ne vide javno, izlučivanje samo po isteku 
       await ctl.update(old.id, { legalHold: false }, req);
       await assert.rejects(ctl.dispose(old.id, { note: '' }, req), /osnov/);
       await ctl.dispose(old.id, { note: 'Zapisnik komisije 1/2026' }, req);
-      const gone = await ctl.get(old.id);
+      const gone = await ctl.get(old.id, req);
       assert.equal(gone.status, 'ARHIVIRAN');
       assert.ok(gone.disposedAt);
       await assert.rejects(ctl.update(old.id, { title: 'x' }, req), /izlučen/);

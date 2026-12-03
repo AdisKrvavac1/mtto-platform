@@ -135,8 +135,8 @@ export class CalendarController {
     for (const p of list) {
       await this.db.q(`INSERT INTO calendar_event_users ("eventId","userId","canEdit") VALUES ($1,$2,$3) ON CONFLICT ("eventId","userId") DO UPDATE SET "canEdit"=EXCLUDED."canEdit"`, [e.id, p.userId, p.canEdit]);
       if (notify && !had.has(p.userId)) {
-        const u = await this.db.one<{ email: string }>(`SELECT "email" FROM users WHERE "id"=$1`, [p.userId]);
-        if (u) await queueMail(this.db, { to: u.email, ref: `kalendar:${e.id}`, ...inviteMail({ ...e, startsAt: new Date(e.startsAt), endsAt: new Date(e.endsAt) }, p.canEdit) });
+        const u = await this.db.one<{ email: string; off: boolean }>(`SELECT "email", COALESCE(("prefs"->>'kalendar')::boolean = false,false) "off" FROM users WHERE "id"=$1`, [p.userId]);
+        if (u && !u.off) await queueMail(this.db, { to: u.email, ref: `kalendar:${e.id}`, ...inviteMail({ ...e, startsAt: new Date(e.startsAt), endsAt: new Date(e.endsAt) }, p.canEdit) });
       }
     }
   }

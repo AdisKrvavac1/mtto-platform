@@ -271,6 +271,8 @@ export interface Consultations {
 
 export interface Documents {
   accessLevel: Generated<string>;
+  audienceGroups: Generated<string[]>;
+  audienceSectors: Generated<string[]>;
   createdAt: Generated<Timestamp>;
   data: Buffer | null;
   description: Generated<string>;
@@ -356,6 +358,22 @@ export interface EcoReports {
   photosPublic: Generated<boolean>;
   publicNote: Generated<string>;
   status: Generated<string>;
+  tenantId: Generated<string>;
+  updatedAt: Generated<Timestamp>;
+}
+
+export interface Employees {
+  active: Generated<boolean>;
+  createdAt: Generated<Timestamp>;
+  email: Generated<string>;
+  firstName: string;
+  id: string;
+  jobTitle: Generated<string>;
+  lastName: string;
+  office: Generated<string>;
+  phone: Generated<string>;
+  sector: string | null;
+  source: Generated<string>;
   tenantId: Generated<string>;
   updatedAt: Generated<Timestamp>;
 }
@@ -500,6 +518,28 @@ export interface MediaAlbums {
   tenantId: Generated<string>;
   title: string;
   updatedAt: Generated<Timestamp>;
+}
+
+export interface NoticeRecipients {
+  emailed: Generated<boolean>;
+  employeeId: string;
+  noticeId: string;
+  readAt: Timestamp | null;
+  tenantId: Generated<string>;
+}
+
+export interface Notices {
+  authorId: string;
+  authorName: Generated<string>;
+  body: Generated<string>;
+  createdAt: Generated<Timestamp>;
+  documentId: string | null;
+  eventId: string | null;
+  groups: Generated<string[]>;
+  id: string;
+  sectors: Generated<string[]>;
+  tenantId: Generated<string>;
+  title: string;
 }
 
 export interface Permits {
@@ -748,13 +788,16 @@ export interface Tenants {
 
 export interface Users {
   active: Generated<boolean>;
+  avatarId: string | null;
   createdAt: Generated<Timestamp>;
   createdBy: string | null;
   email: string;
   failedLogins: Generated<number>;
+  headOf: Generated<string[]>;
   id: string;
   inviteExpires: Timestamp | null;
   inviteHash: string | null;
+  jobTitle: Generated<string>;
   lastLoginAt: Timestamp | null;
   lockedUntil: Timestamp | null;
   mfaEnabled: Generated<boolean>;
@@ -764,10 +807,32 @@ export interface Users {
   mfaSecret: string | null;
   name: string;
   passwordHash: string;
+  phone: Generated<string>;
+  prefs: Generated<Json>;
   role: Generated<string>;
   sectors: Generated<string[]>;
   sessionVersion: Generated<number>;
   tenantId: Generated<string>;
+}
+
+export interface WorkGroupMembers {
+  coordinator: Generated<boolean>;
+  employeeId: string;
+  groupId: string;
+  tenantId: Generated<string>;
+}
+
+export interface WorkGroups {
+  archived: Generated<boolean>;
+  createdAt: Generated<Timestamp>;
+  description: Generated<string>;
+  id: string;
+  name: string;
+  ownerId: string;
+  ownerName: Generated<string>;
+  sector: string | null;
+  tenantId: Generated<string>;
+  updatedAt: Generated<Timestamp>;
 }
 
 export interface DB {
@@ -790,6 +855,7 @@ export interface DB {
   documents: Documents;
   eco_report_photos: EcoReportPhotos;
   eco_reports: EcoReports;
+  employees: Employees;
   facilities: Facilities;
   forms: Forms;
   landslides: Landslides;
@@ -798,6 +864,8 @@ export interface DB {
   map_locations: MapLocations;
   media: Media;
   media_albums: MediaAlbums;
+  notice_recipients: NoticeRecipients;
+  notices: Notices;
   permits: Permits;
   post_versions: PostVersions;
   posts: Posts;
@@ -817,4 +885,6 @@ export interface DB {
   subscribers: Subscribers;
   tenants: Tenants;
   users: Users;
+  work_group_members: WorkGroupMembers;
+  work_groups: WorkGroups;
 }

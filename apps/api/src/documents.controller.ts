@@ -45,7 +45,7 @@ export function retainUntil(cls: string, d: { validUntil?: any; issuedAt?: any; 
 
 export const ADMIN_DOC_COLS = `"id","title","docType","sector","number","issuedAt","status","description","fileName","mimeType","size","downloads","isDemo",
   "postId","permitId","createdAt","updatedAt","publisher","gazette","validFrom","validUntil","keywords","language","accessLevel","replacedById","version",
-  "retentionClass","retainUntil","legalHold","disposedAt","disposalNote","sha256","scanStatus"`;
+  "retentionClass","retainUntil","legalHold","disposedAt","disposalNote","sha256","scanStatus","audienceSectors","audienceGroups"`;
 
 export function utf8Name(name: string) {
   try { return Buffer.from(name, 'latin1').toString('utf8'); } catch { return name; }
@@ -78,6 +78,16 @@ function meta(b: any) {
   return d;
 }
 
+/** Interni dokument s publikom (sektori ili radne grupe): vide ga administrator, publika i pošiljalac obavijesti. */
+const AUDIENCE = `(cardinality("audienceSectors")=0 AND cardinality("audienceGroups")=0
+  OR "audienceSectors" && ?::text[]
+  OR EXISTS (SELECT 1 FROM work_group_members m JOIN employees e ON e."id"=m."employeeId" WHERE lower(e."email")=lower(?) AND m."groupId" = ANY(documents."audienceGroups"))
+  OR EXISTS (SELECT 1 FROM notices n WHERE n."documentId"=documents."id" AND n."authorId"=?))`;
+async function audienceParams(db: Db, u: any): Promise<[string[], string, string]> {
+  const e = await db.one<{ sector: string | null }>(`SELECT "sector" FROM employees WHERE lower("email")=lower($1) AND "active"`, [u.email]);
+  return [[...new Set([...(u.sectors ?? []), ...(u.headOf ?? []), ...(e?.sector ? [e.sector] : [])])], u.email ?? '', u.sub];
+}
+
 @Controller('admin/documents')
 @UseGuards(AuthGuard)
 export class DocumentsController {
@@ -89,8 +99,9 @@ export class DocumentsController {
 
   @Get()
   @Can('dokumenti', 'read')
-  list(@Query() q: any) {
+  async list(@Query() q: any, @Req() req: any) {
     const w = new Where();
+    if (req.user.role !== 'ADMIN') w.add(AUDIENCE, ...(await audienceParams(this.db, req.user)));
     if (q.docType) w.add(`"docType"=?`, q.docType);
     if (q.status) w.add(`"status"=?`, q.status);
     if (q.access) w.add(`"accessLevel"=?`, q.access);
@@ -119,9 +130,16 @@ export class DocumentsController {
     return { ...r, classes: Object.entries(RETENTION).map(([value, v]) => ({ value, ...v })), defaults: DEFAULT_RETENTION };
   }
 
+  private async visible(docId: string, user: any) {
+    if (user.role === 'ADMIN') return;
+    const w = new Where().add(`"id"=?`, docId).add(AUDIENCE, ...(await audienceParams(this.db, user)));
+    if (!(await this.db.one(`SELECT 1 FROM documents ${w.sql}`, w.params))) throw new NotFoundException();
+  }
+
   @Get(':id')
   @Can('dokumenti', 'read')
-  async get(@Param('id') docId: string) {
+  async get(@Param('id') docId: string, @Req() req: any) {
+    await this.visible(docId, req.user);
     const d = await this.db.one(`SELECT ${ADMIN_DOC_COLS} FROM documents WHERE "id"=$1`, [docId]);
     if (!d) throw new NotFoundException();
     d.versions = await this.db.q(`SELECT "version","fileName","size","sha256","userName","note","createdAt" FROM document_versions WHERE "documentId"=$1 ORDER BY "version" DESC`, [docId]);
@@ -194,7 +212,8 @@ export class DocumentsController {
 
   @Get(':id/file')
   @Can('dokumenti', 'read')
-  async file(@Param('id') docId: string, @Res() res: Response) {
+  async file(@Param('id') docId: string, @Res() res: Response, @Req() req: any) {
+    await this.visible(docId, req.user);
     const d = await this.db.one<any>(`SELECT "fileName","mimeType","data","storageKey" FROM documents WHERE "id"=$1 AND "disposedAt" IS NULL`, [docId]);
     if (!d) throw new NotFoundException();
     return this.send(res, d);
@@ -202,7 +221,8 @@ export class DocumentsController {
 
   @Get(':id/versions/:v/file')
   @Can('dokumenti', 'read')
-  async versionFile(@Param('id') docId: string, @Param('v') v: string, @Res() res: Response) {
+  async versionFile(@Param('id') docId: string, @Param('v') v: string, @Res() res: Response, @Req() req: any) {
+    await this.visible(docId, req.user);
     const d = await this.db.one<any>(`SELECT "fileName","mimeType","data","storageKey" FROM document_versions WHERE "documentId"=$1 AND "version"=$2`, [docId, Number(v)]);
     if (!d) throw new NotFoundException();
     return this.send(res, d);
