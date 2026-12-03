@@ -1,5 +1,9 @@
 import Link from 'next/link';
 import { upcoming } from '@/lib/nonworking';
+import { apiSafe } from '@/lib/api';
+import { dateLong } from '@/lib/format';
+import { EMPTY_PRICES, km, pct, type Prices } from '@/lib/trade';
+import BasketChart from '@/components/trade/BasketChart';
 import { Badge, Card, Container, CountUp, Faq, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero } from '@/components/uui';
 import {
   AlertTriangle, Bell01, Building07, Calendar, CheckCircle, Clock, File06, FileCheck02, LineChartUp01,
@@ -31,40 +35,6 @@ function calendar(now = new Date()) {
   return { sundays, holidays, left };
 }
 
-/* DEMO: potrošačka korpa (cijene u KM, 8 sedmica). Stvarne cijene unose inspektori ili trgovci kroz CMS u Fazi 2. */
-const BASKET: [string, string, number[]][] = [
-  ['Hljeb bijeli', '500 g', [1.3, 1.3, 1.3, 1.35, 1.35, 1.35, 1.35, 1.35]],
-  ['Mlijeko 2,8 %', '1 l', [1.85, 1.85, 1.89, 1.89, 1.89, 1.92, 1.92, 1.92]],
-  ['Jaja', '10 kom', [3.2, 3.2, 3.25, 3.3, 3.3, 3.29, 3.35, 3.39]],
-  ['Šećer', '1 kg', [1.95, 1.95, 1.93, 1.9, 1.9, 1.89, 1.89, 1.85]],
-  ['Brašno T-500', '1 kg', [1.4, 1.4, 1.4, 1.42, 1.42, 1.42, 1.45, 1.45]],
-  ['Ulje suncokretovo', '1 l', [3.6, 3.55, 3.55, 3.5, 3.49, 3.45, 3.45, 3.45]],
-  ['Riža', '1 kg', [2.9, 2.9, 2.95, 2.95, 2.95, 2.99, 2.99, 2.99]],
-  ['Pileći file', '1 kg', [12.5, 12.5, 12.9, 12.9, 13.2, 13.2, 13.2, 13.5]],
-  ['Krompir', '1 kg', [1.5, 1.45, 1.45, 1.4, 1.4, 1.45, 1.49, 1.49]],
-  ['Kafa mljevena', '100 g', [2.6, 2.6, 2.65, 2.7, 2.75, 2.75, 2.79, 2.85]],
-];
-const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
-const totals = WEEKS.map((_, i) => BASKET.reduce((a, [, , p]) => a + p[i], 0));
-const km = (n: number) => n.toFixed(2).replace('.', ',');
-
-function BasketChart() {
-  const W = 640, H = 240, P = 28;
-  const min = Math.min(...totals) - 0.4, max = Math.max(...totals) + 0.4;
-  const x = (i: number) => P + (i * (W - 2 * P)) / (totals.length - 1);
-  const y = (v: number) => H - P - ((v - min) / (max - min)) * (H - 2 * P);
-  const line = totals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-  const area = `${line} L${x(totals.length - 1)} ${H - P} L${x(0)} ${H - P} Z`;
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Ukupna cijena korpe po sedmicama, od ${km(totals[0])} do ${km(totals[totals.length - 1])} KM (demo podaci)`}>
-      <defs><linearGradient id="korpa" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#1570EF" stopOpacity="0.22" /><stop offset="100%" stopColor="#1570EF" stopOpacity="0" /></linearGradient></defs>
-      {[0, 1, 2, 3].map((k) => <line key={k} x1={P} x2={W - P} y1={P + (k * (H - 2 * P)) / 3} y2={P + (k * (H - 2 * P)) / 3} stroke="#e5e5e5" strokeDasharray="4 4" />)}
-      <path d={area} fill="url(#korpa)" />
-      <path d={line} fill="none" stroke="#1570EF" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-      {totals.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === totals.length - 1 ? 6 : 4} fill="#fff" stroke="#1570EF" strokeWidth="2.5" />)}
-    </svg>
-  );
-}
 
 const STEPS: [typeof Building07, string, string, string][] = [
   [Building07, 'Registracija subjekta', 'Obrt se registruje u općini, a privredno društvo kod nadležnog suda.', 'Općina / općinski sud'],
@@ -92,8 +62,11 @@ export default async function TrgovinaPage() {
   const { left } = calendar();
   // F2-11: praznici iz registra „neradni-dani“ (CMS), nedjelje po zakonu
   const next = (await upcoming(120)).slice(0, 6);
-  const first = totals[0], last = totals[totals.length - 1];
-  const change = ((last - first) / first) * 100;
+  // F4-04: cijene iz registra „pracenje-cijena“
+  const prices = await apiSafe<Prices>('/market/prices', EMPTY_PRICES);
+  const series = prices.basket.series;
+  const last = series[series.length - 1];
+  const change = series.length > 1 ? ((last.total - series[0].total) / series[0].total) * 100 : null;
 
   return (
     <>
@@ -104,7 +77,7 @@ export default async function TrgovinaPage() {
         actions={<><Link href="/trgovina/neradni-dani" className={HB1}><Calendar size={20} />Rade li trgovine u nedjelju?</Link><Link href="/e-usluge/prijava-inspekciji" className={HB2}><AlertTriangle size={20} />Prijavi nepravilnost</Link></>}
         stats={[
           { label: 'Neradnih nedjelja do kraja godine', value: String(left)},
-          { label: 'Proizvoda u potrošačkoj korpi', value: String(BASKET.length)},
+          { label: 'Proizvoda u praćenju cijena', value: prices.products.length ? String(prices.products.length) : '—'},
           { label: 'Koraka do otvaranja trgovine', value: String(STEPS.length)},
           { label: 'Neradna nedjelja u primjeni', value: '2 godine'},
         ]}
@@ -115,7 +88,7 @@ export default async function TrgovinaPage() {
       {/* BRZI LINKOVI */}
       <section className="border-b border-[#e5e5e5] bg-white">
         <Container className="grid gap-2 py-4 sm:grid-cols-2 lg:grid-cols-4">
-          {([[Calendar, 'Neradni dani', 'Nedjelje i praznici', '#radno-vrijeme', true], [LineChartUp01, 'Potrošačka korpa', 'Kretanje cijena', '#cijene', false], [Building07, 'Otvaram trgovinu', 'Vodič korak po korak', '#otvaram-trgovinu', false], [Scales02, 'Prava potrošača', 'Reklamacije i prijave', '#potrosaci', false]] as const).map(([I, t, s, href, rip]) => (
+          {([[Calendar, 'Neradni dani', 'Nedjelje i praznici', '#radno-vrijeme', true], [LineChartUp01, 'Cijene', 'Korpa i opskrbljenost', '#cijene', false], [Building07, 'Otvaram trgovinu', 'Vodič korak po korak', '#otvaram-trgovinu', false], [ShieldTick, 'Samoprocjena', 'Provjera prije inspekcije', '/trgovina/samoprocjena', false]] as const).map(([I, t, s, href, rip]) => (
             <Link key={t} href={href} className="group flex items-center gap-3 rounded-[12px] p-3 hover:bg-[#fafafa]"><FeaturedIcon icon={I} tone={rip ? 'success' : 'brand'} size="md" ripple={rip} /><span><b className="block text-[16px] font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{t}</b><span className="text-[14px] text-[#525252]">{s}</span></span></Link>
           ))}
         </Container>
@@ -154,39 +127,40 @@ export default async function TrgovinaPage() {
         </Container>
       </section>
 
-      {/* 2 POTROŠAČKA KORPA */}
+      {/* 2 CIJENE (F4-04) */}
       <section id="cijene" className="scroll-mt-28 bg-[#fafafa] py-16 md:py-24">
         <Container>
-          <Head k="Praćenje cijena" t="Potrošačka korpa" s="Deset osnovnih proizvoda i kretanje ukupne cijene korpe kroz posljednjih osam sedmica." action={<Badge tone="warning" size="md">Demo podaci · stvarni unos u Fazi 2</Badge>} />
+          <Head k="Praćenje cijena" t="Potrošačka korpa" s={prices.lastDate ? `Osnovni proizvodi i kretanje ukupne cijene korpe. Zadnje praćenje: ${dateLong(prices.lastDate)}.` : 'Cijene i dostupnost osnovnih proizvoda u trgovinama kantona.'}
+            action={<div className="flex flex-wrap items-center gap-2">{prices.demo && <Badge tone="warning" size="md">Demo podaci</Badge>}<Link href="/trgovina/cijene" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline">Sve cijene i opskrbljenost</Link></div>} />
+          {!prices.lastDate ? (
+            <Card className="mt-10 p-8 text-center"><LineChartUp01 size={28} className="mx-auto text-[#a3a3a3]" /><p className="mt-4 text-[18px] font-semibold text-[#171717]">Praćenje cijena još nije objavljeno</p><p className="mx-auto mt-2 max-w-[560px] text-[16px] text-[#525252]">Rezultati se pojavljuju ovdje čim Ministarstvo objavi prvo praćenje.</p></Card>
+          ) : (
           <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_520px]">
             <Card className="p-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
-                <div><p className="text-[14px] font-medium text-[#525252]">Ukupno, korpa od {BASKET.length} proizvoda</p><p className="mt-1 text-[36px] leading-[44px] font-semibold text-[#171717]"><CountUp value={`${km(last)} KM`} /></p></div>
-                <Badge tone={change > 0 ? 'error' : 'success'} size="md">{change > 0 ? '+' : ''}{change.toFixed(1).replace('.', ',')} % za 8 sedmica</Badge>
+                <div><p className="text-[14px] font-medium text-[#525252]">Ukupno, korpa od {prices.basket.products.length} proizvoda</p><p className="mt-1 text-[36px] leading-[44px] font-semibold text-[#171717]">{last ? <CountUp value={`${km(last.total)} KM`} /> : '—'}</p></div>
+                {change != null && <Badge tone={change > 0 ? 'error' : 'success'} size="md">{pct(change)} od {dateLong(series[0].datum)}</Badge>}
               </div>
-              <div className="mt-6"><BasketChart /></div>
-              <div className="mt-2 flex justify-between px-6 text-[12px] font-medium text-[#737373]">{WEEKS.map((w) => <span key={w}>{w}</span>)}</div>
+              <div className="mt-6"><BasketChart series={series} /></div>
             </Card>
             <Card className="overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[460px] text-[14px]">
-                  <thead><tr className="bg-[#fafafa] text-left text-[12px] font-medium text-[#525252]"><th className="px-5 py-3">Proizvod</th><th className="px-5 py-3 text-right">Cijena</th><th className="px-5 py-3 text-right">Promjena</th></tr></thead>
+                  <thead><tr className="bg-[#fafafa] text-left text-[12px] font-medium text-[#525252]"><th className="px-5 py-3">Proizvod</th><th className="px-5 py-3 text-right">Prosjek</th><th className="px-5 py-3 text-right">Promjena</th></tr></thead>
                   <tbody>
-                    {BASKET.map(([n, u, p]) => {
-                      const d = p[p.length - 1] - p[0];
-                      return (
-                        <tr key={n} className="border-t border-[#e5e5e5]">
-                          <td className="px-5 py-3"><b className="font-semibold text-[#171717]">{n}</b> <span className="text-[#737373]">{u}</span></td>
-                          <td className="px-5 py-3 text-right font-semibold text-[#171717]">{km(p[p.length - 1])} KM</td>
-                          <td className={`px-5 py-3 text-right font-semibold ${d > 0 ? 'text-[#d92d20]' : d < 0 ? 'text-[var(--gr-700)]' : 'text-[#737373]'}`}>{d > 0 ? '+' : ''}{km(d)}</td>
-                        </tr>
-                      );
-                    })}
+                    {prices.products.slice(0, 10).map((x) => (
+                      <tr key={x.proizvod + x.jedinica} className="border-t border-[#e5e5e5]">
+                        <td className="px-5 py-3"><b className="font-semibold text-[#171717]">{x.proizvod}</b> <span className="text-[#737373]">{x.jedinica}</span></td>
+                        <td className="px-5 py-3 text-right font-semibold text-[#171717]">{km(x.avg)} KM</td>
+                        <td className={`px-5 py-3 text-right font-semibold ${x.change == null ? 'text-[#737373]' : x.change > 0 ? 'text-[#d92d20]' : x.change < 0 ? 'text-[var(--gr-700)]' : 'text-[#737373]'}`}>{pct(x.change)}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
             </Card>
           </div>
+          )}
         </Container>
       </section>
 
@@ -206,7 +180,7 @@ export default async function TrgovinaPage() {
               </li>
             ))}
           </ol>
-          <div className="mt-6 flex flex-wrap gap-3"><Link href="/propisi?q=trgovin" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><File06 size={20} />Propisi i obrasci za trgovinu</Link></div>
+          <div className="mt-6 flex flex-wrap gap-3"><Link href="/zivotne-situacije/otvaram-trgovacku-radnju" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><Building07 size={20} />Cijeli vodič</Link><Link href="/trgovina/samoprocjena" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-white px-4 text-[16px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]"><ShieldTick size={20} />Samoprocjena prije inspekcije</Link><Link href="/propisi?q=trgovin" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><File06 size={20} />Propisi i obrasci za trgovinu</Link></div>
         </Container>
       </section>
 

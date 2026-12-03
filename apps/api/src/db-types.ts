@@ -183,6 +183,22 @@ export interface CategorizationReminders {
   validTo: Timestamp;
 }
 
+export interface Checklists {
+  audience: Generated<string>;
+  createdAt: Generated<Timestamp>;
+  description: Generated<string>;
+  id: string;
+  legalNote: Generated<string>;
+  published: Generated<boolean>;
+  sections: Generated<Json>;
+  sector: string | null;
+  slug: string;
+  tenantId: Generated<string>;
+  title: string;
+  updatedAt: Generated<Timestamp>;
+  verified: Generated<boolean>;
+}
+
 export interface Documents {
   accessLevel: Generated<string>;
   createdAt: Generated<Timestamp>;
@@ -651,6 +667,7 @@ export interface DB {
   cases: Cases;
   categorization_inspections: CategorizationInspections;
   categorization_reminders: CategorizationReminders;
+  checklists: Checklists;
   document_versions: DocumentVersions;
   documents: Documents;
   eco_report_photos: EcoReportPhotos;

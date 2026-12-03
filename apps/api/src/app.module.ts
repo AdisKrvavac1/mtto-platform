@@ -31,6 +31,7 @@ import { PublicSiteBlocksController, SiteBlocksController } from './site-blocks'
 import { OpenDataController } from './open-data';
 import { PushController, PushScheduler } from './push';
 import { CategorizationController, CategorizationScheduler } from './categorization';
+import { ChecklistsController, MarketController, PublicChecklistsController } from './trade';
 import { PrivacyAdminController, PrivacyController, RetentionScheduler } from './privacy';
 import { DigestScheduler, SubscriptionsAdminController, SubscriptionsController } from './subscriptions';
 import { TransparencyController } from './transparency.controller';
@@ -44,7 +45,7 @@ if (!secret || secret.length < 32) {
 
 @Module({
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]), JwtModule.register({ global: true, secret: secret || 'dev-only-secret-dev-only-secret-0000', signOptions: { expiresIn: '8h' } })],
-  controllers: [CasesController, PublicCasesController, RegistriesController, PublicRegistriesController, SectorsController, DocumentsController, PostsController, PreviewController, TenantController, AuditController, UsersController, SecurityController, HealthController, GeoController, AuthController, PublicController, AdminController, RiskController, AdminRiskController, AirController, AdminAirController, CallsController, PublicCallsController, SearchController, AdminSearchController, PublicLifeEventsController, LifeEventsController, TransparencyController, PublicSiteBlocksController, SiteBlocksController, SubscriptionsController, SubscriptionsAdminController, OpenDataController, PrivacyController, PrivacyAdminController, PushController, CategorizationController],
+  controllers: [CasesController, PublicCasesController, RegistriesController, PublicRegistriesController, SectorsController, DocumentsController, PostsController, PreviewController, TenantController, AuditController, UsersController, SecurityController, HealthController, GeoController, AuthController, PublicController, AdminController, RiskController, AdminRiskController, AirController, AdminAirController, CallsController, PublicCallsController, SearchController, AdminSearchController, PublicLifeEventsController, LifeEventsController, TransparencyController, PublicSiteBlocksController, SiteBlocksController, SubscriptionsController, SubscriptionsAdminController, OpenDataController, PrivacyController, PrivacyAdminController, PushController, CategorizationController, PublicChecklistsController, ChecklistsController, MarketController],
   providers: [{ provide: APP_GUARD, useClass: IpThrottlerGuard }, Db, FileStore, AuditService, BackupScheduler, StorageMigrator, PostScheduler, MailScheduler, DigestScheduler, RetentionScheduler, PushScheduler, CategorizationScheduler, AuthGuard, SessionGuard, MttoImporter, SourceHub, AirService, RiskService, SearchIndexer],
 })
 export class AppModule {}

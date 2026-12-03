@@ -6,11 +6,11 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 ## Stack i struktura
 
 - `apps/web`: Next.js 15 (App Router). Javni portal je u `app/(public)`, CMS u `app/admin`.
-- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0023) i pokreću se same pri startu.
+- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0025) i pokreću se same pri startu.
 - `packages/ui` (`@mtto/ui`): dizajn sistem.
   - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
   - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
-- Odluke su zapisane u `docs/adr/` (0001–0026, indeks u README). Runbook je u `docs/runbook/`.
+- Odluke su zapisane u `docs/adr/` (0001–0027, indeks u README). Runbook je u `docs/runbook/`.
 
 ## Komande
 
@@ -61,7 +61,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 1. Temelji: CodeQL, SBOM, Dependabot i greške iz preglednika su gotovi (ADR 0021). Sentry radi (EU, projekat mtto-platform, SENTRY_DSN na Renderu). UptimeRobot prati naslovnu i /api/health (API i baza) svakih 5 min, obavijesti idu Adisu. Staging odgođen (trošak).
 2. Zajedničko: gotovo (ADR 0022–0025). Web push radi (VAPID ključevi na Renderu).
 3. Turizam: F4-01 gotovo (ADR 0026). Ostaje F4-02 (čeka P0-14).
-4. Trgovina: F4-03, F4-04, F4-05.
+4. Trgovina: gotovo (ADR 0027). Čeka Ministarstvo: propisi uz pitanja samoprocjene, ko unosi cijene i sastav korpe.
 5. Okoliš: F4-06, F4-07, F4-08.
 6. Inspekcija: F4-09, F4-10, a uz nju Keycloak F4-14.
 7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F3-05 incidenti, F4-15 WAF, F3-06 uklanjanje demo podataka, obuka, pentest, domena. Oko 11. 12. CSP prebaciti s report-only na enforce.
