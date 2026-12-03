@@ -445,6 +445,20 @@ export interface PrivacyRuns {
   rule: string;
 }
 
+export interface PushSubscriptions {
+  auth: string;
+  createdAt: Generated<Timestamp>;
+  endpoint: string;
+  failures: Generated<number>;
+  id: string;
+  lang: Generated<string>;
+  lastOkAt: Timestamp | null;
+  lastSentAt: Timestamp | null;
+  p256dh: string;
+  tenantId: Generated<string>;
+  topics: string[];
+}
+
 export interface Registries {
   createdAt: Generated<Timestamp>;
   description: Generated<string>;
@@ -625,6 +639,7 @@ export interface DB {
   post_versions: PostVersions;
   posts: Posts;
   privacy_runs: PrivacyRuns;
+  push_subscriptions: PushSubscriptions;
   registries: Registries;
   registry_entries: RegistryEntries;
   schema_migrations: SchemaMigrations;

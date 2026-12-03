@@ -29,3 +29,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0022](0022-pretplate-i-obavijesti.md) | Pretplate na obavijesti (e-mail i RSS) | Prihvaćena |
 | [0023](0023-otvoreni-podaci-i-api.md) | Otvoreni podaci i javni API (DCAT-AP, OpenAPI 3.1) | Prihvaćena |
 | [0024](0024-zastita-licnih-podataka.md) | Zaštita ličnih podataka: pravila čuvanja, zahtjevi, privole | Prihvaćena |
+| [0025](0025-web-push.md) | Web push obavijesti u pregledniku | Prihvaćena |

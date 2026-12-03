@@ -15,6 +15,7 @@ import { m0018_i18n } from './0018_i18n';
 import { m0019_site_blocks } from './0019_site_blocks';
 import { m0020_subscriptions } from './0020_subscriptions';
 import { m0021_privacy } from './0021_privacy';
+import { m0022_push } from './0022_push';
 import { m0008_document_center } from './0008_document_center';
 import { m0007_post_workflow } from './0007_post_workflow';
 import { m0006_tenants } from './0006_tenants';
@@ -29,7 +30,7 @@ import { m0004_file_storage } from './0004_file_storage';
 /** optional: migracija koja može javiti MTTO_SKIP (npr. nedostaje proširenje baze) — tada se preskače bez greške. */
 export type Migration = { id: string; up: string; optional?: boolean };
 
-export const MIGRATIONS: Migration[] = [m0001_baseline, m0002_mfa, m0003_postgis, m0004_file_storage, m0005_rbac_audit, m0006_tenants, m0007_post_workflow, m0008_document_center, m0009_sectors, m0010_registries, m0011_forms_cases, m0012_mail_outbox, m0013_sprint8, m0014_sprint9, m0015_search, m0016_life_events, m0017_transparency, m0018_i18n, m0019_site_blocks, m0020_subscriptions, m0021_privacy];
+export const MIGRATIONS: Migration[] = [m0001_baseline, m0002_mfa, m0003_postgis, m0004_file_storage, m0005_rbac_audit, m0006_tenants, m0007_post_workflow, m0008_document_center, m0009_sectors, m0010_registries, m0011_forms_cases, m0012_mail_outbox, m0013_sprint8, m0014_sprint9, m0015_search, m0016_life_events, m0017_transparency, m0018_i18n, m0019_site_blocks, m0020_subscriptions, m0021_privacy, m0022_push];
 
 const LOCK_KEY = 72_031_001; // pg_advisory_lock: sprječava da dvije instance migriraju istovremeno
 

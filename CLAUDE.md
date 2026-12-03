@@ -6,11 +6,11 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 ## Stack i struktura
 
 - `apps/web`: Next.js 15 (App Router). Javni portal je u `app/(public)`, CMS u `app/admin`.
-- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0021) i pokreću se same pri startu.
+- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0022) i pokreću se same pri startu.
 - `packages/ui` (`@mtto/ui`): dizajn sistem.
   - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
   - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
-- Odluke su zapisane u `docs/adr/` (0001–0024, indeks u README). Runbook je u `docs/runbook/`.
+- Odluke su zapisane u `docs/adr/` (0001–0025, indeks u README). Runbook je u `docs/runbook/`.
 
 ## Komande
 
@@ -49,7 +49,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 
 ## Stanje (3. 12. 2026.)
 
-- Završeni su sprintovi do Sprinta 10 i Sprint 13 (F4-12 otvoreni podaci, F4-13 zaštita podataka; F4-11 bez web pusha). Svi CI-jevi su zeleni, a zadnji commit je deployan.
+- Završeni su sprintovi do Sprinta 10 i Sprint 13 (F4-11 obavijesti s web pushom, F4-12 otvoreni podaci, F4-13 zaštita podataka). Svi CI-jevi su zeleni, a zadnji commit je deployan.
 - Izgled portala (naslovna, zaglavlje, footer) uređuje se u CMS-u (`/admin/izgled-portala`, tabela site_blocks); zadane vrijednosti su u `apps/web/lib/siteBlocks.ts`.
 - API rute nemaju prefiks (`/subscriptions`); web ih poslužuje pod `/api/…`. Lokalno: ALTCHA_ENABLED=false za testiranje obrazaca curl-om.
 - F2-09 Umami je blokiran dok platforma ne prođe tehnički prijem (bez dodatnih troškova). Poslije ide na Render Frankfurt.
@@ -59,7 +59,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 
 0. **U toku:** korisnik unificira dizajn sistem u Figmi i radi strukturne izmjene stranica. Kad pošalje link, izmjene se prenose u `tokens.json` i komponente, stari kod se briše, a šabloni stranica se grade od komponenti.
 1. Temelji: CodeQL, SBOM, Dependabot i greške iz preglednika su gotovi (ADR 0021). Čeka Adisa: Sentry DSN i uptime monitor. Staging odgođen (trošak).
-2. Zajedničko: gotovo (ADR 0022–0024). Ostaje web push za F4-11 (VAPID ključevi).
+2. Zajedničko: gotovo (ADR 0022–0025). Web push čeka da Adis upiše VAPID ključeve na Render.
 3. Turizam: F4-01, F4-02.
 4. Trgovina: F4-03, F4-04, F4-05.
 5. Okoliš: F4-06, F4-07, F4-08.

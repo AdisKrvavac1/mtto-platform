@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Container, PageHero } from '@/components/uui';
 import SubscribeForm from '@/components/subscribe/SubscribeForm';
+import PushToggle from '@/components/subscribe/PushToggle';
 import { TOPICS } from '@/lib/subscribeTopics';
 import { Rss01 } from '@untitledui/icons';
 
@@ -11,14 +12,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { email } = await searchParams;
   return (
     <>
-      <PageHero crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Obavijesti' }]} eyebrow="Pretplata" title="Obavijesti na e-mail">
-        Nove vijesti, javni pozivi i saopćenja Ministarstva u vašem sandučiću, najviše jednom dnevno.
+      <PageHero crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Obavijesti' }]} eyebrow="Pretplata" title="Obavijesti">
+        Nove vijesti, javni pozivi i saopćenja Ministarstva na e-mail, u pregledniku ili kroz RSS.
       </PageHero>
       <section className="bg-white pb-16 pt-10 md:py-24">
         <Container>
           <div className="grid gap-12 lg:grid-cols-[minmax(0,640px)_1fr] lg:gap-16 lg:px-8">
             <SubscribeForm email={String(email ?? '').slice(0, 200)} consent={CONSENT} />
             <aside className="flex flex-col gap-6">
+              <PushToggle />
               <div className="rounded-[12px] bg-[#fafafa] p-6 ring-1 ring-inset ring-[#e5e5e5]">
                 <h2 className="flex items-center gap-2 text-[18px] leading-7 font-semibold text-[#171717]"><Rss01 size={20} className="text-[#f79009]" />RSS feedovi</h2>
                 <p className="mt-2 text-[14px] leading-5 text-[#525252]">Bez e-maila i bez prijave, u bilo kojem čitaču feedova.</p>
