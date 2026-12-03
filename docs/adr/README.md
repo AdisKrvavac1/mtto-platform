@@ -30,3 +30,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0023](0023-otvoreni-podaci-i-api.md) | Otvoreni podaci i javni API (DCAT-AP, OpenAPI 3.1) | Prihvaćena |
 | [0024](0024-zastita-licnih-podataka.md) | Zaštita ličnih podataka: pravila čuvanja, zahtjevi, privole | Prihvaćena |
 | [0025](0025-web-push.md) | Web push obavijesti u pregledniku | Prihvaćena |
+| [0026](0026-kategorizacija.md) | Tok kategorizacije smještajnog objekta | Prihvaćena |

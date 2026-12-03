@@ -150,12 +150,37 @@ export interface Cases {
   isDemo: Generated<boolean>;
   number: string;
   receivedAt: Generated<Timestamp>;
+  registryEntryId: string | null;
   routedTo: string | null;
   sector: string | null;
   status: Generated<string>;
   tenantId: Generated<string>;
   trackingHash: string;
   updatedAt: Generated<Timestamp>;
+}
+
+export interface CategorizationInspections {
+  caseId: string;
+  createdAt: Generated<Timestamp>;
+  createdBy: string | null;
+  findings: Generated<string>;
+  id: string;
+  location: string;
+  members: Generated<string[]>;
+  recommended: string | null;
+  scheduledAt: Timestamp;
+  status: Generated<string>;
+  tenantId: Generated<string>;
+  updatedAt: Generated<Timestamp>;
+}
+
+export interface CategorizationReminders {
+  entryId: string;
+  kind: string;
+  sentAt: Generated<Timestamp>;
+  sentTo: string | null;
+  tenantId: Generated<string>;
+  validTo: Timestamp;
 }
 
 export interface Documents {
@@ -624,6 +649,8 @@ export interface DB {
   case_events: CaseEvents;
   case_files: CaseFiles;
   cases: Cases;
+  categorization_inspections: CategorizationInspections;
+  categorization_reminders: CategorizationReminders;
   document_versions: DocumentVersions;
   documents: Documents;
   eco_report_photos: EcoReportPhotos;

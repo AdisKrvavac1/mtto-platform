@@ -10,7 +10,7 @@ import { AlertCircle, CheckCircle, SearchLg, Send01 } from '@untitledui/icons';
 type Ev = { kind: string; toStatus: CaseStatus | null; statusLabel: string | null; note: string; createdAt: string };
 type St = { number: string; form: string; status: CaseStatus; statusLabel: string; receivedAt: string; dueAt: string; closedAt: string | null; canSupplement: boolean; events: Ev[] };
 
-const STEP: Record<string, string> = { PRIJEM: 'Zahtjev zaprimljen', DOPUNA_PODNOSIOCA: 'Vaša dopuna' };
+const STEP: Record<string, string> = { PRIJEM: 'Zahtjev zaprimljen', DOPUNA_PODNOSIOCA: 'Vaša dopuna', PREGLED: 'Pregled objekta', RJESENJE: 'Rješenje' };
 
 export default function CaseStatusLookup() {
   const [number, setNumber] = useState('');

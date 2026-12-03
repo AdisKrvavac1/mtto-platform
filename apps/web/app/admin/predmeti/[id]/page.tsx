@@ -7,6 +7,7 @@ import { ACTION_LABEL, CASE_STATUS, NEXT, OPEN, type CaseStatus } from '@/lib/ca
 import { type RegField, show } from '@/lib/registry';
 import { dateTime, fileSize } from '@/lib/format';
 import { Due } from '@/components/admin/CaseBits';
+import CategorizationPanel from '@/components/admin/CategorizationPanel';
 import { Badge, Card, CardHeader, Field, PageTitle, btnPrimary, btnSecondary, input, useToast } from '@/components/admin/ui';
 import { Attachment01, File06, Mail01, MessageChatSquare, Phone01, UploadCloud02 } from '@untitledui/icons';
 
@@ -15,13 +16,13 @@ type CaseFull = {
   id: string; number: string; status: CaseStatus; sector: string | null; data: Record<string, any>; applicantName: string | null; applicantEmail: string | null; applicantPhone: string | null;
   anonymous: boolean; routedTo: string | null; identityMasked: boolean; hasEmail?: boolean; hasPhone?: boolean;
   assigneeId: string | null; receivedAt: string; dueAt: string; closedAt: string | null; isDemo: boolean;
-  form: { title: string; fields: RegField[]; slaDays: number; legalBasis: string } | null; events: Ev[];
+  form: { slug: string; title: string; fields: RegField[]; slaDays: number; legalBasis: string } | null; events: Ev[];
   files: { id: string; fileName: string; mimeType: string; size: number; scanStatus: string; source: string; createdAt: string }[];
   assignee: { id: string; name: string } | null;
 };
 type Person = { id: string; name: string; role: string; sectors: string[] };
 
-const KIND: Record<string, string> = { PRIJEM: 'Prijem', STATUS: 'Status', DODJELA: 'Dodjela', BILJESKA: 'Interna bilješka', PRILOG: 'Prilog službenika', DOPUNA_PODNOSIOCA: 'Dopuna podnosioca', IDENTITET: 'Otkriven identitet' };
+const KIND: Record<string, string> = { PRIJEM: 'Prijem', STATUS: 'Status', DODJELA: 'Dodjela', BILJESKA: 'Interna bilješka', PRILOG: 'Prilog službenika', DOPUNA_PODNOSIOCA: 'Dopuna podnosioca', IDENTITET: 'Otkriven identitet', PREGLED: 'Komisijski pregled', RJESENJE: 'Rješenje o kategoriji' };
 const PLACEHOLDER: Partial<Record<CaseStatus, string>> = {
   DOPUNA: 'Šta podnosilac treba dostaviti i do kada (vidi se pri praćenju statusa).',
   RIJESEN: 'Ishod i naredni korak za podnosioca, npr. broj rješenja i gdje ga preuzeti.',
@@ -86,6 +87,11 @@ export default function CasePage() {
               {extra.map((key) => <div key={key} className="grid gap-1 py-3 sm:grid-cols-[2fr_3fr]"><dt className="text-[14px] text-[#737373]">{key} (uklonjeno polje)</dt><dd className="text-[14px]">{String(k.data[key])}</dd></div>)}
             </dl>
           </Card>
+
+          {k.form?.slug === 'zahtjev-za-kategorizaciju' && (
+            <CategorizationPanel caseId={k.id} data={k.data} open={OPEN.includes(k.status)} editable={editable} toast={toast}
+              onChange={() => adminFetch<CaseFull>(`/admin/cases/${id}`).then(setK).catch(() => {})} />
+          )}
 
           <Card>
             <CardHeader title="Prilozi" badge={<Badge tone="gray">{k.files.length}</Badge>}
