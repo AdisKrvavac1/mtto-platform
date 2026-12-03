@@ -6,7 +6,7 @@ import EkoMonitoring from '@/components/uui/EkoMonitoring';
 import ProtectedAreas from '@/components/uui/ProtectedAreas';
 import InquiryForm from '@/components/figma/InquiryForm';
 import { Badge, Button, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero, TableCard, td, th } from '@/components/uui';
-import { AlertTriangle, ArrowRight, Clock, Download01, Edit05, File06, FileSearch02, Map01, MessageTextSquare01, SearchLg, ShieldTick, Ticket01, Waves } from '@untitledui/icons';
+import { AlertTriangle, MessageChatSquare, ArrowRight, Clock, Download01, Edit05, File06, FileSearch02, Map01, MessageTextSquare01, SearchLg, ShieldTick, Ticket01, Waves } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Zaštita okoliša' };
@@ -48,7 +48,7 @@ export default async function OkolisPage({ searchParams }: { searchParams: Promi
       {/* BRZI LINKOVI */}
       <section className="border-b border-[#e5e5e5] bg-white">
         <Container className="grid gap-2 py-4 sm:grid-cols-2 lg:grid-cols-4">
-          {([[Ticket01, 'Javni pozivi', 'Eko-fond i sufinanciranje', '/javni-pozivi', !!openCall], [File06, 'Obrasci i dozvole', 'Zahtjevi i PDF obrasci', '/propisi?docType=OBRAZAC', false], [FileSearch02, 'Registar dozvola', `${stats.permits} izdanih dozvola`, '/registri/okolisne-dozvole', false], [AlertTriangle, 'Eko-inspekcija', 'Građanski alarm i prijave', '/eko-rizik/prijava', false]] as const).map(([I, t, s, href, rip]) => (
+          {([[Ticket01, 'Javni pozivi', 'Eko-fond i sufinanciranje', '/javni-pozivi', !!openCall], [MessageChatSquare, 'Javne konsultacije', 'Primjedbe na nacrte i dozvole', '/javne-konsultacije', false], [FileSearch02, 'Registar dozvola', `${stats.permits} izdanih dozvola`, '/registri/okolisne-dozvole', false], [AlertTriangle, 'Eko-inspekcija', 'Građanski alarm i prijave', '/eko-rizik/prijava', false]] as const).map(([I, t, s, href, rip]) => (
             <Link key={t} href={href} className="group flex items-center gap-3 rounded-[12px] p-3 hover:bg-[#fafafa]"><FeaturedIcon icon={I} tone={rip ? 'success' : 'brand'} size="md" ripple={rip} /><span><b className="block text-[16px] font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{t}</b><span className="text-[14px] text-[#525252]">{s}</span></span></Link>
           ))}
         </Container>

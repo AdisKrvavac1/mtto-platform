@@ -199,6 +199,46 @@ export interface Checklists {
   verified: Generated<boolean>;
 }
 
+export interface ConsultationComments {
+  consultationId: string;
+  createdAt: Generated<Timestamp>;
+  email: string | null;
+  hidden: Generated<boolean>;
+  hiddenReason: Generated<string>;
+  id: string;
+  name: string | null;
+  organization: Generated<string>;
+  publishName: Generated<boolean>;
+  respondedAt: Timestamp | null;
+  respondedBy: string | null;
+  response: Generated<string>;
+  section: Generated<string>;
+  status: Generated<string>;
+  tenantId: Generated<string>;
+  text: string;
+}
+
+export interface Consultations {
+  body: Generated<string>;
+  closesAt: Timestamp;
+  createdAt: Generated<Timestamp>;
+  documents: Generated<Json>;
+  id: string;
+  isDemo: Generated<boolean>;
+  kind: Generated<string>;
+  opensAt: Generated<Timestamp>;
+  permitId: string | null;
+  published: Generated<boolean>;
+  reportPublishedAt: Timestamp | null;
+  reportSummary: Generated<string>;
+  sector: string | null;
+  slug: string;
+  summary: Generated<string>;
+  tenantId: Generated<string>;
+  title: string;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Documents {
   accessLevel: Generated<string>;
   createdAt: Generated<Timestamp>;
@@ -679,6 +719,8 @@ export interface DB {
   categorization_inspections: CategorizationInspections;
   categorization_reminders: CategorizationReminders;
   checklists: Checklists;
+  consultation_comments: ConsultationComments;
+  consultations: Consultations;
   document_versions: DocumentVersions;
   documents: Documents;
   eco_report_photos: EcoReportPhotos;

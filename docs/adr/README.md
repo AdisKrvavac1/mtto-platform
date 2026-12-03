@@ -32,3 +32,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0025](0025-web-push.md) | Web push obavijesti u pregledniku | Prihvaćena |
 | [0026](0026-kategorizacija.md) | Tok kategorizacije smještajnog objekta | Prihvaćena |
 | [0027](0027-trgovina.md) | Trgovina: samoprocjena, praćenje cijena i vodič | Prihvaćena |
+| [0028](0028-okolis.md) | Okoliš: dozvole, javne konsultacije i zaštićena područja | Prihvaćena |

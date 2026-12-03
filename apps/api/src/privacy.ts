@@ -34,6 +34,8 @@ export const RULES: Rule[] = [
   { key: 'pretplate-aktivne', data: 'E-mail adresa, izbor obavijesti i privola', purpose: 'Slanje obavijesti', keep: 'Dok je pretplata aktivna', action: 'Ručno' },
   { key: 'push-pretplate', data: 'Adresa za obavijesti u pregledniku (bez imena i e-maila)', purpose: 'Slanje obavijesti u pregledniku', keep: 'Dok je uključena; neaktivne 13 mjeseci se brišu', action: 'Brisanje',
     sql: `DELETE FROM push_subscriptions WHERE COALESCE("lastOkAt","createdAt") < now() - interval '13 months'` },
+  { key: 'konsultacije-kontakt', data: 'E-mail podnosioca primjedbe u javnim konsultacijama', purpose: 'Potvrda prijema i link na izvještaj', keep: '90 dana od objave izvještaja', action: 'Anonimizacija',
+    sql: `UPDATE consultation_comments m SET "email"=NULL FROM consultations c WHERE c."id"=m."consultationId" AND m."email" IS NOT NULL AND c."reportPublishedAt" < now() - interval '90 days'` },
   { key: 'poslana-posta', data: 'Sadržaj i primalac poslanih automatskih e-mailova', purpose: 'Dostava obavještenja i rješavanje problema sa slanjem', keep: '90 dana', action: 'Brisanje',
     sql: `DELETE FROM mail_outbox WHERE "status" IN ('POSLANO','NEUSPJELO') AND "createdAt" < now() - interval '90 days'` },
   { key: 'eko-prijave-kontakt', data: 'Ime i e-mail podnosioca prijave okolišnog incidenta', purpose: 'Povratna informacija podnosiocu', keep: '12 mjeseci od zatvaranja prijave', action: 'Anonimizacija',

@@ -3,7 +3,7 @@
  * (Obavijesti, Otvoreni podaci, Zaštita podataka) nisu imale link. Dodaju se u kolonu „Informacije“
  * (ili zadnju kolonu) samo ako ih urednik već nema; ostali sadržaj footera ostaje kakav jeste.
  */
-const add = (href: string, label: string) => `
+export const addFooterLink = (href: string, label: string) => `
 UPDATE site_blocks b SET "data" = jsonb_set(b."data", ARRAY['columns', idx::text, 'links'],
     (b."data"->'columns'->idx->'links') || jsonb_build_array(jsonb_build_object('label', '${label}', 'href', '${href}'))),
   "updatedAt" = now()
@@ -20,8 +20,8 @@ WHERE b."tenantId" = t."tenantId" AND b."key" = t."key";`;
 export const m0024_footer_links = {
   id: '0024_footer_links',
   up: `
-${add('/obavijesti', 'Obavijesti i RSS')}
-${add('/otvoreni-podaci', 'Otvoreni podaci')}
-${add('/zastita-podataka', 'Zaštita podataka')}
+${addFooterLink('/obavijesti', 'Obavijesti i RSS')}
+${addFooterLink('/otvoreni-podaci', 'Otvoreni podaci')}
+${addFooterLink('/zastita-podataka', 'Zaštita podataka')}
 `,
 };
