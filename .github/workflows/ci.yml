@@ -58,7 +58,7 @@ jobs:
           npx playwright-core install --with-deps chromium
           npm run test:browser -w packages/ui
       - name: Storybook kao artefakt (za pregled)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: storybook
           path: packages/ui/storybook-static
@@ -74,7 +74,7 @@ jobs:
           npx --yes @cyclonedx/cyclonedx-npm@4 --omit dev --output-format JSON --output-file sbom.cdx.json
           node -e "const s=require('./sbom.cdx.json');const n=(s.components||[]).length;console.log('SBOM komponenti:',n);if(!n)process.exit(1)"
       - name: SBOM kao artefakt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom-cyclonedx
           path: sbom.cdx.json
