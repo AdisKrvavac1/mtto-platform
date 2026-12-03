@@ -43,7 +43,7 @@ export default function CommandPalette({ items, onClose, onGo }: { items: Item[]
     return (
       <li key={`${h.href}-${i}`} data-i={i} role="option" aria-selected={sel === i}>
         <button type="button" onMouseMove={() => setSel(i)} onClick={() => onGo(h.href)} className={`flex w-full items-center gap-3 rounded-[8px] px-3 py-2 text-left ${sel === i ? 'bg-[#f5f5f5]' : ''}`}>
-          {Icon ? <Icon size={20} className="shrink-0 text-[#737373]" /> : <span className="size-2 shrink-0 rounded-full bg-[#d6bbfb]" />}
+          {Icon ? <Icon size={20} className="shrink-0 text-[#737373]" /> : <span className="size-2 shrink-0 rounded-full bg-[var(--br-300)]" />}
           <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium text-[#171717]">{h.title}</span>{h.sub && h.sub !== 'Stranica' && <span className="block truncate text-[12px] text-[#737373]">{h.sub}</span>}</span>
           {sel === i && <ArrowRight size={16} className="shrink-0 text-[#a3a3a3]" />}
         </button>

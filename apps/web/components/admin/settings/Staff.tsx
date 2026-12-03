@@ -31,7 +31,7 @@ function Import({ onClose, onDone, toast }: { onClose: () => void; onDone: () =>
       <p className="text-[14px] leading-5 text-[#525252]">Kolone: Ime, Prezime (ili „Ime i prezime“), E-mail, Telefon, Funkcija, Sektor (naziv ili ključ), Kancelarija. Redoslijed nije bitan.</p>
       <button type="button" onClick={() => inp.current?.click()} className="flex w-full flex-col items-center gap-3 rounded-[12px] px-6 py-5 text-center ring-1 ring-inset ring-[#e5e5e5] hover:bg-[#fafafa]">
         <span className="flex size-10 items-center justify-center rounded-[8px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4]"><UploadCloud02 size={20} /></span>
-        <span className="text-[14px] text-[#525252]">{file ? <b className="font-semibold text-[#171717]">{file.name}</b> : <><b className="font-semibold text-[#6941c6]">Odaberite datoteku</b> (CSV ili XLSX, do 5 MB)</>}</span>
+        <span className="text-[14px] text-[#525252]">{file ? <b className="font-semibold text-[#171717]">{file.name}</b> : <><b className="font-semibold text-[var(--br-700)]">Odaberite datoteku</b> (CSV ili XLSX, do 5 MB)</>}</span>
       </button>
       <input ref={inp} type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={(e) => { const f = e.target.files?.[0] ?? null; e.target.value = ''; setFile(f); setRep(null); if (f) run(false, f); }} />
       {rep && (
@@ -58,7 +58,7 @@ function Heads({ sectors, toast }: { sectors: Sector[]; toast: Toast }) {
       <div className="overflow-x-auto"><table className="w-full min-w-[720px]"><thead><tr><th className={th}>Korisnik</th>{sectors.map((s) => <th key={s.key} className={`${th} text-center`}>{s.name}</th>)}</tr></thead>
         <tbody>{users.map((u) => (
           <tr key={u.id} className={tr}><td className={td}><span className="flex items-center gap-3"><Avatar name={u.name} size={32} /><span><span className="block font-medium text-[#171717]">{u.name}</span><span className="text-[12px]">{u.email}</span></span></span></td>
-            {sectors.map((s) => <td key={s.key} className={`${td} text-center`}><input type="checkbox" aria-label={`${u.name}: rukovodilac sektora ${s.name}`} className="size-4 accent-[#7f56d9]" checked={u.headOf.includes(s.key)} onChange={(e) => set(u.id, e.target.checked ? [...u.headOf, s.key] : u.headOf.filter((k) => k !== s.key))} /></td>)}
+            {sectors.map((s) => <td key={s.key} className={`${td} text-center`}><input type="checkbox" aria-label={`${u.name}: rukovodilac sektora ${s.name}`} className="size-4 accent-[var(--br-600)]" checked={u.headOf.includes(s.key)} onChange={(e) => set(u.id, e.target.checked ? [...u.headOf, s.key] : u.headOf.filter((k) => k !== s.key))} /></td>)}
           </tr>))}</tbody></table></div>
     </Card>
   );
@@ -99,13 +99,13 @@ export default function Staff({ toast }: { toast: Toast }) {
         <button type="button" className={btnPrimary} onClick={() => setEdit({ ...EMPTY, sector: d.manage?.[0] ?? '' })}><Plus />Dodaj zaposlenog</button>
       </SectionHead>
       <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setSector('')} className={`rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${!sector ? 'bg-[#f9f5ff] text-[#6941c6] ring-[#d6bbfb]' : 'text-[#404040] ring-[#d4d4d4]'}`}>Svi ({d.employees.length})</button>
-        {counts.map((s) => <button key={s.key} type="button" onClick={() => setSector(s.key)} className={`rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${sector === s.key ? 'bg-[#f9f5ff] text-[#6941c6] ring-[#d6bbfb]' : 'text-[#404040] ring-[#d4d4d4]'}`}>{s.name} ({s.n})</button>)}
+        <button type="button" onClick={() => setSector('')} className={`rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${!sector ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-[#404040] ring-[#d4d4d4]'}`}>Svi ({d.employees.length})</button>
+        {counts.map((s) => <button key={s.key} type="button" onClick={() => setSector(s.key)} className={`rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${sector === s.key ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-[#404040] ring-[#d4d4d4]'}`}>{s.name} ({s.n})</button>)}
       </div>
       <Card className="mt-5 overflow-hidden">
         <div className="flex flex-wrap items-center gap-4 border-b border-[#e5e5e5] px-4 py-4 md:px-6">
           <label className="relative w-full md:w-[320px]"><span className="sr-only">Pretraga zaposlenih</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input className={`${input} pl-10`} placeholder="Ime, e-mail ili funkcija" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-          <label className="ml-auto flex items-center gap-2 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[#7f56d9]" checked={all} onChange={(e) => setAll(e.target.checked)} />Prikaži i neaktivne</label>
+          <label className="ml-auto flex items-center gap-2 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={all} onChange={(e) => setAll(e.target.checked)} />Prikaži i neaktivne</label>
         </div>
         {rows.length === 0 ? <EmptyState icon={Users01} title="Nema zaposlenih">Dodajte zaposlene ručno ili uvezite tabelu iz Excela.</EmptyState> : (
           <div className="overflow-x-auto"><table className="w-full min-w-[900px]">
@@ -116,7 +116,7 @@ export default function Staff({ toast }: { toast: Toast }) {
                 <td className={td}>{e.jobTitle || '—'}</td>
                 <td className={td}>{sName(e.sector)}</td>
                 <td className={`${td} whitespace-nowrap`}>{e.phone || '—'}</td>
-                <td className={td}>{e.userId ? <Badge tone="success" dot>Ima nalog</Badge> : isAdmin && e.email ? <button type="button" className="text-[14px] font-semibold text-[#6941c6] hover:underline" onClick={() => account(e)}><UserPlus01 size={16} className="mr-1 inline" />Otvori nalog</button> : <span className="text-[#737373]">Nema</span>}</td>
+                <td className={td}>{e.userId ? <Badge tone="success" dot>Ima nalog</Badge> : isAdmin && e.email ? <button type="button" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline" onClick={() => account(e)}><UserPlus01 size={16} className="mr-1 inline" />Otvori nalog</button> : <span className="text-[#737373]">Nema</span>}</td>
                 <td className={`${td} whitespace-nowrap text-right`}>{can(e.sector) && <>
                   <button type="button" className={iconBtn} aria-label={`Uredi: ${e.firstName} ${e.lastName}`} onClick={() => setEdit({ id: e.id, firstName: e.firstName, lastName: e.lastName, email: e.email, phone: e.phone, jobTitle: e.jobTitle, sector: e.sector ?? '', office: e.office, active: e.active })}><Edit01 /></button>
                   <button type="button" className={`${iconBtn} hover:!text-[#d92d20]`} aria-label={`Obriši: ${e.firstName} ${e.lastName}`} onClick={async () => { if (!confirm(`Obrisati ${e.firstName} ${e.lastName} iz evidencije? Uklanja se i iz radnih grupa. Nalog u CMS-u (ako postoji) ostaje.`)) return; try { await adminFetch(`/admin/staff/${e.id}`, { method: 'DELETE' }); toast.ok('Obrisano'); load(); } catch (x: any) { toast.err(x.message); } }}><Trash01 /></button>
@@ -140,7 +140,7 @@ export default function Staff({ toast }: { toast: Toast }) {
             <Field label="Telefon"><input className={input} value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} /></Field>
           </div>
           <Field label="Kancelarija"><input className={input} value={edit.office} onChange={(e) => setEdit({ ...edit, office: e.target.value })} /></Field>
-          <label className="flex items-center gap-3 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[#7f56d9]" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />Aktivan (prima obavijesti)</label>
+          <label className="flex items-center gap-3 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />Aktivan (prima obavijesti)</label>
         </Drawer>
       )}
       {imp && <Import toast={toast} onClose={() => setImp(false)} onDone={load} />}

@@ -2,7 +2,7 @@
 export function Row({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div className="grid gap-x-8 gap-y-2 border-b border-[#e5e5e5] py-5 lg:grid-cols-[280px_minmax(0,512px)]">
-      <div><p className="text-[14px] leading-5 font-semibold text-[#404040]">{label}{required && <span className="text-[#7f56d9]"> *</span>}</p>{hint && <p className="text-[14px] leading-5 text-[#525252]">{hint}</p>}</div>
+      <div><p className="text-[14px] leading-5 font-semibold text-[#404040]">{label}{required && <span className="text-[var(--br-600)]"> *</span>}</p>{hint && <p className="text-[14px] leading-5 text-[#525252]">{hint}</p>}</div>
       <div className="min-w-0">{children}</div>
     </div>
   );

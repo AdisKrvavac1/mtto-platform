@@ -31,7 +31,7 @@ export default function LifeEventsAdmin() {
             <thead><tr><th className={th}>Situacija</th><th className={th}>Za</th><th className={th}>Koraka</th><th className={th}>Stanje</th><th className={th}>Izmijenjeno</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className={tr}>
-                <td className={td}><Link href={`/admin/zivotne-situacije/${r.id}`} className="flex items-center gap-3 font-medium text-[#171717] hover:underline"><span aria-hidden className="material-symbols-outlined text-[22px] text-[#7f56d9]">{r.icon}</span>{r.title}</Link></td>
+                <td className={td}><Link href={`/admin/zivotne-situacije/${r.id}`} className="flex items-center gap-3 font-medium text-[#171717] hover:underline"><span aria-hidden className="material-symbols-outlined text-[22px] text-[var(--br-600)]">{r.icon}</span>{r.title}</Link></td>
                 <td className={td}>{AUDIENCE[r.audience]}</td>
                 <td className={`${td} tabular-nums`}>{r.stepCount}</td>
                 <td className={td}><span className="flex flex-wrap gap-1.5">{r.published ? <Badge tone="success" dot>Na portalu</Badge> : <Badge tone="gray" dot>Skriveno</Badge>}{r.verified ? <Badge tone="brand">Provjereno</Badge> : <Badge tone="warning">U pripremi</Badge>}</span></td>

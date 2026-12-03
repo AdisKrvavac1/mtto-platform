@@ -44,9 +44,9 @@ export default function MyDetails({ toast }: { toast: { ok: (m: string) => void;
           {me.avatarId ? <img src={`/api/media/${me.avatarId}`} alt="" className="size-16 shrink-0 rounded-full object-cover ring-1 ring-black/10" /> : <Avatar name={me.name} size={64} />}
           <div className="flex-1">
             <button type="button" onClick={() => file.current?.click()} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); photo(e.dataTransfer.files?.[0]); }}
-              className={`flex w-full flex-col items-center gap-3 rounded-[12px] px-6 py-4 text-center ring-inset ${drag ? 'ring-2 ring-[#7f56d9]' : 'ring-1 ring-[#e5e5e5]'}`}>
+              className={`flex w-full flex-col items-center gap-3 rounded-[12px] px-6 py-4 text-center ring-inset ${drag ? 'ring-2 ring-[var(--br-600)]' : 'ring-1 ring-[#e5e5e5]'}`}>
               <span className="flex size-10 items-center justify-center rounded-[8px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UploadCloud02 size={20} /></span>
-              <span className="text-[14px] text-[#525252]"><b className="font-semibold text-[#6941c6]">Kliknite za učitavanje</b> ili prevucite fotografiju</span>
+              <span className="text-[14px] text-[#525252]"><b className="font-semibold text-[var(--br-700)]">Kliknite za učitavanje</b> ili prevucite fotografiju</span>
               <span className="text-[12px] text-[#737373]">JPG, PNG ili WEBP, do 2 MB</span>
             </button>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { photo(e.target.files?.[0]); e.target.value = ''; }} />

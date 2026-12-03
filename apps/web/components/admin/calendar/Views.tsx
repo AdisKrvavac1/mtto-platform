@@ -37,9 +37,9 @@ export function MonthView({ cursor, events, onOpen, onCreate, onDay: pickDay }: 
             const list = events.filter((e) => onDay(e, d)).sort((a, b) => Number(b.allDay) - Number(a.allDay) || +new Date(a.startsAt) - +new Date(b.startsAt));
             const isToday = sameDay(d, today);
             return (
-              <div key={i} onClick={() => onCreate(d, true)} className={`group flex min-h-[128px] cursor-pointer flex-col gap-1 border-b border-r border-[#e5e5e5] p-2 [&:nth-child(7n)]:border-r-0 ${inMonth ? 'bg-white' : 'bg-[#fafafa]'} hover:bg-[#fcfaff]`}>
+              <div key={i} onClick={() => onCreate(d, true)} className={`group flex min-h-[128px] cursor-pointer flex-col gap-1 border-b border-r border-[#e5e5e5] p-2 [&:nth-child(7n)]:border-r-0 ${inMonth ? 'bg-white' : 'bg-[#fafafa]'} hover:bg-[var(--br-25)]`}>
                 <button type="button" onClick={(ev) => { ev.stopPropagation(); pickDay(d); }} aria-label={`Prikaži dan ${longDate(d)}`}
-                  className={`flex size-6 items-center justify-center rounded-full text-[12px] leading-[18px] font-semibold ${isToday ? 'bg-[#7f56d9] text-white' : inMonth ? 'text-[#404040] hover:bg-[#f5f5f5]' : 'text-[#a3a3a3]'}`}>{d.getDate()}</button>
+                  className={`flex size-6 items-center justify-center rounded-full text-[12px] leading-[18px] font-semibold ${isToday ? 'bg-[var(--br-600)] text-white' : inMonth ? 'text-[#404040] hover:bg-[#f5f5f5]' : 'text-[#a3a3a3]'}`}>{d.getDate()}</button>
                 {list.slice(0, MAX).map((e) => <Chip key={e.id} e={e} onOpen={onOpen} />)}
                 {list.length > MAX && <button type="button" onClick={(ev) => { ev.stopPropagation(); pickDay(d); }} className="px-2 text-left text-[12px] leading-[18px] font-semibold text-[#525252] hover:text-[#171717]">još {list.length - MAX}…</button>}
               </div>
@@ -68,7 +68,7 @@ export function TimeGrid({ days, events, onOpen, onCreate }: { days: Date[]; eve
           <span />
           {days.map((d) => (
             <p key={+d} className="border-l border-[#e5e5e5] py-2 text-center text-[12px] leading-[18px] font-semibold text-[#525252]">
-              {DAYS[(d.getDay() + 6) % 7]} <span className={`ml-1 inline-flex size-6 items-center justify-center rounded-full ${sameDay(d, today) ? 'bg-[#7f56d9] text-white' : 'text-[#171717]'}`}>{d.getDate()}</span>
+              {DAYS[(d.getDay() + 6) % 7]} <span className={`ml-1 inline-flex size-6 items-center justify-center rounded-full ${sameDay(d, today) ? 'bg-[var(--br-600)] text-white' : 'text-[#171717]'}`}>{d.getDate()}</span>
             </p>
           ))}
         </div>
@@ -88,7 +88,7 @@ export function TimeGrid({ days, events, onOpen, onCreate }: { days: Date[]; eve
                   onCreate(new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(min / 60), min % 60));
                 }}>
                   {Array.from({ length: 24 }, (_, h) => <span key={h} className="pointer-events-none absolute inset-x-0 border-t border-[#f0f0f0]" style={{ top: h * HOUR }} />)}
-                  {sameDay(d, today) && <span className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-[#7f56d9]" style={{ top: nowTop }}><span className="absolute -left-1 -top-[5px] size-2 rounded-full bg-[#7f56d9]" /></span>}
+                  {sameDay(d, today) && <span className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-[var(--br-600)]" style={{ top: nowTop }}><span className="absolute -left-1 -top-[5px] size-2 rounded-full bg-[var(--br-600)]" /></span>}
                   {list.map((e) => {
                     const s = new Date(e.startsAt); const en = new Date(e.endsAt);
                     const top = (s.getHours() * 60 + s.getMinutes()) * (HOUR / 60);
@@ -121,7 +121,7 @@ export function AgendaView({ from, days, events, onOpen }: { from: Date; days: n
     <ol className="divide-y divide-[#e5e5e5]">
       {rows.map(({ d, list }) => (
         <li key={+d} className="grid gap-3 px-4 py-4 md:grid-cols-[180px_1fr] md:px-6">
-          <p className={`text-[14px] font-semibold ${sameDay(d, new Date()) ? 'text-[#6941c6]' : 'text-[#171717]'}`}>{DAYS[(d.getDay() + 6) % 7]}, {longDate(d)}</p>
+          <p className={`text-[14px] font-semibold ${sameDay(d, new Date()) ? 'text-[var(--br-700)]' : 'text-[#171717]'}`}>{DAYS[(d.getDay() + 6) % 7]}, {longDate(d)}</p>
           <ul className="flex flex-col gap-2">
             {list.map((e) => {
               const t = TONE[e.kind]; const s = new Date(e.startsAt); const en = new Date(e.endsAt);

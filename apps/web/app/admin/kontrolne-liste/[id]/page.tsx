@@ -52,7 +52,7 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
           {c.sections.map((s, si) => (
             <Card key={si}>
               <div className="flex items-center gap-3 border-b border-[#e5e5e5] p-4 md:px-6">
-                <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f4ebff] text-[14px] font-semibold text-[#6941c6]">{si + 1}</span>
+                <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--br-100)] text-[14px] font-semibold text-[var(--br-700)]">{si + 1}</span>
                 <input aria-label={`Naziv cjeline ${si + 1}`} className={`${input} font-semibold`} value={s.title} disabled={ro} onChange={(x) => setSec(si, { title: x.target.value })} placeholder="Naziv cjeline, npr. Cijene" />
                 {!ro && <button type="button" className={`${iconBtn} hover:!text-[#d92d20]`} aria-label="Ukloni cjelinu" disabled={c.sections.length === 1} onClick={() => set('sections', c.sections.filter((_, k) => k !== si))}><Trash01 /></button>}
               </div>
@@ -91,7 +91,7 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
               <Field label="Gdje se koristi">
                 <div className="space-y-2 text-[14px]">
                   {([['SAMOPROCJENA', 'Samoprocjena na portalu'], ['INSPEKCIJA', 'Javna lista inspekcije']] as const).map(([k, l]) => (
-                    <label key={k} className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[#7f56d9]" disabled={ro} checked={c.usage.includes(k)} onChange={(x) => set('usage', x.target.checked ? [...c.usage, k] : c.usage.filter((u) => u !== k))} />{l}</label>
+                    <label key={k} className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[var(--br-600)]" disabled={ro} checked={c.usage.includes(k)} onChange={(x) => set('usage', x.target.checked ? [...c.usage, k] : c.usage.filter((u) => u !== k))} />{l}</label>
                   ))}
                 </div>
               </Field>
@@ -102,8 +102,8 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
           <Card>
             <CardHeader title="Objava" />
             <div className="space-y-4 p-4 text-[14px] md:p-6">
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={c.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Lista je dostupna na stranici Samoprocjena.</span></span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={c.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-[#171717]">Sadržaj provjeren</span><span className="block text-[#525252]">Uklanja oznaku „u pripremi“. Potvrđuje administrator nakon provjere sa sektorom i inspekcijom.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Lista je dostupna na stranici Samoprocjena.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-[#171717]">Sadržaj provjeren</span><span className="block text-[#525252]">Uklanja oznaku „u pripremi“. Potvrđuje administrator nakon provjere sa sektorom i inspekcijom.</span></span></label>
             </div>
           </Card>
           {canDelete && <button type="button" className={`${btnSecondary} w-full !text-[#b42318]`} onClick={remove}><Trash01 />Obriši listu</button>}

@@ -19,7 +19,7 @@ function Links({ value, onChange, disabled }: { value: LELink[]; onChange: (v: L
           <button type="button" className={iconBtn} aria-label="Ukloni link" disabled={disabled} onClick={() => onChange(value.filter((_, k) => k !== i))}><Trash01 /></button>
         </div>
       ))}
-      {!disabled && <button type="button" className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#6941c6]" onClick={() => onChange([...value, { label: '', url: '' }])}><Plus className="size-4" />Dodaj link</button>}
+      {!disabled && <button type="button" className="inline-flex items-center gap-1 text-[14px] font-semibold text-[var(--br-700)]" onClick={() => onChange([...value, { label: '', url: '' }])}><Plus className="size-4" />Dodaj link</button>}
     </div>
   );
 }
@@ -68,7 +68,7 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
             <ol className="divide-y divide-[#e5e5e5]">
               {e.steps.map((s, i) => (
                 <li key={i} className="flex gap-4 p-4 md:p-6">
-                  <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f4ebff] text-[14px] font-semibold text-[#6941c6]">{i + 1}</span>
+                  <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--br-100)] text-[14px] font-semibold text-[var(--br-700)]">{i + 1}</span>
                   <div className="min-w-0 flex-1 space-y-3">
                     <input aria-label={`Naslov koraka ${i + 1}`} className={`${input} font-semibold`} value={s.title} disabled={ro} onChange={(x) => setStep(i, { title: x.target.value })} placeholder="Naslov koraka" />
                     <textarea aria-label={`Opis koraka ${i + 1}`} className={input} rows={3} value={s.text} disabled={ro} onChange={(x) => setStep(i, { text: x.target.value })} placeholder="Šta se radi, gdje i u kojem roku" />
@@ -100,7 +100,7 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
               <Field label="Nadležni (kontakt)"><input className={input} value={e.contact} disabled={ro} onChange={(x) => set('contact', x.target.value)} /></Field>
               <Field label="Ikona" hint="Naziv ikone Material Symbols.">
                 <div className="flex flex-wrap gap-1.5">{ICONS.map((ic) => (
-                  <button key={ic} type="button" disabled={ro} title={ic} aria-pressed={e.icon === ic} onClick={() => set('icon', ic)} className={`flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ${e.icon === ic ? 'bg-[#f4ebff] ring-[#7f56d9] text-[#6941c6]' : 'ring-[#e5e5e5] text-[#525252] hover:bg-[#fafafa]'}`}><span aria-hidden className="material-symbols-outlined text-[20px]">{ic}</span></button>
+                  <button key={ic} type="button" disabled={ro} title={ic} aria-pressed={e.icon === ic} onClick={() => set('icon', ic)} className={`flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ${e.icon === ic ? 'bg-[var(--br-100)] ring-[var(--br-600)] text-[var(--br-700)]' : 'ring-[#e5e5e5] text-[#525252] hover:bg-[#fafafa]'}`}><span aria-hidden className="material-symbols-outlined text-[20px]">{ic}</span></button>
                 ))}</div>
               </Field>
               <Field label="Riječi za pretragu" hint="Kako ljudi to kažu: npr. „restoran, apartman, zvjezdice“."><input className={input} value={e.keywords} disabled={ro} onChange={(x) => set('keywords', x.target.value)} /></Field>
@@ -109,8 +109,8 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
           <Card>
             <CardHeader title="Objava" />
             <div className="space-y-4 p-4 md:p-6 text-[14px]">
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={e.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Vidljivo u listi, na stranici i u pretrazi.</span></span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={e.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-[#171717]">Sadržaj provjeren</span><span className="block text-[#525252]">Uklanja oznaku „u pripremi“. Potvrđuje urednik nakon provjere s nadležnim sektorom.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={e.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Vidljivo u listi, na stranici i u pretrazi.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={e.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-[#171717]">Sadržaj provjeren</span><span className="block text-[#525252]">Uklanja oznaku „u pripremi“. Potvrđuje urednik nakon provjere s nadležnim sektorom.</span></span></label>
               <Field label="Redoslijed u listi"><input type="number" min={0} className={`${input} !w-28`} value={e.position} disabled={ro} onChange={(x) => set('position', Number(x.target.value))} /></Field>
             </div>
           </Card>

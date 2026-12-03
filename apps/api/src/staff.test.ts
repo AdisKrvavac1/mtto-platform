@@ -58,5 +58,5 @@ test('xlsx: čitanje prvog lista', () => {
 test('izgled po korisniku: samo dozvoljene vrijednosti', async () => {
   const { cleanUi } = await import('./staff');
   assert.deepEqual(cleanUi({ density: 'compact', startPage: '/admin/kalendar', calendarView: 'sedmica', accent: 'tamnoplava' }), { density: 'compact', startPage: '/admin/kalendar', calendarView: 'sedmica', accent: 'tamnoplava' });
-  assert.deepEqual(cleanUi({ density: 'x', startPage: 'https://zlo.example', calendarView: 'godina' }), { density: 'normal', startPage: '/admin', calendarView: 'mjesec', accent: 'ljubicasta' });
+  assert.deepEqual(cleanUi({ density: 'x', startPage: 'https://zlo.example', calendarView: 'godina' }), { density: 'normal', startPage: '/admin', calendarView: 'mjesec', accent: 'tamnoplava' });
 });

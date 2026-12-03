@@ -42,7 +42,7 @@ export default function NotificationBell({ size = 20 }: { size?: number }) {
           <div className="flex items-center justify-between border-b border-[#e5e5e5] px-4 py-3">
             <p className="text-[14px] font-semibold text-[#171717]">Obavještenja</p>
             <span className="flex items-center gap-1">
-              {d.unread > 0 && <button type="button" className="rounded-[6px] px-2 py-1 text-[12px] font-semibold text-[#6941c6] hover:bg-[#f9f5ff]" onClick={async () => { await adminFetch('/admin/notifications/read', { method: 'POST', body: JSON.stringify({ all: true }) }).catch(() => {}); load(); }}>Označi sve pročitano</button>}
+              {d.unread > 0 && <button type="button" className="rounded-[6px] px-2 py-1 text-[12px] font-semibold text-[var(--br-700)] hover:bg-[var(--br-50)]" onClick={async () => { await adminFetch('/admin/notifications/read', { method: 'POST', body: JSON.stringify({ all: true }) }).catch(() => {}); load(); }}>Označi sve pročitano</button>}
               <button type="button" className="rounded-[6px] p-1.5 text-[#a3a3a3] hover:bg-[#fafafa]" aria-label="Postavke obavještenja" onClick={() => { setOpen(false); router.push('/admin/postavke?tab=obavjestenja'); }}><Settings01 size={16} /></button>
             </span>
           </div>
@@ -50,7 +50,7 @@ export default function NotificationBell({ size = 20 }: { size?: number }) {
             <ul className="max-h-[420px] divide-y divide-[#f0f0f0] overflow-y-auto">
               {d.items.map((n) => (
                 <li key={n.id}><button type="button" onClick={() => go(n)} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-[#fafafa]">
-                  <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.readAt ? 'bg-transparent' : 'bg-[#7f56d9]'}`} />
+                  <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.readAt ? 'bg-transparent' : 'bg-[var(--br-600)]'}`} />
                   <span className="min-w-0 flex-1">
                     <span className={`block text-[14px] leading-5 ${n.readAt ? 'text-[#404040]' : 'font-semibold text-[#171717]'}`}>{n.title}</span>
                     {n.body && <span className="block truncate text-[12px] text-[#525252]">{n.body}</span>}

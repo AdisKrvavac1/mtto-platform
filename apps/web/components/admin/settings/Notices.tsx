@@ -37,7 +37,7 @@ function Compose({ aud, onClose, onSent, toast }: { aud: Aud; onClose: () => voi
       toast.ok(`Poslano: ${r.recipients} primalaca, ${r.emailed} e-mailom`); onSent(); onClose();
     } catch (x: any) { toast.err(x.message); } finally { setBusy(false); }
   }
-  const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${on ? 'bg-[#f9f5ff] text-[#6941c6] ring-[#d6bbfb]' : 'text-[#404040] ring-[#d4d4d4] hover:bg-[#fafafa]'}`;
+  const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${on ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-[#404040] ring-[#d4d4d4] hover:bg-[#fafafa]'}`;
   return (
     <Drawer title="Nova obavijest" sub="Ide e-mailom zaposlenima s adresom i u CMS zaposlenima s nalogom." onClose={onClose}
       footer={<><button type="button" className={btnSecondary} onClick={onClose}>Odustani</button><button type="button" className={btnPrimary} disabled={busy} onClick={send}><Send01 />{busy ? 'Slanje…' : 'Pošalji'}</button></>}>
@@ -46,7 +46,7 @@ function Compose({ aud, onClose, onSent, toast }: { aud: Aud; onClose: () => voi
       {aud.sectors.length > 0 && <Field label="Sektori"><div className="flex flex-wrap gap-2">{aud.sectors.map((s) => <button key={s.key} type="button" aria-pressed={f.sectors.includes(s.key)} className={chip(f.sectors.includes(s.key))} onClick={() => toggle('sectors', s.key)}>{s.name}</button>)}</div></Field>}
       {aud.groups.length > 0 && <Field label="Radne grupe"><div className="flex flex-wrap gap-2">{aud.groups.map((g) => <button key={g.id} type="button" aria-pressed={f.groups.includes(g.id)} className={chip(f.groups.includes(g.id))} onClick={() => toggle('groups', g.id)}>{g.name} ({g.memberCount})</button>)}</div></Field>}
       <div className="rounded-[12px] p-4 ring-1 ring-inset ring-[#e5e5e5]">
-        <label className="flex items-center gap-3 text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 accent-[#7f56d9]" checked={f.withEvent} onChange={(e) => setF({ ...f, withEvent: e.target.checked })} /><Calendar size={16} className="text-[#737373]" />Dodaj sastanak ili rok u kalendar primalaca</label>
+        <label className="flex items-center gap-3 text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={f.withEvent} onChange={(e) => setF({ ...f, withEvent: e.target.checked })} /><Calendar size={16} className="text-[#737373]" />Dodaj sastanak ili rok u kalendar primalaca</label>
         {f.withEvent && <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="col-span-2"><Field label="Datum"><input type="date" className={input} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field></div>
           <Field label="Od"><input type="time" className={input} value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></Field>
@@ -91,7 +91,7 @@ export default function Notices({ toast }: { toast: Toast }) {
             {list.map((n) => (
               <li key={n.id}>
                 <button type="button" onClick={() => expand(n)} aria-expanded={open === n.id} className="flex w-full items-start gap-3 px-4 py-4 text-left hover:bg-[#fafafa] md:px-6">
-                  <span className={`mt-1.5 size-2 shrink-0 rounded-full ${tab === 'primljene' && !n.readAt ? 'bg-[#7f56d9]' : 'bg-transparent'}`} />
+                  <span className={`mt-1.5 size-2 shrink-0 rounded-full ${tab === 'primljene' && !n.readAt ? 'bg-[var(--br-600)]' : 'bg-transparent'}`} />
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-[14px] ${tab === 'primljene' && !n.readAt ? 'font-semibold text-[#171717]' : 'font-medium text-[#404040]'}`}>{n.title}</span>
                     <span className="block truncate text-[12px] text-[#737373]">{tab === 'primljene' ? n.authorName : `${n.recipients} primalaca · pročitalo ${n.read}`}</span>

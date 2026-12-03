@@ -51,7 +51,7 @@ export default function Groups({ toast }: { toast: Toast }) {
       ) : (
         <ul className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {list.map((g) => (
-            <li key={g.id}><button type="button" onClick={() => open(g)} className={`block h-full w-full rounded-[12px] bg-white p-5 text-left ring-1 ring-inset ring-[#e5e5e5] hover:ring-[#d6bbfb] ${g.archived ? 'opacity-60' : ''}`}>
+            <li key={g.id}><button type="button" onClick={() => open(g)} className={`block h-full w-full rounded-[12px] bg-white p-5 text-left ring-1 ring-inset ring-[#e5e5e5] hover:ring-[var(--br-300)] ${g.archived ? 'opacity-60' : ''}`}>
               <span className="flex items-start justify-between gap-3"><span className="text-[16px] font-semibold text-[#171717]">{g.name}</span>{g.archived ? <Badge tone="gray">Arhivirana</Badge> : <Badge tone="brand">{g.memberCount} članova</Badge>}</span>
               {g.description && <span className="mt-2 line-clamp-2 block text-[14px] text-[#525252]">{g.description}</span>}
               <span className="mt-4 block text-[12px] text-[#737373]">{g.sector ?? 'Više sektora'} · kreirao/la {g.ownerName}</span>
@@ -78,7 +78,7 @@ export default function Groups({ toast }: { toast: Toast }) {
                   <Avatar name={e ? `${e.firstName} ${e.lastName}` : '?'} size={32} />
                   <span className="min-w-0 flex-1 text-[14px]"><span className="block truncate font-medium text-[#171717]">{e ? `${e.firstName} ${e.lastName}` : 'Zaposleni'}</span><span className="block truncate text-[#525252]">{e?.jobTitle || e?.email}</span></span>
                   {ro ? (m.coordinator && <Badge tone="brand">Koordinator</Badge>) : <>
-                    <label className="flex items-center gap-1.5 text-[12px] text-[#404040]"><input type="checkbox" className="size-4 accent-[#7f56d9]" checked={m.coordinator} onChange={(x) => setEdit({ ...edit, members: edit.members.map((y) => (y.employeeId === m.employeeId ? { ...y, coordinator: x.target.checked } : y)) })} />Koordinator</label>
+                    <label className="flex items-center gap-1.5 text-[12px] text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={m.coordinator} onChange={(x) => setEdit({ ...edit, members: edit.members.map((y) => (y.employeeId === m.employeeId ? { ...y, coordinator: x.target.checked } : y)) })} />Koordinator</label>
                     <button type="button" className={iconBtn} aria-label="Ukloni iz grupe" onClick={() => setEdit({ ...edit, members: edit.members.filter((y) => y.employeeId !== m.employeeId) })}><XClose /></button>
                   </>}
                 </li>); })}

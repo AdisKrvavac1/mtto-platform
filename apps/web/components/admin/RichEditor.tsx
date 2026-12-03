@@ -63,7 +63,7 @@ function safeUrl(u: string) {
   return null;
 }
 
-const btn = 'inline-flex size-8 items-center justify-center rounded-[6px] text-[#525252] hover:bg-[#f5f5f5] hover:text-[#171717] disabled:opacity-40 aria-pressed:bg-[#f4ebff] aria-pressed:text-[#6941c6] [&_svg]:size-[18px]';
+const btn = 'inline-flex size-8 items-center justify-center rounded-[6px] text-[#525252] hover:bg-[#f5f5f5] hover:text-[#171717] disabled:opacity-40 aria-pressed:bg-[var(--br-100)] aria-pressed:text-[var(--br-700)] [&_svg]:size-[18px]';
 const sep = <span aria-hidden className="mx-1 h-5 w-px bg-[#e5e5e5]" />;
 
 function Toolbar({ editor, docs, onUpload, onError }: { editor: Editor; docs: EditorDoc[]; onUpload: (f: File) => Promise<string | null>; onError: (m: string) => void }) {

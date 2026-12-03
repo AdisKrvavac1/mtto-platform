@@ -95,8 +95,8 @@ export default function SiteBuilder() {
             <CardHeader title="Sekcije naslovne" description="Redoslijed, prikaz i odabir za uređivanje." />
             <ul className="divide-y divide-[#f5f5f5] p-2">
               {sections.map((s, i) => (
-                <li key={s.id} className={`flex items-center gap-1 rounded-[8px] ${section === s.id ? 'bg-[#f9f5ff]' : ''}`}>
-                  <button type="button" onClick={() => setSection(s.id)} aria-current={section === s.id ? 'true' : undefined} className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left text-[14px] font-semibold ${s.enabled ? 'text-[#171717]' : 'text-[#a3a3a3] line-through'} ${section === s.id ? '!text-[#6941c6]' : ''}`}>
+                <li key={s.id} className={`flex items-center gap-1 rounded-[8px] ${section === s.id ? 'bg-[var(--br-50)]' : ''}`}>
+                  <button type="button" onClick={() => setSection(s.id)} aria-current={section === s.id ? 'true' : undefined} className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left text-[14px] font-semibold ${s.enabled ? 'text-[#171717]' : 'text-[#a3a3a3] line-through'} ${section === s.id ? '!text-[var(--br-700)]' : ''}`}>
                     <span className="w-5 shrink-0 text-[12px] font-medium text-[#a3a3a3]">{i + 1}.</span><span className="truncate">{SECTION_LABEL[s.id]}</span>
                   </button>
                   {canWrite && <>

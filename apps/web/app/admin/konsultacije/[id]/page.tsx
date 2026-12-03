@@ -116,7 +116,7 @@ export default function ConsultationEditor({ params }: { params: Promise<{ id: s
                       {!ro && <button type="button" className={iconBtn} aria-label="Ukloni dokument" onClick={() => set('documents', c.documents.filter((_, k) => k !== i))}><Trash01 /></button>}
                     </div>
                   ))}
-                  {!ro && <button type="button" className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#6941c6]" onClick={() => set('documents', [...c.documents, { label: '', url: '' }])}><Plus className="size-4" />Dodaj dokument</button>}
+                  {!ro && <button type="button" className="inline-flex items-center gap-1 text-[14px] font-semibold text-[var(--br-700)]" onClick={() => set('documents', [...c.documents, { label: '', url: '' }])}><Plus className="size-4" />Dodaj dokument</button>}
                 </div>
               </Field>
             </div>
@@ -157,7 +157,7 @@ export default function ConsultationEditor({ params }: { params: Promise<{ id: s
           <Card>
             <CardHeader title="Objava" />
             <div className="p-4 text-[14px] md:p-6">
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={c.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Na stranici Javne konsultacije. Primjedbe se primaju samo u periodu od početka do roka.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Na stranici Javne konsultacije. Primjedbe se primaju samo u periodu od početka do roka.</span></span></label>
             </div>
           </Card>
           {canDelete && c.comments.length === 0 && <button type="button" className={`${btnSecondary} w-full !text-[#b42318]`} onClick={remove}><Trash01 />Obriši</button>}

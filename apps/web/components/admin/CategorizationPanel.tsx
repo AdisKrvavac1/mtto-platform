@@ -103,9 +103,9 @@ export default function CategorizationPanel({ caseId, data, open, editable, onCh
           <h3 className="text-[14px] font-semibold text-[#171717]">Rješenje i registar</h3>
           {s.entry ? (
             <div className="mt-3 rounded-[8px] bg-[#fafafa] p-4 ring-1 ring-inset ring-[#e5e5e5]">
-              <p className="flex items-center gap-2 text-[14px] font-medium text-[#171717]"><Star01 size={16} className="text-[#7f56d9]" />{REC[s.entry.data.kategorija] ?? s.entry.data.kategorija} · {s.entry.data.status}</p>
+              <p className="flex items-center gap-2 text-[14px] font-medium text-[#171717]"><Star01 size={16} className="text-[var(--br-600)]" />{REC[s.entry.data.kategorija] ?? s.entry.data.kategorija} · {s.entry.data.status}</p>
               <p className="mt-1 text-[14px] text-[#404040]">Rješenje {s.entry.data.rjesenje} od {dateShort(s.entry.data.datumRjesenja)}, vrijedi do {dateShort(s.entry.data.vrijediDo)}</p>
-              {s.registry && <Link className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#6941c6] hover:underline" href={`/admin/registri/${s.registry.id}`}><Building07 size={16} />{s.registry.name}</Link>}
+              {s.registry && <Link className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-700)] hover:underline" href={`/admin/registri/${s.registry.id}`}><Building07 size={16} />{s.registry.name}</Link>}
               {open && <p className="mt-3 text-[12px] text-[#737373]">Sljedeći korak: označite predmet kao riješen i pošaljite podnosiocu obavještenje o rješenju.</p>}
             </div>
           ) : !s.done ? (

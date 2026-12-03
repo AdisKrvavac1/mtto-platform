@@ -18,14 +18,16 @@ for (const [k, [size, lh]] of Object.entries(strip(t.text))) root.push(`--mtto-t
 for (const [k, v] of Object.entries(t.layout)) root.push(`--mtto-${k}: ${v};`);
 for (const [k, v] of Object.entries(t.motion)) root.push(`--mtto-motion-${k}: ${v};`);
 
-const brand = (theme) => {
-  const scale = t.color[t.brand[theme]];
-  return [...Object.entries(scale).map(([k, v]) => `--br-${k}: ${v};`), `--br-ring: ${t.brand.ring[theme]};`, `--br-ring2: ${t.brand.ring2[theme]};`];
-};
-const green = Object.entries(t.color.green).map(([k, v]) => `--gr-${k}: ${v};`);
 const block = (sel, lines) => `${sel} {\n${lines.map((l) => `  ${l}`).join('\n')}\n}\n`;
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');
+const scaleVars = (name) => Object.entries(t.color[name]).flatMap(([k, v]) => [`--br-${k}: ${v};`, `--br-rgb-${k}: ${rgb(v)};`]);
+const brand = (theme) => [...scaleVars(t.brand[theme]), `--br-ring: ${t.brand.ring[theme]};`, `--br-ring2: ${t.brand.ring2[theme]};`];
+const btn = ([bg, hover]) => [`--cms-accent: ${bg};`, `--cms-accent-hover: ${hover};`];
+const accents = Object.entries(strip(t.brand.cmsAccents)).map(([name, a]) =>
+  block(`.cms-theme.cms-accent-${name}`, [...scaleVars(a.scale), `--br-ring: ${a.ring};`, `--br-ring2: ${a.ring.replace('.25)', '.4)')};`, ...btn(a.button)])).join('');
+const green = Object.entries(t.color.green).map(([k, v]) => `--gr-${k}: ${v};`);
 
-const css = HEAD + block(':root', root) + '\n/* Brand skala: CMS = ljubičasta, javni portal = plava */\n' + block('.cms-theme', brand('cms')) + block('.uui-theme', brand('portal')) + block('.cms-theme, .uui-theme', green);
+const css = HEAD + block(':root', root) + '\n/* Brand skala: CMS = tamnoplava portala, javni portal = plava; .cms-accent-* = izbor korisnika u CMS-u */\n' + block('.cms-theme', [...brand('cms'), ...btn(t.brand.cmsButton)]) + block('.uui-theme', brand('portal')) + block('.cms-theme, .uui-theme', green) + accents;
 writeFileSync(join(dir, 'tokens.css'), css);
 
 const ts = `${HEAD}export const tokens = ${JSON.stringify({ color: Object.fromEntries(Object.entries(strip(t.color)).map(([k, v]) => [k, strip(v)])), radius: t.radius, shadow: t.shadow, font: t.font, text: strip(t.text), layout: t.layout, motion: t.motion }, null, 2)} as const;\n\nexport type ColorScale = keyof typeof tokens.color;\n/** CSS varijabla za token, npr. cssVar('gray', 600) → var(--mtto-gray-600) */\nexport const cssVar = (scale: ColorScale, step: string | number) => \`var(--mtto-\${scale}-\${step})\`;\n`;

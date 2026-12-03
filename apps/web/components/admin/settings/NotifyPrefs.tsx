@@ -16,7 +16,7 @@ const b64 = (s: string) => { const p = '='.repeat((4 - (s.length % 4)) % 4); con
 function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
-      className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-40 ${on ? 'bg-[#7f56d9]' : 'bg-[#e5e5e5]'}`}>
+      className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-40 ${on ? 'bg-[var(--br-600)]' : 'bg-[#e5e5e5]'}`}>
       <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
     </button>
   );

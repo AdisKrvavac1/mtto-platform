@@ -114,7 +114,7 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
                 ))}
               </div>
             </Field>
-            <label className="flex items-center gap-3 text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 accent-[#7f56d9]" checked={edit.allDay} onChange={(x) => set('allDay', x.target.checked)} />Cijeli dan</label>
+            <label className="flex items-center gap-3 text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.allDay} onChange={(x) => set('allDay', x.target.checked)} />Cijeli dan</label>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Početak"><input type="date" required className={input} value={edit.date} onChange={(x) => { const v = x.target.value; setEdit((d) => d && ({ ...d, date: v, endDate: d.endDate < v ? v : d.endDate })); }} /></Field>
               {!edit.allDay ? <Field label="Vrijeme"><input type="time" required className={input} value={edit.start} onChange={(x) => set('start', x.target.value)} /></Field> : <span />}
@@ -134,8 +134,8 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
                 <Field label="Ko vidi">
                   <div className="grid gap-2 sm:grid-cols-2">
                     {([['PRIVATNO', 'Ja i pozvani', Lock01], ['JAVNO', 'Svi korisnici CMS-a', Users01]] as const).map(([v, l, I]) => (
-                      <label key={v} className={`flex cursor-pointer items-center gap-2 rounded-[8px] p-3 text-[14px] ring-1 ring-inset ${edit.visibility === v ? 'bg-[#f9f5ff] ring-2 ring-[#7f56d9]' : 'ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
-                        <input type="radio" name="vis" className="accent-[#7f56d9]" checked={edit.visibility === v} onChange={() => set('visibility', v)} /><I size={16} className="text-[#737373]" />{l}
+                      <label key={v} className={`flex cursor-pointer items-center gap-2 rounded-[8px] p-3 text-[14px] ring-1 ring-inset ${edit.visibility === v ? 'bg-[var(--br-50)] ring-2 ring-[var(--br-600)]' : 'ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
+                        <input type="radio" name="vis" className="accent-[var(--br-600)]" checked={edit.visibility === v} onChange={() => set('visibility', v)} /><I size={16} className="text-[#737373]" />{l}
                       </label>
                     ))}
                   </div>
@@ -157,7 +157,7 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
                       {candidates.map((p) => <li key={p.id}><button type="button" onClick={() => { set('participants', [...edit.participants, { userId: p.id, canEdit: false }]); setWho(''); }} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-[#fafafa]"><Avatar name={p.name} size={24} /><span className="min-w-0 flex-1 truncate text-[14px] text-[#171717]">{p.name}</span><span className="truncate text-[12px] text-[#737373]">{p.email}</span></button></li>)}
                     </ul>
                   )}
-                  {edit.participants.length > 0 && <label className="mt-3 flex items-center gap-3 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[#7f56d9]" checked={edit.notify} onChange={(x) => set('notify', x.target.checked)} />Pošalji novim pozvanima e-mail</label>}
+                  {edit.participants.length > 0 && <label className="mt-3 flex items-center gap-3 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.notify} onChange={(x) => set('notify', x.target.checked)} />Pošalji novim pozvanima e-mail</label>}
                 </div>
               </>
             )}

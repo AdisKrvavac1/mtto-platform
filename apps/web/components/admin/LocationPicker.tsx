@@ -17,7 +17,7 @@ export default function LocationPicker({ lat, lng, onChange, height = 260 }: { l
     if (!map.current || !ml.current) return;
     if (marker.current) { marker.current.setLngLat([lo, la]); return; }
     const el = document.createElement('div');
-    el.style.cssText = 'width:22px;height:22px;border-radius:50%;background:#7f56d9;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)';
+    el.style.cssText = 'width:22px;height:22px;border-radius:50%;background:var(--br-600);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)';
     marker.current = new ml.current.Marker({ element: el, draggable: true }).setLngLat([lo, la]).addTo(map.current);
     marker.current.on('dragend', () => { const p = marker.current.getLngLat(); cb.current(Math.round(p.lat * 1e5) / 1e5, Math.round(p.lng * 1e5) / 1e5); });
   };

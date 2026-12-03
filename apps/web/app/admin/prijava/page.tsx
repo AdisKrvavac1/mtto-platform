@@ -35,7 +35,7 @@ export default function LoginPage() {
   }
 
   const [show, setShow] = useState(false);
-  const field = 'w-full h-11 px-[14px] rounded-[8px] bg-white border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[#d6bbfb] focus:ring-4 focus:ring-[#9e77ed]/25';
+  const field = 'w-full h-11 px-[14px] rounded-[8px] bg-white border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[var(--br-300)] focus:ring-4 focus:ring-[var(--br-500)]/25';
 
   // Untitled UI PRO – "Log in / Split mockup" (1646:403218)
   return (
@@ -60,7 +60,7 @@ export default function LoginPage() {
                     <p id="mfa-help" className="flex items-center gap-2 text-[14px] leading-5 text-[#525252]"><Phone01 size={16} className="text-[#a3a3a3]" />Kod se mijenja svakih 30 sekundi.</p>
                     <div className="flex items-center justify-between gap-2 text-[14px] leading-5">
                       <button type="button" className="inline-flex items-center gap-1 font-semibold text-[#525252] hover:text-[#171717]" onClick={() => { setMfaToken(null); setCode(''); setErr(null); setUseRecovery(false); }}><ArrowLeft size={16} />Nazad</button>
-                      <button type="button" className="font-semibold text-[#7f56d9] hover:underline" onClick={() => { setUseRecovery((v) => !v); setCode(''); setErr(null); }}>{useRecovery ? 'Koristi kod iz aplikacije' : 'Nemate telefon? Rezervni kod'}</button>
+                      <button type="button" className="font-semibold text-[var(--br-600)] hover:underline" onClick={() => { setUseRecovery((v) => !v); setCode(''); setErr(null); }}>{useRecovery ? 'Koristi kod iz aplikacije' : 'Nemate telefon? Rezervni kod'}</button>
                     </div>
                   </div>
                 ) : (<>
@@ -79,13 +79,13 @@ export default function LoginPage() {
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-[14px] leading-5 font-medium text-[#404040]"><ShieldTick size={16} className="text-[#079455]" />Sesija traje 8 sati</span>
-                  <a href="mailto:info@mtto.gov.ba?subject=CMS%20%E2%80%93%20zaboravljena%20lozinka" className="text-[14px] leading-5 font-semibold text-[#7f56d9] hover:underline">Zaboravljena lozinka</a>
+                  <a href="mailto:info@mtto.gov.ba?subject=CMS%20%E2%80%93%20zaboravljena%20lozinka" className="text-[14px] leading-5 font-semibold text-[var(--br-600)] hover:underline">Zaboravljena lozinka</a>
                 </div>
                 </>)}
                 {err && <p role="alert" className="flex items-start gap-2 p-3 rounded-[8px] border border-[#fecdca] bg-[#fef3f2] text-[#b42318] text-[14px] leading-5"><AlertCircle size={20} className="shrink-0" />{err}</p>}
-                <button className="relative h-11 w-full rounded-[8px] bg-[#7f56d9] hover:bg-[#6941c6] text-white text-[16px] leading-6 font-semibold shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] border-2 border-white/10 disabled:opacity-60" disabled={busy}>{busy ? 'Provjera…' : mfaToken ? 'Potvrdi' : 'Prijavi se'}</button>
+                <button className="relative h-11 w-full rounded-[8px] bg-[var(--br-600)] hover:bg-[var(--br-700)] text-white text-[16px] leading-6 font-semibold shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] border-2 border-white/10 disabled:opacity-60" disabled={busy}>{busy ? 'Provjera…' : mfaToken ? 'Potvrdi' : 'Prijavi se'}</button>
               </form>
-              <p className="text-center text-[14px] leading-5 text-[#525252]">Nemate nalog? <a href="mailto:tajnik@mtto.gov.ba?subject=CMS%20%E2%80%93%20zahtjev%20za%20nalog" className="font-semibold text-[#7f56d9] hover:underline">Zatražite pristup</a></p>
+              <p className="text-center text-[14px] leading-5 text-[#525252]">Nemate nalog? <a href="mailto:tajnik@mtto.gov.ba?subject=CMS%20%E2%80%93%20zahtjev%20za%20nalog" className="font-semibold text-[var(--br-600)] hover:underline">Zatražite pristup</a></p>
             </div>
           </div>
         </div>

@@ -70,7 +70,7 @@ export default function KalendarPage() {
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <ButtonGroup items={TABS.map(([v, l]) => ({ value: v, label: l }))} value={tab} onChange={setTab} />
-        <label className="ml-auto flex items-center gap-2 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[#7f56d9]" checked={system} onChange={(e) => setSystem(e.target.checked)} />Objave, pozivi i konsultacije</label>
+        <label className="ml-auto flex items-center gap-2 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={system} onChange={(e) => setSystem(e.target.checked)} />Objave, pozivi i konsultacije</label>
       </div>
 
       <Card className="overflow-hidden">
@@ -78,7 +78,7 @@ export default function KalendarPage() {
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <span className="flex w-16 shrink-0 flex-col overflow-hidden rounded-[8px] text-center ring-1 ring-inset ring-[#e5e5e5]">
               <span className="bg-[#fafafa] py-1 text-[12px] leading-[18px] font-semibold text-[#525252]">{MONTHS_SHORT[today.getMonth()]}</span>
-              <span className="py-1 text-[18px] leading-7 font-bold text-[#6941c6]">{today.getDate()}</span>
+              <span className="py-1 text-[18px] leading-7 font-bold text-[var(--br-700)]">{today.getDate()}</span>
             </span>
             <div className="min-w-0">
               <h2 className="flex flex-wrap items-center gap-2 text-[18px] leading-7 font-semibold text-[#171717]">{title}{view !== 'lista' && <span className="rounded-[6px] px-1.5 text-[12px] leading-[18px] font-medium text-[#404040] ring-1 ring-inset ring-[#d4d4d4]">Sedmica {isoWeek(view === 'mjesec' ? new Date(Math.max(+from, +new Date(cursor.getFullYear(), cursor.getMonth(), 1))) : cursor)}</span>}</h2>
@@ -98,7 +98,7 @@ export default function KalendarPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 border-b border-[#e5e5e5] px-4 py-3 md:px-6">
-          <button type="button" onClick={() => setKind('')} className={`rounded-full px-3 py-1 text-[12px] font-semibold ring-1 ring-inset ${!kind ? 'bg-[#f9f5ff] text-[#6941c6] ring-[#e9d7fe]' : 'text-[#525252] ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>Sve vrste</button>
+          <button type="button" onClick={() => setKind('')} className={`rounded-full px-3 py-1 text-[12px] font-semibold ring-1 ring-inset ${!kind ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-200)]' : 'text-[#525252] ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>Sve vrste</button>
           {(Object.keys(KINDS) as Kind[]).map((k) => (
             <button key={k} type="button" onClick={() => setKind(kind === k ? '' : k)} aria-pressed={kind === k} className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ring-1 ring-inset"
               style={kind === k ? { background: TONE[k].bg, color: TONE[k].title, boxShadow: `inset 0 0 0 1px ${TONE[k].border}` } : { color: '#525252', boxShadow: 'inset 0 0 0 1px #e5e5e5' }}>

@@ -68,7 +68,7 @@ export default function Dashboard() {
           <div className="min-w-0 flex-1">
             <p className="text-[14px] leading-5 font-semibold text-[#171717]">{d.expiring.length} {d.expiring.length === 1 ? 'okolišna dozvola ističe' : 'okolišne dozvole ističu'} u narednih 60 dana</p>
             <p className="mt-1 text-[14px] leading-5 text-[#525252]">{d.expiring.map((x) => `${x.operator} (${dateShort(x.validUntil)})`).join(', ')}</p>
-            <Link href="/admin/registri" className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#6941c6] hover:text-[#53389e]">Pregledaj registar<ArrowRight size={16} /></Link>
+            <Link href="/admin/registri" className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-700)] hover:text-[var(--br-800)]">Pregledaj registar<ArrowRight size={16} /></Link>
           </div>
           <button type="button" onClick={() => setHideAlert(true)} className="rounded-[8px] p-2 text-[#a3a3a3] hover:bg-[#fafafa]" aria-label="Zatvori"><XClose size={20} /></button>
         </div>
@@ -88,16 +88,16 @@ export default function Dashboard() {
         <CardHeader title="Objave po mjesecima" description="Objavljene vijesti, javni pozivi i saopćenja na portalu." actions={<ButtonGroup<Range> value={range} onChange={setRange} items={[{ value: '12', label: '12 mjeseci' }, { value: '6', label: '6 mjeseci' }, { value: '3', label: '3 mjeseca' }]} />} />
         <div className="grid gap-8 p-4 md:p-6 lg:grid-cols-[1fr_320px] [&>*]:min-w-0">
           <BarChart labels={months.slice(cut).map((m) => m.label)} series={[
-            { name: 'Vijesti', data: per('VIJEST').slice(cut), color: '#6941c6' },
-            { name: 'Javni pozivi', data: per('JAVNI_POZIV').slice(cut), color: '#9e77ed' },
-            { name: 'Saopćenja', data: per('SAOPCENJE').slice(cut), color: '#d6bbfb' },
+            { name: 'Vijesti', data: per('VIJEST').slice(cut), color: 'var(--br-700)' },
+            { name: 'Javni pozivi', data: per('JAVNI_POZIV').slice(cut), color: 'var(--br-500)' },
+            { name: 'Saopćenja', data: per('SAOPCENJE').slice(cut), color: 'var(--br-300)' },
           ]} />
           <div className="border-t border-[#e5e5e5] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
             <p className="text-[14px] font-medium text-[#525252]">Ukupno zapisa u sistemu</p>
             <p className="mt-1 text-[36px] leading-[44px] font-semibold tracking-[-0.02em] text-[#171717]">{structure.reduce((s, x) => s + x[1], 0).toLocaleString('bs-BA')}</p>
             <ul className="mt-6 flex flex-col gap-5">
               {structure.map(([l, n, href]) => (
-                <li key={l}><Link href={href} className="group block"><span className="flex justify-between text-[14px] font-medium text-[#404040] group-hover:text-[#6941c6]"><span>{l}</span><span className="text-[#525252]">{n}</span></span><span className="mt-2 block"><ProgressBar value={(n / maxS) * 100} /></span></Link></li>
+                <li key={l}><Link href={href} className="group block"><span className="flex justify-between text-[14px] font-medium text-[#404040] group-hover:text-[var(--br-700)]"><span>{l}</span><span className="text-[#525252]">{n}</span></span><span className="mt-2 block"><ProgressBar value={(n / maxS) * 100} /></span></Link></li>
               ))}
             </ul>
           </div>
@@ -114,7 +114,7 @@ export default function Dashboard() {
                 <tbody>
                   {d.recentPosts.map((p) => (
                     <tr key={p.id} className={tr}>
-                      <td className={td}><Link href={`/admin/objave/${p.id}`} className="line-clamp-1 font-medium text-[#171717] hover:text-[#6941c6]">{p.title}</Link><span className="text-[#525252]">{p.category}</span></td>
+                      <td className={td}><Link href={`/admin/objave/${p.id}`} className="line-clamp-1 font-medium text-[#171717] hover:text-[var(--br-700)]">{p.title}</Link><span className="text-[#525252]">{p.category}</span></td>
                       <td className={td}><Badge tone="gray">{TYPE[p.type] ?? p.type}</Badge></td>
                       <td className={td}><StatusChip status={p.status} /></td>
                       <td className={`${td} whitespace-nowrap`}>{dateTime(p.updatedAt)}</td>
@@ -134,8 +134,8 @@ export default function Dashboard() {
           <ul className="divide-y divide-[#e5e5e5]">
             {d.topPosts!.map((p, i) => (
               <li key={p.id} className="flex items-center gap-4 px-4 py-4 md:px-6">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f9f5ff] text-[14px] font-semibold text-[#7f56d9]">{i + 1}</span>
-                <span className="min-w-0 flex-1"><Link href={`/admin/objave/${p.id}`} className="line-clamp-1 text-[14px] font-medium text-[#171717] hover:text-[#6941c6]">{p.title}</Link><span className="text-[14px] text-[#525252]">{TYPE[p.type] ?? p.type} · {dateShort(p.publishedAt)}</span></span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--br-50)] text-[14px] font-semibold text-[var(--br-600)]">{i + 1}</span>
+                <span className="min-w-0 flex-1"><Link href={`/admin/objave/${p.id}`} className="line-clamp-1 text-[14px] font-medium text-[#171717] hover:text-[var(--br-700)]">{p.title}</Link><span className="text-[14px] text-[#525252]">{TYPE[p.type] ?? p.type} · {dateShort(p.publishedAt)}</span></span>
                 <span className="text-[14px] font-medium text-[#404040] whitespace-nowrap">{p.views.toLocaleString('bs-BA')} pregleda</span>
               </li>
             ))}

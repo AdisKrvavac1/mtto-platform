@@ -46,7 +46,7 @@ export default function RegistryImport({ reg, toast, onDone }: { reg: Registry; 
           >
             <span className="flex size-10 items-center justify-center rounded-[8px] ring-1 ring-inset ring-[#e5e5e5]"><UploadCloud02 size={20} className="text-[#525252]" /></span>
             {file ? <p className="text-[14px] text-[#404040]"><File06 size={16} className="mr-1 inline text-[#737373]" />{file.name} · {file.size < 1024 ? '< 1' : (file.size / 1024).toFixed(0)} KB</p>
-              : <p className="text-[14px] text-[#525252]"><button type="button" className="font-semibold text-[#6941c6] hover:underline" onClick={() => inp.current?.click()}>Odaberite datoteku</button> ili je prevucite ovdje</p>}
+              : <p className="text-[14px] text-[#525252]"><button type="button" className="font-semibold text-[var(--br-700)] hover:underline" onClick={() => inp.current?.click()}>Odaberite datoteku</button> ili je prevucite ovdje</p>}
             <p className="text-[12px] text-[#737373]">CSV (UTF-8), razdjelnik točka-zarez ili zarez, do 5.000 redova i 2 MB</p>
             {file && <button type="button" className={btnSecondary} onClick={() => inp.current?.click()}>Druga datoteka</button>}
             <input ref={inp} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
@@ -57,8 +57,8 @@ export default function RegistryImport({ reg, toast, onDone }: { reg: Registry; 
             <div className="grid gap-3 sm:grid-cols-2">
               {([['append', 'Samo dodaj nove', 'Red čija se vrijednost već nalazi u registru javlja se kao greška.'],
                 ['upsert', 'Dodaj i ažuriraj', uniq ? `Red s istim poljem „${uniq.label}“ (ili kolonom id) ažurira postojeći zapis.` : 'Red s kolonom id ažurira postojeći zapis (id iz internog izvoza).']] as const).map(([v, t, d]) => (
-                <label key={v} className={`flex cursor-pointer gap-3 rounded-[12px] p-4 ring-1 ring-inset ${mode === v ? 'bg-[#f9f5ff] ring-[#d6bbfb]' : 'ring-[#e5e5e5]'}`}>
-                  <input type="radio" name="mode" className="mt-1 accent-[#7f56d9]" checked={mode === v} onChange={() => { setMode(v); setReport(null); }} />
+                <label key={v} className={`flex cursor-pointer gap-3 rounded-[12px] p-4 ring-1 ring-inset ${mode === v ? 'bg-[var(--br-50)] ring-[var(--br-300)]' : 'ring-[#e5e5e5]'}`}>
+                  <input type="radio" name="mode" className="mt-1 accent-[var(--br-600)]" checked={mode === v} onChange={() => { setMode(v); setReport(null); }} />
                   <span><span className="block text-[14px] font-medium text-[#404040]">{t}</span><span className="block text-[14px] text-[#525252]">{d}</span></span>
                 </label>
               ))}

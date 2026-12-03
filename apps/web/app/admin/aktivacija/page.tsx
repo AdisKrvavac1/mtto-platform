@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/adminApi';
 import { AlertCircle, CheckCircle, Eye, EyeOff } from '@untitledui/icons';
 
-const field = 'w-full h-11 px-[14px] rounded-[8px] bg-white border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[#d6bbfb] focus:ring-4 focus:ring-[#9e77ed]/25';
+const field = 'w-full h-11 px-[14px] rounded-[8px] bg-white border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[var(--br-300)] focus:ring-4 focus:ring-[var(--br-500)]/25';
 
 export default function ActivatePage() {
   const [token, setToken] = useState<string | null>(null);
@@ -46,7 +46,7 @@ export default function ActivatePage() {
             <span className="flex size-12 items-center justify-center rounded-full bg-[#dcfae6] text-[#079455] ring-8 ring-[#ecfdf3]"><CheckCircle size={24} /></span>
             <div><h1 className="text-[24px] leading-8 font-semibold text-[#171717]">Nalog je aktiviran</h1>
               <p className="mt-2 text-[16px] leading-6 text-[#525252]">Prijavite se s e-mailom <strong className="text-[#171717]">{done}</strong> i novom lozinkom. Nakon prijave uključite dvofaktorsku prijavu aplikacijom na telefonu.</p></div>
-            <a href="/admin/prijava" className="flex h-11 items-center justify-center rounded-[8px] bg-[#7f56d9] text-[16px] font-semibold text-white hover:bg-[#6941c6]">Na prijavu</a>
+            <a href="/admin/prijava" className="flex h-11 items-center justify-center rounded-[8px] bg-[var(--br-600)] text-[16px] font-semibold text-white hover:bg-[var(--br-700)]">Na prijavu</a>
           </div>
         ) : token === '' ? (
           <div className="flex flex-col gap-3">
@@ -72,7 +72,7 @@ export default function ActivatePage() {
               {rules.map((r) => <li key={r.label} className={`flex items-center gap-2 ${r.ok ? 'text-[#067647]' : 'text-[#525252]'}`}><CheckCircle size={16} className={r.ok ? 'text-[#17b26a]' : 'text-[#d4d4d4]'} />{r.label}</li>)}
             </ul>
             {err && <p role="alert" className="flex items-start gap-2 rounded-[8px] border border-[#fecdca] bg-[#fef3f2] p-3 text-[14px] leading-5 text-[#b42318]"><AlertCircle size={20} className="shrink-0" />{err}</p>}
-            <button className="h-11 w-full rounded-[8px] bg-[#7f56d9] text-[16px] font-semibold text-white hover:bg-[#6941c6] disabled:opacity-60" disabled={busy || token === null}>{busy ? 'Spremanje…' : 'Aktiviraj nalog'}</button>
+            <button className="h-11 w-full rounded-[8px] bg-[var(--br-600)] text-[16px] font-semibold text-white hover:bg-[var(--br-700)] disabled:opacity-60" disabled={busy || token === null}>{busy ? 'Spremanje…' : 'Aktiviraj nalog'}</button>
           </form>
         )}
       </div>

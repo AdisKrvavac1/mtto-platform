@@ -63,9 +63,9 @@ export default function PrivacyAdmin() {
           </form>
           {found && (none ? <p className="text-[14px] text-[#525252]">Za {found.email} nema podataka u predmetima, prijavama, pretplatama ni poslanoj pošti.</p> : (
             <div className="grid gap-4 text-[14px] leading-5 text-[#525252] md:grid-cols-2">
-              <div><p className="font-semibold text-[#171717]">Predmeti ({found.cases.length})</p><ul className="mt-1.5 flex flex-col gap-1">{found.cases.map((c) => <li key={c.id}><Link href={`/admin/predmeti/${c.id}`} className="text-[#6941c6] hover:underline">{c.number}</Link> · {c.status} · {dateShort(c.createdAt)}</li>)}</ul></div>
+              <div><p className="font-semibold text-[#171717]">Predmeti ({found.cases.length})</p><ul className="mt-1.5 flex flex-col gap-1">{found.cases.map((c) => <li key={c.id}><Link href={`/admin/predmeti/${c.id}`} className="text-[var(--br-700)] hover:underline">{c.number}</Link> · {c.status} · {dateShort(c.createdAt)}</li>)}</ul></div>
               <div><p className="font-semibold text-[#171717]">Prijave incidenata ({found.ecoReports.length})</p><ul className="mt-1.5 flex flex-col gap-1">{found.ecoReports.map((r) => <li key={r.id}>{r.code} · {r.status} · {dateShort(r.createdAt)}</li>)}</ul></div>
-              <div><p className="font-semibold text-[#171717]">Pretplata</p><p className="mt-1.5">{found.subscriptions.length ? found.subscriptions.map((s) => `${s.status} (${s.topics.join(', ')})`).join('; ') : 'Nema'}{found.subscriptions.length > 0 && <> · <Link href="/admin/pretplatnici" className="text-[#6941c6] hover:underline">Pretplatnici</Link></>}</p></div>
+              <div><p className="font-semibold text-[#171717]">Pretplata</p><p className="mt-1.5">{found.subscriptions.length ? found.subscriptions.map((s) => `${s.status} (${s.topics.join(', ')})`).join('; ') : 'Nema'}{found.subscriptions.length > 0 && <> · <Link href="/admin/pretplatnici" className="text-[var(--br-700)] hover:underline">Pretplatnici</Link></>}</p></div>
               <div><p className="font-semibold text-[#171717]">Poslana pošta</p><p className="mt-1.5">{found.mails} poruka u redu ili poslano (briše se nakon 90 dana)</p></div>
             </div>
           ))}

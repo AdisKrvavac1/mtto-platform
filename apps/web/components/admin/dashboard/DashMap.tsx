@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { esc, mountMap } from '@/lib/map';
 
 export type Place = { id: string; kind: 'PRIJAVA' | 'DOZVOLA'; title: string; sub: string; lat: number; lng: number; href: string };
-export const PLACE: Record<Place['kind'], { label: string; color: string }> = { PRIJAVA: { label: 'Prijava građana', color: '#f04438' }, DOZVOLA: { label: 'Dozvola ističe', color: '#7f56d9' } };
+export const PLACE: Record<Place['kind'], { label: string; color: string }> = { PRIJAVA: { label: 'Prijava građana', color: '#f04438' }, DOZVOLA: { label: 'Dozvola ističe', color: 'var(--br-600)' } };
 
 export default function DashMap({ places }: { places: Place[] }) {
   const ref = useRef<HTMLDivElement>(null);

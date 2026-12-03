@@ -150,7 +150,7 @@ function EntryDrawer({ reg, entry, canEdit, canDelete, toast, onClose, onSaved }
           </div>
           {reg.geo && (
             <div>
-              <p className="mb-1.5 text-[14px] font-medium text-[#404040]">Lokacija {lat != null && <button type="button" className="ml-2 text-[12px] font-semibold text-[#6941c6] hover:underline" disabled={locked} onClick={() => { setLat(null); setLng(null); }}>Ukloni</button>}</p>
+              <p className="mb-1.5 text-[14px] font-medium text-[#404040]">Lokacija {lat != null && <button type="button" className="ml-2 text-[12px] font-semibold text-[var(--br-700)] hover:underline" disabled={locked} onClick={() => { setLat(null); setLng(null); }}>Ukloni</button>}</p>
               {locked ? <p className="text-[14px] text-[#525252]">{lat != null ? `${lat.toFixed(5)}, ${lng?.toFixed(5)}` : 'Nije unesena'}</p> : <LocationPicker lat={lat} lng={lng} onChange={(a, b) => { setLat(a); setLng(b); }} />}
             </div>
           )}

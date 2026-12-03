@@ -18,7 +18,7 @@ type O = {
   upcoming: { id: string; title: string; kind: string; startsAt: string; allDay: boolean; location: string }[];
   places: Place[];
 };
-const COLORS = ['#6941c6', '#9e77ed', '#d6bbfb'];
+const COLORS = ['var(--br-700)', 'var(--br-500)', 'var(--br-300)'];
 const PERIOD: Record<string, string> = { '7': 'prethodnih 7 dana', '30': 'prethodnih 30 dana', '90': 'prethodnih 90 dana' };
 
 /** Kružni mjerač (Untitled UI „Activity gauge“). */
@@ -32,7 +32,7 @@ function Gauge({ value, label, detail, href }: { value: number | null; label: st
         <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(c * v) / 100} ${c}`} />
         <text x="60" y="60" transform="rotate(90 60 60)" textAnchor="middle" dominantBaseline="central" className="fill-[#171717] text-[24px] font-semibold">{value == null ? '–' : `${value}%`}</text>
       </svg>
-      <span className="min-w-0"><span className="block text-[14px] font-semibold text-[#171717] group-hover:text-[#6941c6]">{label}</span><span className="block text-[14px] leading-5 text-[#525252]">{detail}</span></span>
+      <span className="min-w-0"><span className="block text-[14px] font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{label}</span><span className="block text-[14px] leading-5 text-[#525252]">{detail}</span></span>
     </Link>
   );
 }
@@ -78,7 +78,7 @@ export default function Overview() {
               {o.activity.map((a) => (
                 <li key={a.id} className="flex gap-3 py-3">
                   <Avatar name={a.userName || '?'} size={32} />
-                  <div className="min-w-0 flex-1"><p className="text-[14px] leading-5 text-[#525252]"><span className="font-semibold text-[#404040]">{a.userName}</span> {a.action.charAt(0).toLowerCase() + a.action.slice(1)}{a.target && <> <span className="font-medium text-[#6941c6]">{a.target}</span></>}</p><p className="text-[12px] text-[#737373]">{dateTime(a.createdAt)}</p></div>
+                  <div className="min-w-0 flex-1"><p className="text-[14px] leading-5 text-[#525252]"><span className="font-semibold text-[#404040]">{a.userName}</span> {a.action.charAt(0).toLowerCase() + a.action.slice(1)}{a.target && <> <span className="font-medium text-[var(--br-700)]">{a.target}</span></>}</p><p className="text-[12px] text-[#737373]">{dateTime(a.createdAt)}</p></div>
                 </li>
               ))}
             </ul>
@@ -90,7 +90,7 @@ export default function Overview() {
               {o.upcoming.length === 0 && <li className="px-4 py-6 text-[14px] text-[#525252] md:px-6">Nema zakazanih stavki.</li>}
               {o.upcoming.map((e) => { const s = new Date(e.startsAt); return (
                 <li key={e.id}><Link href="/admin/kalendar" className="flex items-center gap-3 px-4 py-3 hover:bg-[#fafafa] md:px-6">
-                  <span className="flex w-12 shrink-0 flex-col overflow-hidden rounded-[8px] text-center ring-1 ring-inset ring-[#e5e5e5]"><span className="bg-[#fafafa] text-[10px] font-semibold text-[#525252]">{['NED', 'PON', 'UTO', 'SRI', 'ČET', 'PET', 'SUB'][s.getDay()]}</span><span className="text-[16px] font-bold text-[#6941c6]">{s.getDate()}</span></span>
+                  <span className="flex w-12 shrink-0 flex-col overflow-hidden rounded-[8px] text-center ring-1 ring-inset ring-[#e5e5e5]"><span className="bg-[#fafafa] text-[10px] font-semibold text-[#525252]">{['NED', 'PON', 'UTO', 'SRI', 'ČET', 'PET', 'SUB'][s.getDay()]}</span><span className="text-[16px] font-bold text-[var(--br-700)]">{s.getDate()}</span></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium text-[#171717]">{e.title}</span><span className="block truncate text-[12px] text-[#737373]">{e.allDay ? 'Cijeli dan' : s.toLocaleTimeString('bs-BA', { hour: '2-digit', minute: '2-digit' })}{e.location ? ` · ${e.location}` : ''}</span></span>
                 </Link></li>); })}
             </ul>

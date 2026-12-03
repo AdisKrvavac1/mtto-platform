@@ -99,7 +99,7 @@ function SectorPicker({ u, sectors, disabled, onSave }: { u: U; sectors: Sector[
           <p className="mb-2 text-[12px] leading-[18px] text-[#525252]">Bez označenog sektora korisnik radi nad svim sektorima.</p>
           {sectors.filter((x) => x.active).map((x) => (
             <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1 py-1.5 text-[14px] text-[#404040] hover:bg-[#fafafa]">
-              <input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[#7f56d9] focus:ring-[#9e77ed]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
+              <input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
             </label>
           ))}
           <div className="mt-3 flex justify-end gap-2"><button type="button" className={btnTertiary} onClick={() => { setSel(u.sectors ?? []); setOpen(false); }}>Odustani</button><button type="button" className={btnPrimary} onClick={() => { onSave(sel); setOpen(false); }}>Spremi</button></div>
@@ -147,7 +147,7 @@ function ModulePicker({ u, disabled, onSave }: { u: U; disabled?: boolean; onSav
           <p className="mb-2 text-[12px] leading-[18px] text-[#525252]">Bez označenog modula korisnik vidi sve što mu uloga dozvoljava. Uloga i dalje određuje da li čita ili uređuje.</p>
           {Object.entries(MODULE_LABELS).map(([key, name]) => ({ key, name })).map((x) => (
             <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1 py-1.5 text-[14px] text-[#404040] hover:bg-[#fafafa]">
-              <input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[#7f56d9] focus:ring-[#9e77ed]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
+              <input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
             </label>
           ))}
           <div className="mt-3 flex justify-end gap-2"><button type="button" className={btnTertiary} onClick={() => { setSel(u.modules ?? []); setOpen(false); }}>Odustani</button><button type="button" className={btnPrimary} onClick={() => { onSave(sel); setOpen(false); }}>Spremi</button></div>
@@ -292,8 +292,8 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
                   <fieldset className="space-y-2">
                     <legend className="mb-1.5 text-[14px] font-medium text-[#404040]">Uloga</legend>
                     {roles.map((r) => (
-                      <label key={r.value} className={`flex cursor-pointer gap-3 rounded-[12px] p-4 ring-1 ring-inset ${form.role === r.value ? 'bg-[#f9f5ff] ring-2 ring-[#7f56d9]' : 'ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
-                        <input type="radio" name="role" className="mt-0.5 accent-[#7f56d9]" checked={form.role === r.value} onChange={() => setForm({ ...form, role: r.value })} />
+                      <label key={r.value} className={`flex cursor-pointer gap-3 rounded-[12px] p-4 ring-1 ring-inset ${form.role === r.value ? 'bg-[var(--br-50)] ring-2 ring-[var(--br-600)]' : 'ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
+                        <input type="radio" name="role" className="mt-0.5 accent-[var(--br-600)]" checked={form.role === r.value} onChange={() => setForm({ ...form, role: r.value })} />
                         <span><span className="block text-[14px] font-semibold text-[#171717]">{r.label}</span><span className="block text-[14px] leading-5 text-[#525252]">{ROLE_INFO[r.value]}</span></span>
                       </label>
                     ))}
@@ -326,7 +326,7 @@ function PublishRules({ toast, onChange }: { toast: ReturnType<typeof useToast>;
         <div className="max-w-[640px]"><h2 className="text-[18px] font-semibold leading-7 text-[#171717]">Pravilo četiri oka za objave</h2>
           <p className="mt-1 text-[14px] leading-5 text-[#525252]">Kad je uključeno, objavu koju je urednik napisao ili poslao na odobrenje mora objaviti drugi urednik. Administrator može objaviti i sam; to se posebno bilježi u dnevniku.</p></div>
         <button type="button" role="switch" aria-checked={!!on} aria-label="Pravilo četiri oka" disabled={on === null} onClick={toggle}
-          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9e77ed]/40 ${on ? 'bg-[#7f56d9]' : 'bg-[#e5e5e5]'}`}>
+          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--br-500)]/40 ${on ? 'bg-[var(--br-600)]' : 'bg-[#e5e5e5]'}`}>
           <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
         </button>
       </div>

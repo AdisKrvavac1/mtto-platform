@@ -109,12 +109,12 @@ function DocumentsAdmin() {
         <div className="flex min-w-0 flex-col gap-6">
           <form onSubmit={upload}
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files?.[0]); }}
-            className={`rounded-[12px] bg-white ring-inset transition-shadow ${drag ? 'ring-2 ring-[#7f56d9]' : 'ring-1 ring-[#e5e5e5]'} ${file ? 'p-5' : 'px-6 py-4'}`}>
+            className={`rounded-[12px] bg-white ring-inset transition-shadow ${drag ? 'ring-2 ring-[var(--br-600)]' : 'ring-1 ring-[#e5e5e5]'} ${file ? 'p-5' : 'px-6 py-4'}`}>
             <input ref={fileInput} type="file" className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
             {!file ? (
               <button type="button" onClick={() => fileInput.current?.click()} className="flex w-full flex-col items-center gap-3 text-center">
                 <span className="flex size-10 items-center justify-center rounded-[8px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UploadCloud02 size={20} /></span>
-                <span className="text-[14px] text-[#525252]"><b className="font-semibold text-[#6941c6]">Kliknite za učitavanje</b> ili prevucite datoteku</span>
+                <span className="text-[14px] text-[#525252]"><b className="font-semibold text-[var(--br-700)]">Kliknite za učitavanje</b> ili prevucite datoteku</span>
                 <span className="text-[12px] text-[#737373]">PDF, DOC, DOCX, XLS ili XLSX do 10 MB</span>
               </button>
             ) : (
@@ -171,7 +171,7 @@ function DocumentsAdmin() {
               </table>
             </div>
           </Card>
-          <p className="flex items-start gap-2 text-[14px] leading-5 text-[#525252]"><ShieldTick size={16} className="mt-0.5 shrink-0 text-[#7f56d9]" />Rokovi čuvanja: zakoni, pravilnici i odluke čuvaju se trajno, ostalo 2 do 10 godina od prestanka važenja. Istekli rok ništa ne briše: dokument ide na listu za pregled, a izlučuje se ručno uz zapisnik komisije.</p>
+          <p className="flex items-start gap-2 text-[14px] leading-5 text-[#525252]"><ShieldTick size={16} className="mt-0.5 shrink-0 text-[var(--br-600)]" />Rokovi čuvanja: zakoni, pravilnici i odluke čuvaju se trajno, ostalo 2 do 10 godina od prestanka važenja. Istekli rok ništa ne briše: dokument ide na listu za pregled, a izlučuje se ručno uz zapisnik komisije.</p>
         </div>
       </div>
       {open && <DocDrawer id={open} all={all ?? []} canEdit={canEdit} onClose={() => setOpen(null)} onChanged={load} toast={toast} />}

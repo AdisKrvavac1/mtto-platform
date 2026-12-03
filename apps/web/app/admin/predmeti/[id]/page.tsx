@@ -120,7 +120,7 @@ export default function CasePage() {
             <ol className="space-y-0 px-6 pb-2">
               {[...k.events].reverse().map((e) => (
                 <li key={e.id} className="relative border-l border-[#e5e5e5] py-3 pl-5">
-                  <span className={`absolute -left-[5px] top-[18px] size-[9px] rounded-full ${e.public ? 'bg-[#7f56d9]' : 'bg-[#d4d4d4]'}`} />
+                  <span className={`absolute -left-[5px] top-[18px] size-[9px] rounded-full ${e.public ? 'bg-[var(--br-600)]' : 'bg-[#d4d4d4]'}`} />
                   <p className="flex flex-wrap items-center gap-2 text-[14px] text-[#171717]">
                     <span className="font-medium">{e.toStatus ? `${e.fromStatus ? `${CASE_STATUS[e.fromStatus].label} → ` : ''}${CASE_STATUS[e.toStatus].label}` : KIND[e.kind] ?? e.kind}</span>
                     {e.public ? <Badge tone="brand">Javno</Badge> : <Badge tone="gray">Interno</Badge>}

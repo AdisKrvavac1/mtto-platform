@@ -1,4 +1,4 @@
-/* CMS tema prema Untitled UI PRO (v8) – neutralna siva skala, Inter, radijusi 6/8/12, Untitled ljubičasta (var(--br-600)) kao brand boja.
+/* CMS tema prema Untitled UI PRO (v8) – neutralna siva skala, Inter, radijusi 6/8/12, brand skala var(--br-*) (zadano tamnoplava portala, korisnik može izabrati drugu).
    Primjenjuje se samo unutar .cms-theme (CmsShell), javni portal ostaje na svojim tokenima. */
 .cms-theme, .uui-theme {
   --c-background: 255 255 255;
@@ -20,17 +20,17 @@
   --c-outline: 115 115 115;
   --c-outline-variant: 212 212 212;
   --c-slate-border: 229 229 229;
-  --c-primary: 127 86 217;
-  --c-primary-container: 105 65 198;
+  --c-primary: var(--br-rgb-600);
+  --c-primary-container: var(--br-rgb-700);
   --c-on-primary: 255 255 255;
   --c-institutional-navy-deep: 255 255 255;
-  --c-primary-fixed: 249 245 255;
-  --c-primary-fixed-dim: 233 215 254;
-  --c-surface-tint: 158 119 237;
-  --c-on-primary-fixed: 66 48 125;
-  --c-on-primary-fixed-variant: 105 65 198;
-  --c-mtto-primary: 127 86 217;
-  --c-inverse-primary: 233 215 254;
+  --c-primary-fixed: var(--br-rgb-50);
+  --c-primary-fixed-dim: var(--br-rgb-200);
+  --c-surface-tint: var(--br-rgb-500);
+  --c-on-primary-fixed: var(--br-rgb-900);
+  --c-on-primary-fixed-variant: var(--br-rgb-700);
+  --c-mtto-primary: var(--br-rgb-600);
+  --c-inverse-primary: var(--br-rgb-200);
   --c-secondary: 7 148 85;
   --c-on-secondary: 255 255 255;
   --c-secondary-container: 220 250 230;
@@ -82,7 +82,7 @@
 .cms-theme .shadow-lg, .cms-theme .shadow-xl, .uui-theme .shadow-lg, .cms-theme .shadow-xl { box-shadow: var(--uui-shadow-lg); }
 /* Fokus */
 .cms-theme :focus-visible, .uui-theme :focus-visible { outline: 2px solid var(--br-600); outline-offset: 2px; }
-.cms-theme input:focus, .cms-theme select:focus, .cms-theme textarea:focus, .uui-theme input:focus, .cms-theme select:focus, .cms-theme textarea:focus { border-color: var(--br-300) !important; box-shadow: 0 0 0 4px rgba(158, 119, 237, 0.24) !important; outline: none; }
+.cms-theme input:focus, .cms-theme select:focus, .cms-theme textarea:focus, .uui-theme input:focus, .cms-theme select:focus, .cms-theme textarea:focus { border-color: var(--br-300) !important; box-shadow: 0 0 0 4px var(--br-ring) !important; outline: none; }
 /* Javni portal: stari fontovi (Public Sans, Space Grotesk, Roboto) → Inter, da sve stranice dijele istu tipografiju */
 .uui-theme .font-pub, .uui-theme .font-space, .uui-theme .font-rob, .uui-theme .font-robflex, .uui-theme .font-cond { font-family: 'Inter Variable', system-ui, sans-serif; }
 /* Untitled UI "Blog post" tipografija sadržaja */
@@ -160,8 +160,8 @@
 .prose-uui hr { margin: 2em 0; border-color: #e5e5e5; }
 /* editor */
 .rich-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: #737373; pointer-events: none; }
-.rich-editor .ProseMirror .selectedCell { background: #f4ebff; }
-.rich-editor .ProseMirror-selectednode { outline: 2px solid #9e77ed; outline-offset: 2px; border-radius: 8px; }
+.rich-editor .ProseMirror .selectedCell { background: var(--br-100); }
+.rich-editor .ProseMirror-selectednode { outline: 2px solid var(--br-500); outline-offset: 2px; border-radius: 8px; }
 .rich-editor .ProseMirror table td, .rich-editor .ProseMirror table th { position: relative; min-width: 80px; }
 .rich-editor .ProseMirror td > p, .rich-editor .ProseMirror th > p { margin: 0; }
 
@@ -175,7 +175,3 @@
   .cms-theme .btn-row > a, .cms-theme .btn-row > button, .cms-theme .btn-row > label { flex: 1 1 140px; justify-content: center; margin-left: 0 !important; margin-right: 0 !important; }
 }
 
-/* Akcentna boja dugmadi (Postavke → Izgled, probno prije izbora primarne boje) */
-.cms-theme.cms-accent-tamnoplava { --cms-accent: #062343; --cms-accent-hover: #0b3a6b; }
-.cms-theme.cms-accent-plava { --cms-accent: #1570ef; --cms-accent-hover: #175cd3; }
-.cms-theme.cms-accent-zelena { --cms-accent: #087443; --cms-accent-hover: #095c37; }

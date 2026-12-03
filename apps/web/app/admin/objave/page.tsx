@@ -72,7 +72,7 @@ export default function PostsAdmin() {
   }
   const toggle = (id: string) => setPicked((s) => { const x = new Set(s); x.has(id) ? x.delete(id) : x.add(id); return x; });
   const allPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
-  const check = 'size-4 rounded-[4px] border-[#d4d4d4] text-[#7f56d9] focus:ring-[#9e77ed] cursor-pointer';
+  const check = 'size-4 rounded-[4px] border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)] cursor-pointer';
 
   return (
     <>
@@ -97,14 +97,14 @@ export default function PostsAdmin() {
             <div className="flex flex-wrap gap-3">
               <select className={`${input} !w-auto min-w-[160px]`} value={type} onChange={(e) => setType(e.target.value)} aria-label="Vrsta"><option value="">Sve vrste</option>{Object.entries(POST_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
               <select className={`${input} !w-auto min-w-[160px]`} value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Resor"><option value="">Svi resori</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
-              {mySectors.length > 0 && <label className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[#7f56d9] focus:ring-[#9e77ed]" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />Samo moji sektori</label>}
+              {mySectors.length > 0 && <label className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />Samo moji sektori</label>}
             </div>
           </div>
         </div>
 
         {picked.size > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#e9d7fe] bg-[#f9f5ff] px-4 py-3 md:px-6">
-            <span className="text-[14px] font-semibold text-[#6941c6]">Odabrano: {picked.size}</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--br-200)] bg-[var(--br-50)] px-4 py-3 md:px-6">
+            <span className="text-[14px] font-semibold text-[var(--br-700)]">Odabrano: {picked.size}</span>
             <div className="flex flex-wrap gap-2">
               {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'publish')} className={btnSecondary}><UploadCloud02 />Objavi</button>}
               {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'withdraw')} className={btnSecondary}><Archive />Povuci s portala</button>}
@@ -127,9 +127,9 @@ export default function PostsAdmin() {
                   <td className={`${td} !pr-0`}><input type="checkbox" className={check} checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Označi ${r.title}`} /></td>
                   <td className={td}>
                     <div className="flex items-center gap-3">
-                      {r.coverImage ? <img src={r.coverImage} alt="" className="hidden h-10 w-14 shrink-0 rounded-[6px] object-cover ring-1 ring-inset ring-black/10 xl:block" /> : <span className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[#f9f5ff] text-[#7f56d9] xl:flex"><Announcement01 size={20} /></span>}
+                      {r.coverImage ? <img src={r.coverImage} alt="" className="hidden h-10 w-14 shrink-0 rounded-[6px] object-cover ring-1 ring-inset ring-black/10 xl:block" /> : <span className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[var(--br-50)] text-[var(--br-600)] xl:flex"><Announcement01 size={20} /></span>}
                       <div className="min-w-0 max-w-[520px]">
-                        <Link href={`/admin/objave/${r.id}`} className="line-clamp-1 font-medium text-[#171717] hover:text-[#6941c6]">{r.title}</Link>
+                        <Link href={`/admin/objave/${r.id}`} className="line-clamp-1 font-medium text-[#171717] hover:text-[var(--br-700)]">{r.title}</Link>
                         <span className="flex items-center gap-2 text-[#525252]">{r.category}{r.isDemo && <Badge tone="warning">Demo</Badge>}</span>
                       </div>
                     </div>

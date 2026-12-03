@@ -47,7 +47,7 @@ export function ReportPublish({ r, onSave }: { r: ReviewReport; onSave: (body: R
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[14px] font-medium text-[#404040]"><MarkerPin02 size={16} className="text-[#a3a3a3]" />Lokacija incidenta</span>
-          {pos.lat != null && <a className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#6941c6] hover:underline" href={`https://www.google.com/maps?q=${pos.lat},${pos.lng}`} target="_blank" rel="noopener">Google karta<LinkExternal01 size={12} /></a>}
+          {pos.lat != null && <a className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--br-700)] hover:underline" href={`https://www.google.com/maps?q=${pos.lat},${pos.lng}`} target="_blank" rel="noopener">Google karta<LinkExternal01 size={12} /></a>}
         </div>
         <div className="overflow-hidden rounded-[8px] ring-1 ring-inset ring-[#e5e5e5]"><LocationPicker lat={pos.lat} lng={pos.lng} onChange={(lat, lng) => setPos({ lat, lng })} height={240} /></div>
         <p className="text-[12px] text-[#737373]">{pos.lat != null ? `${pos.lat}° N, ${pos.lng}° E${moved ? ' · izmijenjeno, sačuvajte' : ''}` : 'Prijavitelj nije označio lokaciju. Kliknite na kartu da je postavite.'}</p>
@@ -59,7 +59,7 @@ export function ReportPublish({ r, onSave }: { r: ReviewReport; onSave: (body: R
           <span className="text-[12px] text-[#737373]">Prikazuje se uz prijavu na javnoj karti. Lični podaci prijavitelja se nikad ne objavljuju.</span>
         </label>
         <label className={`flex items-center gap-2 text-[14px] ${r.photos?.length ? 'text-[#404040]' : 'text-[#a3a3a3]'}`}>
-          <input type="checkbox" checked={photosPublic} disabled={!r.photos?.length} onChange={(e) => setPhotosPublic(e.target.checked)} className="size-4 accent-[#7f56d9]" />
+          <input type="checkbox" checked={photosPublic} disabled={!r.photos?.length} onChange={(e) => setPhotosPublic(e.target.checked)} className="size-4 accent-[var(--br-600)]" />
           Prikaži fotografije javno{r.photos?.length ? ` (${r.photos.length})` : ''}
         </label>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">

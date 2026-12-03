@@ -8,11 +8,11 @@ export { Badge, FeaturedIcon };
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 
 /* ───────── Untitled UI PRO v8 – osnovne klase ───────── */
-export const input = 'w-full h-10 px-3 py-2 rounded-[8px] bg-white border border-[#d4d4d4] text-[#171717] text-[16px] leading-6 placeholder:text-[#737373] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[#d6bbfb] focus:ring-4 focus:ring-[#9e77ed]/25 disabled:bg-[#fafafa] disabled:text-[#737373] [&:is(textarea)]:h-auto';
+export const input = 'w-full h-10 px-3 py-2 rounded-[8px] bg-white border border-[#d4d4d4] text-[#171717] text-[16px] leading-6 placeholder:text-[#737373] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[var(--br-300)] focus:ring-4 focus:ring-[var(--br-500)]/25 disabled:bg-[#fafafa] disabled:text-[#737373] [&:is(textarea)]:h-auto';
 const btnBase = 'inline-flex items-center justify-center gap-1.5 h-10 px-[14px] rounded-[8px] text-[14px] leading-5 font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:size-5 [&_svg]:shrink-0';
 const skeu = 'shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] border-2 border-white/10';
 /** Akcentna boja dugmadi se bira u Postavke → Izgled (probno), preko --cms-accent; zadano ljubičasta. */
-export const btnPrimary = `${btnBase} ${skeu} bg-[var(--cms-accent,#7f56d9)] text-white hover:bg-[var(--cms-accent-hover,#6941c6)]`;
+export const btnPrimary = `${btnBase} ${skeu} bg-[var(--cms-accent)] text-white hover:bg-[var(--cms-accent-hover)]`;
 export const btnSecondary = `${btnBase} bg-white text-[#404040] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)] hover:bg-[#fafafa] hover:text-[#262626] [&_svg]:text-[#a3a3a3]`;
 export const btnTertiary = `${btnBase} text-[#525252] hover:bg-[#fafafa] hover:text-[#404040] [&_svg]:text-[#a3a3a3]`;
 export const btnGreen = btnPrimary;
@@ -163,8 +163,8 @@ export function Tabs<T extends string>({ items, value, onChange }: { items: { va
     <div className="flex gap-3 overflow-x-auto border-b border-[#e5e5e5] [scrollbar-width:none]" role="tablist">
       {items.map((it) => (
         <button key={it.value} role="tab" type="button" aria-selected={value === it.value} onClick={() => onChange(it.value)}
-          className={`-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-1 pb-3 text-[14px] leading-5 font-semibold ${value === it.value ? 'border-[#7f56d9] text-[#6941c6]' : 'border-transparent text-[#737373] hover:text-[#404040]'}`}>
-          {it.label}{it.count != null && <span className={`rounded-full px-2 text-[12px] leading-[18px] font-medium ring-1 ring-inset ${value === it.value ? 'bg-[#f9f5ff] text-[#6941c6] ring-[#e9d7fe]' : 'bg-[#fafafa] text-[#404040] ring-[#e5e5e5]'}`}>{it.count}</span>}
+          className={`-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-1 pb-3 text-[14px] leading-5 font-semibold ${value === it.value ? 'border-[var(--br-600)] text-[var(--br-700)]' : 'border-transparent text-[#737373] hover:text-[#404040]'}`}>
+          {it.label}{it.count != null && <span className={`rounded-full px-2 text-[12px] leading-[18px] font-medium ring-1 ring-inset ${value === it.value ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-200)]' : 'bg-[#fafafa] text-[#404040] ring-[#e5e5e5]'}`}>{it.count}</span>}
         </button>
       ))}
     </div>
@@ -192,7 +192,7 @@ export function Avatar({ name, size = 40, online }: { name: string; size?: numbe
   );
 }
 
-export function ProgressBar({ value, color = '#7f56d9' }: { value: number; color?: string }) {
+export function ProgressBar({ value, color = 'var(--br-600)' }: { value: number; color?: string }) {
   return <div className="h-2 w-full overflow-hidden rounded-full bg-[#e5e5e5]"><div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} /></div>;
 }
 
@@ -202,7 +202,7 @@ export function Field({ label, hint, children, required }: { label: string; hint
   return (
     <label className="block space-y-1.5">
       <span className="flex items-center justify-between gap-2 text-[14px] leading-5 font-medium text-[#404040]">
-        <span>{label}{required && <span className="text-[#7f56d9]">*</span>}</span>
+        <span>{label}{required && <span className="text-[var(--br-600)]">*</span>}</span>
         {hint && <span className="font-normal text-[#737373]">{hint}</span>}
       </span>
       {children}

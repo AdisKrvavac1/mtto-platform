@@ -98,9 +98,9 @@ export default function RegistrySettings({ registry, canPublish, onSaved }: { re
 
 function Toggle({ checked, onChange, title, text, disabled }: { checked: boolean; onChange: (v: boolean) => void; title: string; text: string; disabled?: boolean }) {
   return (
-    <label className={`flex cursor-pointer items-start gap-3 rounded-[12px] p-4 ring-1 ring-inset ${checked ? 'bg-[#f9f5ff] ring-[#d6bbfb]' : 'ring-[#e5e5e5]'} ${disabled ? 'cursor-default opacity-70' : ''}`}>
+    <label className={`flex cursor-pointer items-start gap-3 rounded-[12px] p-4 ring-1 ring-inset ${checked ? 'bg-[var(--br-50)] ring-[var(--br-300)]' : 'ring-[#e5e5e5]'} ${disabled ? 'cursor-default opacity-70' : ''}`}>
       <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
-      <span aria-hidden className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#9e77ed] ${checked ? 'bg-[#7f56d9]' : 'bg-[#e5e5e5]'}`}><span className={`size-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : ''}`} /></span>
+      <span aria-hidden className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--br-500)] ${checked ? 'bg-[var(--br-600)]' : 'bg-[#e5e5e5]'}`}><span className={`size-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : ''}`} /></span>
       <span><span className="block text-[14px] font-medium text-[#404040]">{title}</span><span className="block text-[14px] text-[#525252]">{text}</span></span>
     </label>
   );

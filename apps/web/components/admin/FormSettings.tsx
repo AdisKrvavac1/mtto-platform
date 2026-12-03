@@ -49,7 +49,7 @@ export default function FormSettings({ form, canPublish, onSaved }: { form?: Cms
           <div className="md:col-span-4"><Field label="Prilozi"><select className={input} value={s.attachments} disabled={locked} onChange={(e) => set('attachments', e.target.value)}><option value="NE">Bez priloga</option><option value="OPCIONO">Neobavezni</option><option value="OBAVEZNO">Obavezni</option></select></Field></div>
           <div className="md:col-span-8"><Field label="Koji prilozi" hint="PDF ili fotografija, do 5 datoteka po 5 MB"><input className={input} value={s.attachmentHint} disabled={locked || s.attachments === 'NE'} onChange={(e) => set('attachmentHint', e.target.value)} placeholder="npr. Kopija lične karte i uvjerenje o položenom ispitu" /></Field></div>
           <label className="md:col-span-12 flex items-start gap-3 text-[14px] text-[#404040]">
-            <input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={s.active} disabled={locked} onChange={(e) => set('active', e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={s.active} disabled={locked} onChange={(e) => set('active', e.target.checked)} />
             <span><span className="font-medium">Aktivan na portalu</span><span className="block text-[#525252]">Građani mogu podnositi zahtjev. Isključite kad se obrazac mijenja ili postupak više ne vodi elektronski.</span></span>
           </label>
         </div>
@@ -59,11 +59,11 @@ export default function FormSettings({ form, canPublish, onSaved }: { form?: Cms
         <div className="space-y-5 p-6">
           <div className="grid gap-3 md:grid-cols-2">
             <label className="flex items-start gap-3 text-[14px] text-[#404040]">
-              <input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={s.allowAnonymous} disabled={locked} onChange={(e) => set('allowAnonymous', e.target.checked)} />
+              <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={s.allowAnonymous} disabled={locked} onChange={(e) => set('allowAnonymous', e.target.checked)} />
               <span><span className="font-medium">Dozvoli anonimnu prijavu</span><span className="block text-[#525252]">Bez imena i kontakta; praćenje samo brojem i kodom.</span></span>
             </label>
             <label className="flex items-start gap-3 text-[14px] text-[#404040]">
-              <input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={s.protectIdentity} disabled={locked} onChange={(e) => set('protectIdentity', e.target.checked)} />
+              <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={s.protectIdentity} disabled={locked} onChange={(e) => set('protectIdentity', e.target.checked)} />
               <span><span className="font-medium">Zaštiti identitet podnosioca</span><span className="block text-[#525252]">Ime i kontakt skriveni u e-pisarnici; otkrivaju se uz razlog, upisano u dnevnik.</span></span>
             </label>
           </div>
@@ -82,7 +82,7 @@ export default function FormSettings({ form, canPublish, onSaved }: { form?: Cms
                   <button type="button" className="h-10 rounded-[8px] px-3 text-[14px] font-semibold text-[#b42318] hover:bg-[#fef3f2] disabled:opacity-50" disabled={locked} onClick={() => setRouting((rs) => rs.filter((_, j) => j !== i))}>Ukloni</button>
                 </div>
               ))}
-              {!locked && <button type="button" className="text-[14px] font-semibold text-[#6941c6] hover:underline" onClick={() => setRouting((rs) => [...rs, { field: '', equals: '*', sector: null, label: '' }])}>+ Dodaj pravilo</button>}
+              {!locked && <button type="button" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline" onClick={() => setRouting((rs) => [...rs, { field: '', equals: '*', sector: null, label: '' }])}>+ Dodaj pravilo</button>}
             </div>
           </div>
         </div>

@@ -56,7 +56,7 @@ export default function FieldsEditor({ fields, setFields, locked, flags }: { fie
                   <legend className="mb-1 text-[14px] font-medium text-[#404040]">Ponašanje</legend>
                   {FLAGS.filter((x) => !x.types || x.types.includes(f.type)).map((x) => (
                     <label key={x.k} className="flex items-start gap-2 text-[14px] text-[#404040]">
-                      <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600,#7f56d9)]" checked={!!f[x.k]} disabled={locked} onChange={(e) => upd(f._id, { [x.k]: e.target.checked } as any)} />
+                      <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={!!f[x.k]} disabled={locked} onChange={(e) => upd(f._id, { [x.k]: e.target.checked } as any)} />
                       <span><span className="font-medium">{x.label}</span><span className="block text-[12px] text-[#737373]">{x.hint}</span></span>
                     </label>
                   ))}

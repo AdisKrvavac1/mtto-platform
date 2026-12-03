@@ -51,7 +51,7 @@ function ImageField({ value, onChange, disabled }: { value: string; onChange: (v
           <div className="mb-2 flex items-center justify-between"><span className={label}>Biblioteka fotografija</span><button type="button" className={iconBtn} onClick={() => setLib(null)} aria-label="Zatvori biblioteku"><XClose /></button></div>
           {lib.length === 0 ? <p className={hintCls}>Učitavam ili još nema učitanih fotografija.</p> : (
             <div className="grid max-h-[260px] grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6">
-              {lib.map((m) => <button key={m.id} type="button" title={m.fileName} onClick={() => { onChange(m.url); setLib(null); }} className="aspect-[4/3] overflow-hidden rounded-[6px] ring-1 ring-inset ring-[#e5e5e5] hover:ring-2 hover:ring-[#7f56d9]"><img src={m.url} alt={m.fileName} loading="lazy" className="size-full object-cover" /></button>)}
+              {lib.map((m) => <button key={m.id} type="button" title={m.fileName} onClick={() => { onChange(m.url); setLib(null); }} className="aspect-[4/3] overflow-hidden rounded-[6px] ring-1 ring-inset ring-[#e5e5e5] hover:ring-2 hover:ring-[var(--br-600)]"><img src={m.url} alt={m.fileName} loading="lazy" className="size-full object-cover" /></button>)}
             </div>
           )}
         </div>
@@ -72,14 +72,14 @@ function IconField({ value, onChange, disabled }: { value: string; onChange: (v:
   return (
     <div ref={box} className="relative">
       <button type="button" disabled={disabled} onClick={() => setOpen((o) => !o)} aria-expanded={open} className={`${input} flex items-center gap-2 text-left`}>
-        <span className="flex size-6 items-center justify-center rounded-[6px] bg-[#7f56d9] text-white"><I className="size-4" /></span>
+        <span className="flex size-6 items-center justify-center rounded-[6px] bg-[var(--br-600)] text-white"><I className="size-4" /></span>
         <span className="flex-1 truncate">{SITE_ICONS[value]?.label ?? 'Odaberite ikonu'}</span><ChevronDown className="size-4 text-[#a3a3a3]" />
       </button>
       {open && (
         <div className="absolute left-0 top-full z-30 mt-1 grid w-[320px] grid-cols-6 gap-1 rounded-[8px] bg-white p-2 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08)] ring-1 ring-[#e5e5e5]" role="listbox" aria-label="Ikone">
           {Object.entries(SITE_ICONS).map(([k, { label: l, I: X }]) => (
             <button key={k} type="button" role="option" aria-selected={k === value} title={l} onClick={() => { onChange(k); setOpen(false); }}
-              className={`flex aspect-square items-center justify-center rounded-[6px] ${k === value ? 'bg-[#f4ebff] text-[#6941c6] ring-1 ring-[#d6bbfb]' : 'text-[#525252] hover:bg-[#fafafa]'}`}><X className="size-5" /></button>
+              className={`flex aspect-square items-center justify-center rounded-[6px] ${k === value ? 'bg-[var(--br-100)] text-[var(--br-700)] ring-1 ring-[var(--br-300)]' : 'text-[#525252] hover:bg-[#fafafa]'}`}><X className="size-5" /></button>
           ))}
         </div>
       )}
@@ -116,7 +116,7 @@ function ListField({ f, value, onChange, disabled }: { f: Extract<Field, { t: 'l
           </div>
         );
       })}
-      {!disabled && !full && <button type="button" className="inline-flex items-center gap-1 self-start text-[14px] font-semibold text-[#6941c6] hover:text-[#53389e]" onClick={() => { onChange([...list, structuredClone(f.empty ?? {})]); setOpen(list.length); }}><Plus className="size-4" />{f.add}</button>}
+      {!disabled && !full && <button type="button" className="inline-flex items-center gap-1 self-start text-[14px] font-semibold text-[var(--br-700)] hover:text-[var(--br-800)]" onClick={() => { onChange([...list, structuredClone(f.empty ?? {})]); setOpen(list.length); }}><Plus className="size-4" />{f.add}</button>}
       {full && <p className={hintCls}>Najviše {f.max} stavki.</p>}
     </div>
   );
@@ -132,7 +132,7 @@ export function Fields({ fields, value, onChange, disabled }: { fields: Field[];
         const id = `f-${f.k}-${Math.random().toString(36).slice(2, 7)}`;
         if (f.t === 'bool') return (
           <label key={f.k} className="flex items-center gap-3 sm:col-span-2">
-            <input type="checkbox" className="size-4 accent-[#7f56d9]" checked={!!v} disabled={disabled} onChange={(e) => set(f.k, e.target.checked)} />
+            <input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={!!v} disabled={disabled} onChange={(e) => set(f.k, e.target.checked)} />
             <span className={label}>{f.label}</span>
           </label>
         );
@@ -151,7 +151,7 @@ export function Fields({ fields, value, onChange, disabled }: { fields: Field[];
             )}
             {f.t === 'range' && (
               <div className="flex items-center gap-3">
-                <input id={id} type="range" min={f.min} max={f.max} step={f.step ?? 1} className="w-full max-w-[320px] accent-[#7f56d9]" value={Number(v ?? f.min)} disabled={disabled} onChange={(e) => set(f.k, Number(e.target.value))} />
+                <input id={id} type="range" min={f.min} max={f.max} step={f.step ?? 1} className="w-full max-w-[320px] accent-[var(--br-600)]" value={Number(v ?? f.min)} disabled={disabled} onChange={(e) => set(f.k, Number(e.target.value))} />
                 <span className="w-14 text-right text-[14px] font-semibold tabular-nums text-[#171717]">{Number(v ?? f.min)}{f.unit ?? ''}</span>
               </div>
             )}

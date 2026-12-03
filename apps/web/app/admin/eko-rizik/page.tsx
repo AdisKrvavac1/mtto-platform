@@ -117,7 +117,7 @@ export default function RiskAdmin() {
               <Field label="Opis"><textarea className={input} rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
               <Field label="Izvor podatka" hint="npr. općinska civilna zaštita"><input className={input} value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} /></Field>
               <div className="flex flex-col-reverse gap-3 border-t border-[#e5e5e5] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <span className="flex items-center gap-1.5 text-[14px] text-[#525252]"><MarkerPin02 size={16} className={f.lat != null ? 'text-[#7f56d9]' : 'text-[#d4d4d4]'} />{f.lat != null ? `${f.lat}° N, ${f.lng}° E` : 'Lokacija nije postavljena'}</span>
+                <span className="flex items-center gap-1.5 text-[14px] text-[#525252]"><MarkerPin02 size={16} className={f.lat != null ? 'text-[var(--br-600)]' : 'text-[#d4d4d4]'} />{f.lat != null ? `${f.lat}° N, ${f.lng}° E` : 'Lokacija nije postavljena'}</span>
                 <span className="flex gap-3">{f.id && <button type="button" className={btnSecondary} onClick={() => { setF(BLANK); setPk((k) => k + 1); }}>Odustani</button>}<button className={btnPrimary} disabled={busy}>{f.id ? <Save01 /> : <Plus />}{f.id ? 'Spremi izmjene' : 'Dodaj u registar'}</button></span>
               </div>
             </form>

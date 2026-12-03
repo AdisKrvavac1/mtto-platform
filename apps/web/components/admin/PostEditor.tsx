@@ -301,9 +301,9 @@ export default function PostEditor({ id }: { id?: string }) {
                   </div>
                 </div>
               ) : (
-                <label className="flex cursor-pointer flex-col items-center gap-3 rounded-[12px] px-6 py-8 text-center ring-1 ring-inset ring-[#e5e5e5] hover:ring-2 hover:ring-[#7f56d9]">
+                <label className="flex cursor-pointer flex-col items-center gap-3 rounded-[12px] px-6 py-8 text-center ring-1 ring-inset ring-[#e5e5e5] hover:ring-2 hover:ring-[var(--br-600)]">
                   <span className="flex size-10 items-center justify-center rounded-[8px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UploadCloud02 size={20} /></span>
-                  <span className="text-[14px] text-[#525252]"><b className="font-semibold text-[#6941c6]">Kliknite za učitavanje</b> fotografije</span>
+                  <span className="text-[14px] text-[#525252]"><b className="font-semibold text-[var(--br-700)]">Kliknite za učitavanje</b> fotografije</span>
                   <span className="text-[12px] text-[#737373]">JPG, PNG ili WEBP</span>
                   <input type="file" className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadCover(f); e.target.value = ''; }} />
                 </label>
@@ -345,7 +345,7 @@ export default function PostEditor({ id }: { id?: string }) {
                 <input type="datetime-local" className={input} disabled={locked} value={toLocal(p.unpublishAt ?? null)} onChange={(e) => set('unpublishAt', e.target.value ? new Date(e.target.value).toISOString() : null)} />
               </Field>
               <div className="flex items-center gap-3 rounded-[8px] bg-[#fafafa] p-3">
-                <span className="flex size-8 items-center justify-center rounded-full bg-[#f9f5ff] text-[12px] font-semibold text-[#7f56d9]">{(p.authorName ?? 'Urednik MTTO').split(' ').map((x) => x[0]).join('').slice(0, 2)}</span>
+                <span className="flex size-8 items-center justify-center rounded-full bg-[var(--br-50)] text-[12px] font-semibold text-[var(--br-600)]">{(p.authorName ?? 'Urednik MTTO').split(' ').map((x) => x[0]).join('').slice(0, 2)}</span>
                 <span className="flex flex-col"><span className="text-[14px] font-semibold text-[#171717]">{p.authorName ?? 'Urednik MTTO'}</span><span className="text-[12px] text-[#525252]">Autor</span></span>
               </div>
             </div>
@@ -362,9 +362,9 @@ export default function PostEditor({ id }: { id?: string }) {
                 {(sectorList.length ? sectorList.filter((x) => x.active || x.key === p.category).map((x) => [x.key, x.name] as const) : Object.entries(CATLABEL)).map(([c, label]) => {
                   const allowed = inMySectors(getUser(), c) && !locked;
                   return (
-                    <label key={c} className={`flex items-center gap-3 rounded-[12px] p-3 ring-inset ${allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'} ${p.category === c ? 'bg-[#f9f5ff] ring-2 ring-[#7f56d9]' : 'ring-1 ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
-                      <input type="radio" name="cat" disabled={!allowed} className="size-4 border-[#d4d4d4] text-[#7f56d9] focus:ring-[#9e77ed]" checked={p.category === c} onChange={() => set('category', c)} />
-                      <span className={`text-[14px] font-medium ${p.category === c ? 'text-[#53389e]' : 'text-[#404040]'}`}>{label}</span>
+                    <label key={c} className={`flex items-center gap-3 rounded-[12px] p-3 ring-inset ${allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'} ${p.category === c ? 'bg-[var(--br-50)] ring-2 ring-[var(--br-600)]' : 'ring-1 ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
+                      <input type="radio" name="cat" disabled={!allowed} className="size-4 border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={p.category === c} onChange={() => set('category', c)} />
+                      <span className={`text-[14px] font-medium ${p.category === c ? 'text-[var(--br-800)]' : 'text-[#404040]'}`}>{label}</span>
                     </label>
                   );
                 })}
@@ -385,7 +385,7 @@ export default function PostEditor({ id }: { id?: string }) {
                 <input type="datetime-local" className={input} disabled={locked} value={toLocal(p.pinnedUntil ?? null)} onChange={(e) => set('pinnedUntil', e.target.value ? new Date(e.target.value).toISOString() : null)} />
               </Field>
               <label className="flex items-start gap-3 text-[14px]">
-                <input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" disabled={locked} checked={p.notify !== false} onChange={(e) => set('notify', e.target.checked)} />
+                <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" disabled={locked} checked={p.notify !== false} onChange={(e) => set('notify', e.target.checked)} />
                 <span><span className="font-medium text-[#171717]">Pošalji pretplatnicima</span><span className="block text-[#525252]">Ulazi u dnevni e-bilten i obavijest u pregledniku za ovu vrstu objave. Isključite za ispravke i manje važne objave.</span></span>
               </label>
             </div>

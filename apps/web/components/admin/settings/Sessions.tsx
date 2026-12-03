@@ -19,7 +19,7 @@ export default function Sessions({ toast }: { toast: { ok: (m: string) => void; 
   return (
     <div className="space-y-6">
       <Card className="max-w-[720px] p-6">
-        <ShieldTick size={24} className="text-[#7f56d9]" />
+        <ShieldTick size={24} className="text-[var(--br-600)]" />
         <h2 className="mt-4 text-[18px] font-semibold text-[#171717]">Lozinka i dvofaktorska prijava</h2>
         <p className="mt-1 text-[14px] text-[#525252]">Promjena lozinke, aplikacija za autentifikaciju i rezervni kodovi.</p>
         <Link href="/admin/sigurnost" className={`${btnPrimary} mt-5 w-fit`}>Otvori sigurnost naloga</Link>
