@@ -9,10 +9,10 @@
  *   riječi u naslovima (trigrami) daju pogotke za tipfelere i prijedlog „Da li ste mislili“.
  * - Fasete: vrsta sadržaja, sektor, godina; broj uz svaku vrijednost računa se uz ostale odabrane filtere.
  */
-import { Controller, Get, Injectable, OnModuleInit, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Injectable, OnModuleInit, Query, Req, UseGuards } from '@nestjs/common';
 import { Db, withTenant } from './db';
 import { AuthGuard } from './auth';
-import { Can } from './rbac';
+import { Can, allowedModule, can, type Module } from './rbac';
 import { logJson } from './observability';
 
 export const KINDS: Record<string, string> = {
@@ -302,6 +302,34 @@ export class SearchController {
 @UseGuards(AuthGuard)
 export class AdminSearchController {
   constructor(private db: Db, private idx: SearchIndexer) {}
+
+  /**
+   * Brza pretraga za CMS (prozor ⌘K): objave, dokumenti, kalendar, zaposleni, registri i predmeti,
+   * po 5 rezultata, samo iz modula koje korisnik smije vidjeti.
+   */
+  @Get('quick')
+  @Can('kontrolna', 'read')
+  async quick(@Query('q') raw: string, @Req() req: any) {
+    const q = String(raw ?? '').trim().slice(0, 80);
+    if (q.length < 2) return { groups: [] };
+    const like = `%${q.replace(/[%_]/g, (c) => '\\' + c)}%`;
+    const u = req.user; const ok = (m: Module) => can(u.role, m, 'read') && allowedModule(u.role, u.modules, m);
+    const groups: { key: string; label: string; items: { title: string; sub: string; href: string }[] }[] = [];
+    const add = async (key: string, label: string, cond: boolean, sql: string, params: any[] = [like]) => {
+      if (!cond) return;
+      const items = await this.db.q<any>(sql, params).catch(() => []);
+      if (items.length) groups.push({ key, label, items });
+    };
+    await add('objave', 'Objave', ok('objave'), `SELECT "title", "type"||' · '||"status" "sub", '/admin/objave/'||"id" "href" FROM posts WHERE "title" ILIKE $1 ORDER BY "updatedAt" DESC LIMIT 5`);
+    await add('dokumenti', 'Dokumenti', ok('dokumenti'), `SELECT "title", coalesce("number","fileName") "sub", '/admin/dokumenti?q='||"title" "href" FROM documents WHERE ("title" ILIKE $1 OR "number" ILIKE $1) AND "disposedAt" IS NULL AND (cardinality("audienceSectors")=0 AND cardinality("audienceGroups")=0 OR $2) ORDER BY "createdAt" DESC LIMIT 5`, [like, u.role === 'ADMIN']);
+    await add('kalendar', 'Kalendar', true, `SELECT e."title", to_char(e."startsAt" AT TIME ZONE 'Europe/Sarajevo','DD.MM.YYYY. HH24:MI') "sub", '/admin/kalendar' "href" FROM calendar_events e
+      WHERE e."title" ILIKE $1 AND NOT e."archived" AND (e."ownerId"=$2 OR e."visibility"='JAVNO' OR EXISTS (SELECT 1 FROM calendar_event_users p WHERE p."eventId"=e."id" AND p."userId"=$2)) ORDER BY e."startsAt" DESC LIMIT 5`, [like, u.sub]);
+    await add('zaposleni', 'Zaposleni', u.role === 'ADMIN' || (u.headOf ?? []).length > 0, `SELECT "firstName"||' '||"lastName" "title", coalesce(nullif("jobTitle",''),"email") "sub", '/admin/postavke?tab=zaposleni' "href" FROM employees WHERE ("firstName"||' '||"lastName") ILIKE $1 OR "email" ILIKE $1 ORDER BY "lastName" LIMIT 5`);
+    await add('registri', 'Registri', ok('registri'), `SELECT "name" "title", 'Registar' "sub", '/admin/registri/'||"id" "href" FROM registries WHERE "name" ILIKE $1 ORDER BY "name" LIMIT 5`);
+    await add('predmeti', 'E-pisarnica', ok('predmeti'), `SELECT "number"||coalesce(' · '||"applicantName",'') "title", "status" "sub", '/admin/predmeti/'||"id" "href" FROM cases WHERE "number" ILIKE $1 OR "applicantName" ILIKE $1 ORDER BY "createdAt" DESC LIMIT 5`);
+    await add('pozivi', 'Javni pozivi', ok('pozivi'), `SELECT "title", 'Javni poziv' "sub", '/admin/pozivi/'||"id" "href" FROM calls WHERE "title" ILIKE $1 ORDER BY "opensAt" DESC LIMIT 5`);
+    return { groups };
+  }
 
   /** Šta građani traže (zadnjih N dana) i šta ne nalaze. */
   @Get('stats')

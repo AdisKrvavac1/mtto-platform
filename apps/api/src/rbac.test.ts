@@ -66,3 +66,14 @@ test('lozinka: najmanje 12 znakova, bez e-maila i čestih nizova', () => {
   assert.ok(passwordProblem('aaaaaaaaaaaaaa', 'x@y.ba'));
   assert.equal(passwordProblem('Neretva i Buna teku 2026', 'ana@mtto.gov.ba'), null);
 });
+
+test('moduli po korisniku: suženje bez proširenja', async () => {
+  const { allowedModule, permissionsFor } = await import('./rbac');
+  assert.equal(allowedModule('UREDNIK', [], 'dokumenti'), true);
+  assert.equal(allowedModule('UREDNIK', ['objave'], 'dokumenti'), false);
+  assert.equal(allowedModule('UREDNIK', ['objave'], 'kalendar'), true, 'kalendar je uvijek dostupan');
+  assert.equal(allowedModule('ADMIN', ['objave'], 'dokumenti'), true, 'administratora se ne sužava');
+  const p = permissionsFor('UREDNIK', ['objave', 'korisnici']);
+  assert.deepEqual(Object.keys(p).sort(), ['kalendar', 'kontrolna', 'objave', 'zaposleni']);
+  assert.equal(p.korisnici, undefined, 'modul koji uloga nema ne dodaje se');
+});

@@ -10,9 +10,9 @@ import { Db, currentTenant, id } from './db';
 import { AuthGuard, inviteHash, newInviteToken } from './auth';
 import { mailConfigured, queueMail } from './mail';
 import { AuditService } from './audit';
-import { Can, ROLES, ROLE_LABELS, type Role } from './rbac';
+import { Can, MODULES, ROLES, ROLE_LABELS, type Role } from './rbac';
 
-const COLS = `"id","email","name","role","active","mfaEnabled","lastLoginAt","createdAt","inviteExpires",("inviteHash" IS NOT NULL) "invitePending","sectors"`;
+const COLS = `"id","email","name","role","active","mfaEnabled","lastLoginAt","createdAt","inviteExpires",("inviteHash" IS NOT NULL) "invitePending","sectors","modules","headOf"`;
 const INVITE_HOURS = 72;
 
 function publicBase() {
@@ -100,6 +100,12 @@ export class UsersController {
       if (bad.length) throw new BadRequestException(`Nepoznat sektor: ${bad.join(', ')}`);
       d.sectors = [...new Set(arr)];
     }
+    if (b.modules !== undefined) {
+      const arr = (Array.isArray(b.modules) ? b.modules : []).map(String);
+      const bad = arr.filter((m: string) => !(MODULES as readonly string[]).includes(m));
+      if (bad.length) throw new BadRequestException(`Nepoznat modul: ${bad.join(', ')}`);
+      d.modules = [...new Set(arr)];
+    }
     const self = userId === req.user.sub;
     if (self && (d.active === false || (d.role && d.role !== before.role))) throw new ForbiddenException('Ne možete promijeniti vlastitu ulogu ni deaktivirati sebe.');
     if (before.role === 'ADMIN' && before.active && ((d.role && d.role !== 'ADMIN') || d.active === false)) await this.assertNotLastAdmin(userId);
@@ -108,7 +114,7 @@ export class UsersController {
     const revoke = (d.role && d.role !== before.role) || d.active === false;
     if (revoke) sets.push(`"sessionVersion"="sessionVersion"+1`);
     const u = await this.db.one(`UPDATE users SET ${sets.join(',')} WHERE "id"=$1 RETURNING ${COLS}`, [userId, ...Object.values(d)]);
-    const action = d.sectors !== undefined && Object.keys(d).length === 1 ? 'Promijenio/la sektore korisnika' : d.active === false ? 'Deaktivirao/la korisnika' : d.active === true && !before.active ? 'Ponovo aktivirao/la korisnika' : d.role && d.role !== before.role ? `Promijenio/la ulogu u ${ROLE_LABELS[d.role as Role]}` : 'Uredio/la korisnika';
+    const action = d.modules !== undefined && Object.keys(d).length === 1 ? 'Promijenio/la module korisnika' : d.sectors !== undefined && Object.keys(d).length === 1 ? 'Promijenio/la sektore korisnika' : d.active === false ? 'Deaktivirao/la korisnika' : d.active === true && !before.active ? 'Ponovo aktivirao/la korisnika' : d.role && d.role !== before.role ? `Promijenio/la ulogu u ${ROLE_LABELS[d.role as Role]}` : 'Uredio/la korisnika';
     await this.audit.log(req, { action, entity: 'korisnik', entityId: userId, target: before.email, before, after: u });
     return u;
   }

@@ -6,7 +6,7 @@ import { dateTime } from '@/lib/format';
 import { Avatar, Badge, Card, CardHeader, EmptyState, Field, PageTitle, btnPrimary, btnSecondary, btnTertiary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
 import { AlertTriangle, ChevronDown, Copy01, Download01, Lock01, Mail01, Plus, RefreshCw01, ShieldTick, UserPlus01, Users01, XClose } from '@untitledui/icons';
 
-type U = { id: string; email: string; name: string; role: string; active: boolean; mfaEnabled: boolean; lastLoginAt: string | null; createdAt: string; invitePending: boolean; inviteExpires: string | null; sectors: string[] };
+type U = { id: string; email: string; name: string; role: string; active: boolean; mfaEnabled: boolean; lastLoginAt: string | null; createdAt: string; invitePending: boolean; inviteExpires: string | null; sectors: string[]; modules?: string[] };
 type Role = { value: string; label: string };
 type A = { seq: number; id: string; createdAt: string; userId: string | null; userName: string; action: string; entity: string | null; entityId: string | null; target: string; changes: Record<string, [unknown, unknown]> | null; ip: string | null };
 type Verify = { ok: boolean; total: number; brokenAt: number[] };
@@ -109,6 +109,54 @@ function SectorPicker({ u, sectors, disabled, onSave }: { u: U; sectors: Sector[
   );
 }
 
+const MODULE_LABELS: Record<string, string> = { objave: 'Objave, konsultacije, životne situacije', pozivi: 'Javni pozivi', dokumenti: 'Dokumenti i propisi', mediji: 'Multimedija', registri: 'Registri, karta, kontrolne liste', eko: 'Eko-rizik i prijave', predmeti: 'E-pisarnica', pretplate: 'Pretplatnici', portal: 'Izgled portala, resorni odjeli', uvoz: 'Uvoz vijesti', zastita: 'Zaštita podataka' };
+
+/** Moduli koje korisnik vidi u CMS-u (prazno = sve što uloga dozvoljava). Kontrolna ploča, kalendar i postavke su uvijek vidljivi. */
+function ModulePicker({ u, disabled, onSave }: { u: U; disabled?: boolean; onSave: (keys: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number }>({ left: 0 });
+  // Popover je fixed (izvan okvira tabele koja ima overflow), pa ga okvir ne siječe.
+  useEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = btn.current?.getBoundingClientRect(); if (!r) return;
+      const left = Math.min(r.left, window.innerWidth - 272);
+      setPos(window.innerHeight - r.bottom < 320 ? { left, bottom: window.innerHeight - r.top + 4 } : { left, top: r.bottom + 4 });
+    };
+    place();
+    const outside = (e: MouseEvent) => { if (!pop.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    window.addEventListener('scroll', place, true); window.addEventListener('resize', place);
+    document.addEventListener('mousedown', outside); document.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place); document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const [sel, setSel] = useState<string[]>(u.modules ?? []);
+  useEffect(() => setSel(u.modules ?? []), [u.modules]);
+  const label = !u.modules?.length ? 'Svi po ulozi' : u.modules.map((k) => MODULE_LABELS[k] ?? k).join(', ');
+  if (u.role === 'ADMIN') return <span className="text-[14px] text-[#525252]">Svi (administrator)</span>;
+  return (
+    <div className="relative">
+      <button ref={btn} type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="flex h-9 w-[200px] items-center justify-between gap-2 rounded-[8px] bg-white px-3 text-left text-[14px] text-[#404040] ring-1 ring-inset ring-[#d4d4d4] disabled:opacity-60">
+        <span className="truncate">{label}</span><ChevronDown size={16} className="shrink-0 text-[#a3a3a3]" />
+      </button>
+      {open && (
+        <div ref={pop} style={pos} role="dialog" aria-label={`Moduli: ${u.name}`} className="fixed z-50 w-64 rounded-[8px] bg-white p-3 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-[#e5e5e5]">
+          <p className="mb-2 text-[12px] leading-[18px] text-[#525252]">Bez označenog modula korisnik vidi sve što mu uloga dozvoljava. Uloga i dalje određuje da li čita ili uređuje.</p>
+          {Object.entries(MODULE_LABELS).map(([key, name]) => ({ key, name })).map((x) => (
+            <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1 py-1.5 text-[14px] text-[#404040] hover:bg-[#fafafa]">
+              <input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[#7f56d9] focus:ring-[#9e77ed]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
+            </label>
+          ))}
+          <div className="mt-3 flex justify-end gap-2"><button type="button" className={btnTertiary} onClick={() => { setSel(u.modules ?? []); setOpen(false); }}>Odustani</button><button type="button" className={btnPrimary} onClick={() => { onSave(sel); setOpen(false); }}>Spremi</button></div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SectorsCard({ sectors, reload, toast }: { sectors: Sector[]; reload: () => void; toast: ReturnType<typeof useToast> }) {
   const [name, setName] = useState('');
   async function add(e: React.FormEvent) {
@@ -182,9 +230,9 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
           actions={<button type="button" className={btnPrimary} onClick={() => { setInvite(null); setForm({ name: '', email: '', role: 'UREDNIK' }); }}><Plus />Dodaj korisnika</button>} />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1020px]">
-            <thead><tr><th className={th}>Korisnik</th><th className={th}>Uloga</th><th className={th}>Sektori</th><th className={th}>Status</th><th className={th}>Dvofaktorska</th><th className={th}>Zadnja prijava</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
+            <thead><tr><th className={th}>Korisnik</th><th className={th}>Uloga</th><th className={th}>Sektori</th><th className={th}>Moduli</th><th className={th}>Status</th><th className={th}>Dvofaktorska</th><th className={th}>Zadnja prijava</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
             <tbody>
-              {users === null && <tr><td colSpan={7} className={td}><div className="h-12 animate-pulse rounded-[8px] bg-[#f5f5f5]" /></td></tr>}
+              {users === null && <tr><td colSpan={8} className={td}><div className="h-12 animate-pulse rounded-[8px] bg-[#f5f5f5]" /></td></tr>}
               {users?.map((u) => {
                 const self = u.id === me?.id;
                 return (
@@ -197,6 +245,7 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
                       </select>
                     </td>
                     <td className={td}><SectorPicker u={u} sectors={sectors} disabled={!u.active} onSave={(keys) => patch(u, { sectors: keys } as any, 'Sektori korisnika spremljeni')} /></td>
+                    <td className={td}><ModulePicker u={u} disabled={!u.active} onSave={(keys) => patch(u, { modules: keys } as any, 'Moduli korisnika spremljeni')} /></td>
                     <td className={td}><UserStatus u={u} /></td>
                     <td className={td}>{u.mfaEnabled ? <Badge tone="success"><ShieldTick size={12} className="mr-1" />Uključena</Badge> : <Badge tone="warning">Nije uključena</Badge>}</td>
                     <td className={`${td} whitespace-nowrap`}>{u.lastLoginAt ? dateTime(u.lastLoginAt) : '—'}</td>

@@ -39,9 +39,23 @@ export function can(role: string | undefined, module: Module, action: Action): b
   return !!p?.[module]?.includes(action);
 }
 
+/** Moduli koje administrator ne može sakriti (svaki korisnik ima kontrolnu ploču, kalendar i postavke). */
+export const ALWAYS: Module[] = ['kontrolna', 'kalendar', 'zaposleni'];
+
+/**
+ * Suženje po korisniku: administrator može ograničiti korisnika na dio modula (npr. samo objave i dokumenti).
+ * Prazna lista = sve što uloga dozvoljava. Administratora se ne sužava.
+ */
+export function allowedModule(role: string | undefined, modules: string[] | undefined, module: Module): boolean {
+  if (role === 'ADMIN' || !modules?.length || ALWAYS.includes(module)) return true;
+  return modules.includes(module);
+}
+
 /** Prava za prikaz u sučelju: { objave: ['read','write',...], ... } */
-export function permissionsFor(role: string): Partial<Record<Module, Action[]>> {
-  return PERMISSIONS[role as Role] ?? {};
+export function permissionsFor(role: string, modules?: string[]): Partial<Record<Module, Action[]>> {
+  const p = PERMISSIONS[role as Role] ?? {};
+  if (role === 'ADMIN' || !modules?.length) return p;
+  return Object.fromEntries(Object.entries(p).filter(([m]) => allowedModule(role, modules, m as Module))) as Partial<Record<Module, Action[]>>;
 }
 
 export const CAN_KEY = 'mtto:can';

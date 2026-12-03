@@ -9,7 +9,7 @@ import { Db, currentTenant, id } from './db';
 import { Throttle } from '@nestjs/throttler';
 import { THROTTLE_AUTH } from './security';
 import { AuditService } from './audit';
-import { CAN_KEY, ROLE_LABELS, can, permissionsFor, type Action, type Module } from './rbac';
+import { CAN_KEY, ROLE_LABELS, allowedModule, can, permissionsFor, type Action, type Module } from './rbac';
 import { hashRecovery, newRecoveryCodes, newSecret, normalizeRecovery, openSecret, otpauthUri, sealSecret, verifyTotp } from './mfa';
 
 const DUMMY_HASH = bcrypt.hashSync('timing-safe-dummy', 10);
@@ -64,11 +64,11 @@ async function readSession(jwt: JwtService, req: any): Promise<Session> {
 /** Učitava korisnika iz baze uz svaki zahtjev: deaktiviran nalog ili promijenjena uloga odmah poništava stare sesije. */
 async function loadUser(db: Db, s: Session) {
   // RLS već skriva korisnike drugih institucija; provjera tid čuva od sesije prenesene na tuđu domenu
-  const u = await db.one<any>('SELECT "id","name","email","role","active","sessionVersion","tenantId","sectors","headOf" FROM users WHERE "id"=$1', [s.sub]);
+  const u = await db.one<any>('SELECT "id","name","email","role","active","sessionVersion","tenantId","sectors","headOf","modules" FROM users WHERE "id"=$1', [s.sub]);
   if (!u || !u.active || Number(u.sessionVersion) !== Number(s.sv ?? 0) || (s.tid && s.tid !== u.tenantId) || u.tenantId !== currentTenant()) {
     throw new UnauthorizedException('Sesija više ne važi, prijavite se ponovo');
   }
-  return { sub: u.id, name: u.name, email: u.email, role: u.role, mfa: !!s.mfa, sv: Number(u.sessionVersion), tenantId: u.tenantId, sectors: (u.sectors ?? []) as string[], headOf: (u.headOf ?? []) as string[] };
+  return { sub: u.id, name: u.name, email: u.email, role: u.role, mfa: !!s.mfa, sv: Number(u.sessionVersion), tenantId: u.tenantId, sectors: (u.sectors ?? []) as string[], headOf: (u.headOf ?? []) as string[], modules: (u.modules ?? []) as string[] };
 }
 
 /**
@@ -83,7 +83,7 @@ export class AuthGuard implements CanActivate {
     req.user = await loadUser(this.db, await readSession(this.jwt, req));
     if (mfaRequired() && !req.user.mfa) throw new ForbiddenException({ statusCode: 403, code: 'MFA_SETUP_REQUIRED', message: 'Uključite dvofaktorsku prijavu da biste nastavili.' });
     const need = this.reflector.getAllAndOverride<{ module: Module; action: Action }>(CAN_KEY, [ctx.getHandler(), ctx.getClass()]);
-    if (!need || !can(req.user.role, need.module, need.action)) {
+    if (!need || !can(req.user.role, need.module, need.action) || !allowedModule(req.user.role, req.user.modules, need.module)) {
       throw new ForbiddenException({ statusCode: 403, code: 'NO_PERMISSION', message: 'Vaša uloga nema pravo na ovu radnju.' });
     }
     return true;
@@ -120,7 +120,7 @@ export class AuthController {
   constructor(private db: Db, private jwt: JwtService, private auditLog: AuditService) {}
 
   private publicUser(u: any) {
-    return { id: u.id, name: u.name, email: u.email, role: u.role, roleLabel: ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role, permissions: permissionsFor(u.role), sectors: u.sectors ?? [], headOf: u.headOf ?? [], mfaEnabled: !!u.mfaEnabled, avatarId: u.avatarId ?? null };
+    return { id: u.id, name: u.name, email: u.email, role: u.role, roleLabel: ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role, permissions: permissionsFor(u.role, u.modules ?? []), modules: u.modules ?? [], sectors: u.sectors ?? [], headOf: u.headOf ?? [], mfaEnabled: !!u.mfaEnabled, avatarId: u.avatarId ?? null };
   }
   private session(u: any, mfa: boolean) {
     return this.jwt.signAsync({ sub: u.id, name: u.name, role: u.role, mfa, sv: Number(u.sessionVersion ?? 0), tid: u.tenantId });

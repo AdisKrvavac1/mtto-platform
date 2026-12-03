@@ -805,6 +805,7 @@ export interface Users {
   mfaPendingSecret: string | null;
   mfaRecovery: Generated<Json>;
   mfaSecret: string | null;
+  modules: Generated<string[]>;
   name: string;
   passwordHash: string;
   phone: Generated<string>;

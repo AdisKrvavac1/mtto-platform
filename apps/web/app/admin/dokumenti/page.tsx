@@ -39,7 +39,7 @@ function DocumentsAdmin() {
   const folder = sp.get('mapa') ?? '';
   const quick = sp.get('filter') ?? '';
   const go = (qs: string) => router.push(`/admin/dokumenti${qs ? `?${qs}` : ''}`);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(sp.get('q') ?? '');
   const [file, setFile] = useState<File | null>(null);
   const [meta, setMeta] = useState(EMPTY);
   const [open, setOpen] = useState<string | null>(null);
