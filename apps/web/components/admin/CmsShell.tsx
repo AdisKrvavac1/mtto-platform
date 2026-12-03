@@ -1,12 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { DOC_SUBNAV, type SubLink } from '@/lib/docFolders';
 import { can, getUser, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
 import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01 } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
-type Item = { href: string; label: string; icon: Icon; f2?: boolean; perm?: Module };
+type Item = { href: string; label: string; icon: Icon; f2?: boolean; perm?: Module; sub?: SubLink[] };
 
 const NAV: { group?: string; items: Item[] }[] = [
   { items: [{ href: '/admin', label: 'Kontrolna ploča', icon: BarChartSquare02, perm: 'kontrolna' }] },
@@ -18,7 +20,7 @@ const NAV: { group?: string; items: Item[] }[] = [
       { href: '/admin/objave', label: 'Objave i vijesti', icon: Announcement01, perm: 'objave' },
       { href: '/admin/zivotne-situacije', label: 'Životne situacije', icon: Compass03, perm: 'objave' },
       { href: '/admin/konsultacije', label: 'Javne konsultacije', icon: MessageChatSquare, perm: 'objave' },
-      { href: '/admin/dokumenti', label: 'Dokumenti i propisi', icon: Folder, perm: 'dokumenti' },
+      { href: '/admin/dokumenti', label: 'Dokumenti i propisi', icon: Folder, perm: 'dokumenti', sub: DOC_SUBNAV },
       { href: '/admin/multimedija', label: 'Multimedija', icon: Image01, perm: 'mediji' },
       { href: '/admin/mapa', label: 'Lokacije na karti', icon: Map01, perm: 'registri' },
       { href: '/admin/eko-rizik', label: 'Eko-rizik i prijave', icon: AlertTriangle, perm: 'eko' },
@@ -107,6 +109,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
                         <span className="flex-1 truncate">{i.label}</span>
                         {i.f2 && <span className="rounded-full bg-[#fafafa] px-2 py-0.5 text-[12px] leading-[18px] font-medium text-[#404040] ring-1 ring-inset ring-[#e5e5e5]">F2</span>}
                       </Link>
+                      {on && i.sub && <Suspense fallback={null}><SubNav links={i.sub} onPick={() => setOpen(false)} /></Suspense>}
                     </li>
                   );
                 })}
@@ -137,5 +140,22 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
         <main className="min-h-screen w-full bg-white"><div className="mx-auto max-w-[1600px] px-4 pb-12 pt-8 md:px-8">{children}</div></main>
       </div>
     </div>
+  );
+}
+
+/** Podmeni aktivne stavke (npr. mape dokumenata); aktivna stavka se određuje po parametrima adrese. */
+function SubNav({ links, onPick }: { links: SubLink[]; onPick: () => void }) {
+  const sp = useSearchParams();
+  const cur = sp.get('mapa') ? `mapa=${sp.get('mapa')}` : sp.get('filter') ? `filter=${sp.get('filter')}` : '';
+  return (
+    <ul className="mb-1 ml-[22px] mt-0.5 flex flex-col gap-0.5 border-l border-[#e5e5e5] pl-3">
+      {links.map((l) => (
+        <li key={l.key}>
+          {l.group && <p className="px-2 pb-0.5 pt-2 text-[12px] leading-[18px] font-semibold text-[#737373]">{l.group}</p>}
+          <Link href={l.href} onClick={onPick} aria-current={cur === l.key ? 'page' : undefined}
+            className={`block truncate rounded-[6px] px-2 py-1 text-[14px] leading-5 font-medium ${cur === l.key ? 'bg-[#fafafa] text-[#262626]' : 'text-[#525252] hover:bg-[#fafafa] hover:text-[#262626]'}`}>{l.label}</Link>
+        </li>
+      ))}
+    </ul>
   );
 }

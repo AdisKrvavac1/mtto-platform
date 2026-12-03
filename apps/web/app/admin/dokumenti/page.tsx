@@ -1,7 +1,9 @@
 'use client';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { DOC_QUICK } from '@/lib/docFolders';
 import { adminFetch, getUser, inMySectors, useCan, useSectors } from '@/lib/adminApi';
-import { Badge, Card, CardHeader, EmptyState, Field, MetricCard, PageTitle, ProgressBar, StatusChip, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import { Avatar, Badge, Card, CardHeader, EmptyState, Field, MetricCard, PageTitle, ProgressBar, StatusChip, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
 import { AlertTriangle, Archive, Clock, ClockRewind, Download01, Edit01, Folder, FolderClosed, Globe01, Lock01, SearchLg, ShieldTick, Trash01, UploadCloud02, XClose } from '@untitledui/icons';
 import { DOC_TYPE, dateShort, dateTime, fileExt, fileSize } from '@/lib/format';
 
@@ -11,6 +13,7 @@ type Doc = {
   publisher?: string | null; gazette?: string | null; validFrom?: string | null; validUntil?: string | null; keywords?: string[]; language?: string;
   accessLevel?: 'JAVNO' | 'INTERNO'; replacedById?: string | null; version?: number; retentionClass?: string; retainUntil?: string | null; legalHold?: boolean;
   disposedAt?: string | null; disposalNote?: string | null; sha256?: string | null; versionCount?: number;
+  uploaderName?: string | null; uploaderEmail?: string | null;
 };
 type Full = Doc & { versions: { version: number; fileName: string; size: number; sha256: string | null; userName: string; note: string | null; createdAt: string }[]; replaces: { id: string; title: string; number: string | null }[] };
 const RETENTION: Record<string, string> = { TRAJNO: 'Trajno', GODINA_10: '10 godina', GODINA_5: '5 godina', GODINA_2: '2 godine' };
@@ -19,16 +22,23 @@ const STATUS_OPT: [string, string][] = [['VAZECI', 'Važeći'], ['STAVLJEN_VAN_S
 const today = () => new Date().toISOString().slice(0, 10);
 const isDue = (d: Doc) => !!d.retainUntil && d.retainUntil <= today() && !d.disposedAt && !d.legalHold;
 const EMPTY = { title: '', docType: 'ZAKON', sector: 'Opće', number: '', issuedAt: '', status: 'VAZECI', description: '', accessLevel: 'JAVNO', retentionClass: '' };
-const FOLDERS: [string, string][] = [['ZAKON', '01_Zakoni'], ['PRAVILNIK', '02_Pravilnici'], ['OBRAZAC', '03_Obrasci_zahtjeva'], ['ODLUKA', '04_Rjesenja_i_odluke'], ['UPUTSTVO', '05_Uputstva'], ['IZVJESTAJ', '06_Izvjestaji_i_strategije'], ['OSTALO', '07_Ostalo']];
 const EXT_BG: Record<string, string> = { PDF: 'bg-[#d92d20]', DOC: 'bg-[#155eef]', DOCX: 'bg-[#155eef]', XLS: 'bg-[#079455]', XLSX: 'bg-[#079455]' };
 
-export default function DocumentsAdmin() {
+export default function DocumentsAdminPage() {
+  // useSearchParams (mapa i filter iz podmenija) traži Suspense granicu
+  return <Suspense fallback={<div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" />}><DocumentsAdmin /></Suspense>;
+}
+
+function DocumentsAdmin() {
   const canEdit = useCan('dokumenti', 'write');
   const sectorList = useSectors();
   const mySectorNames = sectorList.filter((x) => x.active && inMySectors(getUser(), x.key)).map((x) => x.name);
   const [all, setAll] = useState<Doc[] | null>(null);
-  const [folder, setFolder] = useState('');
-  const [quick, setQuick] = useState('');
+  const sp = useSearchParams();
+  const router = useRouter();
+  const folder = sp.get('mapa') ?? '';
+  const quick = sp.get('filter') ?? '';
+  const go = (qs: string) => router.push(`/admin/dokumenti${qs ? `?${qs}` : ''}`);
   const [q, setQ] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [meta, setMeta] = useState(EMPTY);
@@ -73,9 +83,7 @@ export default function DocumentsAdmin() {
     try { await adminFetch(`/admin/documents/${d.id}`, { method: 'DELETE' }); toast.ok('Dokument obrisan'); load(); } catch (e: any) { toast.err(e.message); }
   }
   const FileIcon = ({ name }: { name: string }) => { const e = fileExt(name); return <span className="relative flex h-10 w-8 shrink-0 items-end justify-center rounded-[4px] bg-white ring-1 ring-inset ring-[#d4d4d4]"><span className={`mb-1 rounded-[2px] px-0.5 text-[9px] font-bold leading-[12px] text-white ${EXT_BG[e] ?? 'bg-[#525252]'}`}>{e}</span></span>; };
-  const navItem = (on: boolean) => `flex w-full items-center justify-between gap-2 rounded-[6px] px-3 py-2 text-left text-[14px] font-semibold ${on ? 'bg-[#fafafa] text-[#262626]' : 'text-[#404040] hover:bg-[#fafafa]'}`;
-  const cnt = (n: number) => <span className="rounded-full bg-[#fafafa] px-2 text-[12px] leading-[18px] font-medium text-[#404040] ring-1 ring-inset ring-[#e5e5e5]">{n}</span>;
-  const current = folder ? DOC_TYPE[folder] ?? folder : ({ recent: 'Nedavno učitano', public: 'Javno u biblioteci', archive: 'Arhivirano', due: 'Istekao rok čuvanja', internal: 'Interni dokumenti' } as Record<string, string>)[quick] ?? 'Svi dokumenti';
+  const current = folder ? DOC_TYPE[folder] ?? folder : DOC_QUICK[quick] ?? 'Svi dokumenti';
   const dueCount = (all ?? []).filter(isDue).length;
 
   return (
@@ -97,24 +105,7 @@ export default function DocumentsAdmin() {
         </Card>
       </div>
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[260px_1fr]">
-        <div className="flex flex-col gap-6 lg:sticky lg:top-6">
-          <Card className="p-3">
-            <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-[#737373]">Mape</p>
-            <button type="button" onClick={() => { setFolder(''); setQuick(''); }} className={navItem(!folder && !quick)}><span className="flex items-center gap-2"><Folder size={20} className="text-[#a3a3a3]" />Svi dokumenti</span>{cnt(all?.length ?? 0)}</button>
-            {FOLDERS.map(([k]) => <button key={k} type="button" onClick={() => { setFolder(k); setQuick(''); }} className={navItem(folder === k && !quick)}><span className="flex min-w-0 items-center gap-2"><FolderClosed size={20} className="shrink-0 text-[#a3a3a3]" /><span className="truncate">{DOC_TYPE[k] ?? k}</span></span>{cnt((all ?? []).filter((d) => d.docType === k).length)}</button>)}
-            <p className="px-3 pb-1 pt-4 text-[12px] font-semibold text-[#737373]">Brzi filteri</p>
-            {([['recent', Clock, 'Nedavno učitano', (all ?? []).filter((d) => new Date(d.createdAt).getTime() > weekAgo).length], ['public', Globe01, 'Javno u biblioteci', (all ?? []).filter((d) => d.status === 'VAZECI' && d.accessLevel !== 'INTERNO' && !d.postId && !d.permitId).length], ['internal', Lock01, 'Interni', (all ?? []).filter((d) => d.accessLevel === 'INTERNO').length], ['due', AlertTriangle, 'Istekao rok čuvanja', dueCount], ['archive', Archive, 'Arhivirano', (all ?? []).filter((d) => d.status === 'ARHIVIRAN').length]] as const).map(([k, I, l, n]) => (
-              <button key={k} type="button" onClick={() => { setQuick(quick === k ? '' : k); setFolder(''); }} className={navItem(quick === k)}><span className="flex items-center gap-2"><I size={20} className="text-[#a3a3a3]" />{l}</span>{cnt(n)}</button>
-            ))}
-          </Card>
-          <div className="rounded-[12px] bg-[#fafafa] p-4">
-            <p className="flex items-center gap-2 text-[14px] font-semibold text-[#171717]"><ShieldTick size={16} className="text-[#7f56d9]" />Rokovi čuvanja</p>
-            <p className="mt-1 text-[14px] leading-5 text-[#525252]">Zakoni, pravilnici i odluke čuvaju se trajno, ostalo 2 do 10 godina od prestanka važenja. Istekli rok ništa ne briše: dokument ide na listu za pregled, a izlučuje se ručno uz zapisnik komisije.</p>
-            {dueCount > 0 && <button type="button" onClick={() => { setQuick('due'); setFolder(''); }} className="mt-3 text-[14px] font-semibold text-[#b54708] hover:underline">{dueCount} čeka pregled</button>}
-          </div>
-        </div>
-
+      <div className="mt-8">
         <div className="flex min-w-0 flex-col gap-6">
           <form onSubmit={upload}
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files?.[0]); }}
@@ -144,11 +135,14 @@ export default function DocumentsAdmin() {
             )}
           </form>
 
+          {dueCount > 0 && quick !== 'due' && (
+            <p className="flex flex-wrap items-center gap-2 rounded-[12px] bg-[#fffaeb] px-4 py-3 text-[14px] leading-5 text-[#b54708] ring-1 ring-inset ring-[#fedf89]"><AlertTriangle size={20} className="shrink-0" />{dueCount} dokumenata ima istekao rok čuvanja i čeka pregled komisije.<button type="button" onClick={() => go('filter=due')} className="font-semibold underline">Prikaži</button></p>
+          )}
           <Card className="overflow-hidden">
             <CardHeader title={current} badge={<Badge tone="brand">{rows.length} dokumenata</Badge>} actions={<label className="relative w-full md:w-[280px]"><span className="sr-only">Pretraga</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input className={`${input} pl-10`} placeholder="Pretraži" value={q} onChange={(e) => setQ(e.target.value)} /></label>} />
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px]">
-                <thead><tr><th className={th}>Naziv</th><th className={th}>Vrsta</th><th className={th}>Veličina</th><th className={th}>Učitano</th><th className={th}>Status</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
+              <table className="w-full min-w-[900px]">
+                <thead><tr><th className={th}>Naziv</th><th className={th}>Vrsta</th><th className={th}>Učitano</th><th className={th}>Učitao/la</th><th className={th}>Status</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
                 <tbody>
                   {all === null && <tr><td colSpan={6} className={td}><div className="h-20 animate-pulse rounded-[8px] bg-[#f5f5f5]" /></td></tr>}
                   {all && rows.length === 0 && <tr><td colSpan={6}><EmptyState icon={Folder} title="Mapa je prazna">Nema dokumenata za odabrani filter.</EmptyState></td></tr>}
@@ -158,12 +152,12 @@ export default function DocumentsAdmin() {
                         <td className={td}>
                           <div className="flex items-center gap-3">
                             <FileIcon name={d.fileName} />
-                            <div className="min-w-[260px] max-w-[420px]"><span className="block line-clamp-1 font-medium text-[#171717]">{d.title}</span><span className="flex items-center gap-2"><span className="line-clamp-1">{d.number || d.fileName}</span>{d.isDemo && <Badge tone="warning">Demo</Badge>}</span></div>
+                            <div className="min-w-[200px] max-w-[360px]"><span className="block line-clamp-1 font-medium text-[#171717]">{d.title}</span><span className="flex items-center gap-2"><span className="line-clamp-1">{d.number || d.fileName} · {fileSize(d.size)}</span>{d.isDemo && <Badge tone="warning">Demo</Badge>}</span></div>
                           </div>
                         </td>
                         <td className={td}><Badge tone="gray">{DOC_TYPE[d.docType] ?? d.docType}</Badge><span className="mt-1 block text-[12px]">{d.postId ? 'Prilog objave' : d.permitId ? 'Dosje dozvole' : d.sector}</span></td>
-                        <td className={`${td} whitespace-nowrap`}>{fileSize(d.size)}</td>
                         <td className={`${td} whitespace-nowrap`}>{dateShort(d.createdAt)}<span className="block text-[12px]">{d.downloads} preuzimanja</span></td>
+                        <td className={td}><Uploader d={d} /></td>
                         <td className={td}><span className="flex flex-wrap items-center gap-1.5"><StatusChip status={d.status} />{d.accessLevel === 'INTERNO' && <Badge tone="gray"><Lock01 size={12} className="mr-1" />Interno</Badge>}{(d.version ?? 1) > 1 && <Badge tone="brand">v{d.version}</Badge>}{isDue(d) && <Badge tone="warning">Rok istekao</Badge>}{d.disposedAt && <Badge tone="gray">Izlučen</Badge>}</span></td>
                         <td className={`${td} whitespace-nowrap text-right`}>
                           {!d.disposedAt && <a href={`/api/admin/documents/${d.id}/file`} className={iconBtn} title="Preuzmi" aria-label={`Preuzmi: ${d.title}`}><Download01 /></a>}
@@ -177,6 +171,7 @@ export default function DocumentsAdmin() {
               </table>
             </div>
           </Card>
+          <p className="flex items-start gap-2 text-[14px] leading-5 text-[#525252]"><ShieldTick size={16} className="mt-0.5 shrink-0 text-[#7f56d9]" />Rokovi čuvanja: zakoni, pravilnici i odluke čuvaju se trajno, ostalo 2 do 10 godina od prestanka važenja. Istekli rok ništa ne briše: dokument ide na listu za pregled, a izlučuje se ručno uz zapisnik komisije.</p>
         </div>
       </div>
       {open && <DocDrawer id={open} all={all ?? []} canEdit={canEdit} onClose={() => setOpen(null)} onChanged={load} toast={toast} />}
@@ -284,5 +279,16 @@ function DocDrawer({ id, all, canEdit, onClose, onChanged, toast }: { id: string
         {d && !locked && <div className="flex justify-end gap-3 border-t border-[#e5e5e5] px-6 py-4"><button type="button" className={btnSecondary} onClick={onClose}>Zatvori</button><button form="doc-meta" className={btnPrimary} disabled={busy}>Spremi metapodatke</button></div>}
       </div>
     </>
+  );
+}
+
+/** Ko je učitao dokument (iz dnevnika aktivnosti). Dokumenti uvezeni sa starog portala ili iz početnih podataka nemaju korisnika. */
+function Uploader({ d }: { d: Doc }) {
+  if (!d.uploaderName) return <span className="text-[14px] text-[#737373]">{d.isDemo ? 'Demo podaci' : 'Uvoz'}</span>;
+  return (
+    <span className="flex min-w-[180px] max-w-[240px] items-center gap-3">
+      <Avatar name={d.uploaderName} size={40} />
+      <span className="min-w-0"><span className="block truncate text-[14px] leading-5 font-medium text-[#171717]">{d.uploaderName}</span>{d.uploaderEmail && <span className="block truncate text-[14px] leading-5 text-[#525252]">{d.uploaderEmail}</span>}</span>
+    </span>
   );
 }

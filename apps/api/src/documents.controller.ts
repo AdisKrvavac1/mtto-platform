@@ -97,8 +97,12 @@ export class DocumentsController {
     if (q.q) w.add(`("title" ILIKE ? OR coalesce("number",'') ILIKE ? OR ? = ANY("keywords"))`, `%${q.q}%`, `%${q.q}%`, String(q.q).toLowerCase());
     if (q.retention === 'due') w.add(`"retainUntil" <= current_date AND "disposedAt" IS NULL AND NOT "legalHold"`);
     if (q.retention === 'disposed') w.add(`"disposedAt" IS NOT NULL`);
-    return this.db.q(`SELECT ${ADMIN_DOC_COLS}, (SELECT count(*)::int FROM document_versions v WHERE v."documentId"=documents."id") "versionCount"
-      FROM documents ${w.sql} ORDER BY "createdAt" DESC LIMIT 500`, w.params);
+    // Ko je učitao dokument: prvi zapis „Učitao/la dokument“ u dnevniku (dnevnik se ne mijenja, pa je to pouzdan izvor)
+    return this.db.q(`SELECT ${ADMIN_DOC_COLS}, (SELECT count(*)::int FROM document_versions v WHERE v."documentId"=documents."id") "versionCount",
+      up."uploaderName", (SELECT u."email" FROM users u WHERE u."id"=up."uploaderId") "uploaderEmail"
+      FROM documents
+      LEFT JOIN LATERAL (SELECT a."userId" "uploaderId", a."userName" "uploaderName" FROM audit_log a WHERE a."entity"='dokument' AND a."entityId"=documents."id" ORDER BY a."seq" LIMIT 1) up ON true
+      ${w.sql} ORDER BY "createdAt" DESC LIMIT 500`, w.params);
   }
 
   /** Brojevi za karticu „Rokovi čuvanja“. */
