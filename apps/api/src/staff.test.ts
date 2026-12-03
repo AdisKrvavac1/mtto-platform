@@ -54,3 +54,9 @@ test('xlsx: čitanje prvog lista', () => {
   assert.deepEqual(readXlsx(buf), [['Ime', '', 'Sektor'], ['Ana & Ivo', '42', 'Turizam']]);
   assert.equal(isXlsx(Buffer.from('Ime;Prezime')), false);
 });
+
+test('izgled po korisniku: samo dozvoljene vrijednosti', async () => {
+  const { cleanUi } = await import('./staff');
+  assert.deepEqual(cleanUi({ density: 'compact', startPage: '/admin/kalendar', calendarView: 'sedmica' }), { density: 'compact', startPage: '/admin/kalendar', calendarView: 'sedmica' });
+  assert.deepEqual(cleanUi({ density: 'x', startPage: 'https://zlo.example', calendarView: 'godina' }), { density: 'normal', startPage: '/admin', calendarView: 'mjesec' });
+});

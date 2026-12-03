@@ -39,3 +39,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0032](0032-postavke-zaposleni.md) | Postavke, zaposleni, radne grupe i interne obavijesti | Prihvaćena |
 | [0033](0033-meni-i-moduli.md) | Meni po oblastima, sakrivanje menija, brza pretraga, moduli po korisniku | Prihvaćena |
 | [0034](0034-kontrolna-ploca-i-obavjestenja.md) | Kontrolna ploča po ulozi i obavještenja zaposlenima | Prihvaćena |
+| [0035](0035-kalendar-ponavljanje-postavke.md) | Ponavljanje i .ics, izgled, prijave, integracije, karta na kontrolnoj ploči | Prihvaćena |

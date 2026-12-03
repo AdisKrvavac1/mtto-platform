@@ -2,9 +2,9 @@
 // Kalendar CMS-a (ADR 0031): događaji, sastanci, aktivnosti, napomene, planirane objave, konkursi i rokovi,
 // dijeljenje s drugim korisnicima. Zakazane objave, rokovi poziva i konsultacije se prikazuju automatski (samo pregled).
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { adminFetch, useCan } from '@/lib/adminApi';
+import { adminFetch, getUser, useCan } from '@/lib/adminApi';
 import { ButtonGroup, Card, PageTitle, btnPrimary, btnSecondary, iconBtn, input, useToast } from '@/components/admin/ui';
-import { ArrowLeft, ArrowRight, Plus, SearchLg } from '@untitledui/icons';
+import { ArrowLeft, ArrowRight, Download01, Plus, SearchLg } from '@untitledui/icons';
 import { AgendaView, MonthView, TimeGrid, monthTitle } from '@/components/admin/calendar/Views';
 import EventPanel, { draftFrom } from '@/components/admin/calendar/EventPanel';
 import { KINDS, MONTHS_SHORT, TONE, addDays, hm, isoWeek, longDate, startOfDay, startOfWeek, type CalEvent, type Kind, type Person } from '@/components/admin/calendar/model';
@@ -34,7 +34,7 @@ export default function KalendarPage() {
   const [panel, setPanel] = useState<{ event: CalEvent | null; draft: ReturnType<typeof draftFrom> | null } | null>(null);
 
   // Na mobitelu je lista preglednija od mjesečne mreže
-  useEffect(() => { if (window.innerWidth < 768) setView('lista'); }, []);
+  useEffect(() => { const v = getUser()?.ui?.calendarView as View | undefined; if (window.innerWidth < 768) setView('lista'); else if (v) setView(v); }, []);
   useEffect(() => { adminFetch<Person[]>('/admin/calendar/people').then(setPeople).catch(() => {}); }, []);
 
   const [from, to] = range(view, cursor);
@@ -49,7 +49,7 @@ export default function KalendarPage() {
   const step = (n: number) => setCursor((c) => (view === 'mjesec' ? new Date(c.getFullYear(), c.getMonth() + n, 1) : addDays(c, n * (view === 'sedmica' ? 7 : view === 'dan' ? 1 : 30))));
   const open = async (e: CalEvent) => {
     if (e.source) { setPanel({ event: e, draft: null }); return; }
-    try { setPanel({ event: await adminFetch<CalEvent>(`/admin/calendar/events/${e.id}`), draft: null }); } catch (x: any) { toast.err(x.message); }
+    try { setPanel({ event: await adminFetch<CalEvent>(`/admin/calendar/events/${e.seriesId ?? e.id}`), draft: null }); } catch (x: any) { toast.err(x.message); }
   };
   const create = (d: Date, allDay = false) => {
     if (!canWrite) return;
@@ -64,6 +64,7 @@ export default function KalendarPage() {
   return (
     <>
       <PageTitle kicker="Događaji, sastanci, aktivnosti, napomene, planirane objave, konkursi i rokovi. Vidljivo samo u CMS-u." crumbs={['Kalendar']} title="Kalendar">
+        <a href="/api/admin/calendar/feed.ics" className={btnSecondary} title="Vaši događaji za uvoz u Outlook, Google ili Apple kalendar"><Download01 />Preuzmi (.ics)</a>
         <label className="relative w-full md:w-[280px]"><span className="sr-only">Pretraga kalendara</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input className={`${input} pl-10`} placeholder="Pretraži" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       </PageTitle>
 

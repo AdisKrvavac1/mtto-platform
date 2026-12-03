@@ -120,7 +120,7 @@ export class AuthController {
   constructor(private db: Db, private jwt: JwtService, private auditLog: AuditService) {}
 
   private publicUser(u: any) {
-    return { id: u.id, name: u.name, email: u.email, role: u.role, roleLabel: ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role, permissions: permissionsFor(u.role, u.modules ?? []), modules: u.modules ?? [], sectors: u.sectors ?? [], headOf: u.headOf ?? [], mfaEnabled: !!u.mfaEnabled, avatarId: u.avatarId ?? null };
+    return { id: u.id, name: u.name, email: u.email, role: u.role, roleLabel: ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role, permissions: permissionsFor(u.role, u.modules ?? []), modules: u.modules ?? [], sectors: u.sectors ?? [], headOf: u.headOf ?? [], mfaEnabled: !!u.mfaEnabled, avatarId: u.avatarId ?? null, ui: u.ui ?? {} };
   }
   private session(u: any, mfa: boolean) {
     return this.jwt.signAsync({ sub: u.id, name: u.name, role: u.role, mfa, sv: Number(u.sessionVersion ?? 0), tid: u.tenantId });

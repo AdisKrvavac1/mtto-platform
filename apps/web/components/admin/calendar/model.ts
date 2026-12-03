@@ -7,10 +7,13 @@ export type CalEvent = {
   visibility: 'PRIVATNO' | 'JAVNO'; ownerId: string; ownerName: string; sector: string | null; link: string; archived: boolean;
   participantCount?: number; myCanEdit?: boolean | null; participants?: Participant[];
   my?: { owner: boolean; canEdit: boolean; canDelete: boolean; guest: boolean };
+  repeat?: Repeat; repeatUntil?: string | null; seriesId?: string;
   /** sistemska stavka (objava, poziv, konsultacije): samo pregled */
   source?: string;
 };
 
+export type Repeat = 'NE' | 'DNEVNO' | 'RADNI_DANI' | 'SEDMICNO' | 'MJESECNO';
+export const REPEAT: Record<Repeat, string> = { NE: 'Ne ponavlja se', DNEVNO: 'Svaki dan', RADNI_DANI: 'Radnim danima', SEDMICNO: 'Svake sedmice', MJESECNO: 'Svakog mjeseca' };
 export const KINDS: Record<Kind, string> = { DOGADJAJ: 'Događaj', SASTANAK: 'Sastanak', AKTIVNOST: 'Aktivnost', NAPOMENA: 'Napomena', OBJAVA: 'Objava', KONKURS: 'Konkurs / javni poziv', ROK: 'Rok' };
 
 // bg-50, border-200, naslov-700, vrijeme-600, tačka-500

@@ -7,6 +7,7 @@ import { adminFetch } from '@/lib/adminApi';
 import { dateTime } from '@/lib/format';
 import { Avatar, BarChart, ButtonGroup, Card, CardHeader, MetricCard, btnTertiary } from '@/components/admin/ui';
 import { Calendar } from '@untitledui/icons';
+import DashMap, { PLACE, type Place } from './DashMap';
 
 type O = {
   days: number; step: 'day' | 'week'; scope: 'sve' | 'moje';
@@ -15,6 +16,7 @@ type O = {
   series: { key: string; label: string; points: { t: string; n: number }[] }[];
   activity: { id: string; userName: string; action: string; target: string; createdAt: string }[];
   upcoming: { id: string; title: string; kind: string; startsAt: string; allDay: boolean; location: string }[];
+  places: Place[];
 };
 const COLORS = ['#6941c6', '#9e77ed', '#d6bbfb'];
 const PERIOD: Record<string, string> = { '7': 'prethodnih 7 dana', '30': 'prethodnih 30 dana', '90': 'prethodnih 90 dana' };
@@ -62,6 +64,12 @@ export default function Overview() {
             <div className="flex flex-col gap-1 p-3">{o.gauges.length ? o.gauges.map(({ key, ...g }) => <Gauge key={key} {...g} />) : <p className="p-3 text-[14px] text-[#525252]">Nema pokazatelja za vaše module.</p>}</div>
           </Card>
         </div>
+        {o.places.length > 0 && (
+          <Card className="mt-6 overflow-hidden">
+            <CardHeader title="Na terenu" description="Prijave građana u periodu i okolišne dozvole koje ističu u 90 dana." actions={<span className="flex flex-wrap gap-3 text-[12px] text-[#525252]">{(Object.keys(PLACE) as Place['kind'][]).map((k) => <span key={k} className="flex items-center gap-1.5"><span className="size-2.5 rounded-full" style={{ background: PLACE[k].color }} />{PLACE[k].label} ({o.places.filter((p) => p.kind === k).length})</span>)}</span>} />
+            <DashMap places={o.places} />
+          </Card>
+        )}
         <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_400px]">
           <Card className="flex flex-col">
             <CardHeader title="Aktivnost" description={o.scope === 'sve' ? 'Izmjene u CMS-u u periodu.' : 'Vaše izmjene u periodu.'} />

@@ -89,6 +89,13 @@ export class OverviewController {
       WHERE NOT e."archived" AND e."startsAt" >= date_trunc('day', now()) AND e."startsAt" < now() + interval '7 days'
         AND (e."ownerId"=$1 OR e."visibility"='JAVNO' OR EXISTS (SELECT 1 FROM calendar_event_users p WHERE p."eventId"=e."id" AND p."userId"=$1)) ORDER BY e."startsAt" LIMIT 5`, [u.sub]);
 
-    return { days, step, metrics, gauges, series, activity, upcoming, scope: can(u.role, 'dnevnik', 'read') ? 'sve' : 'moje' };
+    // karta: prijave građana u periodu i dozvole koje ističu u 90 dana (samo s koordinatama)
+    const places: { id: string; kind: 'PRIJAVA' | 'DOZVOLA'; title: string; sub: string; lat: number; lng: number; href: string }[] = [];
+    if (ok('eko')) places.push(...await this.db.q<any>(`SELECT "id",'PRIJAVA' "kind","code"||' · '||"municipality" "title","status" "sub","lat","lng",'/admin/eko-rizik' "href" FROM eco_reports
+      WHERE "lat" IS NOT NULL AND "lng" IS NOT NULL AND "createdAt" >= now() - make_interval(days => $1) ORDER BY "createdAt" DESC LIMIT 200`, P).catch(() => []));
+    if (ok('registri')) places.push(...await this.db.q<any>(`SELECT "id",'DOZVOLA' "kind","operator" "title",'Ističe '||to_char("validUntil",'DD.MM.YYYY.') "sub","lat","lng",'/admin/registri/okolisne-dozvole' "href" FROM permits
+      WHERE "lat" IS NOT NULL AND "lng" IS NOT NULL AND "status" IN ('VAZECA','U_OBNOVI') AND "validUntil" < now() + interval '90 days' ORDER BY "validUntil" LIMIT 100`).catch(() => []));
+
+    return { days, step, places, metrics, gauges, series, activity, upcoming, scope: can(u.role, 'dnevnik', 'read') ? 'sve' : 'moje' };
   }
 }

@@ -4,15 +4,15 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { adminFetch, getUser } from '@/lib/adminApi';
 import { Avatar, Badge, Field, btnPrimary, btnSecondary, btnTertiary, iconBtn, input } from '@/components/admin/ui';
-import { Archive, Calendar, Copy01, Edit01, LinkExternal01, Lock01, LogOut01, MarkerPin01, Trash01, Users01, XClose } from '@untitledui/icons';
-import { KINDS, TONE, hm, longDate, sameDay, ymd, type CalEvent, type Kind, type Participant, type Person } from './model';
+import { Archive, Calendar, Copy01, Download01, Edit01, LinkExternal01, Lock01, LogOut01, MarkerPin01, Trash01, Users01, XClose } from '@untitledui/icons';
+import { KINDS, REPEAT, TONE, hm, longDate, sameDay, ymd, type CalEvent, type Kind, type Participant, type Person, type Repeat } from './model';
 
 type Toast = { ok: (m: string) => void; err: (m: string) => void };
-type Draft = { title: string; kind: Kind; allDay: boolean; date: string; start: string; endDate: string; end: string; location: string; description: string; link: string; visibility: 'PRIVATNO' | 'JAVNO'; participants: Participant[]; notify: boolean };
+type Draft = { title: string; kind: Kind; allDay: boolean; date: string; start: string; endDate: string; end: string; location: string; description: string; link: string; visibility: 'PRIVATNO' | 'JAVNO'; participants: Participant[]; notify: boolean; repeat: Repeat; until: string };
 
 export function draftFrom(e: Partial<CalEvent> & { startsAt: string; endsAt: string }): Draft {
   const s = new Date(e.startsAt); const en = new Date(e.endsAt);
-  return { title: e.title ?? '', kind: e.kind ?? 'DOGADJAJ', allDay: !!e.allDay, date: ymd(s), start: hm(s), endDate: ymd(en), end: hm(en), location: e.location ?? '', description: e.description ?? '', link: e.link ?? '', visibility: e.visibility ?? 'PRIVATNO', participants: (e.participants ?? []).map((p) => ({ userId: p.userId, canEdit: p.canEdit })), notify: true };
+  return { title: e.title ?? '', kind: e.kind ?? 'DOGADJAJ', allDay: !!e.allDay, date: ymd(s), start: hm(s), endDate: ymd(en), end: hm(en), location: e.location ?? '', description: e.description ?? '', link: e.link ?? '', visibility: e.visibility ?? 'PRIVATNO', participants: (e.participants ?? []).map((p) => ({ userId: p.userId, canEdit: p.canEdit })), notify: true, repeat: e.repeat ?? 'NE', until: e.repeatUntil ? ymd(new Date(e.repeatUntil)) : '' };
 }
 
 function toBody(d: Draft) {
@@ -20,7 +20,7 @@ function toBody(d: Draft) {
   const [h, mi] = d.start.split(':').map(Number); const [h2, mi2] = d.end.split(':').map(Number);
   const startsAt = d.allDay ? new Date(y, m - 1, dd) : new Date(y, m - 1, dd, h, mi);
   const endsAt = d.allDay ? new Date(y2, m2 - 1, d2, 23, 59) : new Date(y2, m2 - 1, d2, h2, mi2);
-  return { title: d.title, kind: d.kind, allDay: d.allDay, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString(), location: d.location, description: d.description, link: d.link, visibility: d.visibility, participants: d.participants, notify: d.notify };
+  return { title: d.title, kind: d.kind, allDay: d.allDay, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString(), location: d.location, description: d.description, link: d.link, visibility: d.visibility, participants: d.participants, notify: d.notify, repeat: d.repeat, repeatUntil: d.repeat !== 'NE' && d.until ? (() => { const [a, b, c] = d.until.split('-').map(Number); return new Date(a, b - 1, c, 23, 59).toISOString(); })() : null };
 }
 
 export function when(e: CalEvent) {
@@ -81,10 +81,12 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
               <Badge tone="gray"><span className="mr-1.5 size-2 rounded-full" style={{ background: t.dot }} />{KINDS[e.kind]}</Badge>
               {sys ? <Badge tone="gray">{e.source}</Badge> : e.visibility === 'JAVNO' ? <Badge tone="brand"><Users01 size={12} className="mr-1" />Svi u CMS-u</Badge> : <Badge tone="gray"><Lock01 size={12} className="mr-1" />Privatno</Badge>}
               {e.archived && <Badge tone="warning">Arhivirano</Badge>}
+              {e.repeat && e.repeat !== 'NE' && <Badge tone="gray">{REPEAT[e.repeat]}{e.repeatUntil ? ` do ${longDate(new Date(e.repeatUntil))}` : ''}</Badge>}
             </div>
             {e.location && <p className="flex items-start gap-2 text-[14px] text-[#404040]"><MarkerPin01 size={20} className="shrink-0 text-[#a3a3a3]" />{e.location}</p>}
             {e.description && <p className="whitespace-pre-wrap text-[14px] leading-5 text-[#404040]">{e.description}</p>}
             {e.link && <Link href={e.link} className={`${btnSecondary} w-fit`} target={e.link.startsWith('http') ? '_blank' : undefined}><LinkExternal01 />{sys ? 'Otvori izvor' : 'Otvori link'}</Link>}
+            {!sys && <a href={`/api/admin/calendar/events/${e.id}.ics`} className={`${btnSecondary} w-fit`}><Download01 />Dodaj u Outlook / Google (.ics)</a>}
             {sys && <p className="rounded-[8px] bg-[#fafafa] p-3 text-[14px] leading-5 text-[#525252]">Ova stavka dolazi iz {e.source?.toLowerCase().includes('poziv') ? 'javnih poziva' : e.source?.toLowerCase().includes('konsult') ? 'javnih konsultacija' : 'objava'} i mijenja se tamo.</p>}
             {!sys && (
               <div>
@@ -118,6 +120,10 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
               {!edit.allDay ? <Field label="Vrijeme"><input type="time" required className={input} value={edit.start} onChange={(x) => set('start', x.target.value)} /></Field> : <span />}
               <Field label="Kraj"><input type="date" required min={edit.date} className={input} value={edit.endDate} onChange={(x) => set('endDate', x.target.value)} /></Field>
               {!edit.allDay ? <Field label="Vrijeme"><input type="time" required className={input} value={edit.end} onChange={(x) => set('end', x.target.value)} /></Field> : <span />}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Ponavljanje"><select className={input} value={edit.repeat} onChange={(x) => set('repeat', x.target.value as Repeat)}>{(Object.keys(REPEAT) as Repeat[]).map((r) => <option key={r} value={r}>{REPEAT[r]}</option>)}</select></Field>
+              {edit.repeat !== 'NE' ? <Field label="Do (uključivo)" hint="Prazno = bez kraja"><input type="date" min={edit.date} className={input} value={edit.until} onChange={(x) => set('until', x.target.value)} /></Field> : <span />}
             </div>
             <Field label="Mjesto"><input className={input} value={edit.location} onChange={(x) => set('location', x.target.value)} placeholder="Sala, adresa ili online" /></Field>
             <Field label="Opis / napomena"><textarea rows={4} className={input} value={edit.description} onChange={(x) => set('description', x.target.value)} /></Field>

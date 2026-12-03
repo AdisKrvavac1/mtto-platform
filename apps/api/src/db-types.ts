@@ -71,6 +71,8 @@ export interface CalendarEvents {
   location: Generated<string>;
   ownerId: string;
   ownerName: Generated<string>;
+  repeat: Generated<string>;
+  repeatUntil: Timestamp | null;
   sector: string | null;
   startsAt: Timestamp;
   tenantId: Generated<string>;
@@ -837,6 +839,7 @@ export interface Users {
   sectors: Generated<string[]>;
   sessionVersion: Generated<number>;
   tenantId: Generated<string>;
+  ui: Generated<Json>;
 }
 
 export interface WorkGroupMembers {

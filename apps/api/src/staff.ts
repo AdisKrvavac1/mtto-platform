@@ -9,7 +9,7 @@ import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get,
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { Db, id } from './db';
-import { AuthGuard } from './auth';
+import { AuthGuard, clearSessionCookie } from './auth';
 import { Can } from './rbac';
 import { AuditService } from './audit';
 import { FileStore } from './storage';
@@ -74,6 +74,16 @@ export function noticeMail(n: { title: string; body: string; authorName: string 
   };
 }
 
+/** Izgled CMS-a po korisniku: gustina tabela, početna stranica, zadani prikaz kalendara. */
+export const START_PAGES = ['/admin', '/admin/kalendar', '/admin/objave', '/admin/dokumenti', '/admin/predmeti', '/admin/registri', '/admin/postavke?tab=obavijesti'];
+export function cleanUi(b: any) {
+  return {
+    density: b?.density === 'compact' ? 'compact' : 'normal',
+    startPage: START_PAGES.includes(b?.startPage) ? b.startPage : '/admin',
+    calendarView: ['mjesec', 'sedmica', 'dan', 'lista'].includes(b?.calendarView) ? b.calendarView : 'mjesec',
+  };
+}
+
 const EMP_COLS = `e."id",e."firstName",e."lastName",e."email",e."phone",e."jobTitle",e."sector",e."office",e."active",e."source",e."createdAt",e."updatedAt",
   (SELECT u."id" FROM users u WHERE e."email"<>'' AND lower(u."email")=lower(e."email") LIMIT 1) "userId"`;
 
@@ -83,9 +93,24 @@ const EMP_COLS = `e."id",e."firstName",e."lastName",e."email",e."phone",e."jobTi
 export class MeController {
   constructor(private db: Db, private audit: AuditService, private files: FileStore) {}
 
+  /** Zadnje prijave na nalog (iz dnevnika; IP je skraćen) za pregled sumnjivih prijava. */
+  @Get('sessions')
+  async sessions(@Req() req: any) {
+    return this.db.q(`SELECT "action","ip","createdAt" FROM audit_log WHERE "userId"=$1 AND ("action" LIKE 'Prijava u CMS%' OR "action" LIKE 'Nalog zaključan%' OR "action" LIKE 'Odjava sa svih%') ORDER BY "createdAt" DESC LIMIT 15`, [req.user.sub]);
+  }
+
+  /** Odjava sa svih uređaja (i ovog): sve postojeće sesije prestaju važiti. */
+  @Post('logout-all')
+  async logoutAll(@Req() req: any, @Res({ passthrough: true }) res: Response) {
+    await this.db.q(`UPDATE users SET "sessionVersion"="sessionVersion"+1 WHERE "id"=$1`, [req.user.sub]);
+    await this.audit.log(req, { action: 'Odjava sa svih uređaja', entity: 'korisnik', entityId: req.user.sub, target: req.user.email });
+    clearSessionCookie(res);
+    return { ok: true };
+  }
+
   @Get()
   async me(@Req() req: any) {
-    const u = await this.db.one<any>(`SELECT "id","name","email","role","phone","jobTitle","avatarId","headOf","sectors","prefs","mfaEnabled","lastLoginAt","createdAt" FROM users WHERE "id"=$1`, [req.user.sub]);
+    const u = await this.db.one<any>(`SELECT "id","name","email","role","phone","jobTitle","avatarId","headOf","sectors","prefs","ui","mfaEnabled","lastLoginAt","createdAt" FROM users WHERE "id"=$1`, [req.user.sub]);
     const employee = await this.db.one(`SELECT ${EMP_COLS} FROM employees e WHERE lower(e."email")=lower($1)`, [u.email]);
     const groups = employee ? await this.db.q(`SELECT g."id",g."name",m."coordinator" FROM work_group_members m JOIN work_groups g ON g."id"=m."groupId" WHERE m."employeeId"=$1 AND NOT g."archived" ORDER BY g."name"`, [(employee as any).id]) : [];
     const { prefs: _p, ...rest } = u;
@@ -98,6 +123,7 @@ export class MeController {
     if (b.name !== undefined) { d.name = s(b.name, 120); if (d.name.length < 3) throw new BadRequestException('Unesite ime i prezime.'); }
     if (b.phone !== undefined) d.phone = s(b.phone, 40);
     if (b.jobTitle !== undefined) d.jobTitle = s(b.jobTitle, 120);
+    if (b.ui !== undefined) d.ui = JSON.stringify(cleanUi(b.ui));
     if (!Object.keys(d).length) return this.me(req);
     await this.db.update('users', req.user.sub, d);
     await this.audit.log(req, { action: 'Uredio/la svoje podatke', entity: 'korisnik', entityId: req.user.sub, target: req.user.email });

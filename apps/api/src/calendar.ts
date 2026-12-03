@@ -6,7 +6,8 @@
  *   čitaju se iz postojećih tabela i u kalendaru su samo za pregled, s linkom na izvor.
  * - Pozvani korisnik dobija e-mail (može se isključiti pri spremanju).
  */
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import type { Response } from 'express';
 import { Db, id } from './db';
 import { AuthGuard } from './auth';
 import { Can, can } from './rbac';
@@ -25,8 +26,44 @@ const site = () => (process.env.PUBLIC_URL || 'https://mtto-platform.onrender.co
 type Participant = { userId: string; canEdit: boolean };
 export type EventInput = {
   title: string; kind: EventKind; description: string; location: string; startsAt: Date; endsAt: Date; allDay: boolean;
-  visibility: (typeof VIS)[number]; sector: string | null; link: string;
+  visibility: (typeof VIS)[number]; sector: string | null; link: string; repeat: Repeat; repeatUntil: Date | null;
 };
+export const REPEAT = { NE: 'Ne ponavlja se', DNEVNO: 'Svaki dan', RADNI_DANI: 'Radnim danima', SEDMICNO: 'Svake sedmice', MJESECNO: 'Svakog mjeseca' } as const;
+export type Repeat = keyof typeof REPEAT;
+const TZ = 'Europe/Sarajevo';
+
+/** Dijelovi datuma po lokalnom vremenu (Sarajevo). */
+function parts(d: Date) {
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, weekday: 'short' }).formatToParts(d);
+  const g = (t: string) => f.find((x) => x.type === t)!.value;
+  return { y: +g('year'), m: +g('month'), d: +g('day'), h: +g('hour') % 24, mi: +g('minute'), wd: g('weekday') };
+}
+/** Lokalno vrijeme (Sarajevo) → UTC, ispravno i preko pomjeranja sata. */
+export function zoned(y: number, m: number, d: number, h: number, mi: number) {
+  let t = Date.UTC(y, m - 1, d, h, mi);
+  for (let i = 0; i < 2; i++) { const p = parts(new Date(t)); t -= Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - Date.UTC(y, m - 1, d, h, mi); }
+  return new Date(t);
+}
+
+/**
+ * Pojave ponavljajućeg događaja u rasponu [from, to): isti sat po lokalnom vremenu, i preko promjene ljetnog vremena.
+ * Mjesečno: isti dan u mjesecu (preskače mjesece koji ga nemaju). Najviše 400 pojava.
+ */
+export function occurrences(e: { startsAt: Date | string; endsAt: Date | string; repeat?: string; repeatUntil?: Date | string | null }, from: Date, to: Date): { startsAt: Date; endsAt: Date }[] {
+  const s0 = new Date(e.startsAt), dur = +new Date(e.endsAt) - +s0;
+  if (!e.repeat || e.repeat === 'NE') return s0 < to && +s0 + dur >= +from ? [{ startsAt: s0, endsAt: new Date(+s0 + dur) }] : [];
+  const until = e.repeatUntil ? new Date(e.repeatUntil) : null;
+  const p = parts(s0); const out: { startsAt: Date; endsAt: Date }[] = [];
+  for (let i = 0; i < 2000 && out.length < 400; i++) {
+    let s: Date;
+    if (e.repeat === 'MJESECNO') { const mm = p.m - 1 + i; const y = p.y + Math.floor(mm / 12), m = (mm % 12) + 1; if (new Date(Date.UTC(y, m, 0)).getUTCDate() < p.d) continue; s = zoned(y, m, p.d, p.h, p.mi); }
+    else s = zoned(p.y, p.m, p.d + i * (e.repeat === 'SEDMICNO' ? 7 : 1), p.h, p.mi);
+    if (s >= to || (until && s > until)) break;
+    if (e.repeat === 'RADNI_DANI' && ['Sat', 'Sun'].includes(parts(s).wd)) continue;
+    if (+s + dur >= +from) out.push({ startsAt: s, endsAt: new Date(+s + dur) });
+  }
+  return out;
+}
 
 const toDate = (v: unknown, label: string) => {
   const d = new Date(String(v ?? ''));
@@ -60,6 +97,12 @@ export function cleanEvent(b: any, partial = false): Partial<EventInput> {
   }
   if (!partial || b.sector !== undefined) out.sector = b.sector ? String(b.sector).slice(0, 80) : null;
   if (!partial || b.allDay !== undefined) out.allDay = !!b.allDay;
+  if (!partial || b.repeat !== undefined) {
+    const r = String(b.repeat ?? 'NE') as Repeat;
+    if (!(r in REPEAT)) throw new BadRequestException('Nepoznato ponavljanje.');
+    out.repeat = r;
+  }
+  if (!partial || b.repeatUntil !== undefined) out.repeatUntil = b.repeatUntil ? toDate(b.repeatUntil, 'Ponavlja se do') : null;
   if (!partial || b.startsAt !== undefined || b.endsAt !== undefined) {
     // Cjelodnevne događaje preglednik šalje od ponoći do kraja dana po lokalnom vremenu (server je u UTC-u).
     const s = toDate(b.startsAt, 'Početak');
@@ -96,7 +139,33 @@ export function inviteMail(e: { title: string; startsAt: Date; endsAt: Date; all
   };
 }
 
-const COLS = `e."id",e."title",e."kind",e."description",e."location",e."startsAt",e."endsAt",e."allDay",e."visibility",e."ownerId",e."ownerName",e."sector",e."link",e."archived",e."createdAt",e."updatedAt"`;
+const icsText = (t: string) => t.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const fold = (line: string) => { const out: string[] = []; let l = line; while (Buffer.byteLength(l) > 74) { let n = 74; while (Buffer.byteLength(l.slice(0, n)) > 74) n--; out.push(l.slice(0, n)); l = ' ' + l.slice(n); } out.push(l); return out.join('\r\n'); };
+const pad = (n: number) => String(n).padStart(2, '0');
+const localStamp = (d: Date) => { const p = parts(d); return `${p.y}${pad(p.m)}${pad(p.d)}T${pad(p.h)}${pad(p.mi)}00`; };
+const dateStamp = (d: Date) => { const p = parts(d); return `${p.y}${pad(p.m)}${pad(p.d)}`; };
+const utcStamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+const RRULE: Record<string, string> = { DNEVNO: 'FREQ=DAILY', RADNI_DANI: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', SEDMICNO: 'FREQ=WEEKLY', MJESECNO: 'FREQ=MONTHLY' };
+
+/** iCalendar (RFC 5545) za uvoz u Google, Outlook ili Apple kalendar. */
+export function toIcs(list: any[], name = 'MTTO kalendar') {
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MTTO HNK//CMS kalendar//BS', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsText(name)}`, 'X-WR-TIMEZONE:Europe/Sarajevo'];
+  for (const e of list) {
+    const s = new Date(e.startsAt), en = new Date(e.endsAt);
+    L.push('BEGIN:VEVENT', `UID:${e.id}@mtto.gov.ba`, `DTSTAMP:${utcStamp(new Date(e.updatedAt ?? Date.now()))}`);
+    if (e.allDay) { L.push(`DTSTART;VALUE=DATE:${dateStamp(s)}`, `DTEND;VALUE=DATE:${dateStamp(new Date(+en + 60e3))}`); }
+    else L.push(`DTSTART;TZID=Europe/Sarajevo:${localStamp(s)}`, `DTEND;TZID=Europe/Sarajevo:${localStamp(+en === +s ? new Date(+s + 30 * 60e3) : en)}`);
+    if (e.repeat && e.repeat !== 'NE') L.push(`RRULE:${RRULE[e.repeat]}${e.repeatUntil ? `;UNTIL=${utcStamp(new Date(e.repeatUntil))}` : ''}`);
+    L.push(`SUMMARY:${icsText(e.title)}`);
+    if (e.description) L.push(`DESCRIPTION:${icsText(e.description)}`);
+    if (e.location) L.push(`LOCATION:${icsText(e.location)}`);
+    L.push(`CATEGORIES:${icsText(EVENT_KINDS[e.kind as EventKind] ?? e.kind)}`, 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+
+const COLS = `e."id",e."title",e."kind",e."description",e."location",e."startsAt",e."endsAt",e."allDay",e."visibility",e."ownerId",e."ownerName",e."sector",e."link",e."archived",e."repeat",e."repeatUntil",e."createdAt",e."updatedAt"`;
 
 @Controller('admin/calendar')
 @UseGuards(AuthGuard)
@@ -159,7 +228,7 @@ export class CalendarController {
     if (to <= from || to.getTime() - from.getTime() > MAX_RANGE_DAYS * 864e5) throw new BadRequestException('Neispravan raspon datuma.');
     const uid = req.user.sub;
     const tab = String(q.tab ?? 'svi');
-    const conds = [`e."startsAt" < $2`, `e."endsAt" >= $1`];
+    const conds = [`e."startsAt" < $2`, `(e."endsAt" >= $1 OR (e."repeat"<>'NE' AND (e."repeatUntil" IS NULL OR e."repeatUntil" >= $1)))`];
     const params: any[] = [from, to, uid];
     const mine = `(e."ownerId"=$3 OR EXISTS (SELECT 1 FROM calendar_event_users p WHERE p."eventId"=e."id" AND p."userId"=$3))`;
     if (tab === 'arhiva') conds.push(`e."archived"`, mine);
@@ -172,10 +241,12 @@ export class CalendarController {
     }
     if (q.kind && q.kind in EVENT_KINDS) { params.push(q.kind); conds.push(`e."kind"=$${params.length}`); }
     if (q.q) { params.push(`%${String(q.q).slice(0, 100)}%`); conds.push(`(e."title" ILIKE $${params.length} OR e."description" ILIKE $${params.length} OR e."location" ILIKE $${params.length})`); }
-    const events = await this.db.q(`SELECT ${COLS},
+    const base = await this.db.q(`SELECT ${COLS},
         (SELECT count(*)::int FROM calendar_event_users p WHERE p."eventId"=e."id") "participantCount",
         (SELECT p."canEdit" FROM calendar_event_users p WHERE p."eventId"=e."id" AND p."userId"=$3) "myCanEdit"
-      FROM calendar_events e WHERE ${conds.join(' AND ')} ORDER BY e."startsAt" LIMIT 1000`, params);
+      FROM calendar_events e WHERE ${conds.join(' AND ')} ORDER BY e."startsAt" LIMIT 1000`, params) as any[];
+    // ponavljajući događaji: svaka pojava kao zasebna stavka (id serije@početak), uređuje se cijela serija
+    const events = base.flatMap((e) => e.repeat === 'NE' ? [e] : occurrences(e, from, to).map((o) => ({ ...e, id: `${e.id}@${o.startsAt.toISOString()}`, seriesId: e.id, startsAt: o.startsAt, endsAt: o.endsAt })));
 
     let system: any[] = [];
     if (q.system !== '0' && tab !== 'arhiva' && tab !== 'dijeljeni' && tab !== 'moji') {
@@ -200,6 +271,28 @@ export class CalendarController {
       if (q.kind) system = system.filter((s) => s.kind === q.kind);
     }
     return { events, system, kinds: EVENT_KINDS };
+  }
+
+  /** Moji događaji (vlastiti, pozvan, za sve) od prije mjesec dana do godinu unaprijed, kao .ics. */
+  @Get('feed.ics')
+  @Can('kalendar', 'read')
+  async feed(@Req() req: any, @Res() res: Response) {
+    const rows = await this.db.q(`SELECT ${COLS} FROM calendar_events e WHERE NOT e."archived"
+      AND (e."endsAt" >= now() - interval '31 days' OR (e."repeat"<>'NE' AND (e."repeatUntil" IS NULL OR e."repeatUntil" >= now())))
+      AND e."startsAt" < now() + interval '366 days'
+      AND (e."ownerId"=$1 OR e."visibility"='JAVNO' OR EXISTS (SELECT 1 FROM calendar_event_users p WHERE p."eventId"=e."id" AND p."userId"=$1)) ORDER BY e."startsAt"`, [req.user.sub]);
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="mtto-kalendar.ics"');
+    res.send(toIcs(rows));
+  }
+
+  @Get('events/:id.ics')
+  @Can('kalendar', 'read')
+  async ics(@Param('id') eid: string, @Req() req: any, @Res() res: Response) {
+    const { e } = await this.access(eid, req.user);
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="dogadjaj.ics"`);
+    res.send(toIcs([e], e.title));
   }
 
   @Get('events/:id')
