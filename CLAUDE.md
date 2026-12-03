@@ -58,8 +58,8 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 ## Sljedeće (dogovoreni redoslijed)
 
 0. **U toku:** korisnik unificira dizajn sistem u Figmi i radi strukturne izmjene stranica. Kad pošalje link, izmjene se prenose u `tokens.json` i komponente, stari kod se briše, a šabloni stranica se grade od komponenti.
-1. Temelji: CodeQL, SBOM, Dependabot i greške iz preglednika su gotovi (ADR 0021). Čeka Adisa: Sentry DSN i uptime monitor. Staging odgođen (trošak).
-2. Zajedničko: gotovo (ADR 0022–0025). Web push čeka da Adis upiše VAPID ključeve na Render.
+1. Temelji: CodeQL, SBOM, Dependabot i greške iz preglednika su gotovi (ADR 0021). Sentry radi (EU, projekat mtto-platform, SENTRY_DSN na Renderu). Čeka Adisa: uptime monitor. Staging odgođen (trošak).
+2. Zajedničko: gotovo (ADR 0022–0025). Web push radi (VAPID ključevi na Renderu).
 3. Turizam: F4-01 gotovo (ADR 0026). Ostaje F4-02 (čeka P0-14).
 4. Trgovina: F4-03, F4-04, F4-05.
 5. Okoliš: F4-06, F4-07, F4-08.
