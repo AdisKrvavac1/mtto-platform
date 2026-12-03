@@ -10,6 +10,21 @@ import { LinkExternal01, Save01, Star01, Trash01, UploadCloud02 } from '@untitle
 type Photo = { id: string; fileName: string; size: number; alt: string; caption: string; author: string; license: string; sort: number };
 type Album = { id: string; slug: string; title: string; description: string; place: string; sector: string | null; coverId: string | null; published: boolean; photos: Photo[]; licenses: string[] };
 
+const MAX_BYTES = 7.5 * 1024 * 1024;
+const MAX_EDGE = 3000;
+async function shrink(f: File): Promise<File> {
+  if (f.size <= MAX_BYTES) return f;
+  const bmp = await createImageBitmap(f);
+  const k = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+  for (const q of [0.88, 0.8, 0.7]) {
+    const b = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', q));
+    if (b && b.size <= MAX_BYTES) return new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  throw new Error('fotografija je prevelika i nakon smanjivanja');
+}
+
 function PhotoRow({ p, cover, licenses, ro, onSave, onCover, onDelete }: { p: Photo; cover: boolean; licenses: string[]; ro: boolean; onSave: (d: Partial<Photo>) => void; onCover: () => void; onDelete: () => void }) {
   const [f, setF] = useState(p);
   const dirty = f.alt !== p.alt || f.caption !== p.caption || f.author !== p.author || f.license !== p.license;
@@ -42,6 +57,7 @@ export default function AlbumEditor({ params }: { params: Promise<{ id: string }
   const canDelete = useCan('mediji', 'delete');
   const [a, setA] = useState<Album | null>(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState('');
   const [up, setUp] = useState({ author: '', license: 'Sva prava zadržana (MTTO HNK)' });
   const fileIn = useRef<HTMLInputElement>(null);
   useEffect(() => { adminFetch<Album>(`/admin/albums/${id}`).then(setA).catch((x) => toast.err(x.message)); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -49,6 +65,22 @@ export default function AlbumEditor({ params }: { params: Promise<{ id: string }
   const ro = !canWrite;
   const set = <K extends keyof Album>(k: K, v: Album[K]) => setA({ ...a, [k]: v });
   const call = async (path: string, init: RequestInit, ok: string) => { setBusy(true); try { setA(await adminFetch<Album>(`/admin/albums/${id}${path}`, init)); toast.ok(ok); return true; } catch (x: any) { toast.err(x.message); return false; } finally { setBusy(false); } };
+  // Svaka fotografija ide zasebnim zahtjevom (proxy portala prima do 10 MB po zahtjevu);
+  // velike fotografije s fotoaparata smanjuju se u pregledniku na najviše 3000 px.
+  async function upload(fl: File[]) {
+    setBusy(true); let ok = 0; const errs: string[] = [];
+    for (let i = 0; i < fl.length; i++) {
+      setProgress(`Učitavam ${i + 1}/${fl.length}…`);
+      try {
+        const f = await shrink(fl[i]);
+        const fd = new FormData(); fd.append('files', f, f.name); fd.append('author', up.author); fd.append('license', up.license);
+        setA(await adminFetch<Album>(`/admin/albums/${id}/photos`, { method: 'POST', body: fd })); ok++;
+      } catch (x: any) { errs.push(`${fl[i].name}: ${x.message}`); }
+    }
+    setProgress(''); setBusy(false);
+    if (ok) toast.ok(`Učitano: ${ok} od ${fl.length}`);
+    if (errs.length) toast.err(errs.slice(0, 3).join(' · ') + (errs.length > 3 ? ` (još ${errs.length - 3})` : ''));
+  }
   const missing = a.photos.filter((p) => p.alt.trim().length < 5 || !p.author.trim()).length;
 
   return (
@@ -65,13 +97,9 @@ export default function AlbumEditor({ params }: { params: Promise<{ id: string }
               <div className="grid gap-3 border-b border-[#e5e5e5] p-4 sm:grid-cols-[1fr_1fr_auto] md:px-6">
                 <input aria-label="Autor za nove fotografije" className={input} value={up.author} onChange={(e) => setUp({ ...up, author: e.target.value })} placeholder="Autor za nove fotografije" />
                 <select aria-label="Licenca za nove fotografije" className={input} value={up.license} onChange={(e) => setUp({ ...up, license: e.target.value })}>{a.licenses.map((l) => <option key={l}>{l}</option>)}</select>
-                <button type="button" className={btnSecondary} disabled={busy} onClick={() => fileIn.current?.click()}><UploadCloud02 />{busy ? 'Učitavam…' : 'Učitaj fotografije'}</button>
-                <input ref={fileIn} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => {
-                  const fl = [...(e.target.files ?? [])]; e.target.value = ''; if (!fl.length) return;
-                  const fd = new FormData(); fl.forEach((x) => fd.append('files', x)); fd.append('author', up.author); fd.append('license', up.license);
-                  call('/photos', { method: 'POST', body: fd }, `Učitano: ${fl.length}`);
-                }} />
-                <p className="text-[12px] text-[#737373] sm:col-span-3">JPG, PNG ili WEBP, do 8 MB po fotografiji, najviše 20 odjednom. Ne objavljujte fotografije javnih ličnosti ni fotografije čiji autor nije poznat.</p>
+                <button type="button" className={btnSecondary} disabled={busy} onClick={() => fileIn.current?.click()}><UploadCloud02 />{progress || (busy ? 'Učitavam…' : 'Učitaj fotografije')}</button>
+                <input ref={fileIn} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const fl = [...(e.target.files ?? [])]; e.target.value = ''; if (fl.length) upload(fl); }} />
+                <p className="text-[12px] text-[#737373] sm:col-span-3">JPG, PNG ili WEBP. Veće fotografije se prije slanja automatski smanje na najviše 3000 px. Ne objavljujte fotografije javnih ličnosti ni fotografije čiji autor nije poznat.</p>
               </div>
             )}
             {a.photos.length === 0 ? <p className="p-6 text-[14px] text-[#737373]">Album je prazan.</p> : (
