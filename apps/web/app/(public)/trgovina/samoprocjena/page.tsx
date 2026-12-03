@@ -8,10 +8,10 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Samoprocjena za trgovce', description: 'Kontrolne liste: provjerite svoj prodajni objekat prije inspekcije.' };
 
 export default async function SelfAssessmentIndex() {
-  const lists = await api<ChecklistSummary[]>('/checklists').catch(() => []);
+  const lists = await api<ChecklistSummary[]>('/checklists?usage=SAMOPROCJENA').catch(() => []);
   return (
     <>
-      <PageHero crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Trgovina', href: '/trgovina' }, { label: 'Samoprocjena' }]} eyebrow="Za trgovce" title="Samoprocjena prije inspekcije">
+      <PageHero crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Trgovina', href: '/trgovina' }, { label: 'Samoprocjena' }]} eyebrow="Za trgovce i ugostitelje" title="Samoprocjena prije inspekcije">
         Kontrolne liste s pitanjima koja provjerava tržišna inspekcija. Odgovorite za svoj objekat i odmah vidite šta treba ispraviti. Odgovori se nigdje ne šalju.
       </PageHero>
       <section className="bg-white pb-20 pt-12 md:pt-16">

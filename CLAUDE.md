@@ -6,11 +6,11 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 ## Stack i struktura
 
 - `apps/web`: Next.js 15 (App Router). Javni portal je u `app/(public)`, CMS u `app/admin`.
-- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0027) i pokreću se same pri startu.
+- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0028) i pokreću se same pri startu.
 - `packages/ui` (`@mtto/ui`): dizajn sistem.
   - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
   - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
-- Odluke su zapisane u `docs/adr/` (0001–0028, indeks u README). Runbook je u `docs/runbook/`.
+- Odluke su zapisane u `docs/adr/` (0001–0029, indeks u README). Runbook je u `docs/runbook/`.
 
 ## Komande
 
@@ -53,6 +53,8 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 - Izgled portala (naslovna, zaglavlje, footer) uređuje se u CMS-u (`/admin/izgled-portala`, tabela site_blocks); zadane vrijednosti su u `apps/web/lib/siteBlocks.ts`.
 - API rute nemaju prefiks (`/subscriptions`); web ih poslužuje pod `/api/…`. Lokalno: ALTCHA_ENABLED=false za testiranje obrazaca curl-om.
 - F2-09 Umami je blokiran dok platforma ne prođe tehnički prijem (bez dodatnih troškova). Poslije ide na Render Frankfurt.
+- Pitanja za Ministarstvo: Google Doc „MTTO platforma: pitanja i podaci za Ministarstvo“ (https://docs.google.com/document/d/1r_1W_coMNDO34A_7UWkLh81ktdNMLNXBZ-CdcEZjAAM). Oznake A1–F4 i G1–G10 ostaju iste; odgovorena pitanja se premještaju u „Riješena pitanja“, nova idu u odgovarajuću cjelinu. Ažurirati uz svaki sprint.
+- Render planovi: web 0.5c-512mb (Starter), baza 0.1c-256mb, 1 GB. Prije puštanja u rad preporuka Standard (1 CPU / 2 GB) i baza Basic 1 GB; plan mijenja Adis.
 - Praćenje zadataka: Claude Docs workbook (sheet „Zadaci“, kolone F Status, G Odgovoran, H Rok, I Završeno, J Napomena, K Sprint). Tamo je i sve što još treba pitati Ministarstvo.
 
 ## Sljedeće (dogovoreni redoslijed)
@@ -63,7 +65,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 3. Turizam: F4-01 gotovo (ADR 0026). Ostaje F4-02 (čeka P0-14).
 4. Trgovina: gotovo (ADR 0027). Čeka Ministarstvo: propisi uz pitanja samoprocjene, ko unosi cijene i sastav korpe.
 5. Okoliš: gotovo (ADR 0028). Čeka Ministarstvo: nadležnost i službene granice zaštićenih područja, rokovi konsultacija.
-6. Inspekcija: F4-09, F4-10, a uz nju Keycloak F4-14.
+6. Inspekcija: F4-09 i F4-10 gotovo (ADR 0029). Keycloak F4-14 odgođen (zaseban servis ~2 GB, kad dođe druga aplikacija ili eID).
 7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F3-05 incidenti, F4-15 WAF, F3-06 uklanjanje demo podataka, obuka, pentest, domena. Oko 11. 12. CSP prebaciti s report-only na enforce.
 
 Otvorena pitanja za Ministarstvo: potvrda životnih situacija, stvarni budžet i javne nabavke, službenik za informisanje (ZOSPI), indeks-registar, te P0-12 i P0-15.

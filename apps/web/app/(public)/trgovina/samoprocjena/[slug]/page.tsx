@@ -19,7 +19,7 @@ export default async function ChecklistPage({ params }: { params: Promise<{ slug
   const c = await load((await params).slug);
   return (
     <>
-      <PageHero crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Trgovina', href: '/trgovina' }, { label: 'Samoprocjena', href: '/trgovina/samoprocjena' }, { label: c.title }]} eyebrow="Samoprocjena" title={c.title}>
+      <PageHero crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Samoprocjena', href: '/trgovina/samoprocjena' }, { label: c.title }]} eyebrow="Samoprocjena" title={c.title}>
         {c.description}
       </PageHero>
       <section className="bg-white pb-20 pt-12 md:pt-16">

@@ -8,7 +8,7 @@ import type { ChecklistItem, ChecklistSection } from '@/lib/trade';
 import { Card, CardHeader, Field, PageTitle, btnPrimary, btnSecondary, iconBtn, input, useToast } from '@/components/admin/ui';
 import { ArrowDown, ArrowUp, LinkExternal01, Plus, Save01, Trash01 } from '@untitledui/icons';
 
-type CL = { id: string; slug: string; title: string; description: string; sector: string | null; audience: string; sections: ChecklistSection[]; legalNote: string; published: boolean; verified: boolean };
+type CL = { id: string; slug: string; title: string; description: string; sector: string | null; audience: string; sections: ChecklistSection[]; legalNote: string; published: boolean; verified: boolean; usage: string[]; inspection: string | null };
 
 export default function ChecklistEditor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -31,8 +31,8 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
   async function save(ev?: React.FormEvent) {
     ev?.preventDefault(); setBusy(true);
     try {
-      const { title, description, sector, audience, sections, legalNote, published, verified } = c!;
-      setC(await adminFetch<CL>(`/admin/checklists/${id}`, { method: 'PATCH', body: JSON.stringify({ title, description, sector, audience, sections, legalNote, published, verified }) }));
+      const { title, description, sector, audience, sections, legalNote, published, verified, usage, inspection } = c!;
+      setC(await adminFetch<CL>(`/admin/checklists/${id}`, { method: 'PATCH', body: JSON.stringify({ title, description, sector, audience, sections, legalNote, published, verified, usage, inspection }) }));
       toast.ok('Spremljeno');
     } catch (x: any) { toast.err(x.message); } finally { setBusy(false); }
   }
@@ -88,6 +88,14 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
               <Field label="Kratki opis"><textarea className={input} rows={3} value={c.description} disabled={ro} onChange={(x) => set('description', x.target.value)} /></Field>
               <Field label="Za koga"><input className={input} value={c.audience} disabled={ro} onChange={(x) => set('audience', x.target.value)} placeholder="Trgovci" /></Field>
               <Field label="Sektor"><select className={input} value={c.sector ?? ''} disabled={ro} onChange={(x) => set('sector', x.target.value || null)}><option value="">Više sektora</option>{sectors.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}</select></Field>
+              <Field label="Gdje se koristi">
+                <div className="space-y-2 text-[14px]">
+                  {([['SAMOPROCJENA', 'Samoprocjena na portalu'], ['INSPEKCIJA', 'Javna lista inspekcije']] as const).map(([k, l]) => (
+                    <label key={k} className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[#7f56d9]" disabled={ro} checked={c.usage.includes(k)} onChange={(x) => set('usage', x.target.checked ? [...c.usage, k] : c.usage.filter((u) => u !== k))} />{l}</label>
+                  ))}
+                </div>
+              </Field>
+              {c.usage.includes('INSPEKCIJA') && <Field label="Inspekcija"><select className={input} value={c.inspection ?? ''} disabled={ro} onChange={(x) => set('inspection', x.target.value || null)}><option value="">Nije navedeno</option>{['Tržišna', 'Turistička / ugostiteljska', 'Okolišna'].map((i) => <option key={i}>{i}</option>)}</select></Field>}
               <Field label="Napomena o propisima" hint="Prikazuje se dok lista nije potvrđena."><textarea className={input} rows={2} value={c.legalNote} disabled={ro} onChange={(x) => set('legalNote', x.target.value)} /></Field>
             </div>
           </Card>

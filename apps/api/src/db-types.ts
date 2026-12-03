@@ -188,6 +188,7 @@ export interface Checklists {
   createdAt: Generated<Timestamp>;
   description: Generated<string>;
   id: string;
+  inspection: string | null;
   legalNote: Generated<string>;
   published: Generated<boolean>;
   sections: Generated<Json>;
@@ -196,6 +197,7 @@ export interface Checklists {
   tenantId: Generated<string>;
   title: string;
   updatedAt: Generated<Timestamp>;
+  usage: Generated<string[]>;
   verified: Generated<boolean>;
 }
 

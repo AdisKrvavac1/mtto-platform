@@ -43,18 +43,27 @@ export function cleanSections(v: unknown): ChecklistSection[] {
   });
 }
 
+/** F4-09: namjena liste – samoprocjena (trgovci, ugostitelji) i/ili javna lista inspekcije. */
+export function cleanUsage(v: unknown): string[] {
+  const u = [...new Set((Array.isArray(v) ? v : []).map(String))].filter((x) => x === 'SAMOPROCJENA' || x === 'INSPEKCIJA');
+  if (!u.length) throw new BadRequestException('Odaberite gdje se lista koristi: samoprocjena, inspekcija ili oboje.');
+  return u;
+}
+
 @Controller('checklists')
 export class PublicChecklistsController {
   constructor(private db: Db) {}
+  /** ?usage=SAMOPROCJENA | INSPEKCIJA (F4-09); bez parametra sve objavljene liste. */
   @Get()
-  list() {
-    return this.db.q(`SELECT "slug","title","description","sector","audience","verified",
+  list(@Query('usage') usage?: string) {
+    const u = usage === 'INSPEKCIJA' || usage === 'SAMOPROCJENA' ? usage : null;
+    return this.db.q(`SELECT "slug","title","description","sector","audience","verified","usage","inspection",
       (SELECT sum(jsonb_array_length(s->'items'))::int FROM jsonb_array_elements("sections") s) "itemCount", "updatedAt"
-      FROM checklists WHERE "published" ORDER BY "title"`);
+      FROM checklists WHERE "published" AND ($1::text IS NULL OR $1 = ANY("usage")) ORDER BY "title"`, [u]);
   }
   @Get(':slug')
   async one(@Param('slug') slug: string) {
-    const c = await this.db.one(`SELECT "slug","title","description","sector","audience","sections","legalNote","verified","updatedAt" FROM checklists WHERE "slug"=$1 AND "published"`, [slug]);
+    const c = await this.db.one(`SELECT "slug","title","description","sector","audience","sections","legalNote","verified","usage","inspection","updatedAt" FROM checklists WHERE "slug"=$1 AND "published"`, [slug]);
     if (!c) throw new NotFoundException('Kontrolna lista nije pronađena.');
     return c;
   }
@@ -68,7 +77,7 @@ export class ChecklistsController {
   @Get()
   @Can('registri', 'read')
   list() {
-    return this.db.q(`SELECT "id","slug","title","sector","audience","published","verified","updatedAt",
+    return this.db.q(`SELECT "id","slug","title","sector","audience","published","verified","usage","inspection","updatedAt",
       (SELECT sum(jsonb_array_length(s->'items'))::int FROM jsonb_array_elements("sections") s) "itemCount" FROM checklists ORDER BY "title"`);
   }
 
@@ -99,6 +108,8 @@ export class ChecklistsController {
     if (b.sector !== undefined) d.sector = b.sector ? String(b.sector).slice(0, 80) : null;
     if (b.sections !== undefined) d.sections = JSON.stringify(cleanSections(b.sections));
     if (b.published !== undefined) d.published = !!b.published;
+    if (b.usage !== undefined) d.usage = cleanUsage(b.usage);
+    if (b.inspection !== undefined) d.inspection = b.inspection ? String(b.inspection).slice(0, 80) : null;
     if (b.verified !== undefined && !!b.verified !== before.verified) {
       if (!can(req.user?.role, 'registri', 'publish')) throw new BadRequestException('Sadržaj potvrđuje administrator.');
       d.verified = !!b.verified;
