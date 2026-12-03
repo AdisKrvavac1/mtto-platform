@@ -18,3 +18,12 @@ test('resorni odjeli: profil sektora provjerava e-mail, telefon i djelokrug', ()
   assert.throws(() => cleanProfile({ email: 'nije' }), /E-mail/);
   assert.throws(() => cleanProfile({ phone: 'abc' }), /Telefon/);
 });
+
+test('prekinuto slanje klijenta nije greška servera', async () => {
+  const { isClientAbort } = await import('./observability');
+  assert.equal(isClientAbort(new Error('Request aborted')), true);
+  assert.equal(isClientAbort(new Error('Unexpected end of form')), true);
+  assert.equal(isClientAbort(Object.assign(new Error('x'), { code: 'ECONNRESET' }), { aborted: true }), true);
+  assert.equal(isClientAbort(Object.assign(new Error('x'), { code: 'ECONNRESET' }), {}), false);
+  assert.equal(isClientAbort(new Error('relation "media" does not exist')), false);
+});

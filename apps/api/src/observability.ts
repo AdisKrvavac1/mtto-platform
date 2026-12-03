@@ -43,6 +43,13 @@ export function logJson(level: 'info' | 'warn' | 'error', msg: string, extra: Re
   (level === 'error' ? console.error : console.log)(line);
 }
 
+const ABORT_MESSAGES = /^(Request aborted|Unexpected end of form|aborted)$/i;
+export function isClientAbort(err: unknown, req?: { aborted?: boolean; readableAborted?: boolean }): boolean {
+  const e = err as { message?: string; code?: string } | undefined;
+  if (e?.code === 'ECONNABORTED' || e?.code === 'ECONNRESET' || e?.code === 'ERR_STREAM_PREMATURE_CLOSE') return !!(req?.aborted || req?.readableAborted) || e.code !== 'ECONNRESET';
+  return ABORT_MESSAGES.test(e?.message ?? '');
+}
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   catch(err: unknown, host: ArgumentsHost) {
@@ -53,6 +60,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const status = isHttp ? (err as HttpException).getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const body = isHttp ? (err as HttpException).getResponse() : { statusCode: 500, message: 'Došlo je do greške na serveru. Pokušajte ponovo.' };
 
+    // Klijent je prekinuo slanje (zatvorena stranica, prekinuta veza, proxy odrezao tijelo):
+    // to nije greška servera, pa ne ide u Sentry ni kao 500.
+    if (!isHttp && isClientAbort(err, req)) {
+      logJson('warn', 'Klijent prekinuo zahtjev', { requestId: req.id, method: req.method, path: req.route?.path ?? req.path, error: (err as Error)?.message });
+      if (!res.headersSent && !res.writableEnded) res.status(400).json({ statusCode: 400, message: 'Slanje je prekinuto prije kraja. Pokušajte ponovo.', requestId: req.id });
+      return;
+    }
     if (status >= 500) {
       logJson('error', 'Greška na serveru', { requestId: req.id, method: req.method, path: req.route?.path ?? req.path, status, error: (err as Error)?.message, stack: (err as Error)?.stack?.split('\n').slice(0, 6).join(' | ') });
       if (sentryOn()) Sentry.captureException(err, { tags: { requestId: req.id, path: req.route?.path ?? req.path } });
