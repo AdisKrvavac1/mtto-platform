@@ -6,7 +6,7 @@ const USER = 'mtto_cms_user';
 
 export type Module = 'kontrolna' | 'objave' | 'dokumenti' | 'mediji' | 'registri' | 'eko' | 'uvoz' | 'korisnici' | 'dnevnik' | 'predmeti' | 'pozivi' | 'portal' | 'pretplate' | 'zastita' | 'kalendar' | 'zaposleni';
 export type Action = 'read' | 'write' | 'delete' | 'publish';
-export type CmsUser = { id: string; name: string; email: string; role: string; roleLabel?: string; permissions?: Partial<Record<Module, Action[]>>; sectors?: string[]; headOf?: string[]; modules?: string[]; mfaEnabled?: boolean; avatarId?: string | null; ui?: { density?: 'normal' | 'compact'; startPage?: string; calendarView?: string } };
+export type CmsUser = { id: string; name: string; email: string; role: string; roleLabel?: string; permissions?: Partial<Record<Module, Action[]>>; sectors?: string[]; headOf?: string[]; modules?: string[]; mfaEnabled?: boolean; avatarId?: string | null; ui?: { density?: 'normal' | 'compact'; startPage?: string; calendarView?: string; accent?: string } };
 export type Sector = { id: string; key: string; name: string; active: boolean; sort: number };
 
 /** F2-22: sme li korisnik mijenjati sadržaj sektora (ključ = kategorija objave). */
@@ -94,7 +94,7 @@ export async function verifyMfa(mfaToken: string, code: string) {
 /** Svježa uloga i prava sa servera (npr. nakon što administrator promijeni ulogu). */
 export async function refreshUser() {
   const me = await adminFetch<CmsUser>('/auth/me');
-  updateUser({ id: me.id, name: me.name, email: me.email, role: me.role, roleLabel: me.roleLabel, permissions: me.permissions, sectors: me.sectors, mfaEnabled: me.mfaEnabled });
+  updateUser({ id: me.id, name: me.name, email: me.email, role: me.role, roleLabel: me.roleLabel, permissions: me.permissions, sectors: me.sectors, headOf: me.headOf, modules: me.modules, mfaEnabled: me.mfaEnabled, avatarId: me.avatarId, ui: me.ui });
   return getUser();
 }
 

@@ -122,7 +122,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
   const settingsOn = path.startsWith('/admin/postavke') || path.startsWith('/admin/sigurnost');
 
   return (
-    <div className={`cms-theme min-h-screen bg-white ${user?.ui?.density === 'compact' ? 'cms-compact' : ''}`}>
+    <div className={`cms-theme min-h-screen bg-white ${user?.ui?.density === 'compact' ? 'cms-compact' : ''} ${user?.ui?.accent && user.ui.accent !== 'ljubicasta' ? `cms-accent-${user.ui.accent}` : ''}`}>
       <aside onMouseEnter={() => !pinned && setHover(true)} onMouseLeave={() => !pinned && setHover(false)} onFocus={() => !pinned && setHover(true)}
         className={`fixed left-0 top-0 z-50 flex h-full flex-col border-r border-[#e5e5e5] bg-white transition-[width,transform] duration-200 ${open ? 'w-[296px] translate-x-0' : '-translate-x-full lg:translate-x-0'} ${rail ? 'lg:w-[68px]' : 'lg:w-[280px]'} ${!pinned && hover ? 'lg:shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]' : ''}`} aria-label="Navigacija CMS-a">
         <div className={`flex items-center gap-2 pt-6 lg:pt-8 ${rail ? 'flex-col px-3' : 'px-5'}`}>

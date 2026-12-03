@@ -92,7 +92,7 @@ export default function FormSettings({ form, canPublish, onSaved }: { form?: Cms
         <FieldsEditor fields={fields} setFields={setFields} locked={locked} flags={FLAGS} />
       </Card>
       {!locked && (
-        <div className="sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-[#e5e5e5] bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
+        <div className="btn-row sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-[#e5e5e5] bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
           {!form && <button type="button" className={btnTertiary} onClick={() => router.push('/admin/predmeti/obrasci')}>Odustani</button>}
           <button className={btnPrimary} disabled={busy}>{form ? 'Spremi obrazac' : 'Kreiraj obrazac'}</button>
         </div>

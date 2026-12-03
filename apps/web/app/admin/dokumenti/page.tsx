@@ -276,7 +276,7 @@ function DocDrawer({ id, all, canEdit, onClose, onChanged, toast }: { id: string
             </section>
           </div>
         )}
-        {d && !locked && <div className="flex justify-end gap-3 border-t border-[#e5e5e5] px-6 py-4"><button type="button" className={btnSecondary} onClick={onClose}>Zatvori</button><button form="doc-meta" className={btnPrimary} disabled={busy}>Spremi metapodatke</button></div>}
+        {d && !locked && <div className="btn-row flex justify-end gap-3 border-t border-[#e5e5e5] px-6 py-4"><button type="button" className={btnSecondary} onClick={onClose}>Zatvori</button><button form="doc-meta" className={btnPrimary} disabled={busy}>Spremi metapodatke</button></div>}
       </div>
     </>
   );

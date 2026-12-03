@@ -5,13 +5,19 @@ import { adminFetch, refreshUser } from '@/lib/adminApi';
 import { btnPrimary, input } from '@/components/admin/ui';
 import { Row, SectionHead } from './Row';
 
-type Ui = { density: 'normal' | 'compact'; startPage: string; calendarView: string };
+type Ui = { density: 'normal' | 'compact'; startPage: string; calendarView: string; accent: string };
+const ACCENTS: [string, string, string, string, string][] = [
+  ['tamnoplava', 'Tamnoplava portala', '#062343', '#0b3a6b', 'Preporuka: ista tamna kao zaglavlja portala; najjači kontrast (15,8:1), ozbiljno i institucionalno.'],
+  ['plava', 'Plava portala', '#1570ef', '#175cd3', 'Ista plava kao dugmad na portalu; kontrast 4,6:1 (WCAG AA).'],
+  ['zelena', 'Zelena (grb, okoliš)', '#087443', '#095c37', 'Tamnija zelena iz akcenta portala; kontrast 5,9:1.'],
+  ['ljubicasta', 'Ljubičasta (sadašnja)', '#7f56d9', '#6941c6', 'Untitled UI zadana; ne veže se za boje portala.'],
+];
 const START: [string, string][] = [['/admin', 'Kontrolna ploča'], ['/admin/kalendar', 'Kalendar'], ['/admin/objave', 'Objave i vijesti'], ['/admin/dokumenti', 'Dokumenti i propisi'], ['/admin/predmeti', 'E-pisarnica'], ['/admin/registri', 'Javni registri'], ['/admin/postavke?tab=obavijesti', 'Interne obavijesti']];
 
 export default function Appearance({ toast }: { toast: { ok: (m: string) => void; err: (m: string) => void } }) {
   const [ui, setUi] = useState<Ui | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { adminFetch<{ ui: Partial<Ui> }>('/admin/me').then((m) => setUi({ density: 'normal', startPage: '/admin', calendarView: 'mjesec', ...(m.ui ?? {}) })).catch((e) => toast.err(e.message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { adminFetch<{ ui: Partial<Ui> }>('/admin/me').then((m) => setUi({ density: 'normal', startPage: '/admin', calendarView: 'mjesec', accent: 'ljubicasta', ...(m.ui ?? {}) })).catch((e) => toast.err(e.message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!ui) return <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" />;
   async function save() {
     setBusy(true);
@@ -21,6 +27,20 @@ export default function Appearance({ toast }: { toast: { ok: (m: string) => void
   return (
     <div>
       <SectionHead title="Izgled" sub="Važi samo za vaš nalog, na svim uređajima."><button type="button" className={btnPrimary} disabled={busy} onClick={save}>{busy ? 'Spremanje…' : 'Spremi'}</button></SectionHead>
+      <Row label="Boja glavnih dugmadi" hint="Probno: birate za sebe dok ne odlučimo primarnu boju CMS-a. Vidi se odmah nakon spremanja.">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {ACCENTS.map(([v, l, c, h, d]) => (
+            <label key={v} className={opt(ui.accent === v)}>
+              <span className="flex items-center gap-2 text-[14px] font-semibold text-[#171717]"><input type="radio" name="accent" className="accent-[#7f56d9]" checked={ui.accent === v} onChange={() => setUi({ ...ui, accent: v })} />{l}</span>
+              <span className="mt-2 flex flex-wrap gap-2 pl-6">
+                <span className="inline-flex h-9 items-center rounded-[8px] border-2 border-white/10 px-3 text-[14px] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(10,13,18,0.18)]" style={{ background: c }}>Spremi</span>
+                <span className="inline-flex h-9 items-center rounded-[8px] border-2 border-white/10 px-3 text-[14px] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(10,13,18,0.18)]" style={{ background: h }}>Prelaz mišem</span>
+              </span>
+              <span className="pl-6 text-[12px] leading-[18px] text-[#525252]">{d}</span>
+            </label>
+          ))}
+        </div>
+      </Row>
       <Row label="Gustina tabela" hint="Zbijeno prikazuje više redova na ekranu.">
         <div className="grid gap-3 sm:grid-cols-2">
           {([['normal', 'Prozračno', 'Zadano, lakše za čitanje'], ['compact', 'Zbijeno', 'Manji razmaci u tabelama']] as const).map(([v, l, h]) => (

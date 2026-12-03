@@ -164,7 +164,7 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
           </form>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
+        <div className="btn-row flex flex-wrap items-center justify-end gap-2 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
           {edit ? (
             <>
               <button type="button" className={btnSecondary} onClick={() => (e ? setEdit(null) : onClose())}>Odustani</button>

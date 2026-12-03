@@ -168,3 +168,14 @@
 /* Postavke → Izgled → Zbijeno: manji razmaci u tabelama CMS-a */
 .cms-compact table td { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
 .cms-compact table th { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
+
+/* Mobilni: dugmad u redu radnji dijele širinu (50/50 ili puna širina); dugo dugme samo prelazi u novi red */
+@media (max-width: 767px) {
+  .cms-theme .btn-row { width: 100%; flex-wrap: wrap; }
+  .cms-theme .btn-row > a, .cms-theme .btn-row > button, .cms-theme .btn-row > label { flex: 1 1 140px; justify-content: center; margin-left: 0 !important; margin-right: 0 !important; }
+}
+
+/* Akcentna boja dugmadi (Postavke → Izgled, probno prije izbora primarne boje) */
+.cms-theme.cms-accent-tamnoplava { --cms-accent: #062343; --cms-accent-hover: #0b3a6b; }
+.cms-theme.cms-accent-plava { --cms-accent: #1570ef; --cms-accent-hover: #175cd3; }
+.cms-theme.cms-accent-zelena { --cms-accent: #087443; --cms-accent-hover: #095c37; }

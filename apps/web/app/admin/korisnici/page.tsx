@@ -301,7 +301,7 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
                 </form>
               )}
             </div>
-            {!invite && <div className="flex justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
+            {!invite && <div className="btn-row flex justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
               <button type="button" className={btnSecondary} onClick={close}>Odustani</button>
               <button form="user-form" className={btnPrimary} disabled={busy}>{busy ? 'Kreiranje…' : 'Kreiraj i pošalji link'}</button>
             </div>}

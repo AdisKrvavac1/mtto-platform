@@ -472,7 +472,7 @@ export default function PostEditor({ id }: { id?: string }) {
                 );
               })()}
             </div>
-            {!locked && <div className="flex justify-end gap-3 border-t border-[#e5e5e5] px-6 py-4"><button type="button" className={btnSecondary} onClick={() => setCompare(null)}>Zatvori</button><button type="button" className={btnPrimary} onClick={() => restore(compare.v)}><FlipBackward />Vrati sadržaj iz verzije {compare.v.version}</button></div>}
+            {!locked && <div className="btn-row flex justify-end gap-3 border-t border-[#e5e5e5] px-6 py-4"><button type="button" className={btnSecondary} onClick={() => setCompare(null)}>Zatvori</button><button type="button" className={btnPrimary} onClick={() => restore(compare.v)}><FlipBackward />Vrati sadržaj iz verzije {compare.v.version}</button></div>}
           </div>
         </>
       )}

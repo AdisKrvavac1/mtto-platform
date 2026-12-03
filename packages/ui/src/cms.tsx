@@ -11,7 +11,8 @@ type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 export const input = 'w-full h-10 px-3 py-2 rounded-[8px] bg-white border border-[#d4d4d4] text-[#171717] text-[16px] leading-6 placeholder:text-[#737373] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[#d6bbfb] focus:ring-4 focus:ring-[#9e77ed]/25 disabled:bg-[#fafafa] disabled:text-[#737373] [&:is(textarea)]:h-auto';
 const btnBase = 'inline-flex items-center justify-center gap-1.5 h-10 px-[14px] rounded-[8px] text-[14px] leading-5 font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:size-5 [&_svg]:shrink-0';
 const skeu = 'shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] border-2 border-white/10';
-export const btnPrimary = `${btnBase} ${skeu} bg-[#7f56d9] text-white hover:bg-[#6941c6]`;
+/** Akcentna boja dugmadi se bira u Postavke → Izgled (probno), preko --cms-accent; zadano ljubičasta. */
+export const btnPrimary = `${btnBase} ${skeu} bg-[var(--cms-accent,#7f56d9)] text-white hover:bg-[var(--cms-accent-hover,#6941c6)]`;
 export const btnSecondary = `${btnBase} bg-white text-[#404040] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)] hover:bg-[#fafafa] hover:text-[#262626] [&_svg]:text-[#a3a3a3]`;
 export const btnTertiary = `${btnBase} text-[#525252] hover:bg-[#fafafa] hover:text-[#404040] [&_svg]:text-[#a3a3a3]`;
 export const btnGreen = btnPrimary;
@@ -38,7 +39,7 @@ export function PageTitle({ kicker, title, children, crumbs, badge, id }: { kick
           <div className="flex flex-wrap items-center gap-3"><h1 className="text-[24px] leading-8 lg:text-[30px] lg:leading-[38px] font-semibold text-[#171717]">{title}</h1>{badge}</div>
           {crumbs && kicker && <p className="mt-1 text-[16px] leading-6 text-[#525252]">{kicker}</p>}
         </div>
-        {children && <div className="flex flex-wrap items-center gap-3">{children}</div>}
+        {children && <div className="btn-row flex flex-wrap items-center gap-3">{children}</div>}
       </div>
     </div>
   );
@@ -49,7 +50,7 @@ export function WelcomeHeader({ title, sub, actions }: { title: string; sub?: st
   return (
     <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
       <div><h1 className="text-[24px] leading-8 lg:text-[30px] lg:leading-[38px] font-semibold text-[#171717]">{title}</h1>{sub && <p className="mt-1 text-[16px] leading-6 text-[#525252]">{sub}</p>}</div>
-      {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+      {actions && <div className="btn-row flex flex-wrap gap-3">{actions}</div>}
     </div>
   );
 }

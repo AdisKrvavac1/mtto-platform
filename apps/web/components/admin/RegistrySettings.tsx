@@ -86,7 +86,7 @@ export default function RegistrySettings({ registry, canPublish, onSaved }: { re
       </Card>
 
       {!locked && (
-        <div className="sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-[#e5e5e5] bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
+        <div className="btn-row sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-[#e5e5e5] bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
           {!registry && <button type="button" className={btnTertiary} onClick={() => router.push('/admin/registri')}>Odustani</button>}
           <button className={btnPrimary} disabled={busy}>{registry ? 'Spremi postavke' : 'Kreiraj registar'}</button>
         </div>

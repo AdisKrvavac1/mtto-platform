@@ -169,7 +169,7 @@ export default function RegistryAdmin() {
                 <LocationPicker lat={form.lat} lng={form.lng} onChange={(la, lo) => setForm((f) => (f ? { ...f, lat: la, lng: lo } : f))} /></div>
               {form.id ? <p className="rounded-[8px] bg-[#fafafa] p-3 text-[14px] text-[#525252]">Uz ovu dozvolu: {rows.find((r) => r.id === form.id)?.documentCount ?? 0} dokumenata. Svako spremanje s odabranim dokumentom dodaje novi (rješenje, mjerenje emisija, zapisnik).</p> : null}
             </div>
-            <div className="flex justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
+            <div className="btn-row flex justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
               <button type="button" className={btnSecondary} onClick={close}>Odustani</button>
               <button className={btnPrimary} disabled={busy}>{busy ? 'Spremanje…' : form.id ? 'Spremi izmjene' : 'Upiši u registar'}</button>
             </div>

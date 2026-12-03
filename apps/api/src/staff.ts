@@ -81,6 +81,7 @@ export function cleanUi(b: any) {
     density: b?.density === 'compact' ? 'compact' : 'normal',
     startPage: START_PAGES.includes(b?.startPage) ? b.startPage : '/admin',
     calendarView: ['mjesec', 'sedmica', 'dan', 'lista'].includes(b?.calendarView) ? b.calendarView : 'mjesec',
+    accent: ['ljubicasta', 'tamnoplava', 'plava', 'zelena'].includes(b?.accent) ? b.accent : 'ljubicasta',
   };
 }
 

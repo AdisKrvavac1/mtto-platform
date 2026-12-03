@@ -11,7 +11,7 @@ export function SectionHead({ title, sub, children }: { title: string; sub?: str
   return (
     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e5e5e5] pb-5">
       <div><h2 className="text-[18px] leading-7 font-semibold text-[#171717]">{title}</h2>{sub && <p className="text-[14px] leading-5 text-[#525252]">{sub}</p>}</div>
-      {children && <div className="flex flex-wrap gap-3">{children}</div>}
+      {children && <div className="btn-row flex flex-wrap gap-3">{children}</div>}
     </div>
   );
 }
@@ -21,7 +21,7 @@ export const Drawer = ({ title, sub, onClose, children, footer }: { title: strin
     <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[560px] flex-col bg-white shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
       <div className="border-b border-[#e5e5e5] px-4 py-5 md:px-6"><h2 className="text-[18px] leading-7 font-semibold text-[#171717]">{title}</h2>{sub && <p className="text-[14px] text-[#525252]">{sub}</p>}</div>
       <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6 md:px-6">{children}</div>
-      <div className="flex flex-wrap justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">{footer}</div>
+      <div className="btn-row flex flex-wrap justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">{footer}</div>
     </div>
   </>
 );
