@@ -69,6 +69,16 @@ jobs:
         run: npm run build -w apps/web
       - name: Ranjivosti u zavisnostima (produkcija)
         run: npm audit --omit=dev --audit-level=high
+      - name: SBOM (CycloneDX, produkcijske zavisnosti)
+        run: |
+          npx --yes @cyclonedx/cyclonedx-npm@4 --omit dev --output-format JSON --output-file sbom.cdx.json
+          node -e "const s=require('./sbom.cdx.json');const n=(s.components||[]).length;console.log('SBOM komponenti:',n);if(!n)process.exit(1)"
+      - name: SBOM kao artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          retention-days: 90
       - name: Deploy na Render (samo main, nakon svih provjera)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:

@@ -4,7 +4,8 @@ import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { createHash } from 'crypto';
 import { CappedMap, createChallenge, randomInt, verifySolution } from 'altcha-lib';
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2';
-import { logJson } from './observability';
+import * as Sentry from '@sentry/node';
+import { logJson, sentryOn } from './observability';
 
 /**
  * IP klijenta iza Render load balancera i Next.js proxyja.
@@ -90,5 +91,27 @@ export class SecurityController {
         page: String(r['document-uri'] ?? r.documentURL ?? '').replace(/\?.*$/, '').slice(0, 200),
       });
     }
+  }
+
+  /**
+   * F1-06: greške iz preglednika (error boundary portala i CMS-a). Bez ličnih podataka:
+   * samo poruka, digest, putanja bez upita i prvih nekoliko redova steka. U Sentry ide samo ako je SENTRY_DSN postavljen.
+   */
+  @Post('client-errors')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  clientError(@Body() body: any, @Req() req: any) {
+    if (!body || typeof body !== 'object') throw new BadRequestException();
+    const clip = (v: unknown, n: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
+    const e = {
+      message: clip(body.message, 300),
+      digest: clip(body.digest, 64),
+      page: clip(body.page, 200).replace(/[?#].*$/, ''),
+      area: body.area === 'cms' ? 'cms' : 'portal',
+      stack: clip(body.stack, 1200).split('\n').slice(0, 6).join(' | '),
+    };
+    if (!e.message && !e.digest) throw new BadRequestException();
+    logJson('error', 'Greška u pregledniku', { requestId: req.id, ...e });
+    if (sentryOn()) Sentry.captureMessage(`[${e.area}] ${e.message || e.digest}`, { level: 'error', tags: { area: e.area, page: e.page, digest: e.digest || undefined }, extra: { stack: e.stack } });
   }
 }
