@@ -262,7 +262,7 @@ export class PublicCasesController {
     if (k.assigneeId) {
       const u = await this.db.one<{ email: string; name: string }>(`SELECT "email","name" FROM users WHERE "id"=$1 AND "active"`, [k.assigneeId]);
       if (u) await notifyUser(this.db, k.assigneeId, 'predmeti', {
-        title: `Dopuna stigla: ${k.number}`, body: note ? note.slice(0, 200) : `Priloga: ${att.length}`, url: `/admin/predmeti/${k.id}`,
+        title: `Dopuna stigla: ${k.number}`, ref: k.id, body: note ? note.slice(0, 200) : `Priloga: ${att.length}`, url: `/admin/predmeti/${k.id}`,
         mail: { subject: `Dopuna stigla: ${k.number}`, text: [`${u.name},`, '', `podnosilac je dostavio dopunu za predmet ${k.number} (${k.formTitle}).`, note ? `Poruka: ${note}` : '', `Priloga: ${att.length}`, '', `Predmet: ${site()}/admin/predmeti/${k.id}`, footer()].filter((x) => x !== '').join('\n') },
       });
     }
@@ -474,7 +474,7 @@ export class CasesController {
     await this.event(k, req, { kind: 'DODJELA', note: uid ? `Dodijeljeno: ${name}` : 'Dodjela uklonjena' });
     if (uid && uid !== req.user.sub) {
       await notifyUser(this.db, uid, 'predmeti', {
-        title: `Dodijeljen vam je predmet ${k.number}`, body: `Dodijelio/la: ${req.user.name} · rok ${fmtDate(k.dueAt)}`, url: `/admin/predmeti/${k.id}`,
+        title: `Dodijeljen vam je predmet ${k.number}`, ref: k.id, body: `Dodijelio/la: ${req.user.name} · rok ${fmtDate(k.dueAt)}`, url: `/admin/predmeti/${k.id}`,
         mail: { subject: `Dodijeljen Vam je predmet ${k.number}`, text: [`${name},`, '', `${req.user.name} Vam je dodijelio/la predmet ${k.number}.`, `Rok: ${fmtDate(k.dueAt)}`, '', `Predmet: ${site()}/admin/predmeti/${k.id}`, footer()].join('\n') },
       });
     }

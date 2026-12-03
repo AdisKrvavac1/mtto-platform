@@ -34,7 +34,7 @@ export function normalizePrefs(raw: any): Prefs {
   return out;
 }
 
-export type Note = { title: string; body?: string; url?: string; mail?: { subject: string; text: string } };
+export type Note = { title: string; body?: string; url?: string; ref?: string; mail?: { subject: string; text: string } };
 
 /** Obavijesti korisnika; e-mail i push idu samo ako ih je korisnik uključio za tu vrstu. */
 export async function notifyUser(db: Db, userId: string, kind: Kind, n: Note): Promise<{ email: boolean }> {
@@ -45,7 +45,7 @@ export async function notifyUser(db: Db, userId: string, kind: Kind, n: Note): P
   let mailed = false;
   if (p.email) {
     const mail = n.mail ?? { subject: n.title, text: [`${u.name},`, '', n.title, ...(n.body ? ['', n.body] : []), ...(n.url ? ['', `${site()}${n.url}`] : []), ...footer()].join('\n') };
-    mailed = await queueMail(db, { to: u.email, ref: `${kind}:${userId}`, ...mail });
+    mailed = await queueMail(db, { to: u.email, ref: n.ref ?? `${kind}:${userId}`, ...mail });
   }
   if (p.push && pushEnabled()) {
     const subs = await db.q<{ id: string; endpoint: string; p256dh: string; auth: string }>(`SELECT "id","endpoint","p256dh","auth" FROM staff_push_subscriptions WHERE "userId"=$1`, [userId]);
