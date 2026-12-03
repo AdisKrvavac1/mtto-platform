@@ -26,6 +26,7 @@ import { sniffImage } from './risk';
 import { slugify, toInt } from './util';
 import { Field, SchemaError, normalizeFields, validateEntry } from './registry-core';
 import { footer, queueMail } from './mail';
+import { notifyUser } from './notify';
 
 const site = () => (process.env.PUBLIC_URL || 'https://mtto-platform.onrender.com').replace(/\/$/, '');
 const fmtDate = (d: string | Date) => new Date(d).toLocaleDateString('bs-BA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Sarajevo' });
@@ -260,9 +261,9 @@ export class PublicCasesController {
     await this.db.insert('case_events', { id: id(), caseId: k.id, kind: 'DOPUNA_PODNOSIOCA', note: note || `Dostavljeno priloga: ${att.length}`, public: true, actorName: 'Podnosilac' }, `"id"`);
     if (k.assigneeId) {
       const u = await this.db.one<{ email: string; name: string }>(`SELECT "email","name" FROM users WHERE "id"=$1 AND "active"`, [k.assigneeId]);
-      if (u) await queueMail(this.db, {
-        to: u.email, ref: k.id, subject: `Dopuna stigla: ${k.number}`,
-        text: [`${u.name},`, '', `podnosilac je dostavio dopunu za predmet ${k.number} (${k.formTitle}).`, note ? `Poruka: ${note}` : '', `Priloga: ${att.length}`, '', `Predmet: ${site()}/admin/predmeti/${k.id}`, footer()].filter((x) => x !== '').join('\n'),
+      if (u) await notifyUser(this.db, k.assigneeId, 'predmeti', {
+        title: `Dopuna stigla: ${k.number}`, body: note ? note.slice(0, 200) : `Priloga: ${att.length}`, url: `/admin/predmeti/${k.id}`,
+        mail: { subject: `Dopuna stigla: ${k.number}`, text: [`${u.name},`, '', `podnosilac je dostavio dopunu za predmet ${k.number} (${k.formTitle}).`, note ? `Poruka: ${note}` : '', `Priloga: ${att.length}`, '', `Predmet: ${site()}/admin/predmeti/${k.id}`, footer()].filter((x) => x !== '').join('\n') },
       });
     }
     await this.db.q(`UPDATE cases SET "updatedAt"=now() WHERE "id"=$1`, [k.id]);
@@ -472,10 +473,9 @@ export class CasesController {
     await this.db.update('cases', cid, { assigneeId: uid }, true);
     await this.event(k, req, { kind: 'DODJELA', note: uid ? `Dodijeljeno: ${name}` : 'Dodjela uklonjena' });
     if (uid && uid !== req.user.sub) {
-      const u = await this.db.one<{ email: string }>(`SELECT "email" FROM users WHERE "id"=$1`, [uid]);
-      if (u) await queueMail(this.db, {
-        to: u.email, ref: k.id, subject: `Dodijeljen Vam je predmet ${k.number}`,
-        text: [`${name},`, '', `${req.user.name} Vam je dodijelio/la predmet ${k.number}.`, `Rok: ${fmtDate(k.dueAt)}`, '', `Predmet: ${site()}/admin/predmeti/${k.id}`, footer()].join('\n'),
+      await notifyUser(this.db, uid, 'predmeti', {
+        title: `Dodijeljen vam je predmet ${k.number}`, body: `Dodijelio/la: ${req.user.name} · rok ${fmtDate(k.dueAt)}`, url: `/admin/predmeti/${k.id}`,
+        mail: { subject: `Dodijeljen Vam je predmet ${k.number}`, text: [`${name},`, '', `${req.user.name} Vam je dodijelio/la predmet ${k.number}.`, `Rok: ${fmtDate(k.dueAt)}`, '', `Predmet: ${site()}/admin/predmeti/${k.id}`, footer()].join('\n') },
       });
     }
     await this.audit.log(req, { action: 'Dodijelio/la predmet', entity: 'predmeti', entityId: cid, target: `${k.number} → ${name}` });

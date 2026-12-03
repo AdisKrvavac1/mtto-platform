@@ -758,6 +758,17 @@ export interface SourceCache {
   okAt: Timestamp | null;
 }
 
+export interface StaffPushSubscriptions {
+  auth: string;
+  createdAt: Generated<Timestamp>;
+  endpoint: string;
+  failures: Generated<number>;
+  id: string;
+  p256dh: string;
+  tenantId: Generated<string>;
+  userId: string;
+}
+
 export interface Subscribers {
   confirmedAt: Timestamp | null;
   consentText: string;
@@ -784,6 +795,18 @@ export interface Tenants {
   settings: Generated<Json>;
   shortName: string;
   theme: Generated<Json>;
+}
+
+export interface UserNotifications {
+  body: Generated<string>;
+  createdAt: Generated<Timestamp>;
+  id: string;
+  kind: string;
+  readAt: Timestamp | null;
+  tenantId: Generated<string>;
+  title: string;
+  url: Generated<string>;
+  userId: string;
 }
 
 export interface Users {
@@ -883,8 +906,10 @@ export interface DB {
   site_block_history: SiteBlockHistory;
   site_blocks: SiteBlocks;
   source_cache: SourceCache;
+  staff_push_subscriptions: StaffPushSubscriptions;
   subscribers: Subscribers;
   tenants: Tenants;
+  user_notifications: UserNotifications;
   users: Users;
   work_group_members: WorkGroupMembers;
   work_groups: WorkGroups;

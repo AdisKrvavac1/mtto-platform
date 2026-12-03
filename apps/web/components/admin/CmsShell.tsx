@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DOC_SUBNAV, type SubLink } from '@/lib/docFolders';
 import CommandPalette from './CommandPalette';
+import NotificationBell from './NotificationBell';
 import { can, getUser, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
 import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, ChevronLeftDouble, Pin02 } from '@untitledui/icons';
 
@@ -87,7 +88,14 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, []);
-  useEffect(() => { setHover(false); }, [path]);
+  useEffect(() => {
+    setHover(false);
+    // otvori grupu i podmeni stranice na koju se prešlo; strelica ih poslije može sklopiti
+    const g = NAV.find((x) => x.items.some((i) => (i.href === '/admin' ? path === '/admin' : path.startsWith(i.href))));
+    const it = g?.items.find((i) => i.sub && path.startsWith(i.href));
+    if (g) setClosed((c) => { if (!c.includes(g.key)) return c; const n = c.filter((k) => k !== g.key); ls.set(LS.closed, JSON.stringify(n)); return n; });
+    if (it) setSubOpen((o) => { if (o.includes(it.href)) return o; const n = [...o, it.href]; ls.set(LS.open, JSON.stringify(n)); return n; });
+  }, [path]);
 
   if (isLogin) return <div className="cms-theme">{children}</div>;
   if (!ready) return <div className="cms-theme flex min-h-screen items-center justify-center text-[14px] text-[#525252]">Učitavanje…</div>;
@@ -111,17 +119,16 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
         className={`fixed left-0 top-0 z-50 flex h-full flex-col border-r border-[#e5e5e5] bg-white transition-[width,transform] duration-200 ${open ? 'w-[296px] translate-x-0' : '-translate-x-full lg:translate-x-0'} ${rail ? 'lg:w-[68px]' : 'lg:w-[280px]'} ${!pinned && hover ? 'lg:shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]' : ''}`} aria-label="Navigacija CMS-a">
         <div className={`flex items-center gap-2 pt-6 lg:pt-8 ${rail ? 'flex-col px-3' : 'px-5'}`}>
           <Link href="/admin" className="flex min-w-0 items-center" aria-label="MTTO CMS – kontrolna ploča">{rail ? <img src="/mtto-logo.svg" alt="" className="h-8 w-8 object-cover object-left" /> : <img src="/mtto-logo.svg" alt="Ministarstvo trgovine, turizma i zaštite okoliša HNK" className="h-9 w-auto" />}</Link>
-          {!rail && <span className="hidden items-center gap-1.5 rounded-full bg-[#ecfdf3] py-0.5 pl-1.5 pr-2 text-[12px] leading-[18px] font-medium text-[#067647] ring-1 ring-inset ring-[#abefc6] xl:inline-flex" title="Demo okruženje: demo zapisi se brišu prije puštanja u rad"><span className="size-1.5 rounded-full bg-[#17b26a]" />Demo</span>}
           <span className={rail ? '' : 'ml-auto flex items-center gap-0.5'}>
             <button type="button" onClick={() => setPalette(true)} className="rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa] hover:text-[#404040]" aria-label="Pretraga (Ctrl+K)" title="Pretraga (Ctrl+K)"><SearchLg size={20} /></button>
+            <span className="hidden lg:inline-flex"><NotificationBell /></span>
             {!rail && <button type="button" onClick={togglePin} className="hidden rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa] hover:text-[#404040] lg:inline-flex" aria-pressed={pinned} aria-label={pinned ? 'Automatski sakrij meni' : 'Zakači meni'} title={pinned ? 'Automatski sakrij meni' : 'Zakači meni'}>{pinned ? <ChevronLeftDouble size={20} /> : <Pin02 size={20} />}</button>}
             {!rail && <button type="button" className="rounded-[8px] p-2 text-[#a3a3a3] hover:bg-[#fafafa] lg:hidden" onClick={() => setOpen(false)} aria-label="Zatvori meni"><XClose size={20} /></button>}
           </span>
         </div>
         <nav className={`mt-5 flex-1 overflow-y-auto overflow-x-hidden ${rail ? 'px-3' : 'px-4'}`}>
           {groups.map((g, gi) => {
-            const hasActive = g.items.some((i) => active(i.href));
-            const shut = !!g.label && closed.includes(g.key) && !hasActive;
+            const shut = !!g.label && closed.includes(g.key);
             return (
               <div key={g.key} className={gi ? (rail ? 'mt-2 border-t border-[#f0f0f0] pt-2' : 'mt-3') : ''}>
                 {g.label && !rail && (
@@ -133,7 +140,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
                   <ul className="flex flex-col gap-0.5">
                     {g.items.map((i) => {
                       const on = active(i.href);
-                      const expanded = !!i.sub && (subOpen.includes(i.href) || on);
+                      const expanded = !!i.sub && subOpen.includes(i.href);
                       return (
                         <li key={i.href}>
                           <div className="flex items-center">
@@ -160,7 +167,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
           </ul>
           <div className={`relative flex items-center gap-3 rounded-[12px] ring-1 ring-inset ring-[#e5e5e5] ${rail ? 'justify-center p-1.5' : 'p-3'}`}>
             {user?.avatarId ? <img src={`/api/media/${user.avatarId}`} alt="" className="size-10 shrink-0 rounded-full object-cover ring-1 ring-black/10" /> : <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f9f5ff] text-[14px] font-semibold text-[#7f56d9] ring-1 ring-inset ring-black/10">{ini}<span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-[#17b26a] ring-[1.5px] ring-white" /></span>}
-            {!rail && <><span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] leading-5 font-semibold text-[#171717]">{name}</span><span className="truncate text-[14px] leading-5 text-[#525252]" title={user?.email}>{user?.roleLabel ?? user?.email ?? 'Urednik'}</span></span>
+            {!rail && <><span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] leading-5 font-semibold text-[#171717]">{name}</span><span className="flex items-center gap-1.5 truncate text-[14px] leading-5 text-[#525252]" title={user?.email}>{user?.roleLabel ?? user?.email ?? 'Urednik'}<span className="rounded-full bg-[#ecfdf3] px-1.5 text-[11px] leading-4 font-medium text-[#067647] ring-1 ring-inset ring-[#abefc6]" title="Demo okruženje: demo zapisi se brišu prije puštanja u rad">Demo</span></span></span>
             <button type="button" onClick={async () => { await logout(); router.replace('/admin/prijava'); }} className="rounded-[6px] p-1.5 text-[#a3a3a3] hover:bg-[#fafafa] hover:text-[#d92d20]" title="Odjava" aria-label="Odjava"><LogOut01 size={20} /></button></>}
           </div>
         </div>
@@ -172,6 +179,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
           <Link href="/admin"><img src="/mtto-logo.svg" alt="MTTO CMS" className="h-8 w-auto" /></Link>
           <span className="flex items-center gap-1">
             <button type="button" className="rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa]" onClick={() => setPalette(true)} aria-label="Pretraga"><SearchLg size={22} /></button>
+            <NotificationBell size={22} />
             <button type="button" className="rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa]" onClick={() => setOpen(true)} aria-label="Otvori meni"><Menu02 size={24} /></button>
           </span>
         </header>

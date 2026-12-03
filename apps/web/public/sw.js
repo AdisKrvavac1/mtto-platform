@@ -11,7 +11,7 @@ self.addEventListener('push', (event) => {
     icon: '/mtto-grb.svg',
     badge: '/mtto-grb.svg',
     lang: 'bs',
-    tag: 'mtto-objave',
+    tag: typeof d.tag === 'string' ? d.tag : 'mtto-objave',
     renotify: true,
     data: { url },
   }));

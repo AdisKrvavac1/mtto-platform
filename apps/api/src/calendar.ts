@@ -11,7 +11,8 @@ import { Db, id } from './db';
 import { AuthGuard } from './auth';
 import { Can, can } from './rbac';
 import { AuditService } from './audit';
-import { footer, queueMail } from './mail';
+import { footer } from './mail';
+import { notifyUser } from './notify';
 
 export const EVENT_KINDS = {
   DOGADJAJ: 'Događaj', SASTANAK: 'Sastanak', AKTIVNOST: 'Aktivnost', NAPOMENA: 'Napomena', OBJAVA: 'Objava', KONKURS: 'Konkurs / javni poziv', ROK: 'Rok',
@@ -135,8 +136,8 @@ export class CalendarController {
     for (const p of list) {
       await this.db.q(`INSERT INTO calendar_event_users ("eventId","userId","canEdit") VALUES ($1,$2,$3) ON CONFLICT ("eventId","userId") DO UPDATE SET "canEdit"=EXCLUDED."canEdit"`, [e.id, p.userId, p.canEdit]);
       if (notify && !had.has(p.userId)) {
-        const u = await this.db.one<{ email: string; off: boolean }>(`SELECT "email", COALESCE(("prefs"->>'kalendar')::boolean = false,false) "off" FROM users WHERE "id"=$1`, [p.userId]);
-        if (u && !u.off) await queueMail(this.db, { to: u.email, ref: `kalendar:${e.id}`, ...inviteMail({ ...e, startsAt: new Date(e.startsAt), endsAt: new Date(e.endsAt) }, p.canEdit) });
+        const ev = { ...e, startsAt: new Date(e.startsAt), endsAt: new Date(e.endsAt) };
+        await notifyUser(this.db, p.userId, 'kalendar', { title: `${e.ownerName || 'Kolega'} vas je dodao/la: ${e.title}`, body: [ev.startsAt.toLocaleString('bs-BA', { timeZone: 'Europe/Sarajevo', dateStyle: 'medium', ...(e.allDay ? {} : { timeStyle: 'short' }) }), e.location].filter(Boolean).join(' · '), url: '/admin/kalendar', mail: inviteMail(ev, p.canEdit) });
       }
     }
   }

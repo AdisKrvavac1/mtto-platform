@@ -17,6 +17,7 @@ import { Db, Where, currentTenant, id } from './db';
 import { AuthGuard } from './auth';
 import { AuditService } from './audit';
 import { Can, can } from './rbac';
+import { notifyUser } from './notify';
 import { slugify, toDate } from './util';
 import { cleanTranslations } from './i18n';
 import { logJson } from './observability';
@@ -201,7 +202,22 @@ export class PostsController {
     const u = await this.db.one(`UPDATE posts SET ${cols.map((k, i) => `"${k}"=$${i + 2}`).join(',')}, "updatedAt"=now() WHERE "id"=$1 RETURNING *`, [postId, ...Object.values(set)]);
     u.version = await this.addVersion(u, req, note ? `${label}: ${note}` : label);
     await this.audit.log(req, { action: label, entity: 'objava', entityId: postId, target: u.title, before: { status: p.status }, after: { status: u.status, ...(note ? { napomena: note } : {}) } });
+    await this.notifyWorkflow(action, u, req, note).catch(() => {});
     return u;
+  }
+
+  /** Obavještenja u toku odobravanja: urednicima kad objava čeka, autoru kad je vraćena ili objavljena. */
+  private async notifyWorkflow(action: string, p: any, req: any, note: string) {
+    const url = `/admin/objave/${p.id}`;
+    if (action === 'submit') {
+      const eds = await this.db.q<{ id: string; sectors: string[] }>(`SELECT "id","sectors" FROM users WHERE "active" AND "role" IN ('ADMIN','UREDNIK') AND "id"<>$1`, [req.user.sub]);
+      for (const e of eds) if (!e.sectors?.length || e.sectors.includes(p.category)) await notifyUser(this.db, e.id, 'odobrenja', { title: `Čeka odobrenje: ${p.title}`, body: `Poslao/la: ${req.user.name}`, url });
+      return;
+    }
+    const author = p.submittedBy ?? p.createdBy;
+    if (!author || author === req.user.sub) return;
+    if (action === 'return') await notifyUser(this.db, author, 'odobrenja', { title: `Vraćeno na doradu: ${p.title}`, body: `${req.user.name}: ${note}`, url });
+    if (action === 'publish' || action === 'schedule') await notifyUser(this.db, author, 'odobrenja', { title: action === 'publish' ? `Objavljeno: ${p.title}` : `Zakazano: ${p.title}`, body: `Odobrio/la: ${req.user.name}`, url });
   }
 
   @Get(':id/versions')

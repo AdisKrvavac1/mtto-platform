@@ -16,6 +16,7 @@ import { FileStore } from './storage';
 import { sniffImage } from './risk';
 import { footer, queueMail } from './mail';
 import { parseCsv } from './registry-core';
+import { notifyUser } from './notify';
 import { isXlsx, readXlsx } from './xlsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -87,7 +88,8 @@ export class MeController {
     const u = await this.db.one<any>(`SELECT "id","name","email","role","phone","jobTitle","avatarId","headOf","sectors","prefs","mfaEnabled","lastLoginAt","createdAt" FROM users WHERE "id"=$1`, [req.user.sub]);
     const employee = await this.db.one(`SELECT ${EMP_COLS} FROM employees e WHERE lower(e."email")=lower($1)`, [u.email]);
     const groups = employee ? await this.db.q(`SELECT g."id",g."name",m."coordinator" FROM work_group_members m JOIN work_groups g ON g."id"=m."groupId" WHERE m."employeeId"=$1 AND NOT g."archived" ORDER BY g."name"`, [(employee as any).id]) : [];
-    return { ...u, prefs: { kalendar: true, obavijesti: true, ...(u.prefs ?? {}) }, employee, groups };
+    const { prefs: _p, ...rest } = u;
+    return { ...rest, employee, groups };
   }
 
   @Patch()
@@ -96,7 +98,6 @@ export class MeController {
     if (b.name !== undefined) { d.name = s(b.name, 120); if (d.name.length < 3) throw new BadRequestException('Unesite ime i prezime.'); }
     if (b.phone !== undefined) d.phone = s(b.phone, 40);
     if (b.jobTitle !== undefined) d.jobTitle = s(b.jobTitle, 120);
-    if (b.prefs !== undefined) d.prefs = JSON.stringify({ kalendar: b.prefs?.kalendar !== false, obavijesti: b.prefs?.obavijesti !== false });
     if (!Object.keys(d).length) return this.me(req);
     await this.db.update('users', req.user.sub, d);
     await this.audit.log(req, { action: 'Uredio/la svoje podatke', entity: 'korisnik', entityId: req.user.sub, target: req.user.email });
@@ -388,7 +389,7 @@ export class NoticesController {
     const groups: string[] = (Array.isArray(b.groups) ? b.groups : []).map(String);
     if (sectors.some((k) => !allowed.sectors.some((x) => x.key === k)) || groups.some((g) => !allowed.groups.some((x: any) => x.id === g))) throw new ForbiddenException('Obavijest šaljete samo svojim sektorima i grupama.');
     const rec = await this.db.q<{ id: string; email: string; name: string; userId: string | null; mailOff: boolean }>(`
-      SELECT DISTINCT e."id",e."email",e."firstName"||' '||e."lastName" "name",u."id" "userId", COALESCE((u."prefs"->>'obavijesti')::boolean = false,false) "mailOff"
+      SELECT DISTINCT e."id",e."email",e."firstName"||' '||e."lastName" "name",u."id" "userId", false "mailOff"
       FROM employees e LEFT JOIN users u ON e."email"<>'' AND lower(u."email")=lower(e."email") AND u."active"
       WHERE e."active" AND (e."sector" = ANY($1) OR EXISTS (SELECT 1 FROM work_group_members m WHERE m."employeeId"=e."id" AND m."groupId" = ANY($2)))`, [sectors, groups]);
     if (!rec.length) throw new BadRequestException('Odabrani sektori i grupe nemaju aktivnih zaposlenih.');
@@ -411,7 +412,10 @@ export class NoticesController {
     const n = await this.db.insert('notices', { id: id(), title, body, authorId: u.sub, authorName: u.name, sectors, groups, documentId, eventId });
     let emailed = 0;
     for (const r of rec) {
-      const mail = !!r.email && !r.mailOff && (await queueMail(this.db, { to: r.email, ref: `obavijest:${n.id}`, ...noticeMail({ title, body, authorName: u.name }, !!r.userId) }));
+      // zaposleni s nalogom: zvono u CMS-u + e-mail/push po postavkama; bez naloga: samo e-mail
+      const mail = r.userId
+        ? (r.userId !== u.sub && (await notifyUser(this.db, r.userId, 'obavijesti', { title: `Obavijest: ${title}`, body: `${u.name}: ${body.slice(0, 300)}`, url: '/admin/postavke?tab=obavijesti', mail: noticeMail({ title, body, authorName: u.name }, true) })).email)
+        : !!r.email && (await queueMail(this.db, { to: r.email, ref: `obavijest:${n.id}`, ...noticeMail({ title, body, authorName: u.name }, false) }));
       if (mail) emailed++;
       await this.db.q(`INSERT INTO notice_recipients ("noticeId","employeeId","emailed","readAt") VALUES ($1,$2,$3,$4)`, [n.id, r.id, mail, r.userId === u.sub ? new Date() : null]);
     }

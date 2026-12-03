@@ -8,23 +8,25 @@ import { ButtonGroup, Card, PageTitle, btnPrimary, useToast } from '@/components
 import { ShieldTick } from '@untitledui/icons';
 import MyDetails from '@/components/admin/settings/MyDetails';
 import Notices from '@/components/admin/settings/Notices';
+import NotifyPrefs from '@/components/admin/settings/NotifyPrefs';
 import Staff from '@/components/admin/settings/Staff';
 import Groups from '@/components/admin/settings/Groups';
 
-type Tab = 'podaci' | 'obavijesti' | 'sigurnost' | 'zaposleni' | 'grupe';
+type Tab = 'podaci' | 'obavjestenja' | 'obavijesti' | 'sigurnost' | 'zaposleni' | 'grupe';
 
 function Settings() {
   const toast = useToast();
   const sp = useSearchParams(); const router = useRouter();
   const me = getUser();
   const manager = me?.role === 'ADMIN' || (me?.headOf?.length ?? 0) > 0;
-  const tabs: { value: Tab; label: string }[] = [{ value: 'podaci', label: 'Moji podaci' }, { value: 'obavijesti', label: 'Obavijesti' }, { value: 'grupe', label: 'Radne grupe' }, ...(manager ? [{ value: 'zaposleni' as Tab, label: 'Zaposleni' }] : []), { value: 'sigurnost', label: 'Lozinka i 2FA' }];
+  const tabs: { value: Tab; label: string }[] = [{ value: 'podaci', label: 'Moji podaci' }, { value: 'obavjestenja', label: 'Obavještenja' }, { value: 'obavijesti', label: 'Interne obavijesti' }, { value: 'grupe', label: 'Radne grupe' }, ...(manager ? [{ value: 'zaposleni' as Tab, label: 'Zaposleni' }] : []), { value: 'sigurnost', label: 'Lozinka i 2FA' }];
   const tab = (tabs.find((t) => t.value === sp.get('tab'))?.value ?? 'podaci') as Tab;
   return (
     <>
       <PageTitle kicker="Vaši podaci, obavijesti, radne grupe i evidencija zaposlenih." crumbs={['Postavke']} title="Postavke" />
       <div className="mb-8"><ButtonGroup items={tabs} value={tab} onChange={(v) => router.replace(`/admin/postavke?tab=${v}`)} /></div>
       {tab === 'podaci' && <MyDetails toast={toast} />}
+      {tab === 'obavjestenja' && <NotifyPrefs toast={toast} />}
       {tab === 'obavijesti' && <Notices toast={toast} />}
       {tab === 'zaposleni' && <Staff toast={toast} />}
       {tab === 'grupe' && <Groups toast={toast} />}

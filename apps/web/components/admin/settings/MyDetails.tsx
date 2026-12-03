@@ -6,23 +6,23 @@ import { Avatar, Badge, btnPrimary, btnSecondary, btnTertiary, input } from '@/c
 import { Mail01, UploadCloud02 } from '@untitledui/icons';
 import { Row, SectionHead } from './Row';
 
-export type Me = { id: string; name: string; email: string; role: string; phone: string; jobTitle: string; avatarId: string | null; headOf: string[]; sectors: string[]; prefs: { kalendar: boolean; obavijesti: boolean }; mfaEnabled: boolean;
+export type Me = { id: string; name: string; email: string; role: string; phone: string; jobTitle: string; avatarId: string | null; headOf: string[]; sectors: string[]; mfaEnabled: boolean;
   employee: { id: string; sector: string | null; jobTitle: string; office: string; phone: string } | null; groups: { id: string; name: string; coordinator: boolean }[] };
 const ROLE: Record<string, string> = { ADMIN: 'Administrator', UREDNIK: 'Urednik', SARADNIK: 'Saradnik (autor)', REFERENT: 'Referent registra', PREGLED: 'Samo pregled' };
 
 export default function MyDetails({ toast }: { toast: { ok: (m: string) => void; err: (m: string) => void } }) {
   const [me, setMe] = useState<Me | null>(null);
-  const [f, setF] = useState({ name: '', phone: '', jobTitle: '', kalendar: true, obavijesti: true });
+  const [f, setF] = useState({ name: '', phone: '', jobTitle: '' });
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
   const file = useRef<HTMLInputElement>(null);
-  const fill = (m: Me) => { setMe(m); setF({ name: m.name, phone: m.phone || m.employee?.phone || '', jobTitle: m.jobTitle || m.employee?.jobTitle || '', kalendar: m.prefs.kalendar, obavijesti: m.prefs.obavijesti }); };
+  const fill = (m: Me) => { setMe(m); setF({ name: m.name, phone: m.phone || m.employee?.phone || '', jobTitle: m.jobTitle || m.employee?.jobTitle || '' }); };
   useEffect(() => { adminFetch<Me>('/admin/me').then(fill).catch((e) => toast.err(e.message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!me) return <div className="h-96 animate-pulse rounded-[12px] bg-[#f5f5f5]" />;
-  const dirty = f.name !== me.name || f.phone !== (me.phone || me.employee?.phone || '') || f.jobTitle !== (me.jobTitle || me.employee?.jobTitle || '') || f.kalendar !== me.prefs.kalendar || f.obavijesti !== me.prefs.obavijesti;
+  const dirty = f.name !== me.name || f.phone !== (me.phone || me.employee?.phone || '') || f.jobTitle !== (me.jobTitle || me.employee?.jobTitle || '');
   async function save(e?: React.FormEvent) {
     e?.preventDefault(); setBusy(true);
-    try { fill(await adminFetch<Me>('/admin/me', { method: 'PATCH', body: JSON.stringify({ name: f.name, phone: f.phone, jobTitle: f.jobTitle, prefs: { kalendar: f.kalendar, obavijesti: f.obavijesti } }) })); await refreshUser().catch(() => {}); toast.ok('Podaci su spremljeni'); }
+    try { fill(await adminFetch<Me>('/admin/me', { method: 'PATCH', body: JSON.stringify({ name: f.name, phone: f.phone, jobTitle: f.jobTitle}) })); await refreshUser().catch(() => {}); toast.ok('Podaci su spremljeni'); }
     catch (x: any) { toast.err(x.message); } finally { setBusy(false); }
   }
   async function photo(fl?: File) {
@@ -67,12 +67,6 @@ export default function MyDetails({ toast }: { toast: { ok: (m: string) => void;
       </Row>
       <Row label="Radne grupe">
         {me.groups.length ? <div className="flex flex-wrap gap-2">{me.groups.map((g) => <Badge key={g.id} tone={g.coordinator ? 'brand' : 'gray'}>{g.name}{g.coordinator ? ' · koordinator' : ''}</Badge>)}</div> : <span className="text-[14px] text-[#737373]">Niste član nijedne radne grupe.</span>}
-      </Row>
-      <Row label="E-mail obavijesti" hint="Šta vam šaljemo na e-mail.">
-        <div className="space-y-3 text-[14px]">
-          <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={f.kalendar} onChange={(e) => setF({ ...f, kalendar: e.target.checked })} /><span><span className="font-medium text-[#404040]">Kalendar</span><span className="block text-[#525252]">Kad vas neko doda u događaj ili sastanak.</span></span></label>
-          <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" checked={f.obavijesti} onChange={(e) => setF({ ...f, obavijesti: e.target.checked })} /><span><span className="font-medium text-[#404040]">Interne obavijesti</span><span className="block text-[#525252]">Obavijesti sektoru ili radnoj grupi. U CMS-u ih vidite i bez e-maila.</span></span></label>
-        </div>
       </Row>
       <div className="flex justify-end gap-3 pt-5">{actions}</div>
     </form>

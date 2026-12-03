@@ -1,5 +1,6 @@
 'use client';
 import { SearchStats } from '@/components/admin/SearchStats';
+import Overview from '@/components/admin/dashboard/Overview';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { adminFetch, useCan } from '@/lib/adminApi';
@@ -73,6 +74,9 @@ export default function Dashboard() {
         </div>
       )}
 
+      <Overview />
+
+      <h2 className="mb-5 text-[18px] font-semibold text-[#171717]">Ukupno u sistemu</h2>
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard title="Objavljeno" value={d.published.toLocaleString('bs-BA')} trend={trend} spark={all} href="/admin/objave" />
         <MetricCard title="Pregledi objava" value={d.views.toLocaleString('bs-BA')} footer={d.pending ? `${d.pending} čeka odobrenje · ${d.scheduled} zakazano` : `${d.drafts} nacrta · ${d.scheduled} zakazano`} spark={all.map((v, i) => v + i)} href="/admin/objave" />
@@ -100,7 +104,7 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_400px]">
+      <div className="mt-6 grid gap-6">
         <Card className="overflow-hidden">
           <CardHeader title="Nedavne izmjene" badge={<Badge tone="brand">{d.recentPosts.length} objava</Badge>} actions={<Link href="/admin/objave" className={btnSecondary}>Sve objave</Link>} />
           {d.recentPosts.length === 0 ? <EmptyState icon={Announcement01} title="Još nema objava" action={canPost ? <Link href="/admin/objave/nova" className={btnPrimary}><Plus />Nova objava</Link> : undefined}>Prva objava pojavit će se ovdje.</EmptyState> : (
@@ -122,22 +126,6 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card className="flex flex-col">
-          <CardHeader title="Aktivnost" description="Dnevnik prijava i izmjena u CMS-u." menu />
-          <ul className="flex-1 divide-y divide-[#e5e5e5] px-4 md:px-6">
-            {d.audit.length === 0 && <li className="py-6 text-[14px] text-[#525252]">Još nema zabilježenih aktivnosti.</li>}
-            {d.audit.map((a, i) => (
-              <li key={a.id} className="flex gap-3 py-4">
-                <Avatar name={a.userName} online={i === 0} />
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-baseline gap-2 text-[14px] leading-5"><span className="truncate font-semibold text-[#404040]">{a.userName}</span><span className="shrink-0 text-[12px] text-[#737373]">{dateTime(a.createdAt)}</span></p>
-                  <p className="text-[14px] leading-5 text-[#525252]">{ACTION[a.action] ?? a.action}{a.target && <> <span className="font-medium text-[#6941c6]">{a.target}</span></>}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="border-t border-[#e5e5e5] px-4 py-3 text-right md:px-6"><Link href="/admin/korisnici#audit" className={btnTertiary}>Cijeli dnevnik</Link></div>
-        </Card>
       </div>
 
       {(d.topPosts?.length ?? 0) > 0 && (

@@ -38,3 +38,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0031](0031-kalendar.md) | Kalendar CMS-a s dijeljenjem među korisnicima | Prihvaćena |
 | [0032](0032-postavke-zaposleni.md) | Postavke, zaposleni, radne grupe i interne obavijesti | Prihvaćena |
 | [0033](0033-meni-i-moduli.md) | Meni po oblastima, sakrivanje menija, brza pretraga, moduli po korisniku | Prihvaćena |
+| [0034](0034-kontrolna-ploca-i-obavjestenja.md) | Kontrolna ploča po ulozi i obavještenja zaposlenima | Prihvaćena |
