@@ -6,11 +6,11 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 ## Stack i struktura
 
 - `apps/web`: Next.js 15 (App Router). Javni portal je u `app/(public)`, CMS u `app/admin`.
-- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0018) i pokreću se same pri startu.
+- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0021) i pokreću se same pri startu.
 - `packages/ui` (`@mtto/ui`): dizajn sistem.
   - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
   - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
-- Odluke su zapisane u `docs/adr/` (0001–0020, indeks u README). Runbook je u `docs/runbook/`.
+- Odluke su zapisane u `docs/adr/` (0001–0024, indeks u README). Runbook je u `docs/runbook/`.
 
 ## Komande
 
@@ -47,17 +47,19 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 - **Stari kod za brisanje nakon unifikacije:** `apps/web/components/stitch`, `components/figma`, stari `components/site` (SiteHeader i SiteFooter), `app/stitch.css` i Material tokeni u `app/tokens.css`. Aktivne portal komponente su u `components/uui`.
 - Material Symbols ikone mijenjaju `display`, pa za centriranje trebaju omotač (span).
 
-## Stanje (29. 11. 2026.)
+## Stanje (3. 12. 2026.)
 
-- Završeni su sprintovi do Sprinta 10 (F2-06, F2-07, F2-08, F2-10, F2-16, F2-17, F2-18, F2-21). Svi CI-jevi su zeleni, a zadnji commit je deployan.
+- Završeni su sprintovi do Sprinta 10 i Sprint 13 (F4-12 otvoreni podaci, F4-13 zaštita podataka; F4-11 bez web pusha). Svi CI-jevi su zeleni, a zadnji commit je deployan.
+- Izgled portala (naslovna, zaglavlje, footer) uređuje se u CMS-u (`/admin/izgled-portala`, tabela site_blocks); zadane vrijednosti su u `apps/web/lib/siteBlocks.ts`.
+- API rute nemaju prefiks (`/subscriptions`); web ih poslužuje pod `/api/…`. Lokalno: ALTCHA_ENABLED=false za testiranje obrazaca curl-om.
 - F2-09 Umami je blokiran dok platforma ne prođe tehnički prijem (bez dodatnih troškova). Poslije ide na Render Frankfurt.
 - Praćenje zadataka: Claude Docs workbook (sheet „Zadaci“, kolone F Status, G Odgovoran, H Rok, I Završeno, J Napomena, K Sprint). Tamo je i sve što još treba pitati Ministarstvo.
 
 ## Sljedeće (dogovoreni redoslijed)
 
 0. **U toku:** korisnik unificira dizajn sistem u Figmi i radi strukturne izmjene stranica. Kad pošalje link, izmjene se prenose u `tokens.json` i komponente, stari kod se briše, a šabloni stranica se grade od komponenti.
-1. Temelji: staging, Sentry i monitoring, SAST i SBOM, ostaci.
-2. Zajedničko: F4-11 obavijesti, F4-12 otvoreni podaci i API, F4-13 zaštita podataka.
+1. Temelji: CodeQL, SBOM, Dependabot i greške iz preglednika su gotovi (ADR 0021). Čeka Adisa: Sentry DSN i uptime monitor. Staging odgođen (trošak).
+2. Zajedničko: gotovo (ADR 0022–0024). Ostaje web push za F4-11 (VAPID ključevi).
 3. Turizam: F4-01, F4-02.
 4. Trgovina: F4-03, F4-04, F4-05.
 5. Okoliš: F4-06, F4-07, F4-08.
