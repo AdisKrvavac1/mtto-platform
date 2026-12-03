@@ -27,3 +27,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0020](0020-sprint10-portal.md) | Pretraga, životne situacije, transparentnost, jezici | Prihvaćena |
 | [0021](0021-temelji-sast-sbom-greske.md) | Temelji: CodeQL, SBOM, Dependabot, greške iz preglednika | Prihvaćena |
 | [0022](0022-pretplate-i-obavijesti.md) | Pretplate na obavijesti (e-mail i RSS) | Prihvaćena |
+| [0023](0023-otvoreni-podaci-i-api.md) | Otvoreni podaci i javni API (DCAT-AP, OpenAPI 3.1) | Prihvaćena |
