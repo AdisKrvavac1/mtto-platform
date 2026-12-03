@@ -29,6 +29,11 @@ function permitData(b: any) {
   if (b.lat !== undefined) d.lat = toFloat(b.lat);
   if (b.lng !== undefined) d.lng = toFloat(b.lng);
   if (b.isDemo !== undefined) d.isDemo = Boolean(b.isDemo);
+  // F4-06: ko je izdao dozvolu (kantonalni ili federalni nivo)
+  if (b.authority !== undefined) {
+    if (!['KANTON', 'FEDERACIJA'].includes(b.authority)) throw new BadRequestException('Izdavalac: kanton ili Federacija');
+    d.authority = b.authority;
+  }
   return d;
 }
 

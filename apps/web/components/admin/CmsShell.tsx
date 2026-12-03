@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { can, getUser, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
-import { AlertTriangle, ClipboardCheck, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01 } from '@untitledui/icons';
+import { AlertTriangle, ClipboardCheck, Globe04, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01 } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 type Item = { href: string; label: string; icon: Icon; f2?: boolean; perm?: Module };
@@ -21,6 +21,7 @@ const NAV: { group?: string; items: Item[] }[] = [
       { href: '/admin/multimedija', label: 'Multimedija', icon: Image01, perm: 'mediji', f2: true },
       { href: '/admin/mapa', label: 'Lokacije na karti', icon: Map01, perm: 'registri' },
       { href: '/admin/eko-rizik', label: 'Eko-rizik i prijave', icon: AlertTriangle, perm: 'eko' },
+      { href: '/admin/zasticena-podrucja', label: 'Zaštićena područja', icon: Globe04, perm: 'registri' },
     ],
   },
   {

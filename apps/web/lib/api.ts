@@ -37,7 +37,7 @@ export type Doc = {
 };
 export type Permit = {
   id: string; registerNumber: string; operator: string; facility: string; activity: string; municipality: string; address: string;
-  issuedAt: string; validUntil: string; status: string; description: string; lat: number | null; lng: number | null; isDemo: boolean; documents?: Doc[];
+  issuedAt: string; validUntil: string; status: string; description: string; lat: number | null; lng: number | null; isDemo: boolean; documents?: Doc[]; authority?: 'KANTON' | 'FEDERACIJA';
 };
 export type Facility = {
   id: string; name: string; kind: string; stars: number | null; municipality: string; address: string; rooms: number | null; beds: number | null;

@@ -27,12 +27,13 @@ export default async function PermitDossier({ params }: { params: Promise<{ id: 
   const left = daysUntil(p.validUntil)!;
   const m = Math.max(0, Math.round(left / 30.4));
   const docs = p.documents ?? [];
+  const fed = p.authority === 'FEDERACIJA';
 
   const stats: [string, string, string, string?][] = [
-    ['Broj rješenja', p.registerNumber, 'Upravni postupak MTTO'],
+    ['Broj rješenja', p.registerNumber, fed ? 'Upravni postupak, Federacija' : 'Upravni postupak MTTO'],
     ['Datum izdavanja', dateLong(p.issuedAt), 'Nakon javnog uvida'],
     ['Rok važenja', dateLong(p.validUntil), left < 0 ? 'Dozvola je istekla' : `Još ${Math.floor(m / 12)} god. ${m % 12} mj.`, left < 60 ? 'text-[#fda29b]' : undefined],
-    ['Nadležno tijelo', 'MTTO HNK', 'Sektor za zaštitu okoliša'],
+    ['Nadležno tijelo', fed ? 'Federalno ministarstvo' : 'MTTO HNK', fed ? 'Okoliša i turizma' : 'Sektor za zaštitu okoliša'],
   ];
 
   return (

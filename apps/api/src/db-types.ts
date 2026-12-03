@@ -414,6 +414,7 @@ export interface Media {
 export interface Permits {
   activity: string;
   address: Generated<string>;
+  authority: Generated<string>;
   createdAt: Generated<Timestamp>;
   description: Generated<string>;
   facility: string;
@@ -515,6 +516,16 @@ export interface Registries {
   tenantId: Generated<string>;
   titleField: string | null;
   updatedAt: Generated<Timestamp>;
+}
+
+export interface RegistryBoundaries {
+  entryId: string;
+  geojson: Json;
+  source: Generated<string>;
+  tenantId: Generated<string>;
+  updatedAt: Generated<Timestamp>;
+  updatedBy: string | null;
+  vertices: Generated<number>;
 }
 
 export interface RegistryEntries {
@@ -685,6 +696,7 @@ export interface DB {
   privacy_runs: PrivacyRuns;
   push_subscriptions: PushSubscriptions;
   registries: Registries;
+  registry_boundaries: RegistryBoundaries;
   registry_entries: RegistryEntries;
   schema_migrations: SchemaMigrations;
   search_docs: SearchDocs;

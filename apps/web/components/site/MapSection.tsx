@@ -1,13 +1,14 @@
 'use client';
 import dynamic from 'next/dynamic';
 import type { MapPoint } from '@/lib/api';
+import type { AreaCollection } from './MapView';
 
 const MapView = dynamic(() => import('./MapView'), {
   ssr: false,
   loading: () => <div className="h-[520px] rounded-xl bg-surface-container-low animate-pulse" />,
 });
 
-export default function MapSection({ points, height = 520, compact = false, title = true, fill = false }: { points: MapPoint[]; height?: number; compact?: boolean; title?: boolean; fill?: boolean }) {
+export default function MapSection({ points, height = 520, compact = false, title = true, fill = false, areas }: { points: MapPoint[]; height?: number; compact?: boolean; title?: boolean; fill?: boolean; areas?: AreaCollection }) {
   return (
     <div className={fill ? 'flex h-full flex-col' : 'space-y-space-md'}>
       {title && (
@@ -21,7 +22,7 @@ export default function MapSection({ points, height = 520, compact = false, titl
           </div>
         </div>
       )}
-      <MapView points={points} height={height} compact={compact} fill={fill} />
+      <MapView points={points} height={height} compact={compact} fill={fill} areas={areas} />
     </div>
   );
 }

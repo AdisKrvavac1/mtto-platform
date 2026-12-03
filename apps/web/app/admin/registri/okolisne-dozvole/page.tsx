@@ -10,10 +10,10 @@ import { PERMIT_STATUS, dateShort, daysUntil } from '@/lib/format';
 const MapSection = dynamic(() => import('@/components/site/MapSection'), { ssr: false });
 const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker'), { ssr: false, loading: () => <div className="h-[260px] rounded-lg bg-[#f5f5f5] animate-pulse" /> });
 
-type Permit = { id: string; registerNumber: string; operator: string; facility: string; activity: string; municipality: string; address: string; issuedAt: string; validUntil: string; status: string; description: string; lat: number | null; lng: number | null; isDemo: boolean; documentCount: number };
+type Permit = { id: string; registerNumber: string; operator: string; facility: string; activity: string; municipality: string; address: string; issuedAt: string; validUntil: string; status: string; description: string; lat: number | null; lng: number | null; isDemo: boolean; documentCount: number; authority: 'KANTON' | 'FEDERACIJA' };
 const MUNICIPALITIES = ['Čapljina', 'Čitluk', 'Jablanica', 'Konjic', 'Mostar', 'Neum', 'Prozor-Rama', 'Ravno', 'Stolac'];
 const ACTIVITIES = ['Industrija', 'Energetika', 'Otpad', 'Turizam', 'Ostalo'];
-const EMPTY = { id: '', registerNumber: '', operator: '', facility: '', activity: 'Industrija', municipality: 'Mostar', address: '', issuedAt: '', validUntil: '', status: 'VAZECA', description: '', lat: null as number | null, lng: null as number | null };
+const EMPTY = { id: '', registerNumber: '', operator: '', facility: '', activity: 'Industrija', municipality: 'Mostar', address: '', issuedAt: '', validUntil: '', status: 'VAZECA', description: '', lat: null as number | null, lng: null as number | null, authority: 'KANTON' as 'KANTON' | 'FEDERACIJA' };
 
 export default function RegistryAdmin() {
   const canEdit = useCan('registri', 'write');
@@ -70,7 +70,7 @@ export default function RegistryAdmin() {
   const expiring = rows.filter((r) => { const d = daysUntil(r.validUntil)!; return d >= 0 && d <= 90; });
   const shown = rows.filter((r) => (!fq || `${r.operator} ${r.facility} ${r.registerNumber}`.toLowerCase().includes(fq.toLowerCase())) && (!fm || r.municipality === fm) && (!fs || r.status === fs) && (!fa || r.activity === fa));
   const points: MapPoint[] = rows.filter((r) => r.lat != null && r.lng != null).map((r) => ({ id: r.id, layer: 'DOZVOLA', name: r.operator, description: `${r.facility} · ${r.municipality}`, lat: r.lat!, lng: r.lng!, link: `/registri/okolisne-dozvole/${r.id}` }));
-  const edit = (p: Permit) => setForm({ id: p.id, registerNumber: p.registerNumber, operator: p.operator, facility: p.facility, activity: p.activity, municipality: p.municipality, address: p.address, issuedAt: p.issuedAt.slice(0, 10), validUntil: p.validUntil.slice(0, 10), status: p.status, description: p.description, lat: p.lat, lng: p.lng });
+  const edit = (p: Permit) => setForm({ id: p.id, registerNumber: p.registerNumber, operator: p.operator, facility: p.facility, activity: p.activity, municipality: p.municipality, address: p.address, issuedAt: p.issuedAt.slice(0, 10), validUntil: p.validUntil.slice(0, 10), status: p.status, description: p.description, lat: p.lat, lng: p.lng, authority: p.authority ?? 'KANTON' });
   const byMuni = MUNICIPALITIES.map((m) => [m, rows.filter((r) => r.municipality === m).length] as const).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
   const maxM = Math.max(1, ...byMuni.map(([, n]) => n));
   const close = () => { setForm(null); setFile(null); };
@@ -151,6 +151,7 @@ export default function RegistryAdmin() {
             <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6 md:px-6">
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Broj rješenja (UPI)" required><input className={input} value={form.registerNumber} onChange={(e) => set('registerNumber', e.target.value)} placeholder="UPI/05-23-…/26" required /></Field>
+                <Field label="Izdavalac" hint="Dozvole koje izdaje Federalno ministarstvo okoliša i turizma vode se radi pregleda."><select className={input} value={form.authority} onChange={(e) => set('authority', e.target.value as 'KANTON' | 'FEDERACIJA')}><option value="KANTON">Ministarstvo HNK</option><option value="FEDERACIJA">Federalno ministarstvo</option></select></Field>
                 <Field label="Status"><select className={input} value={form.status} onChange={(e) => set('status', e.target.value)}>{Object.entries(PERMIT_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></Field>
                 <Field label="Operater" required><input className={input} value={form.operator} onChange={(e) => set('operator', e.target.value)} required /></Field>
                 <Field label="Postrojenje" required><input className={input} value={form.facility} onChange={(e) => set('facility', e.target.value)} required /></Field>

@@ -84,6 +84,7 @@ export class PublicController {
   async permits(@Query() q: any) {
     const w = new Where();
     if (q.activity) w.add(`"activity"=?`, q.activity);
+    if (q.authority) w.add(`"authority"=?`, q.authority);
     if (q.municipality) w.add(`"municipality"=?`, q.municipality);
     if (q.status) w.add(`"status"=?`, q.status);
     if (q.q) w.add(`("operator" ILIKE ? OR "registerNumber" ILIKE ? OR "facility" ILIKE ?)`, `%${q.q}%`, `%${q.q}%`, `%${q.q}%`);
@@ -118,13 +119,17 @@ export class PublicController {
 
   @Get('map')
   async map() {
-    const [locations, permits, facilities] = await Promise.all([
+    const [locations, permits, facilities, areas] = await Promise.all([
       this.db.q(`SELECT * FROM map_locations`),
       this.db.q(`SELECT "id","operator","facility","lat","lng","status","municipality" FROM permits WHERE "lat" IS NOT NULL AND "lng" IS NOT NULL`),
       this.db.q(`SELECT "id","name","kind","stars","lat","lng","municipality" FROM ${FACILITIES_SQL} WHERE "lat" IS NOT NULL AND "lng" IS NOT NULL`),
+      // F4-08: zaštićena područja iz registra (tačka; granice su u /protected-areas.geojson)
+      this.db.q(`SELECT e."id",e."data",e."lat",e."lng" FROM registry_entries e JOIN registries r ON r."id"=e."registryId" WHERE r."slug"='zasticena-podrucja' AND r."public" AND e."status"='AKTIVAN' AND e."lat" IS NOT NULL AND e."lng" IS NOT NULL`),
     ]);
+    const areaNames = new Set(areas.map((a: any) => String(a.data.naziv ?? '').trim().toLowerCase()));
     return [
-      ...locations.map((l: any) => ({ id: l.id, layer: l.layer, name: l.name, description: l.description, lat: l.lat, lng: l.lng, link: l.link })),
+      ...areas.map((a: any) => ({ id: a.id, layer: 'ZASTICENO', name: a.data.naziv, description: [a.data.kategorija, a.data.medjunarodno].filter(Boolean).join(' · '), lat: a.lat, lng: a.lng, link: `/registri/zasticena-podrucja/${a.id}` })),
+      ...locations.filter((l: any) => !(l.layer === 'ZASTICENO' && areaNames.has(String(l.name).trim().toLowerCase()))).map((l: any) => ({ id: l.id, layer: l.layer, name: l.name, description: l.description, lat: l.lat, lng: l.lng, link: l.link })),
       ...permits.map((p: any) => ({ id: p.id, layer: 'DOZVOLA', name: p.operator, description: `${p.facility} · ${p.municipality}`, lat: p.lat, lng: p.lng, link: `/registri/okolisne-dozvole/${p.id}` })),
       ...facilities.map((f: any) => ({ id: f.id, layer: 'TURIZAM', name: f.name, description: `${f.kind}${f.stars ? ` · ${'★'.repeat(f.stars)}` : ''} · ${f.municipality}`, lat: f.lat, lng: f.lng, link: `/registri/ugostiteljski-objekti/${f.id}` })),
     ];

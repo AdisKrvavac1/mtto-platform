@@ -26,7 +26,10 @@ function popupHtml(p: MapPoint) {
   </div>`;
 }
 
-export default function MapView({ points, height = 520, compact = false, fill = false }: { points: MapPoint[]; height?: number; compact?: boolean; fill?: boolean }) {
+/** F4-08: granice zaštićenih područja (samo poligoni; tačke su markeri). */
+export type AreaCollection = { type: 'FeatureCollection'; features: { type: 'Feature'; geometry: any; properties: Record<string, any> }[] };
+
+export default function MapView({ points, height = 520, compact = false, fill = false, areas }: { points: MapPoint[]; height?: number; compact?: boolean; fill?: boolean; areas?: AreaCollection }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Record<string, boolean>>({ TURIZAM: true, ZASTICENO: true, DOZVOLA: true, PROJEKT: true });
   const [selected, setSelected] = useState<MapPoint | null>(null);
@@ -66,6 +69,29 @@ export default function MapView({ points, height = 520, compact = false, fill = 
       markersRef.current.push(m);
     }
   }, [shown, tick]);
+
+  // F4-08: poligoni zaštićenih područja ispod markera; ponovo se dodaju ako se podloga zamijeni (raster rezerva)
+  useEffect(() => {
+    const map = mapRef.current, ml = mlRef.current;
+    if (!map || !ml || !areas?.features.length) return;
+    const vis = active.ZASTICENO ? 'visible' : 'none';
+    const add = () => {
+      if (!map.getSource('zp')) {
+        map.addSource('zp', { type: 'geojson', data: areas });
+        map.addLayer({ id: 'zp-fill', type: 'fill', source: 'zp', paint: { 'fill-color': LAYERS.ZASTICENO.color, 'fill-opacity': 0.18 } });
+        map.addLayer({ id: 'zp-line', type: 'line', source: 'zp', paint: { 'line-color': LAYERS.ZASTICENO.color, 'line-width': 2 } });
+        map.on('click', 'zp-fill', (e: any) => {
+          const f = e.features?.[0]; if (!f) return;
+          const pt = points.find((p) => p.id === f.properties.id);
+          new ml.Popup({ maxWidth: '280px' }).setLngLat(e.lngLat).setHTML(popupHtml(pt ?? { id: f.properties.id, layer: 'ZASTICENO', name: f.properties.naziv, description: f.properties.kategorija ?? '', lat: e.lngLat.lat, lng: e.lngLat.lng, link: f.properties.link })).addTo(map);
+        });
+      }
+      for (const id of ['zp-fill', 'zp-line']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
+    };
+    if (map.isStyleLoaded()) add(); else map.once('load', add);
+    map.on('styledata', add);
+    return () => { map.off('styledata', add); };
+  }, [tick, areas, active.ZASTICENO, points]);
 
   useEffect(() => { if (view === 'karta') mapRef.current?.resize(); }, [view]);
 

@@ -14,7 +14,8 @@ const STATUS: Record<string, { label: string; tone: 'success' | 'warning' | 'err
   U_OBNOVI: { label: 'U obnovi', tone: 'warning' },
   ISTEKLA: { label: 'Istekla', tone: 'error' },
 };
-const LABELS: Record<string, string> = { q: 'Pojam', municipality: 'Općina', activity: 'Djelatnost', status: 'Status' };
+const LABELS: Record<string, string> = { q: 'Pojam', municipality: 'Općina', activity: 'Djelatnost', status: 'Status', authority: 'Izdavalac' };
+const AUTHORITY: Record<string, string> = { KANTON: 'Ministarstvo HNK', FEDERACIJA: 'Federalno ministarstvo' };
 
 function remaining(validUntil: string) {
   const d = daysUntil(validUntil)!;
@@ -27,7 +28,7 @@ function remaining(validUntil: string) {
 export default async function PermitsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const qs = new URLSearchParams();
-  for (const k of ['q', 'municipality', 'activity', 'status']) if (sp[k]) qs.set(k, sp[k]!);
+  for (const k of ['q', 'municipality', 'activity', 'status', 'authority']) if (sp[k]) qs.set(k, sp[k]!);
   const [rows0, all] = await Promise.all([apiSafe<Permit[]>(`/permits?${qs}`, []), apiSafe<Permit[]>('/permits', [])]);
   const sort = sp.sort || 'newest';
   const rows = [...rows0].sort((a, b) => sort === 'expiry' ? a.validUntil.localeCompare(b.validUntil) : sort === 'operator' ? a.operator.localeCompare(b.operator, 'bs') : sort === 'municipality' ? a.municipality.localeCompare(b.municipality, 'bs') : b.issuedAt.localeCompare(a.issuedAt));
@@ -55,15 +56,16 @@ export default async function PermitsPage({ searchParams }: { searchParams: Prom
             </div>
           )}
           <Card className="p-5 md:p-6">
-            <form action="/registri/okolisne-dozvole#rezultati" className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 lg:items-end">
+            <form action="/registri/okolisne-dozvole#rezultati" className="grid gap-4 md:grid-cols-2 lg:grid-cols-7 lg:items-end">
               <FilterField label="Pretraga" className="lg:col-span-2">
                 <span className="relative"><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input name="q" defaultValue={sp.q} placeholder="Operater, broj rješenja, postrojenje" className={`${inputCls} pl-10`} /></span>
               </FilterField>
               <FilterField label="Općina"><select name="municipality" defaultValue={sp.municipality ?? ''} className={inputCls}><option value="">Sve općine</option>{MUNICIPALITIES.map((m) => <option key={m}>{m}</option>)}</select></FilterField>
               <FilterField label="Djelatnost"><select name="activity" defaultValue={sp.activity ?? ''} className={inputCls}><option value="">Sve djelatnosti</option>{ACTIVITY.map((m) => <option key={m}>{m}</option>)}</select></FilterField>
               <FilterField label="Status"><select name="status" defaultValue={sp.status ?? ''} className={inputCls}><option value="">Svi statusi</option><option value="VAZECA">Važeće</option><option value="U_OBNOVI">U obnovi</option><option value="ISTEKLA">Istekle</option></select></FilterField>
+              <FilterField label="Izdavalac"><select name="authority" defaultValue={sp.authority ?? ''} className={inputCls}><option value="">Svi</option><option value="KANTON">Ministarstvo HNK</option><option value="FEDERACIJA">Federalno ministarstvo</option></select></FilterField>
               <FilterField label="Sortiranje"><select name="sort" defaultValue={sort} className={inputCls}><option value="newest">Najnovije rješenje</option><option value="expiry">Rok važenja</option><option value="operator">Operater (A–Ž)</option><option value="municipality">Općina</option></select></FilterField>
-              <div className="flex gap-3 lg:col-span-6 lg:justify-end">
+              <div className="flex gap-3 lg:col-span-7 lg:justify-end">
                 {pills.length > 0 && <Button href="/registri/okolisne-dozvole#rezultati" variant="tertiary">Očisti filtere</Button>}
                 <button className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border-2 border-white/10 bg-[var(--br-600)] px-[14px] text-[14px] font-semibold text-white shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] hover:bg-[var(--br-700)]"><FilterLines size={20} />Primijeni filtere</button>
               </div>
@@ -74,7 +76,7 @@ export default async function PermitsPage({ searchParams }: { searchParams: Prom
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {pills.map((k) => (
                 <Link key={k} href={without(k)} className="inline-flex items-center gap-1 rounded-[6px] bg-white py-0.5 pl-2 pr-1 text-[14px] font-medium text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]" title="Ukloni filter">
-                  {LABELS[k]}: {k === 'status' ? STATUS[sp[k]!]?.label : sp[k]}<XClose size={14} className="text-[#a3a3a3]" />
+                  {LABELS[k]}: {k === 'status' ? STATUS[sp[k]!]?.label : k === 'authority' ? AUTHORITY[sp[k]!] : sp[k]}<XClose size={14} className="text-[#a3a3a3]" />
                 </Link>
               ))}
             </div>
@@ -94,7 +96,7 @@ export default async function PermitsPage({ searchParams }: { searchParams: Prom
                         <td className={td}><Link href={`/registri/okolisne-dozvole/${p.id}`} className="block font-medium text-[var(--br-700)] hover:underline whitespace-nowrap">{p.registerNumber}</Link><span className="text-[#737373]">{dateShort(p.issuedAt)}</span></td>
                         <td className={td}><span className="block font-medium text-[#171717]">{p.operator}{p.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}</span><span>{p.facility}</span></td>
                         <td className={td}><span className="block font-medium text-[#171717]">{p.municipality}</span><span>{p.address}</span></td>
-                        <td className={td}><Badge tone="gray">{p.activity}</Badge></td>
+                        <td className={td}><Badge tone="gray">{p.activity}</Badge>{p.authority === 'FEDERACIJA' && <span className="mt-1 block text-[12px] text-[#737373]">Izdalo Federalno ministarstvo</span>}</td>
                         <td className={`${td} whitespace-nowrap`}><span className="block font-medium text-[#171717]">{dateShort(p.validUntil)}</span><span className={r.c}>{r.t}</span></td>
                         <td className={td}><Badge tone={st.tone} dot>{st.label}</Badge></td>
                         <td className={`${td} text-right`}>
