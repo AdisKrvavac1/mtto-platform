@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { adminFetch, useCan } from '@/lib/adminApi';
-import { Avatar, Badge, Card, CardHeader, EmptyState, F2Badge, Field, MetricCard, PageTitle, ProgressBar, StatusChip, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import { Avatar, Badge, Card, CardHeader, EmptyState, Field, MetricCard, PageTitle, ProgressBar, StatusChip, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
 import { ClipboardCheck, Download01, Edit01, File06, LinkExternal01, Map01, MarkerPin02, Plus, SearchLg, Trash01, XClose } from '@untitledui/icons';
 import type { MapPoint } from '@/lib/api';
 import { PERMIT_STATUS, dateShort, daysUntil } from '@/lib/format';
@@ -13,6 +13,7 @@ const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker')
 type Permit = { id: string; registerNumber: string; operator: string; facility: string; activity: string; municipality: string; address: string; issuedAt: string; validUntil: string; status: string; description: string; lat: number | null; lng: number | null; isDemo: boolean; documentCount: number; authority: 'KANTON' | 'FEDERACIJA' };
 const MUNICIPALITIES = ['Čapljina', 'Čitluk', 'Jablanica', 'Konjic', 'Mostar', 'Neum', 'Prozor-Rama', 'Ravno', 'Stolac'];
 const ACTIVITIES = ['Industrija', 'Energetika', 'Otpad', 'Turizam', 'Ostalo'];
+const DOC_KIND = { RJESENJE: ['Rješenje o okolišnoj dozvoli', 'ODLUKA'], MJERENJE: ['Izvještaj o mjerenju emisija', 'IZVJESTAJ'], ZAPISNIK: ['Inspekcijski zapisnik', 'IZVJESTAJ'], OSTALO: ['Dokument uz dozvolu', 'OSTALO'] } as const;
 const EMPTY = { id: '', registerNumber: '', operator: '', facility: '', activity: 'Industrija', municipality: 'Mostar', address: '', issuedAt: '', validUntil: '', status: 'VAZECA', description: '', lat: null as number | null, lng: null as number | null, authority: 'KANTON' as 'KANTON' | 'FEDERACIJA' };
 
 export default function RegistryAdmin() {
@@ -21,6 +22,7 @@ export default function RegistryAdmin() {
   const [form, setForm] = useState<typeof EMPTY | null>(null);
   const [busy, setBusy] = useState(false);
   const [file, setFile] = useState<File | null>(null);
+  const [docKind, setDocKind] = useState<keyof typeof DOC_KIND>('RJESENJE');
   const [fq, setFq] = useState('');
   const [fm, setFm] = useState('');
   const [fs, setFs] = useState('');
@@ -43,8 +45,8 @@ export default function RegistryAdmin() {
       if (file) {
         const fd = new FormData();
         fd.append('file', file);
-        fd.append('title', `Rješenje o okolišnoj dozvoli ${saved.registerNumber}`);
-        fd.append('docType', 'ODLUKA');
+        fd.append('title', `${DOC_KIND[docKind][0]} ${saved.registerNumber}`);
+        fd.append('docType', DOC_KIND[docKind][1]);
         fd.append('sector', 'Zaštita okoliša');
         fd.append('number', saved.registerNumber);
         fd.append('issuedAt', body.issuedAt);
@@ -162,10 +164,10 @@ export default function RegistryAdmin() {
               </div>
               <Field label="Adresa"><input className={input} value={form.address} onChange={(e) => set('address', e.target.value)} /></Field>
               <Field label="Opis postrojenja"><textarea className={input} rows={3} value={form.description} onChange={(e) => set('description', e.target.value)} /></Field>
-              <Field label="Rješenje (PDF)" hint="Opcionalno"><input type="file" accept="application/pdf" className="block w-full text-[14px] text-[#525252] file:mr-3 file:rounded-[8px] file:border-0 file:bg-[#f9f5ff] file:px-3 file:py-2 file:text-[14px] file:font-semibold file:text-[#6941c6]" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
+              <Field label="Dokument uz dozvolu" hint="Opcionalno. Vidljiv u javnom dosjeu dozvole."><select className={`${input} mb-2`} value={docKind} onChange={(e) => setDocKind(e.target.value as keyof typeof DOC_KIND)}>{Object.entries(DOC_KIND).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select><input type="file" accept="application/pdf" className="block w-full text-[14px] text-[#525252] file:mr-3 file:rounded-[8px] file:border-0 file:bg-[#f9f5ff] file:px-3 file:py-2 file:text-[14px] file:font-semibold file:text-[#6941c6]" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
               <div className="space-y-1.5"><span className="flex justify-between text-[14px] font-medium text-[#404040]"><span>Lokacija na karti</span><span className="font-normal text-[#737373]">{form.lat ? `${form.lat.toFixed(5)}, ${form.lng?.toFixed(5)}` : 'Kliknite na kartu'}</span></span>
                 <LocationPicker lat={form.lat} lng={form.lng} onChange={(la, lo) => setForm((f) => (f ? { ...f, lat: la, lng: lo } : f))} /></div>
-              <div className="flex items-center justify-between rounded-[8px] bg-[#fafafa] p-3 text-[14px] text-[#525252]"><span>Mjerenja emisija i inspekcijski zapisnici</span><F2Badge /></div>
+              {form.id ? <p className="rounded-[8px] bg-[#fafafa] p-3 text-[14px] text-[#525252]">Uz ovu dozvolu: {rows.find((r) => r.id === form.id)?.documentCount ?? 0} dokumenata. Svako spremanje s odabranim dokumentom dodaje novi (rješenje, mjerenje emisija, zapisnik).</p> : null}
             </div>
             <div className="flex justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
               <button type="button" className={btnSecondary} onClick={close}>Odustani</button>

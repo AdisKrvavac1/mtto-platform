@@ -11,7 +11,7 @@ import { AuditController } from './audit.controller';
 import { UsersController } from './users.controller';
 import { TenantController } from './tenant';
 import { DocumentsController } from './documents.controller';
-import { SectorsController } from './sectors';
+import { SectorsController, PublicSectorsController } from './sectors';
 import { PublicRegistriesController, RegistriesController } from './registries.controller';
 import { CasesController, PublicCasesController } from './cases.controller';
 import { PostScheduler, PostsController, PreviewController } from './posts.controller';
@@ -35,6 +35,7 @@ import { ChecklistsController, MarketController, PublicChecklistsController } fr
 import { PermitExpiryScheduler, ProtectedAreasAdminController, ProtectedAreasController } from './environment';
 import { ConsultationsAdminController, PublicConsultationsController } from './consultations';
 import { InspectionResultsController } from './inspection';
+import { AlbumsAdminController, PublicAlbumsController } from './albums';
 import { PrivacyAdminController, PrivacyController, RetentionScheduler } from './privacy';
 import { DigestScheduler, SubscriptionsAdminController, SubscriptionsController } from './subscriptions';
 import { TransparencyController } from './transparency.controller';
@@ -48,7 +49,7 @@ if (!secret || secret.length < 32) {
 
 @Module({
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]), JwtModule.register({ global: true, secret: secret || 'dev-only-secret-dev-only-secret-0000', signOptions: { expiresIn: '8h' } })],
-  controllers: [CasesController, PublicCasesController, RegistriesController, PublicRegistriesController, SectorsController, DocumentsController, PostsController, PreviewController, TenantController, AuditController, UsersController, SecurityController, HealthController, GeoController, AuthController, PublicController, AdminController, RiskController, AdminRiskController, AirController, AdminAirController, CallsController, PublicCallsController, SearchController, AdminSearchController, PublicLifeEventsController, LifeEventsController, TransparencyController, PublicSiteBlocksController, SiteBlocksController, SubscriptionsController, SubscriptionsAdminController, OpenDataController, PrivacyController, PrivacyAdminController, PushController, CategorizationController, PublicChecklistsController, ChecklistsController, MarketController, ProtectedAreasController, ProtectedAreasAdminController, PublicConsultationsController, ConsultationsAdminController, InspectionResultsController],
+  controllers: [CasesController, PublicCasesController, RegistriesController, PublicRegistriesController, SectorsController, DocumentsController, PostsController, PreviewController, TenantController, AuditController, UsersController, SecurityController, HealthController, GeoController, AuthController, PublicController, AdminController, RiskController, AdminRiskController, AirController, AdminAirController, CallsController, PublicCallsController, SearchController, AdminSearchController, PublicLifeEventsController, LifeEventsController, TransparencyController, PublicSiteBlocksController, SiteBlocksController, SubscriptionsController, SubscriptionsAdminController, OpenDataController, PrivacyController, PrivacyAdminController, PushController, CategorizationController, PublicChecklistsController, ChecklistsController, MarketController, ProtectedAreasController, ProtectedAreasAdminController, PublicConsultationsController, ConsultationsAdminController, InspectionResultsController, PublicSectorsController, PublicAlbumsController, AlbumsAdminController],
   providers: [{ provide: APP_GUARD, useClass: IpThrottlerGuard }, Db, FileStore, AuditService, BackupScheduler, StorageMigrator, PostScheduler, MailScheduler, DigestScheduler, RetentionScheduler, PushScheduler, CategorizationScheduler, PermitExpiryScheduler, AuthGuard, SessionGuard, MttoImporter, SourceHub, AirService, RiskService, SearchIndexer],
 })
 export class AppModule {}

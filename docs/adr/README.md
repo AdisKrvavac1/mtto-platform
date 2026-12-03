@@ -34,3 +34,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0027](0027-trgovina.md) | Trgovina: samoprocjena, praćenje cijena i vodič | Prihvaćena |
 | [0028](0028-okolis.md) | Okoliš: dozvole, javne konsultacije i zaštićena područja | Prihvaćena |
 | [0029](0029-inspekcija.md) | Inspekcija: javne kontrolne liste i zbirni rezultati nadzora | Prihvaćena |
+| [0030](0030-cms-faza-2.md) | CMS: preostale stavke Faze 2 usklađene s portalom | Prihvaćena |

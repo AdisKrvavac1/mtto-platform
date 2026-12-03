@@ -441,16 +441,37 @@ export interface MapLocations {
 }
 
 export interface Media {
+  albumId: string | null;
+  alt: Generated<string>;
+  author: Generated<string>;
+  caption: Generated<string>;
   createdAt: Generated<Timestamp>;
   data: Buffer | null;
   fileName: string;
   id: string;
+  license: Generated<string>;
   mimeType: string;
   scanStatus: Generated<string>;
   sha256: string | null;
   size: number;
+  sort: Generated<number>;
   storageKey: string | null;
   tenantId: Generated<string>;
+}
+
+export interface MediaAlbums {
+  coverId: string | null;
+  createdAt: Generated<Timestamp>;
+  description: Generated<string>;
+  id: string;
+  place: Generated<string>;
+  published: Generated<boolean>;
+  sector: string | null;
+  slug: string;
+  sort: Generated<number>;
+  tenantId: Generated<string>;
+  title: string;
+  updatedAt: Generated<Timestamp>;
 }
 
 export interface Permits {
@@ -490,6 +511,8 @@ export interface Posts {
   formUrl: string | null;
   id: string;
   isDemo: Generated<boolean>;
+  notify: Generated<boolean>;
+  pinnedUntil: Timestamp | null;
   publishedAt: Timestamp | null;
   reviewNote: string | null;
   slug: string;
@@ -622,12 +645,22 @@ export interface SearchState {
 
 export interface Sectors {
   active: Generated<boolean>;
+  competences: Generated<string[]>;
   createdAt: Generated<Timestamp>;
+  description: Generated<string>;
+  email: Generated<string>;
+  headName: Generated<string>;
+  headTitle: Generated<string>;
   id: string;
   key: string;
   name: string;
+  office: Generated<string>;
+  phone: Generated<string>;
+  publicTitle: Generated<string>;
+  showOnPortal: Generated<boolean>;
   sort: Generated<number>;
   tenantId: Generated<string>;
+  verified: Generated<boolean>;
 }
 
 export interface SiteBlockHistory {
@@ -734,6 +767,7 @@ export interface DB {
   mail_outbox: MailOutbox;
   map_locations: MapLocations;
   media: Media;
+  media_albums: MediaAlbums;
   permits: Permits;
   post_versions: PostVersions;
   posts: Posts;

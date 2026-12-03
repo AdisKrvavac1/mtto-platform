@@ -9,7 +9,7 @@ import { FACILITIES_SQL } from './registries.controller';
 export const DOC_COLS = `"id","title","docType","sector","number","issuedAt","status","description","fileName","mimeType","size","downloads","isDemo","postId","permitId","createdAt","updatedAt","publisher","gazette","validFrom","validUntil","keywords","language","replacedById","version"`;
 /** Javno je samo ono što nije interno ni izlučeno (F2-03). */
 const PUBLIC_DOC = `"accessLevel"='JAVNO' AND "disposedAt" IS NULL`;
-const POST_LIST_COLS = `"id","slug","type","category","title","excerpt","coverImage","publishedAt","deadline","views","authorName","isDemo","translations"`;
+const POST_LIST_COLS = `"id","slug","type","category","title","excerpt","coverImage","publishedAt","deadline","views","authorName","isDemo","translations",("pinnedUntil" IS NOT NULL AND "pinnedUntil" > now()) AS "pinned"`;
 const PUBLISHED = `"status" IN ('OBJAVLJENO','ZAKAZANO') AND "publishedAt" <= now() AND ("unpublishAt" IS NULL OR "unpublishAt" > now())`;
 
 @Controller()
@@ -33,8 +33,10 @@ export class PublicController {
     const l = lang(q.lang);
     // Redoslijed samo s bijele liste; offset (ako je zadan) ima prednost nad stranicom.
     const order = ({ najstarije: '"publishedAt" ASC', najcitanije: '"views" DESC, "publishedAt" DESC' } as Record<string, string>)[q.sort] ?? '"publishedAt" DESC';
+    // ?pinned=1: zakačene objave prve (naslovnica i prva stranica vijesti)
+    const orderBy = q.pinned === '1' ? `("pinnedUntil" IS NOT NULL AND "pinnedUntil" > now()) DESC, ${order}` : order;
     const offset = q.offset !== undefined ? Math.max(0, toInt(q.offset, 0)) : (page - 1) * take;
-    const rows = await this.db.q(`SELECT ${POST_LIST_COLS}, (SELECT count(*)::int FROM documents d WHERE d."postId"=posts."id" AND d."accessLevel"='JAVNO' AND d."disposedAt" IS NULL) AS "attachmentCount" FROM posts ${w.sql} ORDER BY ${order} LIMIT ${take} OFFSET ${offset}`, w.params);
+    const rows = await this.db.q(`SELECT ${POST_LIST_COLS}, (SELECT count(*)::int FROM documents d WHERE d."postId"=posts."id" AND d."accessLevel"='JAVNO' AND d."disposedAt" IS NULL) AS "attachmentCount" FROM posts ${w.sql} ORDER BY ${orderBy} LIMIT ${take} OFFSET ${offset}`, w.params);
     const items = rows.map((r: any) => localize(r, l, ['title', 'excerpt']));
     const total = await this.db.count(`SELECT count(*) n FROM posts ${w.sql}`, w.params);
     return { items, total, page, pages: Math.max(1, Math.ceil(total / take)) };

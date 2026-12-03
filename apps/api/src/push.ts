@@ -94,7 +94,7 @@ export class PushScheduler implements OnModuleInit {
         `SELECT "id","tenantId","endpoint","p256dh","auth","topics", COALESCE("lastSentAt","createdAt") "since","failures" FROM push_subscriptions ORDER BY "lastSentAt" NULLS FIRST LIMIT $1`, [max]);
       for (const s of subs) {
         const posts = await this.db.q<Post>(
-          `SELECT "title","slug","type" FROM posts WHERE "tenantId"=$1 AND "status"='OBJAVLJENO' AND "type" = ANY($2) AND "publishedAt" > $3 AND "publishedAt" <= now() AND "title" !~* '^test' ORDER BY "publishedAt" DESC LIMIT 10`,
+          `SELECT "title","slug","type" FROM posts WHERE "tenantId"=$1 AND "status"='OBJAVLJENO' AND "type" = ANY($2) AND "notify" AND "publishedAt" > $3 AND "publishedAt" <= now() AND "title" !~* '^test' ORDER BY "publishedAt" DESC LIMIT 10`,
           [s.tenantId, s.topics, s.since]);
         if (!posts.length) continue;
         try {

@@ -225,7 +225,7 @@ export class DigestScheduler implements OnModuleInit {
       );
       for (const s of due) {
         const posts = await this.db.q<Post>(
-          `SELECT "title","slug","type","publishedAt" FROM posts WHERE "tenantId"=$1 AND "status"='OBJAVLJENO' AND "type" = ANY($2) AND "publishedAt" > $3 AND "publishedAt" <= now() AND "title" !~* '^test' ORDER BY "publishedAt" LIMIT 30`,
+          `SELECT "title","slug","type","publishedAt" FROM posts WHERE "tenantId"=$1 AND "status"='OBJAVLJENO' AND "type" = ANY($2) AND "notify" AND "publishedAt" > $3 AND "publishedAt" <= now() AND "title" !~* '^test' ORDER BY "publishedAt" LIMIT 30`,
           [s.tenantId, s.topics, s.since],
         );
         if (posts.length) {

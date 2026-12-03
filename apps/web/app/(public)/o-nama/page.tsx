@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import MapSection from '@/components/site/MapSection';
 import InquiryForm from '@/components/figma/InquiryForm';
-import type { MapPoint } from '@/lib/api';
+import { apiSafe, type MapPoint } from '@/lib/api';
 import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero } from '@/components/uui';
 import { AlertTriangle, ArrowRight, Building07, CheckCircle, Clock, File06, Mail01, MarkerPin02, Phone01, Scales02, ShieldTick, ShoppingBag02, Sun, Ticket01, Waves } from '@untitledui/icons';
 
@@ -24,7 +24,16 @@ const DIRECTORY: [string, string, string, boolean?][] = [
   ['Inspekcijski poslovi', 'Božana Babić · hitne prijave zagađenja', '+387 36 552 103', true],
 ];
 
-export default function ONamaPage() {
+type SectorProfile = { key: string; publicTitle: string; name: string; description: string; competences: string[]; headName: string; headTitle: string; phone: string; email: string; office: string; verified: boolean };
+const ICON: Record<string, typeof Building07> = { Trgovina: ShoppingBag02, Turizam: Sun, 'Zaštita okoliša': Waves, 'Opće': Scales02, Inspekcija: ShieldTick };
+
+export const dynamic = 'force-dynamic';
+
+export default async function ONamaPage() {
+  // Resorni odjeli iz CMS-a; ako API nije dostupan, ostaje posljednji poznati prikaz
+  const api = await apiSafe<SectorProfile[] | null>('/sectors', null);
+  const sectors = api ? api.map((x, i) => ({ n: String(i + 1).padStart(2, '0'), icon: ICON[x.key] ?? Building07, title: x.publicTitle || x.name, text: x.description, tags: x.competences, person: [x.headName, x.headTitle].filter(Boolean).join(', '), phone: x.phone, email: x.email || undefined }))
+    : SECTORS.map((x) => ({ ...x, person: x.person as string }));
   return (
     <>
       <PageHero
@@ -77,17 +86,17 @@ export default function ONamaPage() {
       {/* SEKTORI */}
       <section id="sektori" className="scroll-mt-28 bg-[#fafafa] py-16 md:py-24">
         <Container>
-          <Head k="Organizacijska struktura" t="Četiri temeljna sektora ministarstva" s="Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima." />
+          <Head k="Organizacijska struktura" t="Sektori ministarstva" s="Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima." />
           <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {SECTORS.map((s) => (
+            {sectors.map((s, i) => (
               <Card key={s.n} className="group uui-lift flex flex-col p-6 md:p-8">
-                <div className="flex items-start justify-between"><FeaturedIcon icon={s.icon} tone="brand" size="md" ripple={false} /><Badge tone={s.n === '02' || s.n === '03' ? 'success' : 'brand'}>Sektor {s.n}</Badge></div>
+                <div className="flex items-start justify-between"><FeaturedIcon icon={s.icon} tone="brand" size="md" ripple={false} /><Badge tone={i % 3 === 1 ? 'success' : 'brand'}>Sektor {s.n}</Badge></div>
                 <h3 className="mt-5 text-[20px] leading-[30px] font-semibold text-[#171717]">{s.title}</h3>
                 <p className="mt-2 text-[16px] leading-6 text-[#525252]">{s.text}</p>
-                <div className="mt-5 rounded-[12px] bg-[#fafafa] p-4"><p className="text-[12px] font-semibold text-[#737373]">Ključni djelokrug poslova</p><div className="mt-2 flex flex-wrap gap-1.5">{s.tags.map((t) => <Badge key={t} tone="brand">{t}</Badge>)}</div></div>
+                {s.tags.length > 0 && <div className="mt-5 rounded-[12px] bg-[#fafafa] p-4"><p className="text-[12px] font-semibold text-[#737373]">Ključni djelokrug poslova</p><div className="mt-2 flex flex-wrap gap-1.5">{s.tags.map((t) => <Badge key={t} tone="brand">{t}</Badge>)}</div></div>}
                 <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-                  <div><p className="text-[12px] text-[#737373]">Kontakt sektora</p><p className="text-[14px] font-semibold text-[#171717]">{s.person}</p></div>
-                  <a href={s.email ? `mailto:${s.email}` : tel(s.phone)} className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-700)]">{s.phone}<ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></a>
+                  <div><p className="text-[12px] text-[#737373]">Kontakt sektora</p><p className="text-[14px] font-semibold text-[#171717]">{s.person || 'Centrala ministarstva'}</p></div>
+                  {(s.phone || s.email) && <a href={s.email ? `mailto:${s.email}` : tel(s.phone)} className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-700)]">{s.phone || s.email}<ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></a>}
                 </div>
               </Card>
             ))}

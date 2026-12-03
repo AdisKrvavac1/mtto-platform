@@ -19,7 +19,7 @@ const NAV: { group?: string; items: Item[] }[] = [
       { href: '/admin/zivotne-situacije', label: 'Životne situacije', icon: Compass03, perm: 'objave' },
       { href: '/admin/konsultacije', label: 'Javne konsultacije', icon: MessageChatSquare, perm: 'objave' },
       { href: '/admin/dokumenti', label: 'Dokumenti i propisi', icon: Folder, perm: 'dokumenti' },
-      { href: '/admin/multimedija', label: 'Multimedija', icon: Image01, perm: 'mediji', f2: true },
+      { href: '/admin/multimedija', label: 'Multimedija', icon: Image01, perm: 'mediji' },
       { href: '/admin/mapa', label: 'Lokacije na karti', icon: Map01, perm: 'registri' },
       { href: '/admin/eko-rizik', label: 'Eko-rizik i prijave', icon: AlertTriangle, perm: 'eko' },
       { href: '/admin/zasticena-podrucja', label: 'Zaštićena područja', icon: Globe04, perm: 'registri' },
@@ -30,7 +30,7 @@ const NAV: { group?: string; items: Item[] }[] = [
     items: [
       { href: '/admin/registri', label: 'Javni registri', icon: Database01, perm: 'registri' },
       { href: '/admin/kontrolne-liste', label: 'Kontrolne liste', icon: ClipboardCheck, perm: 'registri' },
-      { href: '/admin/resorni-odjeli', label: 'Resorni odjeli', icon: Building07, f2: true },
+      { href: '/admin/resorni-odjeli', label: 'Resorni odjeli', icon: Building07, perm: 'portal' },
       { href: '/admin/korisnici', label: 'Korisnici i dnevnik', icon: Users01, perm: 'korisnici' },
       { href: '/admin/zastita-podataka', label: 'Zaštita podataka', icon: Lock01, perm: 'zastita' },
       { href: '/admin/predmeti', label: 'E-pisarnica', icon: Inbox01, perm: 'predmeti' },

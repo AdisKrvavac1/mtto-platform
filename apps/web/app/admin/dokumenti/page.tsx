@@ -1,7 +1,7 @@
 'use client';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { adminFetch, getUser, inMySectors, useCan, useSectors } from '@/lib/adminApi';
-import { Badge, Card, CardHeader, EmptyState, F2Badge, Field, MetricCard, PageTitle, ProgressBar, StatusChip, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import { Badge, Card, CardHeader, EmptyState, Field, MetricCard, PageTitle, ProgressBar, StatusChip, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
 import { AlertTriangle, Archive, Clock, ClockRewind, Download01, Edit01, Folder, FolderClosed, Globe01, Lock01, SearchLg, ShieldTick, Trash01, UploadCloud02, XClose } from '@untitledui/icons';
 import { DOC_TYPE, dateShort, dateTime, fileExt, fileSize } from '@/lib/format';
 
@@ -74,7 +74,7 @@ export default function DocumentsAdmin() {
   }
   const FileIcon = ({ name }: { name: string }) => { const e = fileExt(name); return <span className="relative flex h-10 w-8 shrink-0 items-end justify-center rounded-[4px] bg-white ring-1 ring-inset ring-[#d4d4d4]"><span className={`mb-1 rounded-[2px] px-0.5 text-[9px] font-bold leading-[12px] text-white ${EXT_BG[e] ?? 'bg-[#525252]'}`}>{e}</span></span>; };
   const navItem = (on: boolean) => `flex w-full items-center justify-between gap-2 rounded-[6px] px-3 py-2 text-left text-[14px] font-semibold ${on ? 'bg-[#fafafa] text-[#262626]' : 'text-[#404040] hover:bg-[#fafafa]'}`;
-  const cnt = (n: number | null) => n === null ? <F2Badge /> : <span className="rounded-full bg-[#fafafa] px-2 text-[12px] leading-[18px] font-medium text-[#404040] ring-1 ring-inset ring-[#e5e5e5]">{n}</span>;
+  const cnt = (n: number) => <span className="rounded-full bg-[#fafafa] px-2 text-[12px] leading-[18px] font-medium text-[#404040] ring-1 ring-inset ring-[#e5e5e5]">{n}</span>;
   const current = folder ? DOC_TYPE[folder] ?? folder : ({ recent: 'Nedavno učitano', public: 'Javno u biblioteci', archive: 'Arhivirano', due: 'Istekao rok čuvanja', internal: 'Interni dokumenti' } as Record<string, string>)[quick] ?? 'Svi dokumenti';
   const dueCount = (all ?? []).filter(isDue).length;
 

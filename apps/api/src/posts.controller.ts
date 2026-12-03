@@ -38,7 +38,9 @@ function postData(b: any) {
   if (d.type && !POST_TYPES.includes(d.type)) throw new BadRequestException('Nepoznata vrsta objave');
   if (d.title !== undefined && !d.title.trim()) throw new BadRequestException('Naslov je obavezan');
   if (d.formUrl && !/^https:\/\//.test(d.formUrl)) throw new BadRequestException('Link na formu mora počinjati s https://');
-  for (const k of ['publishedAt', 'deadline', 'unpublishAt']) if (b[k] !== undefined) d[k] = toDate(b[k]);
+  for (const k of ['publishedAt', 'deadline', 'unpublishAt', 'pinnedUntil']) if (b[k] !== undefined) d[k] = toDate(b[k]);
+  // istaknuto i obavijesti: zakačeno na vrh do datuma; da li ide u e-bilten i push
+  if (b.notify !== undefined) d.notify = !!b.notify;
   // F2-06: prijevod (engleski): naslov, sažetak, tekst
   if (b.translations !== undefined) d.translations = JSON.stringify(cleanTranslations(b.translations, { title: 140, excerpt: 260, body: 200_000 }));
   return d;

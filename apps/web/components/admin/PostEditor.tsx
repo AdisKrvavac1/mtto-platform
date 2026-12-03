@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { adminFetch, getUser, inMySectors, useCan, useSectors } from '@/lib/adminApi';
 import { dateTime } from '@/lib/format';
-import { Badge, Card, CardHeader, F2Badge, Field, PageTitle, StatusChip, btnPrimary, btnSecondary, btnTertiary, iconBtn, input, useToast } from '@/components/admin/ui';
+import { Badge, Card, CardHeader, Field, PageTitle, StatusChip, btnPrimary, btnSecondary, btnTertiary, iconBtn, input, useToast } from '@/components/admin/ui';
 import { AlertTriangle, Archive, ClockRewind, FlipBackward, Send01, Bold01, Calendar, CheckCircle, Clock, Download01, Edit01, Eye, Globe01, Heading01, Heading02, Image01, Italic01, LinkExternal01, Link01, Lock01, Paperclip, Dotpoints01, List, MessageTextSquare01, Save01, ShieldTick, Strikethrough01, Table, Trash01, UploadCloud02, XClose, File06 } from '@untitledui/icons';
 import { fileSize } from '@/lib/format';
 const RichEditor = dynamic(() => import('./RichEditor'), { ssr: false, loading: () => <div className="h-[440px] animate-pulse bg-[#fafafa]" /> });
@@ -16,6 +16,7 @@ type Post = {
   createdBy?: string | null; submittedBy?: string | null; version?: number; fourEyes?: boolean;
   documents?: { id: string; title: string; fileName: string; size: number; docType: string }[];
   translations?: { en?: { title?: string; excerpt?: string; body?: string } };
+  pinnedUntil?: string | null; notify?: boolean;
 };
 type Ver = { version: number; status: string; userName: string; note: string | null; createdAt: string };
 type Wf = 'submit' | 'return' | 'publish' | 'schedule' | 'withdraw' | 'draft';
@@ -98,7 +99,7 @@ export default function PostEditor({ id }: { id?: string }) {
     const body = {
       type: p.type, category: p.category, title: p.title, excerpt: p.excerpt, body: p.body, coverImage: p.coverImage ?? '',
       publishedAt: p.publishedAt, deadline: p.deadline, formUrl: p.formUrl ?? '', unpublishAt: p.unpublishAt ?? null,
-      translations: p.translations ?? {},
+      translations: p.translations ?? {}, pinnedUntil: p.pinnedUntil ?? null, notify: p.notify !== false,
     };
     try {
       let r: Post;
@@ -337,13 +338,6 @@ export default function PostEditor({ id }: { id?: string }) {
             <CardHeader title="Objava" />
             <div className="flex flex-col gap-5 p-4 md:p-6">
               <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium text-[#404040]">Status</span><span className="flex items-center gap-2"><StatusChip status={p.status} />{p.version ? <span className="text-[12px] text-[#525252]">verzija {p.version}</span> : null}</span></div>
-              <div className="space-y-1.5">
-                <span className="text-[14px] font-medium text-[#404040]">Vidljivost</span>
-                <div className="grid grid-cols-2 rounded-[8px] ring-1 ring-inset ring-[#d4d4d4]">
-                  <span className="flex items-center justify-center gap-1.5 rounded-l-[8px] bg-[#fafafa] py-2 text-[14px] font-semibold text-[#262626]"><Globe01 size={16} className="text-[#737373]" />Javno</span>
-                  <span className="flex items-center justify-center gap-1.5 border-l border-[#d4d4d4] py-2 text-[14px] font-semibold text-[#a3a3a3]" title="Zaštićene objave: Faza 2"><Lock01 size={16} />Zaštićeno</span>
-                </div>
-              </div>
               <Field label="Datum i vrijeme objave" hint="Budući datum + dugme sa satom zakazuje">
                 <input type="datetime-local" className={input} disabled={locked} value={toLocal(p.publishedAt)} onChange={(e) => set('publishedAt', e.target.value ? new Date(e.target.value).toISOString() : null)} />
               </Field>
@@ -385,10 +379,15 @@ export default function PostEditor({ id }: { id?: string }) {
           </Card>
 
           <Card>
-            <CardHeader title="Istaknuto i obavijesti" badge={<F2Badge />} />
+            <CardHeader title="Istaknuto i obavijesti" />
             <div className="flex flex-col gap-4 p-4 md:p-6">
-              {toggleRow('Zakači na vrh naslovnice', Calendar)}
-              {toggleRow('Pošalji e-bilten pretplatnicima', File06)}
+              <Field label="Zakači na vrh do" hint="Objava stoji prva na naslovnici i u vijestima do ovog datuma. Prazno: nije zakačena.">
+                <input type="datetime-local" className={input} disabled={locked} value={toLocal(p.pinnedUntil ?? null)} onChange={(e) => set('pinnedUntil', e.target.value ? new Date(e.target.value).toISOString() : null)} />
+              </Field>
+              <label className="flex items-start gap-3 text-[14px]">
+                <input type="checkbox" className="mt-0.5 size-4 accent-[#7f56d9]" disabled={locked} checked={p.notify !== false} onChange={(e) => set('notify', e.target.checked)} />
+                <span><span className="font-medium text-[#171717]">Pošalji pretplatnicima</span><span className="block text-[#525252]">Ulazi u dnevni e-bilten i obavijest u pregledniku za ovu vrstu objave. Isključite za ispravke i manje važne objave.</span></span>
+              </label>
             </div>
           </Card>
 

@@ -74,7 +74,7 @@ function CallItem({ c }: { c: Call }) {
 export default async function Home() {
   const [home, news, callsRes, stats, points, risk, air] = await Promise.all([
     getBlock('home'),
-    apiSafe<{ items: PostListItem[] }>('/posts?limit=12', { items: [] }),
+    apiSafe<{ items: PostListItem[] }>('/posts?limit=12&pinned=1', { items: [] }),
     apiSafe<{ items: PostListItem[] }>('/posts?type=JAVNI_POZIV&limit=3', { items: [] }),
     apiSafe<Stats>('/stats', { posts: 0, calls: 0, documents: 0, permits: 0, permitsRenewal: 0, facilities: 0, locations: 0 }),
     apiSafe<MapPoint[]>('/map', []),

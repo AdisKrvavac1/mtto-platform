@@ -26,6 +26,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries({ type: sp.type, category: sp.category, q: sp.q, sort })) if (v) qs.set(k, v);
   qs.set('limit', String(limit)); qs.set('offset', String(offset));
+  if (featuredMode) qs.set('pinned', '1'); // zakačene objave (CMS: Zakači na vrh do) idu prve
   const count = (type?: string) => apiSafe<List>(`/posts?limit=1${type ? `&type=${type}` : ''}`, EMPTY).then((d) => d.total);
   const [data, all, news, calls, notices] = await Promise.all([apiSafe<List>(`/posts?${qs}`, EMPTY), count(), count('VIJEST'), count('JAVNI_POZIV'), count('SAOPCENJE')]);
 

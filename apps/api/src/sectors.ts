@@ -34,6 +34,34 @@ export async function keyForName(db: Db, name: string | null | undefined): Promi
   return r?.key ?? name;
 }
 
+const PROFILE_COLS = `"id","key","name","active","sort","publicTitle","description","competences","headName","headTitle","phone","email","office","showOnPortal","verified"`;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Resorni odjeli: profil sektora za stranicu O nama. */
+export function cleanProfile(b: any) {
+  const d: Record<string, any> = {};
+  for (const [k, max] of [['publicTitle', 160], ['description', 1200], ['headName', 120], ['headTitle', 120], ['phone', 40], ['email', 160], ['office', 200]] as const)
+    if (b[k] !== undefined) d[k] = String(b[k] ?? '').trim().slice(0, max);
+  if (d.email && !EMAIL_RE.test(d.email)) throw new BadRequestException('E-mail adresa nije ispravna.');
+  if (d.phone && !/^[+\d][\d\s/()-]{5,}$/.test(d.phone)) throw new BadRequestException('Telefon nije ispravan.');
+  if (b.competences !== undefined) {
+    const c = (Array.isArray(b.competences) ? b.competences : String(b.competences).split(/[\n,]+/)).map((x: unknown) => String(x).trim().slice(0, 80)).filter(Boolean);
+    if (c.length > 12) throw new BadRequestException('Najviše 12 stavki djelokruga.');
+    d.competences = [...new Set(c)];
+  }
+  if (b.showOnPortal !== undefined) d.showOnPortal = !!b.showOnPortal;
+  return d;
+}
+
+@Controller('sectors')
+export class PublicSectorsController {
+  constructor(private db: Db) {}
+  @Get()
+  list() {
+    return this.db.q(`SELECT "key","publicTitle","name","description","competences","headName","headTitle","phone","email","office","verified" FROM sectors WHERE "active" AND "showOnPortal" ORDER BY "sort","name"`);
+  }
+}
+
 @Controller('admin/sectors')
 @UseGuards(AuthGuard)
 export class SectorsController {
@@ -54,6 +82,27 @@ export class SectorsController {
     const s = await this.db.insert('sectors', { id: `${slugify(key) || 'sektor'}-${id().slice(0, 8)}`, key, name, sort: Number(max?.n ?? 1) });
     await this.audit.log(req, { action: 'Dodao/la sektor', entity: 'postavke', entityId: s.id, target: name, after: { key, name } });
     return s;
+  }
+
+  @Get('profiles')
+  @Can('portal', 'read')
+  profiles() { return this.db.q(`SELECT ${PROFILE_COLS} FROM sectors ORDER BY "sort","name"`); }
+
+  /** Profil sektora za portal (urednik portala); potvrdu sadržaja daje administrator. */
+  @Patch(':id/profile')
+  @Can('portal', 'write')
+  async profile(@Param('id') sid: string, @Body() b: any, @Req() req: any) {
+    const before = await this.db.one<any>(`SELECT ${PROFILE_COLS} FROM sectors WHERE "id"=$1`, [sid]);
+    if (!before) throw new NotFoundException();
+    const d = cleanProfile(b ?? {});
+    if (b?.verified !== undefined && !!b.verified !== before.verified) {
+      if (req.user?.role !== 'ADMIN') throw new ForbiddenException('Podatke sektora potvrđuje administrator.');
+      d.verified = !!b.verified;
+    }
+    if (!Object.keys(d).length) return before;
+    const s = await this.db.update<any>('sectors', sid, d);
+    await this.audit.log(req, { action: 'Uredio/la profil sektora', entity: 'postavke', entityId: sid, target: s!.publicTitle || s!.name, before, after: s });
+    return this.db.one(`SELECT ${PROFILE_COLS} FROM sectors WHERE "id"=$1`, [sid]);
   }
 
   /** Mijenja se naziv i aktivnost; ključ ostaje (veže objave i korisnike). */
