@@ -112,9 +112,10 @@ export async function tenantFeatures(db: Db, tenant: string = currentTenant()): 
     cache.set(tenant, { at: Date.now(), set });
     return set;
   } catch (e: any) {
-    // tabela još ne postoji (prije migracije) ili baza nije dostupna: ne blokiraj rad, sve zadano
+    // tabela još ne postoji (prije migracije) ili baza nije dostupna: ništa se ne sakriva (zadano bi institucijama
+    // poput MTTO na trenutak oduzelo resorne module); prava i dalje provjerava RBAC, a keš se ne puni
     logJson('warn', 'Moduli institucije nisu učitani', { tenant, error: e?.message });
-    return effectiveFeatures([]);
+    return new Set(FEATURE_KEYS);
   }
 }
 

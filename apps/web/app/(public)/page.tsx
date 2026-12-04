@@ -13,6 +13,8 @@ import { sectionsOf, type HomeBlock, type SectionId } from '@/lib/siteBlocks';
 import { iconOf } from '@/lib/siteIcons';
 import { FeatureCard, MoreLink, Pill, SectionHead, SKEU, btn, cx, wrap, type PillTone } from '@/components/home/ui';
 import { ArrowRight, ArrowUpRight, Download01, MarkerPin02, Phone01 } from '@untitledui/icons';
+import { filterByFeatures, linkAllowed } from '@/lib/features';
+import { getFeatures } from '@/lib/features.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,7 +74,7 @@ function CallItem({ c }: { c: Call }) {
 }
 
 export default async function Home() {
-  const [home, news, callsRes, stats, points, risk, air] = await Promise.all([
+  const [homeRaw, news, callsRes, stats, points, risk, air, features] = await Promise.all([
     getBlock('home'),
     apiSafe<{ items: PostListItem[] }>('/posts?limit=12&pinned=1', { items: [] }),
     apiSafe<{ items: PostListItem[] }>('/posts?type=JAVNI_POZIV&limit=3', { items: [] }),
@@ -80,7 +82,12 @@ export default async function Home() {
     apiSafe<MapPoint[]>('/map', []),
     apiSafe<RiskSummary>('/risk/summary', EMPTY),
     apiSafe<AirOverview>('/air', { points: [] }),
+    getFeatures(),
   ]);
+  // katalog modula (ADR 0037): bez kartica, linkova i sekcija isključenih modula institucije
+  const home = filterByFeatures(homeRaw, features);
+  const SECTION_FEATURE: Partial<Record<SectionId, string>> = { eko: 'okolis', areas: 'okolis', gis: 'registri', registers: 'registri' };
+  const sectionOn = (id: SectionId) => !features || !SECTION_FEATURE[id] || features.includes(SECTION_FEATURE[id]!);
   const posts = news.items.filter((p) => p.type !== 'JAVNI_POZIV' && !/^test/i.test(p.title));
   const featured = posts.find((p) => p.coverImage) ?? posts[0];
   const rest = posts.filter((p) => p !== featured).slice(0, 4);
@@ -94,7 +101,7 @@ export default async function Home() {
       { href: '/javni-pozivi', kind: 'Otvoreni poziv', tone: 'green', title: 'Izrada stručne podloge za zaštitu područja Plato Rujišta – Bijela', text: 'Studija izvodljivosti valorizacije endemskog bora munike i krškog staništa.', deadline: '15. 12. 2026.', demo: true, file: { name: 'Projektni zadatak.pdf', meta: '2,4 MB', ext: 'PDF' } },
       { href: '/zastita-okolisa', kind: 'Javna rasprava', tone: 'purple', title: 'Proglašenje zaštićenog staništa Vrtaljica, Konjic', text: 'Uvid u nacrt rješenja i elaborat o zaštiti rijetke flore i dolomitnih tala.', deadline: '10. 12. 2026.', demo: true, file: { name: 'Nacrt rješenja.pdf', meta: '1,8 MB', ext: 'PDF' } },
     ] as Call[] : []),
-  ].slice(0, 3);
+  ].filter((c) => linkAllowed(c.href, features)).slice(0, 3);
 
   const today = risk.today || sarajevoToday();
   const stations = ['mostar', 'capljina', 'konjic', 'neum'].map((k) => air.points.find((p) => p.key === k)).filter((p): p is AirOverview['points'][number] => !!p).map((p) => ({ key: p.key, name: p.name, days: p.days }));
@@ -287,5 +294,5 @@ export default async function Home() {
     },
   };
 
-  return <>{sectionsOf(home).filter((s) => s.enabled).map((s) => R[s.id](home))}</>;
+  return <>{sectionsOf(home).filter((s) => s.enabled && sectionOn(s.id)).map((s) => R[s.id](home))}</>;
 }

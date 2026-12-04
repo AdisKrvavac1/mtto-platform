@@ -10,6 +10,7 @@ import {
   Scales02, ShoppingCart01, Compass03, Calendar, LineChartUp01, Sun, Ticket01, Trash03, User01, Users01, Waves, Wind01, XClose, Building02, Mail01, Edit05, Database01,
 } from '@untitledui/icons';
 import { DEFAULT_NAV, matchOf, type HeaderBlock, type Nav } from '@/lib/siteBlocks';
+import { linkAllowed } from '@/lib/features';
 import { iconOf } from '@/lib/siteIcons';
 
 
@@ -104,7 +105,8 @@ function localizeNav(nav: Nav[], tr: (s: string) => string): Nav[] {
   }));
 }
 
-export default function SiteHeader({ info, lang = 'bs', header }: { info?: TopInfo; lang?: Lang; header?: HeaderBlock }) {
+export default function SiteHeader({ info, lang = 'bs', header, features, logo, orgName }: { info?: TopInfo; lang?: Lang; header?: HeaderBlock; features?: string[] | null; logo?: string; orgName?: string }) {
+  const eko = linkAllowed('/eko-rizik', features);
   const NAV = useMemo(() => (header?.nav ?? DEFAULT_NAV).filter((n) => !n.hidden), [header]);
   const path = stripLang(usePathname());
   const tr = useMemo(() => translator(lang), [lang]);
@@ -137,10 +139,10 @@ export default function SiteHeader({ info, lang = 'bs', header }: { info?: TopIn
         <div className="mx-auto flex h-10 max-w-[1344px] items-center justify-between gap-3 px-4 md:px-8">
           <span className="hidden items-center gap-2 text-[13px] font-medium sm:flex"><CheckVerified01 size={16} className="text-[var(--gr-400)]" />{header?.topText ? tr(header.topText) : `${tr('Službeni portal Ministarstva')} · ${tr('Hercegovačko-neretvanski kanton')}`}</span>
           <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end">
-            {header?.showAqi !== false && <Link href="/eko-rizik" className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ring-1 ring-inset ${AQI_RING[info?.aqiTone ?? 'gray']}`} title="Europski indeks kvalitete zraka (Copernicus CAMS)">
+            {eko && header?.showAqi !== false && <Link href="/eko-rizik" className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ring-1 ring-inset ${AQI_RING[info?.aqiTone ?? 'gray']}`} title="Europski indeks kvalitete zraka (Copernicus CAMS)">
               <Wind01 size={14} />{tr('Zrak Mostar')}{info?.aqi != null ? `: AQI ${info.aqi} · ${info.aqiLabel.toLowerCase()}` : ''}
             </Link>}
-            {header?.showRisk !== false && <Link href="/eko-rizik" className="hidden items-center gap-1.5 text-[12px] hover:text-white md:flex"><span className={`size-1.5 rounded-full ${lv[0]}`} />{tr('Eko-rizik')}: {tr(lv[1])}</Link>}
+            {eko && header?.showRisk !== false && <Link href="/eko-rizik" className="hidden items-center gap-1.5 text-[12px] hover:text-white md:flex"><span className={`size-1.5 rounded-full ${lv[0]}`} />{tr('Eko-rizik')}: {tr(lv[1])}</Link>}
             {header?.showClock !== false && <Clock24 />}
             <Langs lang={lang} />
           </div>
@@ -150,7 +152,7 @@ export default function SiteHeader({ info, lang = 'bs', header }: { info?: TopIn
       {/* LOGO + NAVIGACIJA + PRETRAGA (jedan red, Figma „Full-width header navigation“) */}
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#e9eaeb] bg-white/95 backdrop-blur-[8px]" onMouseLeave={() => setMega(null)}>
         <div className="mx-auto flex h-[72px] max-w-[1344px] items-center justify-between gap-4 px-4 md:px-8">
-          <Link href="/" className="shrink-0" aria-label="MTTO HNK – naslovna"><img src="/mtto-logo.svg" alt="Ministarstvo trgovine, turizma i zaštite okoliša HNK" className="h-10 w-auto xl:h-[42px]" /></Link>
+          <Link href="/" className="shrink-0" aria-label={`${orgName ?? 'MTTO HNK'} – naslovna`}><img src={logo ?? '/mtto-logo.svg'} alt={orgName ?? 'Ministarstvo trgovine, turizma i zaštite okoliša HNK'} className="h-10 w-auto xl:h-[42px]" /></Link>
           <div className="flex items-center gap-2">
             <nav aria-label={tr('Glavna navigacija')} className="hidden items-center gap-0.5 xl:flex">
               {nav.map((n) => n.groups ? <Trigger key={n.label} n={n} active={isActive(n)} open={mega === n.label} onOpen={(v) => { setSearch(false); setMega(v ? n.label : null); }} /> : (
@@ -213,10 +215,10 @@ export default function SiteHeader({ info, lang = 'bs', header }: { info?: TopIn
           </ul>
           <div className="border-t border-[#e9eaeb] px-5 py-6">
             <ul className="grid grid-cols-2 gap-x-4 gap-y-3 text-[16px] leading-6 font-semibold text-[#535862]">
-              {[['Kontakt', '/o-nama#kontakt'], ['Eko-rizik uživo', '/eko-rizik'], ['GIS karta', '/mapa'], ['Pristup informacijama', '/o-nama#upit'], ['Natječaji', '/javni-pozivi'], ['Krizni prikaz', '/eko-rizik/krizni']].map(([l, h]) => <li key={l}><Link href={h} className="hover:text-[#181d27]">{l}</Link></li>)}
+              {[['Kontakt', '/o-nama#kontakt'], ['Eko-rizik uživo', '/eko-rizik'], ['GIS karta', '/mapa'], ['Pristup informacijama', '/o-nama#upit'], ['Natječaji', '/javni-pozivi'], ['Krizni prikaz', '/eko-rizik/krizni']].filter(([, h]) => linkAllowed(h, features)).map(([l, h]) => <li key={l}><Link href={h} className="hover:text-[#181d27]">{l}</Link></li>)}
             </ul>
             <div className="mt-6 flex flex-col gap-3">
-              <Link href="/eko-rizik/prijava" className={`flex h-11 items-center justify-center gap-2 rounded-[8px] text-[16px] font-semibold ${primary}`}><MarkerPin04 size={20} />Prijavi ekološki incident</Link>
+              {eko && <Link href="/eko-rizik/prijava" className={`flex h-11 items-center justify-center gap-2 rounded-[8px] text-[16px] font-semibold ${primary}`}><MarkerPin04 size={20} />Prijavi ekološki incident</Link>}
               <Link href="/admin/prijava" className={`flex h-11 items-center justify-center gap-2 rounded-[8px] text-[16px] font-semibold ${alarm}`}><User01 size={20} />Prijava za službenike</Link>
             </div>
             <a href="tel:+38736551823" className="mt-5 flex items-center justify-center gap-2 text-[14px] font-medium text-[#535862]"><Phone01 size={16} />+387 36 551 823 · info@mtto.gov.ba</a>

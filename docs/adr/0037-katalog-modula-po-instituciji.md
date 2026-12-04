@@ -20,4 +20,7 @@ Platforma može preuzeti više ministarstava i uprava HNK (dokument „MTTO plat
 
 ## Posljedice
 - Novo ministarstvo se uključuje konfiguracijom: institucija, domena (Render + DNS), moduli. Kod se ne mijenja.
-- Sljedeće: javni portal treba sakriti stavke menija za isključene module (`/api/tenant` već vraća `features`); resorni moduli drugih ministarstava; konektori s postavkama po instituciji (`tenant_features.settings`).
+- Javni portal: stavke menija, footera i naslovne koje vode na isključen modul nestaju (`apps/web/lib/features.ts`), a stranice modula vraćaju 404 (`layout.tsx` sa `requireFeature`). Logo institucije (`theme.logo`) je u zaglavlju i footeru.
+- Server portala prosljeđuje domenu posjetioca API-ju (`X-Forwarded-Host`), pa svaka domena dobija sadržaj svoje institucije; prije toga su serverski pozivi uvijek išli na zadanu instituciju.
+- Kad baza ne odgovara, katalog ništa ne sakriva (prava i dalje provjerava RBAC).
+- Sljedeće: zadani sadržaj portala (blokovi naslovne, zaglavlja, footera) po instituciji umjesto MTTO teksta; resorni moduli drugih ministarstava; konektori s postavkama po instituciji (`tenant_features.settings`).

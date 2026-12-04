@@ -12,8 +12,21 @@ async function withLang(path: string) {
   } catch { return path; }
 }
 
+/**
+ * Institucija (ADR 0037): API bira instituciju po domeni, pa server prosljeđuje domenu posjetioca.
+ * Izvan zahtjeva (build, skripte) nema domene i API uzima zadanu instituciju.
+ */
+async function tenantHeaders(): Promise<Record<string, string>> {
+  try {
+    const { headers } = await import('next/headers');
+    const h = await headers();
+    const host = h.get('x-forwarded-host') ?? h.get('host');
+    return host ? { 'X-Forwarded-Host': host.split(',')[0].trim() } : {};
+  } catch { return {}; }
+}
+
 export async function api<T = any>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API}${await withLang(path)}`, { cache: 'no-store', ...init });
+  const res = await fetch(`${API}${await withLang(path)}`, { cache: 'no-store', ...init, headers: { ...(await tenantHeaders()), ...(init?.headers as Record<string, string> | undefined) } });
   if (res.status === 404) throw Object.assign(new Error('Nije pronađeno'), { status: 404 });
   if (!res.ok) throw new Error(`API ${path}: ${res.status}`);
   return res.json();

@@ -8,7 +8,7 @@ import { DEFAULT_FOOTER, SOCIAL, type FooterBlock } from '@/lib/siteBlocks';
 const field = 'h-11 w-full rounded-[8px] border border-[#d4d4d4] bg-white px-[14px] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] shadow-[0_1px_2px_rgba(10,13,18,0.05)] disabled:cursor-not-allowed';
 const btnPrimary = 'inline-flex h-11 shrink-0 items-center justify-center rounded-[8px] border-2 border-white/10 bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] disabled:cursor-not-allowed disabled:opacity-60';
 
-export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER }: { lang?: Lang; footer?: FooterBlock }) {
+export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER, logo, orgName }: { lang?: Lang; footer?: FooterBlock; logo?: string; orgName?: string }) {
   const tr = translator(lang);
   const f = footer;
   const social = f.social.filter((s) => s.url && SOCIAL[s.network]);
@@ -34,7 +34,7 @@ export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER }: { l
         <div className="mx-auto max-w-[1344px] px-4 md:px-8">
           <div className="flex flex-col gap-12 lg:flex-row lg:gap-16 lg:px-8 xl:px-8">
             <div className="flex max-w-[320px] flex-col gap-6">
-              <img src="/mtto-logo.svg" alt={tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className="h-12 w-auto self-start" />
+              <img src={logo ?? '/mtto-logo.svg'} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className="h-12 w-auto self-start" />
               <p className="text-[14px] leading-5 text-[#525252] md:text-[16px] md:leading-6">{tr(f.about)}</p>
               {f.phone && <a href={tel} className="inline-flex items-center gap-3 self-start rounded-full bg-white py-1.5 pl-1.5 pr-3 text-[14px] leading-5 font-semibold text-[#171717] shadow-[0_1px_2px_rgba(10,13,18,0.05)] ring-1 ring-black/10 transition-colors hover:bg-[#fafafa]">
                 <span className="flex size-6 items-center justify-center rounded-full bg-[var(--br-50)] text-[var(--br-600)]"><Phone01 size={14} /></span>{tr(f.phoneLabel)} {f.phone}
