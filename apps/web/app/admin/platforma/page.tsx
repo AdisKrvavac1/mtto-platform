@@ -4,9 +4,9 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { adminFetch, getUser } from '@/lib/adminApi';
-import { Badge, Card, CardHeader, EmptyState, Field, PageTitle, btnPrimary, btnSecondary, input, useToast } from '@/components/admin/ui';
+import { Badge, Card, CardHeader, EmptyState, Field, PageTitle, btnDanger, btnPrimary, btnSecondary, input, useToast } from '@/components/admin/ui';
 import { Drawer } from '@/components/admin/settings/Row';
-import { Edit05, Lock01, Plus, Server01 } from '@untitledui/icons';
+import { Edit05, Lock01, Plus, Server01, Trash01 } from '@untitledui/icons';
 
 type Kind = 'jezgro' | 'zajednicki' | 'resorni' | 'konektor';
 type Def = { key: string; label: string; kind: Kind; requires: string[]; description: string; owner?: string };
@@ -39,6 +39,7 @@ export default function PlatformPage() {
   const [err, setErr] = useState<{ code?: string; message: string } | null>(null);
   const [edit, setEdit] = useState<{ mode: 'new' | 'edit'; f: Form } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [del, setDel] = useState<{ t: T; typed: string } | null>(null);
   const me = typeof window !== 'undefined' ? getUser() : null;
 
   useEffect(() => {
@@ -68,6 +69,16 @@ export default function PlatformPage() {
       setList((l) => (edit.mode === 'new' ? [...(l ?? []), r] : l!.map((x) => (x.id === r.id ? r : x))));
       toast.ok(edit.mode === 'new' ? `Institucija ${r.shortName} je kreirana` : 'Izmjene su spremljene');
       setEdit(null);
+    } catch (x: any) { toast.err(x.message); } finally { setBusy(null); }
+  }
+  async function remove() {
+    if (!del) return;
+    setBusy('delete');
+    try {
+      await adminFetch(`/admin/platform/tenants/${del.t.id}`, { method: 'DELETE', body: JSON.stringify({ confirm: del.typed.trim() }) });
+      setList((l) => l!.filter((x) => x.id !== del.t.id));
+      toast.ok(`Institucija ${del.t.shortName} je obrisana`);
+      setDel(null);
     } catch (x: any) { toast.err(x.message); } finally { setBusy(null); }
   }
   const open = (t?: T) => setEdit(t
@@ -105,7 +116,10 @@ export default function PlatformPage() {
                 title={t.name}
                 badge={<span className="flex flex-wrap gap-1.5"><Badge tone="gray">{t.id}</Badge>{t.demo && <Badge tone="warning">DEMO</Badge>}{!t.active && <Badge tone="error" dot>Neaktivna</Badge>}</span>}
                 description={`${t.domains.length ? t.domains.join(', ') : 'Bez domene'} · ${t.counts.users} korisnika · ${t.counts.posts} objava`}
-                actions={<button type="button" className={btnSecondary} onClick={() => open(t)}><Edit05 />Uredi</button>}
+                actions={<span className="btn-row flex gap-2">
+                  {t.demo && t.id !== me?.tenant?.id && <button type="button" className={btnSecondary} onClick={() => setDel({ t, typed: '' })}><Trash01 />Obriši</button>}
+                  <button type="button" className={btnSecondary} onClick={() => open(t)}><Edit05 />Uredi</button>
+                </span>}
               />
               <div className="grid gap-6 p-4 md:p-6 lg:grid-cols-2">
                 {KINDS.map(([kind, title, sub]) => {
@@ -138,6 +152,17 @@ export default function PlatformPage() {
           ))}
           {list.length === 0 && <Card><EmptyState icon={Server01} title="Nema institucija" /></Card>}
         </div>
+      )}
+
+      {del && (
+        <Drawer title={`Obriši: ${del.t.name}`} sub="Brisanje se ne može vratiti." onClose={() => setDel(null)}
+          footer={<><button type="button" className={btnSecondary} onClick={() => setDel(null)}>Odustani</button><button type="button" className={btnDanger} disabled={busy === 'delete' || del.typed.trim() !== del.t.id} onClick={remove}><Trash01 />{busy === 'delete' ? 'Brisanje…' : 'Obriši instituciju'}</button></>}>
+          <div className="rounded-[12px] bg-[#fef3f2] p-4 text-[14px] leading-5 text-[#912018] ring-1 ring-[#fecdca]">
+            Brišu se svi podaci ove demo institucije: korisnici, objave, dokumenti, registri, predmeti, linije i ostalo ({del.t.counts.users} korisnika, {del.t.counts.posts} objava). Domene se oslobađaju.
+          </div>
+          <p className="text-[14px] leading-5 text-[#525252]">Dnevnik radnji ostaje sačuvan radi revizije, pa oznaka <strong>{del.t.id}</strong> ostaje zauzeta. Stvarne institucije se ne brišu nego deaktiviraju.</p>
+          <Field label={`Za potvrdu upišite oznaku: ${del.t.id}`} required><input className={input} value={del.typed} onChange={(e) => setDel({ ...del, typed: e.target.value })} autoComplete="off" /></Field>
+        </Drawer>
       )}
 
       {edit && (

@@ -3,7 +3,7 @@
  * Radi preko svih institucija (Db.system), a svaku izmjenu upisuje u dnevnik institucije administratora.
  * Isključivanje modula ne briše podatke; brisanje institucije ne postoji (samo deaktivacija).
  */
-import { BadRequestException, Body, Controller, Get, Injectable, NotFoundException, OnModuleInit, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Injectable, NotFoundException, OnModuleInit, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { DEFAULT_TENANT, Db, SYSTEM_TENANT, currentTenant, id, withTenant } from './db';
 import { PlatformGuard } from './auth';
 import { AuditService } from './audit';
@@ -75,7 +75,7 @@ export class PlatformController {
 
   @Get('tenants')
   async list() {
-    const list = await this.sys(() => this.db.q<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","createdAt" FROM tenants ORDER BY "demo", "createdAt"`));
+    const list = await this.sys(() => this.db.q<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","createdAt" FROM tenants WHERE "deletedAt" IS NULL ORDER BY "demo", "createdAt"`));
     return Promise.all(list.map((t) => this.withFeatures(t)));
   }
 
@@ -83,8 +83,8 @@ export class PlatformController {
   async create(@Body() b: any, @Req() req: any) {
     const tid = String(b?.id ?? '').trim().toLowerCase();
     if (!ID_RE.test(tid)) throw new BadRequestException('Oznaka: 2–40 malih slova, brojeva ili crtica (npr. mpsv).');
-    const exists = await this.sys(() => this.db.one(`SELECT 1 FROM tenants WHERE "id"=$1`, [tid]));
-    if (exists) throw new BadRequestException('Institucija s tom oznakom već postoji.');
+    const exists = await this.sys(() => this.db.one<{ deletedAt: string | null }>(`SELECT "deletedAt" FROM tenants WHERE "id"=$1`, [tid]));
+    if (exists) throw new BadRequestException(exists.deletedAt ? 'Oznaka je pripadala obrisanoj instituciji (čuva se zbog dnevnika). Izaberite drugu.' : 'Institucija s tom oznakom već postoji.');
     const name = cleanText(b?.name, 'Naziv', 3, 200);
     const shortName = cleanText(b?.shortName, 'Kratki naziv', 2, 40);
     const domains = cleanDomains(b?.domains);
@@ -116,6 +116,24 @@ export class PlatformController {
     forgetTenants();
     await this.audit.log(req, { action: 'Institucija izmijenjena', entity: 'institucija', entityId: tid, target: next.name, before, after: next });
     return this.withFeatures({ ...before, ...next });
+  }
+
+  /**
+   * Brisanje demo institucije: svi njeni podaci i nalozi se brišu u jednoj transakciji; zapis institucije ostaje
+   * kao „obrisana“ (bez domena, neaktivna) jer se dnevnik ne briše. MTTO i stvarne institucije se samo deaktiviraju.
+   */
+  @Delete('tenants/:id')
+  async remove(@Param('id') tid: string, @Body() b: any, @Req() req: any) {
+    const t = await this.sys(() => this.db.one<TenantRow & { deletedAt: string | null }>(`SELECT "id","name","demo","deletedAt" FROM tenants WHERE "id"=$1`, [tid]));
+    if (!t || t.deletedAt) throw new NotFoundException('Institucija ne postoji.');
+    if (tid === DEFAULT_TENANT) throw new BadRequestException('MTTO je zadana institucija i ne briše se.');
+    if (!t.demo) throw new BadRequestException('Brišu se samo demo institucije. Stvarnu instituciju deaktivirajte (podaci ostaju).');
+    if (tid === currentTenant() || tid === req.user.tenantId) throw new BadRequestException('Ne možete obrisati instituciju preko koje ste prijavljeni.');
+    if (String(b?.confirm ?? '') !== tid) throw new BadRequestException(`Za potvrdu upišite oznaku institucije: ${tid}`);
+    const counts = await deleteTenantData(this.db, tid, req.user.name);
+    forgetTenants(); forgetFeatures(tid);
+    await this.audit.log(req, { action: 'Demo institucija obrisana', entity: 'institucija', entityId: tid, target: t.name, after: { obrisanoRedova: counts } });
+    return { ok: true, deleted: counts };
   }
 
   @Put('tenants/:id/features/:feature')
@@ -179,4 +197,42 @@ export class PlatformAdminBootstrap implements OnModuleInit {
       logJson('error', 'Administrator platforme nije dodijeljen', { error: e?.message });
     }
   }
+}
+
+/** Tabele s podacima institucije, bez dnevnika (nepromjenjiv) i same institucije. */
+async function tenantTables(db: Db): Promise<string[]> {
+  const r = await db.system(() => db.q<{ t: string }>(`SELECT table_name t FROM information_schema.columns WHERE table_schema='public' AND column_name='tenantId' AND table_name NOT IN ('audit_log','tenants') ORDER BY 1`));
+  return r.map((x) => x.t);
+}
+
+/**
+ * Briše sve redove institucije u jednoj transakciji. Redoslijed zbog stranih ključeva nije poznat unaprijed,
+ * pa se tabele brišu u prolazima (svaka u svojoj tački vraćanja) dok sve ne prođu ili prolaz ne napreduje.
+ */
+export async function deleteTenantData(db: Db, tid: string, by: string): Promise<Record<string, number>> {
+  const tables = await tenantTables(db);
+  return db.tx(async (c) => {
+    await c.query(`SELECT set_config('app.tenant', '*', true)`);
+    const counts: Record<string, number> = {};
+    let left = [...tables];
+    for (let pass = 0; left.length && pass < tables.length + 1; pass++) {
+      const failed: string[] = [];
+      for (const t of left) {
+        await c.query('SAVEPOINT d');
+        try {
+          const r = await c.query(`DELETE FROM "${t}" WHERE "tenantId"=$1`, [tid]);
+          counts[t] = (counts[t] ?? 0) + (r.rowCount ?? 0);
+          await c.query('RELEASE SAVEPOINT d');
+        } catch (e: any) {
+          await c.query('ROLLBACK TO SAVEPOINT d');
+          if (e?.code !== '23503') throw e; // samo strani ključ čeka sljedeći prolaz
+          failed.push(t);
+        }
+      }
+      if (failed.length === left.length) throw new BadRequestException(`Brisanje nije završeno (veze među tabelama: ${failed.join(', ')}).`);
+      left = failed;
+    }
+    await c.query(`UPDATE tenants SET "deletedAt"=now(), "deletedBy"=$2, "active"=false, "domains"='{}' WHERE "id"=$1`, [tid, by]);
+    return Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0));
+  });
 }

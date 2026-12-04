@@ -118,3 +118,27 @@ test('administrator platforme iz env: lista e-mailova', () => {
   assert.deepEqual(platformAdminEmails(''), []);
   assert.deepEqual(platformAdminEmails(undefined), []);
 });
+
+test('brisanje demo institucije: podaci obrisani, MTTO netaknut, zapis ostaje zbog dnevnika', { skip: !process.env.DATABASE_URL }, async () => {
+  const { Db, withTenant, id } = await import('./db');
+  const { deleteTenantData } = await import('./platform');
+  const db = new Db();
+  const D = 'test-brisanje';
+  const mttoBefore = await db.system(() => db.one<{ n: number }>(`SELECT count(*)::int n FROM posts WHERE "tenantId"='mtto'`));
+  await db.system(() => db.q(`INSERT INTO tenants ("id","name","shortName","demo","domains") VALUES ($1,'Brisanje (DEMO)','DEMO',true,'{brisanje.test}') ON CONFLICT ("id") DO UPDATE SET "deletedAt"=NULL`, [D]));
+  const pid = id();
+  await withTenant(D, async () => {
+    await db.insert('posts', { id: pid, slug: 'za-brisanje', title: 'Za brisanje (DEMO)', body: 'x', status: 'NACRT', type: 'VIJEST', category: 'Opće' });
+    await db.q(`INSERT INTO tenant_features ("tenantId","feature","enabled") VALUES ($1,'promet',true)`, [D]);
+    await db.q(`INSERT INTO transport_lines ("id","code","name","stops","departures","demo") VALUES ($1,'T1','Test (DEMO)','[]','[]',true)`, [id()]);
+    await db.q(`INSERT INTO audit_log ("id","userName","action","entity","entityId","target") VALUES ($1,'test','test','test','x','x')`, [id()]);
+  });
+  const counts = await deleteTenantData(db, D, 'test');
+  assert.ok(counts.posts >= 1 && counts.tenant_features === 1 && counts.transport_lines === 1, JSON.stringify(counts));
+  const left = await db.system(() => db.one<{ p: number; a: number; t: any }>(`SELECT (SELECT count(*)::int FROM posts WHERE "tenantId"=$1) p, (SELECT count(*)::int FROM audit_log WHERE "tenantId"=$1) a, (SELECT row_to_json(x) FROM (SELECT "deletedAt","active","domains" FROM tenants WHERE "id"=$1) x) t`, [D]));
+  assert.equal(left!.p, 0);
+  assert.ok(left!.a >= 1, 'dnevnik ostaje');
+  assert.ok(left!.t.deletedAt && !left!.t.active && left!.t.domains.length === 0, 'zapis institucije označen kao obrisan');
+  const mttoAfter = await db.system(() => db.one<{ n: number }>(`SELECT count(*)::int n FROM posts WHERE "tenantId"='mtto'`));
+  assert.equal(mttoAfter!.n, mttoBefore!.n, 'MTTO netaknut');
+});

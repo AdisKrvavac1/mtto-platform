@@ -800,6 +800,8 @@ export interface TenantFeatures {
 export interface Tenants {
   active: Generated<boolean>;
   createdAt: Generated<Timestamp>;
+  deletedAt: Timestamp | null;
+  deletedBy: string | null;
   demo: Generated<boolean>;
   domains: Generated<string[]>;
   id: string;
