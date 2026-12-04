@@ -49,7 +49,7 @@ export default async function ArticleView({ post, preview = false }: { post: Art
             <Link href="/" className="hover:text-[#262626]">Naslovna</Link><span className="text-[#d4d4d4]">/</span>
             <Link href={isCall ? '/javni-pozivi' : '/vijesti'} className="hover:text-[#262626]">{isCall ? 'Javni pozivi' : 'Vijesti'}</Link>
           </nav>
-          <div className="mt-8 flex max-w-[768px] flex-col gap-4 md:mt-10 md:gap-6">
+          <div className="mt-8 flex flex-col gap-4 md:mt-10 md:gap-6">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full bg-[var(--br-50)] py-1 pl-1 pr-3 ring-1 ring-inset ring-[var(--br-200)]">
                 <span className="rounded-full bg-white px-2 py-0.5 text-[12px] leading-[18px] font-medium text-[var(--br-700)] ring-1 ring-inset ring-[var(--br-200)]">{post.category || typeLabel}</span>
@@ -59,9 +59,9 @@ export default async function ArticleView({ post, preview = false }: { post: Art
               {isCall && <Badge tone={open ? 'success' : 'gray'} size="md" dot>{open ? (left !== null ? `Otvoren · još ${left} dana` : 'Otvoren') : 'Zatvoren'}</Badge>}
               {post.isDemo && <Badge tone="warning" size="md">Demo</Badge>}
             </div>
-            <h1 lang={post.translated ? post.lang : 'bs'} className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] text-balance md:text-[48px] md:leading-[60px]">{post.title}</h1>
+            <h1 lang={post.translated ? post.lang : 'bs'} className={`text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] ${post.title.length > 110 ? 'md:text-[40px] md:leading-[50px]' : 'md:text-[48px] md:leading-[60px]'}`}>{post.title}</h1>
             {lang === 'en' && !post.translated && <p className="rounded-[8px] bg-[#eff8ff] px-3 py-2 text-[14px] text-[#175cd3] ring-1 ring-inset ring-[#b2ddff]" lang="en">{t('en', 'Ovaj tekst je dostupan samo na bosanskom jeziku.')}</p>}
-            {post.excerpt && <p className="text-[18px] leading-7 text-[#525252] md:text-[20px] md:leading-[30px]">{post.excerpt}</p>}
+            {post.excerpt && <p className="max-w-[768px] text-[18px] leading-7 text-[#525252] md:text-[20px] md:leading-[30px]">{post.excerpt}</p>}
           </div>
 
           {post.coverImage && (
@@ -117,7 +117,7 @@ export default async function ArticleView({ post, preview = false }: { post: Art
 
             <div className="mt-12 flex flex-col gap-4 rounded-[12px] bg-[#fafafa] p-5 ring-1 ring-inset ring-[#e5e5e5] md:flex-row md:items-center md:justify-between">
               <div className="flex items-center gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-white text-[#404040] ring-1 ring-inset ring-[#d4d4d4]"><Phone size={20} /></span><div><p className="text-[16px] font-semibold text-[#171717]">Trebate dodatna pojašnjenja?</p><p className="text-[14px] text-[#525252]">{sector} · radnim danima 08:00–16:00</p></div></div>
-              <div className="flex flex-wrap gap-2"><Button href="tel:+38736551823" variant="secondary" size="sm" icon={Phone}>036 551 823</Button><Button href="mailto:info@mtto.gov.ba" size="sm" icon={Mail01}>info@mtto.gov.ba</Button></div>
+              <div className="grid shrink-0 gap-2 sm:grid-cols-2 md:ml-auto"><Button href="tel:+38736551823" variant="secondary" size="sm" icon={Phone} className="w-full justify-center sm:w-[184px]">036 551 823</Button><Button href="mailto:info@mtto.gov.ba" size="sm" icon={Mail01} className="w-full justify-center sm:w-[184px]">info@mtto.gov.ba</Button></div>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-[#e5e5e5] pt-6 text-[14px]">

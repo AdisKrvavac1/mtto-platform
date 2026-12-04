@@ -115,22 +115,6 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
         </Container>
       </section>
 
-      {/* NEWSLETTER (Untitled "Join our newsletter") */}
-      <section id="e-bilten" className="scroll-mt-24 border-t border-[#e9eaeb] bg-white py-16 md:py-20">
-        <Container className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-[640px]">
-            <h2 className="text-[20px] leading-[30px] md:text-[24px] md:leading-8 font-semibold text-[#181d27]">E-bilten Ministarstva</h2>
-            <p className="mt-2 text-[16px] leading-6 md:text-[18px] md:leading-7 text-[#535862]">Novi javni pozivi, rokovi i javni uvidi na vaš e-mail. Za izjave i akreditacije: 036 552 922, info@mtto.gov.ba.</p>
-          </div>
-          <div className="w-full lg:w-[480px]">
-            <form action="/obavijesti" method="get" className="flex flex-col gap-3 sm:flex-row">
-              <input type="email" name="email" required aria-label="E-mail za e-bilten" placeholder="Vaša e-mail adresa" className="h-11 min-w-0 flex-1 rounded-[8px] border-0 bg-white px-3.5 text-[16px] text-[#181d27] ring-1 ring-inset ring-[#d5d7da] shadow-[0_1px_2px_rgba(10,13,18,0.05)] placeholder:text-[#717680] focus:ring-2 focus:ring-[var(--br-300)]" />
-              <button type="submit" className="inline-flex h-11 items-center justify-center rounded-[8px] bg-[var(--br-600)] px-[18px] text-[16px] font-semibold text-white shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] ring-2 ring-inset ring-white/10 hover:bg-[var(--br-700)]">Pretplati se</button>
-            </form>
-            <p className="mt-2 text-[14px] text-[#535862]">Na sljedećem koraku birate vrste obavijesti i potvrđujete pretplatu. Tu su i <Link href="/obavijesti" className="font-semibold text-[var(--br-700)] hover:underline">RSS feedovi</Link>.</p>
-          </div>
-        </Container>
-      </section>
     </>
   );
 }

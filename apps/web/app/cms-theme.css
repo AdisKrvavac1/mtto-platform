@@ -94,7 +94,12 @@
 .prose-uui strong, .prose-uui b { color: #404040; font-weight: 600; }
 .prose-uui ul, .prose-uui ol { padding-left: 24px; } .prose-uui ul { list-style: disc; } .prose-uui ol { list-style: decimal; }
 .prose-uui li + li { margin-top: 8px; } .prose-uui li::marker { color: #a3a3a3; }
-.prose-uui blockquote { border-left: 2px solid var(--br-600); padding-left: 20px; font-style: italic; font-size: 20px; line-height: 30px; color: #171717; }
+.prose-uui blockquote { margin: 48px 0; border-left: 2px solid var(--br-600); padding: 8px 0 8px 20px; font-style: italic; font-weight: 500; font-size: 20px; line-height: 30px; color: #171717; }
+@media (min-width: 768px) { .prose-uui blockquote { font-size: 24px; line-height: 32px; } }
+.prose-uui blockquote + * { margin-top: 0; }
+.prose-uui blockquote > * + * { margin-top: 32px; }
+/* potpis citata (Figma 208:69539): zadnji pasus „— Ime, funkcija“ ili <cite>/<footer> */
+.prose-uui blockquote > p:last-child:not(:first-child), .prose-uui blockquote footer, .prose-uui blockquote cite { display: block; font-style: normal; font-weight: 600; font-size: 16px; line-height: 24px; color: #171717; }
 .prose-uui img, .prose-uui figure img { border-radius: 12px; width: 100%; height: auto; }
 .prose-uui figcaption { margin-top: 12px; font-size: 14px; line-height: 20px; color: #525252; }
 .prose-uui table { width: 100%; font-size: 14px; border-collapse: collapse; } .prose-uui th, .prose-uui td { border-bottom: 1px solid #e5e5e5; padding: 12px 8px; text-align: left; }
