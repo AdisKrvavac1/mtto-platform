@@ -18,7 +18,7 @@ const ACCENTS = ['tamnoplava', 'plava', 'zelena', 'ljubicasta'];
 const ID_RE = /^[a-z0-9-]{2,40}$/;
 const HOST_RE = /^(localhost|(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/;
 
-type TenantRow = { id: string; name: string; shortName: string; domains: string[]; theme: Record<string, any>; active: boolean; demo: boolean; createdAt: string };
+type TenantRow = { id: string; name: string; shortName: string; domains: string[]; theme: Record<string, any>; active: boolean; demo: boolean; maintenance?: boolean; createdAt: string };
 
 export function cleanDomains(v: unknown): string[] {
   if (v == null) return [];
@@ -75,7 +75,7 @@ export class PlatformController {
 
   @Get('tenants')
   async list() {
-    const list = await this.sys(() => this.db.q<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","createdAt" FROM tenants WHERE "deletedAt" IS NULL ORDER BY "demo", "createdAt"`));
+    const list = await this.sys(() => this.db.q<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","maintenance","createdAt" FROM tenants WHERE "deletedAt" IS NULL ORDER BY "demo", "createdAt"`));
     return Promise.all(list.map((t) => this.withFeatures(t)));
   }
 
@@ -94,13 +94,13 @@ export class PlatformController {
     await this.sys(() => this.db.q(`INSERT INTO tenants ("id","name","shortName","domains","theme","demo") VALUES ($1,$2,$3,$4,$5,$6)`, [tid, name, shortName, domains, JSON.stringify(theme), demo]));
     forgetTenants();
     await this.audit.log(req, { action: demo ? 'Demo institucija kreirana' : 'Institucija kreirana', entity: 'institucija', entityId: tid, target: name, after: { name, shortName, domains, demo } });
-    const row = await this.sys(() => this.db.one<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","createdAt" FROM tenants WHERE "id"=$1`, [tid]));
+    const row = await this.sys(() => this.db.one<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","maintenance","createdAt" FROM tenants WHERE "id"=$1`, [tid]));
     return this.withFeatures(row!);
   }
 
   @Patch('tenants/:id')
   async update(@Param('id') tid: string, @Body() b: any, @Req() req: any) {
-    const before = await this.sys(() => this.db.one<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","createdAt" FROM tenants WHERE "id"=$1`, [tid]));
+    const before = await this.sys(() => this.db.one<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","maintenance","createdAt" FROM tenants WHERE "id"=$1`, [tid]));
     if (!before) throw new NotFoundException('Institucija ne postoji.');
     const next = {
       name: b?.name !== undefined ? cleanText(b.name, 'Naziv', 3, 200) : before.name,
@@ -109,11 +109,13 @@ export class PlatformController {
       theme: b?.theme !== undefined ? cleanTheme(b.theme, before.theme) : before.theme,
       active: b?.active !== undefined ? !!b.active : before.active,
       demo: b?.demo !== undefined ? !!b.demo : before.demo,
+      maintenance: b?.maintenance !== undefined ? !!b.maintenance : !!before.maintenance,
     };
     if (!next.active && (tid === currentTenant() || tid === req.user.tenantId)) throw new BadRequestException('Ne možete deaktivirati instituciju preko koje ste prijavljeni.');
     if (b?.domains !== undefined) await this.domainClash(next.domains, tid);
-    await this.sys(() => this.db.q(`UPDATE tenants SET "name"=$2,"shortName"=$3,"domains"=$4,"theme"=$5,"active"=$6,"demo"=$7 WHERE "id"=$1`, [tid, next.name, next.shortName, next.domains, JSON.stringify(next.theme), next.active, next.demo]));
+    await this.sys(() => this.db.q(`UPDATE tenants SET "name"=$2,"shortName"=$3,"domains"=$4,"theme"=$5,"active"=$6,"demo"=$7,"maintenance"=$8 WHERE "id"=$1`, [tid, next.name, next.shortName, next.domains, JSON.stringify(next.theme), next.active, next.demo, next.maintenance]));
     forgetTenants();
+    if (!!before.maintenance !== next.maintenance) await this.audit.log(req, { action: next.maintenance ? 'Uključen režim „U izradi“' : 'Isključen režim „U izradi“', entity: 'institucija', entityId: tid, target: next.name });
     await this.audit.log(req, { action: 'Institucija izmijenjena', entity: 'institucija', entityId: tid, target: next.name, before, after: next });
     return this.withFeatures({ ...before, ...next });
   }

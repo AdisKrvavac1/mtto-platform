@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { apiSafe } from './api';
 
-export type TenantInfo = { id: string; name: string; shortName: string; demo?: boolean; theme?: { logo?: string }; features?: string[] };
+export type TenantInfo = { id: string; name: string; shortName: string; demo?: boolean; maintenance?: boolean; theme?: { logo?: string }; features?: string[] };
 
 /** Institucija za ovu domenu (jednom po zahtjevu). */
 export const getTenant = cache(() => apiSafe<TenantInfo | null>('/tenant', null));
@@ -18,3 +18,6 @@ export async function requireFeature(key: string) {
   const f = await getFeatures();
   if (f && !f.includes(key)) notFound();
 }
+
+/** Prijavljeni administrator platforme (sesija CMS-a u kolačiću): vidi portal i kad je „U izradi“. */
+export const viewerIsPlatformAdmin = cache(async () => (await apiSafe<{ platformAdmin?: boolean } | null>('/auth/me', null))?.platformAdmin === true);

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { login, verifyMfa } from '@/lib/adminApi';
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Phone01, ShieldTick } from '@untitledui/icons';
@@ -13,6 +13,9 @@ export default function LoginPage() {
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [useRecovery, setUseRecovery] = useState(false);
+  // U izradi (ADR 0039): CMS je preusmjerio ovamo jer pristup ima samo administrator platforme
+  const [izrada, setIzrada] = useState(false);
+  useEffect(() => { setIzrada(new URLSearchParams(location.search).has('izrada')); }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,6 +52,7 @@ export default function LoginPage() {
                 <h1 className="text-[24px] leading-8 lg:text-[30px] lg:leading-[38px] font-semibold text-[#171717]">{mfaToken ? 'Potvrda prijave' : 'Prijava u CMS'}</h1>
                 <p className="text-[16px] leading-6 text-[#525252]">{mfaToken ? (useRecovery ? 'Unesite jedan od rezervnih kodova koje ste sačuvali pri uključivanju.' : 'Unesite šestocifreni kod iz aplikacije za autentifikaciju na telefonu.') : 'Dobro došli. Unesite podatke svog službenog naloga.'}</p>
               </div>
+              {izrada && <p className="rounded-[12px] bg-[#fffaeb] p-4 text-[14px] leading-5 text-[#93370d] ring-1 ring-[#fedf89]">Portal i CMS su trenutno <strong>u izradi</strong>. Prijava je moguća samo administratoru platforme.</p>}
               <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
                 {mfaToken ? (
                   <div className="flex flex-col gap-4">

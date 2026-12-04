@@ -1,6 +1,6 @@
 import { Reflector } from '@nestjs/core';
 import { createHash, randomBytes } from 'crypto';
-import { BadRequestException, Body, CanActivate, Controller, ExecutionContext, ForbiddenException, Get, HttpCode, HttpException, HttpStatus, Injectable, Post, Req, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, CanActivate, Controller, ExecutionContext, ForbiddenException, Get, HttpCode, HttpException, HttpStatus, Injectable, Post, Req, Res, ServiceUnavailableException, UnauthorizedException, UseGuards } from '@nestjs/common';
 import type { Response } from 'express';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
@@ -47,7 +47,7 @@ function readCookie(req: any, name: string): string {
   return '';
 }
 
-async function readSession(jwt: JwtService, req: any): Promise<Session> {
+export async function readSession(jwt: JwtService, req: any): Promise<Session> {
   const h: string = req.headers['authorization'] ?? '';
   const fromHeader = h.startsWith('Bearer ') ? h.slice(7) : '';
   const fromCookie = fromHeader ? '' : readCookie(req, SESSION_COOKIE);
@@ -64,7 +64,7 @@ async function readSession(jwt: JwtService, req: any): Promise<Session> {
 }
 
 /** Učitava korisnika iz baze uz svaki zahtjev: deaktiviran nalog ili promijenjena uloga odmah poništava stare sesije. */
-async function loadUser(db: Db, s: Session) {
+export async function loadUser(db: Db, s: Session) {
   // RLS već skriva korisnike drugih institucija; provjera tid čuva od sesije prenesene na tuđu domenu
   const u = await db.one<any>('SELECT "id","name","email","role","active","sessionVersion","tenantId","sectors","headOf","modules","platformAdmin" FROM users WHERE "id"=$1', [s.sub]);
   if (!u || !u.active || Number(u.sessionVersion) !== Number(s.sv ?? 0) || (s.tid && s.tid !== u.tenantId) || u.tenantId !== currentTenant()) {
@@ -172,6 +172,13 @@ export class AuthController {
     return this.db.q('UPDATE users SET "failedLogins"=0, "lockedUntil"=NULL, "lastLoginAt"=now() WHERE "id"=$1', [userId]);
   }
 
+  /** U izradi (ADR 0039): prijava samo za administratora platforme. */
+  private async assertNotMaintenance(user: any) {
+    if (user.platformAdmin) return;
+    const t = await tenantInfo(this.db, currentTenant());
+    if (t.maintenance) throw new ServiceUnavailableException({ statusCode: 503, code: 'MAINTENANCE', message: 'CMS je trenutno u izradi. Prijava je moguća samo administratoru platforme.' });
+  }
+
   @Post('login')
   @Throttle(THROTTLE_AUTH)
   async login(@Body() body: { email?: string; password?: string }, @Req() req: any, @Res({ passthrough: true }) res: Response) {
@@ -184,6 +191,7 @@ export class AuthController {
       throw new UnauthorizedException('Pogrešan e-mail ili lozinka');
     }
     if (!user.active) throw new UnauthorizedException('Nalog nije aktivan. Obratite se administratoru.');
+    await this.assertNotMaintenance(user);
     if (user.mfaEnabled) {
       const mfaToken = await this.jwt.signAsync({ sub: user.id, purpose: 'mfa' }, { expiresIn: '5m' });
       return { mfaRequired: true, mfaToken };
@@ -204,6 +212,7 @@ export class AuthController {
     const user = await this.db.one<any>('SELECT * FROM users WHERE "id"=$1', [p.sub]);
     if (!user?.mfaEnabled || !user.active) throw new UnauthorizedException('Neispravan zahtjev');
     this.assertNotLocked(user);
+    await this.assertNotMaintenance(user);
     const code = String(body?.code ?? '').trim();
     let how = '';
     if (/^\d{6}$/.test(code.replace(/\s+/g, ''))) {

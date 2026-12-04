@@ -805,6 +805,7 @@ export interface Tenants {
   demo: Generated<boolean>;
   domains: Generated<string[]>;
   id: string;
+  maintenance: Generated<boolean>;
   name: string;
   settings: Generated<Json>;
   shortName: string;

@@ -10,7 +10,7 @@ import { Edit05, Lock01, Plus, Server01, Trash01 } from '@untitledui/icons';
 
 type Kind = 'jezgro' | 'zajednicki' | 'resorni' | 'konektor';
 type Def = { key: string; label: string; kind: Kind; requires: string[]; description: string; owner?: string };
-type T = { id: string; name: string; shortName: string; domains: string[]; theme: { logo?: string; cmsAccent?: string }; active: boolean; demo: boolean; features: string[]; counts: { users: number; posts: number } };
+type T = { id: string; name: string; shortName: string; domains: string[]; theme: { logo?: string; cmsAccent?: string }; active: boolean; demo: boolean; maintenance?: boolean; features: string[]; counts: { users: number; posts: number } };
 
 const KINDS: [Kind, string, string][] = [
   ['jezgro', 'Jezgro', 'Uvijek uključeno.'],
@@ -71,6 +71,17 @@ export default function PlatformPage() {
       setEdit(null);
     } catch (x: any) { toast.err(x.message); } finally { setBusy(null); }
   }
+  async function setMaintenance(t: T) {
+    const on = !t.maintenance;
+    if (on && !confirm(`Uključiti „U izradi“ za ${t.shortName}? Portal i CMS tada vidi samo administrator platforme; ostali korisnici se odjavljuju iz CMS-a.`)) return;
+    setBusy(`${t.id}:izrada`);
+    try {
+      const r = await adminFetch<T>(`/admin/platform/tenants/${t.id}`, { method: 'PATCH', body: JSON.stringify({ maintenance: on }) });
+      setList((l) => l!.map((x) => (x.id === t.id ? { ...x, maintenance: r.maintenance } : x)));
+      toast.ok(on ? `${t.shortName}: portal i CMS su u izradi` : `${t.shortName}: portal i CMS su otvoreni svima`);
+    } catch (x: any) { toast.err(x.message); } finally { setBusy(null); }
+  }
+
   async function remove() {
     if (!del) return;
     setBusy('delete');
@@ -121,6 +132,13 @@ export default function PlatformPage() {
                   <button type="button" className={btnSecondary} onClick={() => open(t)}><Edit05 />Uredi</button>
                 </span>}
               />
+              <div className={`flex items-start gap-3 border-b border-[#e5e5e5] px-4 py-3 md:px-6 ${t.maintenance ? 'bg-[#fffaeb]' : ''}`}>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] leading-5 font-semibold text-[#404040]">U izradi {t.maintenance && <Badge tone="warning" dot>Uključeno</Badge>}</p>
+                  <p className="text-[12px] leading-[18px] text-[#525252]">{t.maintenance ? 'Posjetioci vide stranicu „U izradi“; portal i CMS vidi samo administrator platforme.' : 'Portal i CMS su otvoreni svima. Uključite dok institucija priprema sadržaj.'}</p>
+                </div>
+                <Switch on={!!t.maintenance} disabled={busy === `${t.id}:izrada`} label={`U izradi: ${t.shortName}`} onChange={() => setMaintenance(t)} />
+              </div>
               <div className="grid gap-6 p-4 md:p-6 lg:grid-cols-2">
                 {KINDS.map(([kind, title, sub]) => {
                   const defs = catalog.filter((d) => d.kind === kind);

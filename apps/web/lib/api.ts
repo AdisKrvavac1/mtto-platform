@@ -21,7 +21,11 @@ async function tenantHeaders(): Promise<Record<string, string>> {
     const { headers } = await import('next/headers');
     const h = await headers();
     const host = h.get('x-forwarded-host') ?? h.get('host');
-    return host ? { 'X-Forwarded-Host': host.split(',')[0].trim() } : {};
+    const out: Record<string, string> = host ? { 'X-Forwarded-Host': host.split(',')[0].trim() } : {};
+    // sesija CMS-a (u izradi, ADR 0039): administrator platforme vidi portal i dok je za ostale zatvoren
+    const cookie = h.get('cookie');
+    if (cookie) out.Cookie = cookie;
+    return out;
   } catch { return {}; }
 }
 

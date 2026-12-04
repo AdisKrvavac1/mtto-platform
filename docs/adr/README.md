@@ -43,3 +43,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0036](0036-boja-cms-a.md) | Primarna boja CMS-a: tamnoplava portala, akcentna boja po izboru korisnika | Prihvaćena |
 | [0037](0037-katalog-modula-po-instituciji.md) | Katalog modula po instituciji i administrator platforme | Prihvaćena |
 | [0038](0038-pilot-red-voznje.md) | Pilot resornog modula: red vožnje (Ministarstvo prometa i veza) | Prihvaćena (pilot) |
+| [0039](0039-u-izradi.md) | Režim „U izradi“ po instituciji | Prihvaćena |

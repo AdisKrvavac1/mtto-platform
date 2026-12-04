@@ -75,6 +75,8 @@ export async function adminFetch<T = any>(path: string, init: RequestInit = {}):
     try { const j = await res.json(); code = j.code || ''; msg = Array.isArray(j.message) ? j.message.join(', ') : j.message || msg; } catch {}
     // Obavezna dvofaktorska prijava: korisnik bez MFA ide na postavljanje
     if (code === 'MFA_SETUP_REQUIRED' && typeof window !== 'undefined' && !location.pathname.endsWith('/admin/sigurnost')) location.href = '/admin/sigurnost?obavezno=1';
+    // U izradi (ADR 0039): CMS je otvoren samo administratoru platforme
+    if (code === 'MAINTENANCE' && typeof window !== 'undefined' && !location.pathname.endsWith('/admin/prijava')) { clearSession(); location.href = '/admin/prijava?izrada=1'; }
     const e = new ApiError(msg); e.status = res.status; e.code = code; throw e;
   }
   return res.status === 204 ? (undefined as T) : res.json();
