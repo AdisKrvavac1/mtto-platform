@@ -115,7 +115,8 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
   const visible = (i: Item) => (i.platform ? !!user?.platformAdmin : !i.perm || !user?.permissions || can(user, i.perm)) && (!i.feature || hasFeature(user, i.feature));
   // akcentna boja: izbor korisnika, pa boja institucije (administrator platforme), pa tamnoplava portala
   const accent = user?.ui?.accent ?? user?.tenant?.theme?.cmsAccent ?? 'tamnoplava';
-  const logo = user?.tenant?.theme?.logo ?? '/mtto-logo.svg';
+  // logo institucije; nova institucija bez logotipa dobija svoj kratki naziv, ne logo MTTO-a
+  const logo = user?.tenant?.theme?.logo ?? (user?.tenant && user.tenant.id !== 'mtto' ? `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='36'><text x='0' y='25' font-family='Inter,Arial' font-size='18' font-weight='600' fill='#062343'>${user.tenant.shortName.replace(/[<&]/g, '')}</text></svg>`)}` : '/mtto-logo.svg');
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter(visible) })).filter((g) => g.items.length);
   // rail = suženi meni (samo ikone) kad meni nije zakačen; širi se na prelaz mišem ili fokus
   const rail = !pinned && !hover && !open;

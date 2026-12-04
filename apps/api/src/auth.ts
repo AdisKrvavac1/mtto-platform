@@ -146,7 +146,7 @@ export class AuthController {
     const features = await tenantFeatures(this.db);
     const t = await tenantInfo(this.db, u.tenantId);
     return { id: u.id, name: u.name, email: u.email, role: u.role, roleLabel: ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role, permissions: permissionsFor(u.role, u.modules ?? [], features), modules: u.modules ?? [],
-      features: [...features], platformAdmin: !!u.platformAdmin, tenant: { id: t.id, shortName: t.shortName, demo: !!(t as any).demo, theme: t.theme }, sectors: u.sectors ?? [], headOf: u.headOf ?? [], mfaEnabled: !!u.mfaEnabled, avatarId: u.avatarId ?? null, ui: u.ui ?? {} };
+      features: [...features], platformAdmin: !!u.platformAdmin, tenant: { id: t.id, name: t.name, shortName: t.shortName, demo: !!(t as any).demo, theme: t.theme }, sectors: u.sectors ?? [], headOf: u.headOf ?? [], mfaEnabled: !!u.mfaEnabled, avatarId: u.avatarId ?? null, ui: u.ui ?? {} };
   }
   private session(u: any, mfa: boolean) {
     return this.jwt.signAsync({ sub: u.id, name: u.name, role: u.role, mfa, sv: Number(u.sessionVersion ?? 0), tid: u.tenantId });

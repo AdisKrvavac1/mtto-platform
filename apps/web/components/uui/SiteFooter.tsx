@@ -34,7 +34,7 @@ export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER, logo,
         <div className="mx-auto max-w-[1344px] px-4 md:px-8">
           <div className="flex flex-col gap-12 lg:flex-row lg:gap-16 lg:px-8 xl:px-8">
             <div className="flex max-w-[320px] flex-col gap-6">
-              <img src={logo ?? '/mtto-logo.svg'} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className="h-12 w-auto self-start" />
+              {orgName && !logo ? <span className="text-[18px] leading-7 font-semibold text-[#171717]">{orgName}</span> : <img src={logo ?? '/mtto-logo.svg'} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className="h-12 w-auto self-start" />}
               <p className="text-[14px] leading-5 text-[#525252] md:text-[16px] md:leading-6">{tr(f.about)}</p>
               {f.phone && <a href={tel} className="inline-flex items-center gap-3 self-start rounded-full bg-white py-1.5 pl-1.5 pr-3 text-[14px] leading-5 font-semibold text-[#171717] shadow-[0_1px_2px_rgba(10,13,18,0.05)] ring-1 ring-black/10 transition-colors hover:bg-[#fafafa]">
                 <span className="flex size-6 items-center justify-center rounded-full bg-[var(--br-50)] text-[var(--br-600)]"><Phone01 size={14} /></span>{tr(f.phoneLabel)} {f.phone}

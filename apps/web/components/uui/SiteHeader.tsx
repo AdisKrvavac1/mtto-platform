@@ -152,7 +152,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
       {/* LOGO + NAVIGACIJA + PRETRAGA (jedan red, Figma „Full-width header navigation“) */}
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#e9eaeb] bg-white/95 backdrop-blur-[8px]" onMouseLeave={() => setMega(null)}>
         <div className="mx-auto flex h-[72px] max-w-[1344px] items-center justify-between gap-4 px-4 md:px-8">
-          <Link href="/" className="shrink-0" aria-label={`${orgName ?? 'MTTO HNK'} – naslovna`}><img src={logo ?? '/mtto-logo.svg'} alt={orgName ?? 'Ministarstvo trgovine, turizma i zaštite okoliša HNK'} className="h-10 w-auto xl:h-[42px]" /></Link>
+          <Link href="/" className="shrink-0" aria-label={`${orgName ?? 'MTTO HNK'} – naslovna`}>{orgName && !logo ? <span className="block max-w-[260px] text-[16px] leading-5 font-semibold text-[var(--br-700)]">{orgName}</span> : <img src={logo ?? '/mtto-logo.svg'} alt={orgName ?? 'Ministarstvo trgovine, turizma i zaštite okoliša HNK'} className="h-10 w-auto xl:h-[42px]" />}</Link>
           <div className="flex items-center gap-2">
             <nav aria-label={tr('Glavna navigacija')} className="hidden items-center gap-0.5 xl:flex">
               {nav.map((n) => n.groups ? <Trigger key={n.label} n={n} active={isActive(n)} open={mega === n.label} onOpen={(v) => { setSearch(false); setMega(v ? n.label : null); }} /> : (
@@ -221,7 +221,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
               {eko && <Link href="/eko-rizik/prijava" className={`flex h-11 items-center justify-center gap-2 rounded-[8px] text-[16px] font-semibold ${primary}`}><MarkerPin04 size={20} />Prijavi ekološki incident</Link>}
               <Link href="/admin/prijava" className={`flex h-11 items-center justify-center gap-2 rounded-[8px] text-[16px] font-semibold ${alarm}`}><User01 size={20} />Prijava za službenike</Link>
             </div>
-            <a href="tel:+38736551823" className="mt-5 flex items-center justify-center gap-2 text-[14px] font-medium text-[#535862]"><Phone01 size={16} />+387 36 551 823 · info@mtto.gov.ba</a>
+            {!orgName && <a href="tel:+38736551823" className="mt-5 flex items-center justify-center gap-2 text-[14px] font-medium text-[#535862]"><Phone01 size={16} />+387 36 551 823 · info@mtto.gov.ba</a>}
           </div>
         </div>
       </div>

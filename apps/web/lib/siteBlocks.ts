@@ -234,3 +234,70 @@ export const SOCIAL: Record<string, { label: string; d: string }> = {
   linkedin: { label: 'LinkedIn', d: 'M20.4 2H3.6A1.6 1.6 0 0 0 2 3.6v16.8A1.6 1.6 0 0 0 3.6 22h16.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 20.4 2ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.8 13 12.8 14.3V19h-3V9.5h2.8v1.3a3.1 3.1 0 0 1 2.8-1.5c3 0 3.6 2 3.6 4.5V19Z' },
   x: { label: 'X', d: 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.9 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z' },
 };
+
+/**
+ * Zadani sadržaj za instituciju koja nije MTTO (ADR 0037): bez teksta, fotografija, kontakata i resornih sekcija MTTO-a.
+ * Naziv institucije dolazi iz /admin/platforma; sve ostalo institucija uređuje u Izgledu portala.
+ */
+export function neutralDefaults(t: { name: string; shortName?: string }): { home: HomeBlock; header: HeaderBlock; footer: FooterBlock } {
+  const name = t.name || 'Institucija';
+  const nav: Nav[] = [
+    { label: 'Naslovna', href: '/', match: [] },
+    { label: 'Vijesti', href: '/vijesti', match: ['/vijesti'] },
+    {
+      label: 'E-usluge', match: ['/e-usluge', '/registri', '/zivotne-situacije', '/transparentnost'],
+      groups: [{ title: 'E-usluge', items: [
+        { href: '/zivotne-situacije', label: 'Životne situacije', desc: 'Šta vam treba, korak po korak.', icon: 'compass' },
+        { href: '/e-usluge/obrasci', label: 'Elektronski zahtjevi', desc: 'Podnesite zahtjev i pratite status predmeta.', icon: 'edit' },
+        { href: '/registri', label: 'Javni registri', desc: 'Pretraga, CSV i otvoreni podaci.', icon: 'database' },
+        { href: '/transparentnost', label: 'Transparentnost', desc: 'Budžet, nabavke i pristup informacijama.', icon: 'scales' },
+      ] }],
+    },
+    { label: 'Javni pozivi', href: '/javni-pozivi', match: ['/javni-pozivi'] },
+    { label: 'Propisi i obrasci', href: '/propisi', match: ['/propisi'] },
+    { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
+    { label: 'Kontakt', href: '/o-nama#kontakt', match: [] },
+  ];
+  const header: HeaderBlock = { topText: `Službeni portal · ${name}`, showAqi: false, showRisk: false, showClock: true, nav };
+  const footer: FooterBlock = {
+    newsletterTitle: 'Novosti na e-mail', newsletterText: 'Vijesti i javni pozivi direktno u vaš sandučić.', newsletterBadge: '', showNewsletter: true,
+    about: `Službeni portal: ${name}.`, phoneLabel: 'Kontakt', phone: '',
+    columns: [
+      { title: 'E-usluge', links: [{ label: 'Životne situacije', href: '/zivotne-situacije' }, { label: 'Elektronski zahtjevi', href: '/e-usluge/obrasci' }, { label: 'Status predmeta', href: '/e-usluge/status' }, { label: 'Javni pozivi', href: '/javni-pozivi' }] },
+      { title: 'Informacije', links: [{ label: 'Vijesti', href: '/vijesti' }, { label: 'Propisi i obrasci', href: '/propisi' }, { label: 'Transparentnost', href: '/transparentnost' }, { label: 'Obavijesti i RSS', href: '/obavijesti' }, { label: 'O nama', href: '/o-nama' }] },
+    ],
+    social: [],
+    copyright: `${name}. Sva prava zadržana.`,
+  };
+  const on = new Set<SectionId>(['hero', 'news']);
+  const home: HomeBlock = {
+    ...DEFAULT_HOME,
+    sections: DEFAULT_HOME.sections.map((s) => ({ id: s.id, enabled: on.has(s.id) })),
+    hero: {
+      ...DEFAULT_HOME.hero,
+      badge: t.shortName || 'Portal', badgeText: 'E-usluge i informacije', badgeHref: '/e-usluge/obrasci',
+      title: name, titleAccent: '',
+      text: 'Vijesti, javni pozivi, propisi i elektronski zahtjevi na jednom mjestu.',
+      primaryLabel: 'Elektronski zahtjevi', primaryHref: '/e-usluge/obrasci', primaryIcon: 'edit',
+      secondaryLabel: 'Sve vijesti', secondaryHref: '/vijesti', secondaryIcon: 'globe',
+      slides: [], overlayColor: '#062343', overlayOpacity: 100,
+    },
+    destinations: { ...DEFAULT_HOME.destinations, items: [] },
+    sectors: { ...DEFAULT_HOME.sectors, title: 'Sektori', text: '', items: [] },
+    news: {
+      ...DEFAULT_HOME.news, eyebrow: 'Aktualnosti', title: 'Vijesti i saopćenja', text: `Najnovije vijesti i javni pozivi: ${name}.`,
+      callsTitle: 'Javni pozivi', archiveLabel: 'Svi javni pozivi', showDemoCalls: false,
+      infoTitle: 'Kontakt', infoText: 'Radno vrijeme i adresu institucija unosi u Izgledu portala.', phone: '',
+    },
+    areas: { ...DEFAULT_HOME.areas, items: [] },
+    registers: { ...DEFAULT_HOME.registers, items: [] },
+    cta: { ...DEFAULT_HOME.cta, badge: '', primaryLabel: 'Prijava na poziv', secondaryLabel: 'Kriteriji i upute' },
+  };
+  return { home, header, footer };
+}
+
+/** Zadani blokovi za instituciju: MTTO ima svoj sadržaj, ostale neutralan. */
+export function defaultsFor(t?: { id?: string; name?: string; shortName?: string } | null) {
+  if (!t?.id || t.id === 'mtto') return { home: DEFAULT_HOME, header: DEFAULT_HEADER, footer: DEFAULT_FOOTER };
+  return neutralDefaults({ name: t.name ?? t.id, shortName: t.shortName });
+}

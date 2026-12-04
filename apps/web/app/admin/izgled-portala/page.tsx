@@ -1,8 +1,8 @@
 'use client';
 /* Izgled portala (builder): sekcije naslovne (redoslijed, uključi/isključi, sadržaj), zaglavlje s menijem i footer. */
 import { useEffect, useMemo, useState } from 'react';
-import { adminFetch, useCan } from '@/lib/adminApi';
-import { DEFAULT_FOOTER, DEFAULT_HEADER, DEFAULT_HOME, SECTION_LABEL, merge, sectionsOf, type HomeBlock, type SectionId } from '@/lib/siteBlocks';
+import { adminFetch, getUser, useCan } from '@/lib/adminApi';
+import { SECTION_LABEL, defaultsFor, merge, sectionsOf, type HomeBlock, type SectionId } from '@/lib/siteBlocks';
 import { FOOTER_SCHEMA, HEADER_SCHEMA, HOME_SCHEMA } from '@/lib/siteSchema';
 import { Fields } from '@/components/admin/builder/Fields';
 import { Badge, Card, CardHeader, PageTitle, Tabs, btnPrimary, btnSecondary, btnTertiary, iconBtn, useToast } from '@/components/admin/ui';
@@ -10,7 +10,8 @@ import { ArrowDown, ArrowUp, ClockRewind, Eye, EyeOff, LinkExternal01, RefreshCc
 
 type Key = 'home' | 'header' | 'footer';
 type Loaded = { data: any; updatedAt: string | null; updatedBy: string | null; history: { id: string; savedAt: string; savedBy: string | null }[] };
-const DEF = { home: DEFAULT_HOME, header: DEFAULT_HEADER, footer: DEFAULT_FOOTER };
+// zadano po instituciji prijavljenog korisnika: MTTO svoj sadržaj, nova institucija neutralan (ADR 0037)
+const defaults = () => defaultsFor(typeof window !== 'undefined' ? getUser()?.tenant : null);
 const fmt = (d: string) => new Intl.DateTimeFormat('bs-BA', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sarajevo' }).format(new Date(d));
 
 export default function SiteBuilder() {
@@ -27,7 +28,7 @@ export default function SiteBuilder() {
     try {
       const r = await adminFetch<Loaded>(`/admin/site-blocks/${k}`);
       setMeta((m) => ({ ...m, [k]: r }));
-      setDraft((d) => ({ ...d, [k]: merge(structuredClone(DEF[k]), r.data) }));
+      setDraft((d) => ({ ...d, [k]: merge(structuredClone(defaults()[k]), r.data) }));
       setDirty((d) => ({ ...d, [k]: false }));
     } catch (e: any) { toast.err(e.message); }
   }

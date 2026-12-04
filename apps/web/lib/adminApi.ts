@@ -8,7 +8,7 @@ export type Module = 'kontrolna' | 'objave' | 'dokumenti' | 'mediji' | 'registri
 export type Action = 'read' | 'write' | 'delete' | 'publish';
 export type CmsUser = { id: string; name: string; email: string; role: string; roleLabel?: string; permissions?: Partial<Record<Module, Action[]>>; sectors?: string[]; headOf?: string[]; modules?: string[]; mfaEnabled?: boolean; avatarId?: string | null; ui?: { density?: 'normal' | 'compact'; startPage?: string; calendarView?: string; accent?: string };
   /** Katalog modula (ADR 0037): uključeni moduli institucije, administrator platforme, institucija. */
-  features?: string[]; platformAdmin?: boolean; tenant?: { id: string; shortName: string; demo?: boolean; theme?: { logo?: string; cmsAccent?: string } } };
+  features?: string[]; platformAdmin?: boolean; tenant?: { id: string; name?: string; shortName: string; demo?: boolean; theme?: { logo?: string; cmsAccent?: string } } };
 export type Sector = { id: string; key: string; name: string; active: boolean; sort: number };
 
 /** F2-22: sme li korisnik mijenjati sadržaj sektora (ključ = kategorija objave). */
