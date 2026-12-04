@@ -67,6 +67,6 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 4. Trgovina: gotovo (ADR 0027). Čeka Ministarstvo: propisi uz pitanja samoprocjene, ko unosi cijene i sastav korpe.
 5. Okoliš: gotovo (ADR 0028). Čeka Ministarstvo: nadležnost i službene granice zaštićenih područja, rokovi konsultacija.
 6. Inspekcija: F4-09 i F4-10 gotovo (ADR 0029). Keycloak F4-14 odgođen (zaseban servis ~2 GB, kad dođe druga aplikacija ili eID).
-7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F3-05 incidenti, F4-15 WAF, F3-06 uklanjanje demo podataka, obuka, pentest, domena. Oko 11. 12. CSP prebaciti s report-only na enforce.
+7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F3-05 incidenti, F4-15 WAF, F3-06 uklanjanje demo podataka, obuka, pentest, domena. CSP je obavezan od 4. 12. (kršenja se i dalje javljaju na /api/csp-report).
 
 Otvorena pitanja za Ministarstvo: potvrda životnih situacija, stvarni budžet i javne nabavke, službenik za informisanje (ZOSPI), indeks-registar, te P0-12 i P0-15.
