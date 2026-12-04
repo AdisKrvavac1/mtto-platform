@@ -6,10 +6,10 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGS, stripLang, translator, type Lang } from '@/lib/i18n';
 import {
-  AlertTriangle, ArrowRight, ChevronRight, SearchLg, File06, Building07, CheckVerified01, ChevronDown, Clock, FileSearch02, Globe02, Image01, Map01, MarkerPin04, Menu02, Phone01,
+  AlertTriangle, SearchLg, File06, Building07, CheckVerified01, ChevronDown, Clock, FileSearch02, Globe02, Image01, Map01, MarkerPin04, Menu02, Phone01,
   Scales02, ShoppingCart01, Compass03, Calendar, LineChartUp01, Sun, Ticket01, Trash03, User01, Users01, Waves, Wind01, XClose, Building02, Mail01, Edit05, Database01,
 } from '@untitledui/icons';
-import { DEFAULT_NAV, matchOf, type HeaderBlock, type Nav } from '@/lib/siteBlocks';
+import { DEFAULT_NAV, MEGA_MAX, matchOf, type HeaderBlock, type Nav } from '@/lib/siteBlocks';
 import { linkAllowed } from '@/lib/features';
 import { iconOf } from '@/lib/siteIcons';
 
@@ -25,22 +25,36 @@ function Trigger({ n, active, open, onOpen }: { n: Nav; active: boolean; open: b
   );
 }
 
-/** Untitled "Header navigation – mega menu": grupe s naslovom u boji brenda, stavke s ikonom i opisom, desno sivi panel s istaknutim sadržajem. */
+/** Mega meni (Figma 203:67441): lijevo sivi stupac s običnim linkovima, desno kategorije s najviše 4 stavke (ikona, naziv, opis). Bez brzih kartica. */
 function MegaPanel({ n, onClose }: { n: Nav; onClose: () => void }) {
+  const groups = n.groups!.map((g) => ({ ...g, items: g.items.slice(0, MEGA_MAX) }));
+  const overflow = n.groups!.flatMap((g) => g.items.slice(MEGA_MAX)).map((i) => ({ label: i.label, href: i.href }));
+  const side = n.links?.items?.length || overflow.length ? { title: n.links?.title || 'Brzi linkovi', items: [...(n.links?.items ?? []), ...overflow] } : null;
   return (
-    <div className="mx-auto grid max-w-[1344px] gap-8 px-4 py-8 md:px-8 lg:grid-cols-[1fr_minmax(0,520px)]">
-      <div className={`grid gap-8 ${n.groups!.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-        {n.groups!.map((g) => (
-          <div key={g.title}>
+    <div className={side ? 'lg:bg-[linear-gradient(to_right,#fafafa_50%,#fff_50%)]' : ''}>
+    <div className="mx-auto flex max-w-[1280px] bg-white">
+      {side && (
+        <div className="hidden w-[288px] shrink-0 flex-col gap-5 bg-[#fafafa] px-8 py-8 lg:flex">
+          <p className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{side.title}</p>
+          <ul className="flex flex-col gap-3">
+            {side.items.map((l) => (
+              <li key={l.href + l.label}><Link href={l.href} onClick={onClose} className="text-[16px] leading-6 font-semibold text-[#525252] transition-colors hover:text-[#171717]">{l.label}</Link></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className={`grid flex-1 gap-x-6 gap-y-8 px-4 py-8 md:px-8 ${groups.length > 2 ? 'lg:grid-cols-3' : groups.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+        {groups.map((g) => (
+          <div key={g.title} className="flex flex-col gap-3">
             <p className="px-3 text-[14px] leading-5 font-semibold text-[var(--br-700)]">{g.title}</p>
-            <ul className="mt-3 flex flex-col gap-1">
+            <ul className="flex flex-col gap-0.5">
               {g.items.map((i) => (
                 <li key={i.href + i.label}>
-                  <Link href={i.href} onClick={onClose} className="group flex gap-4 rounded-[8px] p-3 hover:bg-[#fafafa]">
-                    {i.icon && (() => { const I = iconOf(i.icon); return <I size={24} className="mt-0.5 shrink-0 text-[var(--br-600)]" />; })()}
-                    <span>
-                      <span className="flex items-center gap-2 text-[16px] leading-6 font-semibold text-[#181d27]">{i.label}{i.badge && <span className="rounded-full bg-[#fafafa] px-2 py-0.5 text-[12px] leading-[18px] font-medium text-[#414651] ring-1 ring-inset ring-[#e9eaeb]">{i.badge}</span>}</span>
-                      {i.desc && <span className="mt-0.5 block text-[14px] leading-5 text-[#535862]">{i.desc}</span>}
+                  <Link href={i.href} onClick={onClose} className="flex gap-4 rounded-[8px] p-3 transition-colors hover:bg-[#fafafa]">
+                    {i.icon && (() => { const I = iconOf(i.icon); return <I size={20} className="mt-0.5 shrink-0 text-[var(--br-600)]" />; })()}
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2 text-[16px] leading-6 font-semibold text-[#171717]">{i.label}{i.badge && <span className="rounded-full bg-[#fafafa] px-2 py-0.5 text-[12px] leading-[18px] font-medium text-[#414651] ring-1 ring-inset ring-[#e9eaeb]">{i.badge}</span>}</span>
+                      {i.desc && <span className="mt-1 block text-[14px] leading-5 text-[#525252]">{i.desc}</span>}
                     </span>
                   </Link>
                 </li>
@@ -49,25 +63,7 @@ function MegaPanel({ n, onClose }: { n: Nav; onClose: () => void }) {
           </div>
         ))}
       </div>
-      {n.feature && (
-        <div className="hidden rounded-[12px] bg-[#fafafa] p-5 lg:block">
-          <div className="flex items-center justify-between"><p className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{n.feature.title}</p>{n.feature.more && <Link href={n.feature.more.href} onClick={onClose} className="flex items-center gap-1 text-[14px] font-semibold text-[var(--br-700)] hover:text-[var(--br-800)]">{n.feature.more.label}<ChevronRight size={16} /></Link>}</div>
-          <ul className="mt-4 flex flex-col gap-4">
-            {n.feature.cards.map((c) => (
-              <li key={c.title}>
-                <Link href={c.href} onClick={onClose} className="group flex gap-5">
-                  <span className="block h-[104px] w-[160px] shrink-0 overflow-hidden rounded-[8px] bg-[#e9eaeb]"><img src={c.img} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /></span>
-                  <span className="min-w-0">
-                    <span className="block text-[16px] leading-6 font-semibold text-[#181d27]">{c.title}</span>
-                    <span className="mt-1 block text-[14px] leading-5 text-[#535862] line-clamp-2">{c.text}</span>
-                    <span className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-700)]">{c.cta}<ArrowRight size={16} /></span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+    </div>
     </div>
   );
 }
@@ -101,7 +97,7 @@ function localizeNav(nav: Nav[], tr: (s: string) => string): Nav[] {
   return nav.map((n) => ({
     ...n, label: tr(n.label),
     groups: n.groups?.map((g) => ({ ...g, title: tr(g.title), items: g.items.map((i) => ({ ...i, label: tr(i.label), desc: i.desc && tr(i.desc) })) })),
-    feature: n.feature && { ...n.feature, title: tr(n.feature.title), more: n.feature.more && { ...n.feature.more, label: tr(n.feature.more.label) }, cards: n.feature.cards.map((c) => ({ ...c, title: tr(c.title), text: tr(c.text), cta: tr(c.cta) })) },
+    links: n.links && { title: tr(n.links.title), items: (n.links.items ?? []).map((l) => ({ ...l, label: tr(l.label) })) },
   }));
 }
 
@@ -198,7 +194,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
                           <div key={g.title} className="px-3 pb-2 pt-3">
                             <p className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{g.title}</p>
                             <ul className="mt-1">
-                              {g.items.map((i) => (
+                              {g.items.slice(0, MEGA_MAX).map((i) => (
                                 <li key={i.href + i.label}><Link href={i.href} className="flex items-center gap-3 rounded-[6px] py-2.5 hover:bg-[#fafafa]">{i.icon && (() => { const I = iconOf(i.icon); return <I size={20} className="text-[#717680]" />; })()}<span className="text-[16px] leading-6 font-semibold text-[#414651]">{i.label}</span>{i.badge && <span className="rounded-full bg-[#fafafa] px-2 py-0.5 text-[12px] font-medium text-[#414651] ring-1 ring-inset ring-[#e9eaeb]">{i.badge}</span>}</Link></li>
                               ))}
                             </ul>

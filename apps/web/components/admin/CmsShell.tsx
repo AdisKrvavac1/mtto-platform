@@ -40,7 +40,6 @@ export const NAV: Group[] = [
     { href: '/admin/pretplatnici', label: 'Pretplatnici', icon: Mail01, perm: 'pretplate', keywords: 'newsletter obavijesti' },
   ] },
   { key: 'portal', label: 'Portal', items: [
-    { href: '/admin/izgled-portala', label: 'Izgled portala', icon: LayoutAlt01, perm: 'portal', keywords: 'naslovna footer zaglavlje' },
     { href: '/admin/resorni-odjeli', label: 'Resorni odjeli', icon: Building07, perm: 'portal', keywords: 'sektori o nama' },
   ] },
   { key: 'admin', label: 'Administracija', items: [
@@ -49,7 +48,7 @@ export const NAV: Group[] = [
     { href: '/admin/platforma', label: 'Institucije i moduli', icon: Server01, platform: true, keywords: 'tenant ministarstva katalog modula platforma' },
   ] },
 ];
-export const ALL_ITEMS: Item[] = [...NAV.flatMap((g) => g.items), { href: '/admin/postavke', label: 'Postavke', icon: Settings01, keywords: 'profil zaposleni radne grupe obavijesti' }, { href: '/admin/sigurnost', label: 'Sigurnost naloga', icon: ShieldTick, keywords: 'lozinka 2fa' }];
+export const ALL_ITEMS: Item[] = [...NAV.flatMap((g) => g.items), { href: '/admin/postavke', label: 'Postavke', icon: Settings01, keywords: 'profil zaposleni radne grupe obavijesti' }, { href: '/admin/postavke?tab=portal', label: 'Izgled portala', icon: LayoutAlt01, perm: 'portal', keywords: 'naslovna footer zaglavlje meni postavke' }, { href: '/admin/sigurnost', label: 'Sigurnost naloga', icon: ShieldTick, keywords: 'lozinka 2fa' }];
 
 const LS = { pin: 'mtto_nav_pinned', closed: 'mtto_nav_closed', open: 'mtto_nav_open_sub' };
 const ls = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} } };

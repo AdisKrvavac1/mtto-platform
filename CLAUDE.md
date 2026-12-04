@@ -54,7 +54,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 - „U izradi“ (ADR 0039): prekidač po instituciji u `/admin/platforma`; dok je uključen, portal i CMS (i API) vidi samo administrator platforme, ostali dobijaju „U izradi“ / 503 MAINTENANCE. `/api/health` uvijek radi.
 - Demo institucije se mogu obrisati u `/admin/platforma` (podaci se brišu, dnevnik ostaje; MTTO i stvarne institucije samo deaktivacija).
 - Pilot resornog modula za drugo ministarstvo: red vožnje (ADR 0038, modul `promet`, `apps/api/src/transport.ts`, `/red-voznje`, `/admin/red-voznje`). Zadano isključen; demo institucija ga dobija skriptom `platform-admin demo`.
-- Izgled portala (naslovna, zaglavlje, footer) uređuje se u CMS-u (`/admin/izgled-portala`, tabela site_blocks); zadane vrijednosti su u `apps/web/lib/siteBlocks.ts`.
+- Izgled portala (naslovna, zaglavlje, footer) uređuje se u CMS-u (Postavke → Izgled portala, `/admin/postavke?tab=portal`; stari `/admin/izgled-portala` preusmjerava; tabela site_blocks). Mega meni: lijevi stupac `links` + do 4 stavke po grupi (`MEGA_MAX`), bez brzih kartica; zadane vrijednosti su u `apps/web/lib/siteBlocks.ts`.
 - API rute nemaju prefiks (`/subscriptions`); web ih poslužuje pod `/api/…`. Lokalno: ALTCHA_ENABLED=false za testiranje obrazaca curl-om.
 - F2-09 Umami je blokiran dok platforma ne prođe tehnički prijem (bez dodatnih troškova). Poslije ide na Render Frankfurt.
 - Pitanja za Ministarstvo: Google Doc „MTTO platforma: pitanja i podaci za Ministarstvo“ (https://docs.google.com/document/d/1r_1W_coMNDO34A_7UWkLh81ktdNMLNXBZ-CdcEZjAAM). Oznake A1–F4 i G1–G10 ostaju iste; odgovorena pitanja se premještaju u „Riješena pitanja“, nova idu u odgovarajuću cjelinu. Ažurirati uz svaki sprint.

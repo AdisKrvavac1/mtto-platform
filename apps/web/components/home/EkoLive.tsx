@@ -73,7 +73,7 @@ const BANDS: Record<PolKey, number[]> = { pm10Mean: [20, 40, 50, 100, 150], pm25
 const BAND_COLOR = ['#4ade80', '#a3e635', '#facc15', '#fb923c', '#f87171', '#c084fc'];
 const level = (pol: PolKey, v: number | null) => (v == null ? -1 : BANDS[pol].findIndex((t) => v <= t) === -1 ? 5 : BANDS[pol].findIndex((t) => v <= t));
 /** Deterministički „slučajni“ brojevi (isti na serveru i u pregledniku). */
-const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return Math.round((x - Math.floor(x)) * 1e4) / 1e4; };
 
 /** Čestice koje lebde iza sadržaja kartice; boja i broj prate razred zagađenja. */
 function Particles({ lvl }: { lvl: number }) {

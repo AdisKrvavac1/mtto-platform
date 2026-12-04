@@ -6,7 +6,10 @@ export type Img = { src: string; srcMobile?: string; alt?: string };
 export type NavItem = { href: string; label: string; desc?: string; icon?: string; badge?: string };
 export type NavGroup = { title: string; items: NavItem[] };
 export type NavFeature = { title: string; more?: { href: string; label: string }; cards: { img: string; title: string; text: string; href: string; cta: string }[] };
-export type Nav = { label: string; href?: string; hidden?: boolean; groups?: NavGroup[]; feature?: NavFeature; match?: string[] };
+/** Mega meni (Figma 203:67441): lijevo sivi stupac s običnim linkovima, desno do 3 kategorije s najviše 4 stavke. `feature` (brze kartice) se više ne prikazuje. */
+export type NavLinks = { title: string; items: Link[] };
+export type Nav = { label: string; href?: string; hidden?: boolean; groups?: NavGroup[]; links?: NavLinks; feature?: NavFeature; match?: string[] };
+export const MEGA_MAX = 4;
 
 export type HeaderBlock = { topText: string; showAqi: boolean; showRisk: boolean; showClock: boolean; nav: Nav[] };
 
@@ -27,7 +30,7 @@ export type HomeBlock = {
   sections: { id: SectionId; enabled: boolean }[];
   hero: { badge: string; badgeText: string; badgeHref: string; title: string; titleAccent: string; text: string; primaryLabel: string; primaryHref: string; primaryIcon: string; secondaryLabel: string; secondaryHref: string; secondaryIcon: string; interval: number; overlayColor: string; overlayOpacity: number; slides: Img[] };
   destinations: { cta: string; items: Card[] };
-  sectors: { icon: string; title: string; text: string; cta: string; items: Omit<IconCard, 'cta'>[] };
+  sectors: { eyebrow?: string; icon: string; title: string; text: string; cta: string; items: Omit<IconCard, 'cta'>[] };
   news: Head & { callsTitle: string; archiveLabel: string; archiveHref: string; showDemoCalls: boolean; infoTitle: string; infoText: string; phone: string };
   eko: Head;
   areas: Head & { items: Card[] };
@@ -52,21 +55,21 @@ export const DEFAULT_NAV: Nav[] = [
         { href: '/e-usluge', label: 'Centar e-usluga', desc: 'Registri, obrasci i javni uvidi na jednom mjestu.', icon: 'globe' },
         { href: '/e-usluge/obrasci', label: 'Elektronski zahtjevi', desc: 'Podnesite zahtjev i pratite status predmeta.', icon: 'edit' },
         { href: '/javni-pozivi', label: 'Javni pozivi', desc: 'Otvoreni pozivi, rokovi i online prijava.', icon: 'ticket' },
-        { href: '/propisi', label: 'Propisi i obrasci', desc: 'Zakoni, pravilnici i obrasci zahtjeva.', icon: 'file' },
-        { href: '/transparentnost', label: 'Transparentnost', desc: 'Budžet, nabavke i pristup informacijama.', icon: 'scales' },
       ] },
       { title: 'Registri', items: [
         { href: '/registri', label: 'Svi registri', desc: 'Pretraga, CSV i otvoreni podaci.', icon: 'database' },
         { href: '/registri/okolisne-dozvole', label: 'Okolišne dozvole', desc: 'Javni registar izdatih dozvola.', icon: 'file-search' },
         { href: '/registri/ugostiteljski-objekti', label: 'Ugostiteljski objekti', desc: 'Kategorizirani smještaj, izvoz u CSV.', icon: 'building' },
-        { href: '/turisticki-vodici', label: 'Turistički vodiči', desc: 'Stručni ispit i licenciranje.', icon: 'users' },
         { href: '/registri/turisticke-zajednice', label: 'Turističke zajednice', desc: 'Upisnik i kontakti.', icon: 'building' },
-        { href: '/registri/upravljanje-otpadom', label: 'Upravljanje otpadom', desc: 'Registar operatera otpada.', icon: 'trash', badge: 'Faza 2' },
       ] },
     ],
-    feature: { title: 'Brzi pristup', cards: [
-      { img: '/hero/neretva-m.jpg', title: 'Prijava ekološkog incidenta', text: 'Deponija, požar ili zagađenje vode: pošaljite lokaciju i fotografiju.', href: '/eko-rizik/prijava', cta: 'Prijavi incident' },
-      { img: '/hero/mostar-m.jpg', title: 'Interaktivna GIS karta', text: 'Dozvole, objekti i zaštićena područja na jednoj karti.', href: '/mapa', cta: 'Otvori kartu' },
+    links: { title: 'Brzi linkovi', items: [
+      { label: 'Propisi i obrasci', href: '/propisi' },
+      { label: 'Status predmeta', href: '/e-usluge/status' },
+      { label: 'Transparentnost', href: '/transparentnost' },
+      { label: 'Turistički vodiči', href: '/turisticki-vodici' },
+      { label: 'Upravljanje otpadom', href: '/registri/upravljanje-otpadom' },
+      { label: 'Otvoreni podaci', href: '/otvoreni-podaci' },
     ] },
   },
   { label: 'Natječaji', href: '/javni-pozivi', match: ['/javni-pozivi'] },
@@ -87,9 +90,11 @@ export const DEFAULT_NAV: Nav[] = [
         { href: '/mapa', label: 'GIS karta', desc: 'Turističke lokacije na karti.', icon: 'map-1' },
       ] },
     ],
-    feature: { title: 'Destinacije', more: { href: '/turizam-i-bastina', label: 'Sve destinacije' }, cards: [
-      { img: '/hero/mostar-m.jpg', title: 'Stari most, Mostar', text: 'UNESCO svjetska baština u srcu kantona.', href: '/turizam-i-bastina', cta: 'Saznaj više' },
-      { img: '/hero/pocitelj-m.jpg', title: 'Počitelj', text: 'Kulturno-historijska cjelina na Neretvi.', href: '/turizam-i-bastina', cta: 'Saznaj više' },
+    links: { title: 'Destinacije', items: [
+      { label: 'Stari most, Mostar', href: '/turizam-i-bastina' },
+      { label: 'Počitelj', href: '/turizam-i-bastina' },
+      { label: 'Blidinje', href: '/zastita-okolisa#podrucja' },
+      { label: 'Hutovo blato', href: '/foto-albumi/hutovo-blato' },
     ] },
   },
   {
@@ -107,9 +112,11 @@ export const DEFAULT_NAV: Nav[] = [
         { href: '/mapa', label: 'GIS karta', desc: 'Dozvole i zaštićena područja na karti.', icon: 'map-1' },
       ] },
     ],
-    feature: { title: 'Uživo', more: { href: '/eko-rizik/krizni', label: 'Krizni prikaz' }, cards: [
-      { img: '/hero/neretva-m.jpg', title: 'Protok Neretve i rizici', text: 'Satelitska žarišta, meteo upozorenja i GloFAS prognoza.', href: '/eko-rizik', cta: 'Otvori Eko-rizik' },
-      { img: '/fig/tile-hutovo.jpg', title: 'Hutovo blato', text: 'Ramsarsko stanište uz donji tok Neretve.', href: '/foto-albumi/hutovo-blato', cta: 'Foto album' },
+    links: { title: 'Uživo', items: [
+      { label: 'Krizni prikaz', href: '/eko-rizik/krizni' },
+      { label: 'Obavijesti i upozorenja', href: '/obavijesti' },
+      { label: 'Javne konsultacije', href: '/javne-konsultacije' },
+      { label: 'Neradni dani', href: '/trgovina/neradni-dani' },
     ] },
   },
   { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
@@ -134,7 +141,7 @@ export const DEFAULT_FOOTER: FooterBlock = {
 };
 
 export const DEFAULT_HOME: HomeBlock = {
-  sections: (['hero', 'destinations', 'sectors', 'news', 'eko', 'areas', 'gis', 'registers', 'cta'] as SectionId[]).map((id) => ({ id, enabled: true })),
+  sections: (['hero', 'destinations', 'sectors', 'news', 'registers', 'eko', 'areas', 'gis', 'cta'] as SectionId[]).map((id) => ({ id, enabled: true })),
   hero: {
     badge: 'Održivi razvoj', badgeText: 'Prirodna baština HNK', badgeHref: '/zastita-okolisa',
     title: 'Prirodna baština, održivi turizam i transparentna uprava:', titleAccent: 'od Makljena do Jadranskog mora',
@@ -161,7 +168,7 @@ export const DEFAULT_HOME: HomeBlock = {
     ],
   },
   sectors: {
-    icon: 'zap-fast', title: 'Četiri temeljna sektora ministarstva', text: 'Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima.', cta: 'Saznaj više',
+    eyebrow: 'Resori Ministarstva', icon: 'zap-fast', title: 'Četiri temeljna sektora ministarstva', text: 'Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima.', cta: 'Saznaj više',
     items: [
       { icon: 'book-open', title: 'Sektor za trgovinu i tržišni nadzor', text: 'Provedba propisa o unutarnjoj trgovini, nadzor radnog vremena i neradne nedjelje, zaštita potrošača i praćenje cijena osnovnih namirnica.', href: '/trgovina' },
       { icon: 'zap', title: 'Sektor za turizam i ugostiteljstvo', text: 'Razvoj i promocija turizma, kategorizacija ugostiteljskih objekata, stručni ispiti za turističke vodiče i razvoj cikloturizma.', href: '/turizam-i-bastina' },
@@ -215,7 +222,13 @@ export function merge<T>(base: T, saved: unknown): T {
 }
 
 /** Redoslijed sekcija: sačuvani redoslijed, a nove sekcije iz koda dodaju se na kraj. */
+const OLD_ORDER = 'hero,destinations,sectors,news,eko,areas,gis,registers,cta';
 export function sectionsOf(h: HomeBlock) {
+  // sačuvan stari zadani redoslijed (prije Figma izmjene 12/2026) prelazi na novi; ručno promijenjen redoslijed ostaje
+  if (h.sections.map((s) => s.id).join(',') === OLD_ORDER) {
+    const on = new Map(h.sections.map((s) => [s.id, s.enabled]));
+    return DEFAULT_HOME.sections.map((s) => ({ id: s.id, enabled: on.get(s.id) ?? true }));
+  }
   const seen = new Set(h.sections.map((s) => s.id));
   return [...h.sections.filter((s) => s.id in SECTION_LABEL), ...DEFAULT_HOME.sections.filter((s) => !seen.has(s.id))];
 }
@@ -285,7 +298,7 @@ export function neutralDefaults(t: { name: string; shortName?: string }): { home
       slides: [], overlayColor: '#062343', overlayOpacity: 100,
     },
     destinations: { ...DEFAULT_HOME.destinations, items: [] },
-    sectors: { ...DEFAULT_HOME.sectors, title: 'Sektori', text: '', items: [] },
+    sectors: { ...DEFAULT_HOME.sectors, eyebrow: '', title: 'Sektori', text: '', items: [] },
     news: {
       ...DEFAULT_HOME.news, eyebrow: 'Aktualnosti', title: 'Vijesti i saopćenja', text: `Najnovije vijesti i javni pozivi: ${name}.`,
       callsTitle: 'Javni pozivi', archiveLabel: 'Svi javni pozivi', showDemoCalls: false,

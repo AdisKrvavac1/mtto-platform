@@ -43,7 +43,7 @@ export const HOME_SCHEMA: Record<SectionId, Field[]> = {
     { k: 'items', label: 'Kartice', t: 'list', itemTitle: 'title', add: 'Dodaj karticu', max: 3, hint: 'Prikazuju se tri kartice.', empty: { img: '', alt: '', title: '', text: '', href: '' }, item: card },
   ],
   sectors: [
-    { k: 'icon', label: 'Ikona iznad naslova', t: 'icon' },
+    { k: 'eyebrow', label: 'Nadnaslov', t: 'text' },
     { k: 'title', label: 'Naslov', t: 'text', wide: true },
     { k: 'text', label: 'Tekst', t: 'textarea', wide: true },
     { k: 'cta', label: 'Tekst linka na karticama', t: 'text' },
@@ -81,7 +81,7 @@ export const HOME_SCHEMA: Record<SectionId, Field[]> = {
     { k: 'badge', label: 'Značka', t: 'text' },
     { k: 'title', label: 'Naslov (samo za vlastiti tekst)', t: 'textarea', wide: true },
     { k: 'text', label: 'Tekst (samo za vlastiti tekst)', t: 'textarea', wide: true },
-    { k: 'img', label: 'Fotografija 1:1 (prazno = naslovna slika poziva)', t: 'image', wide: true },
+    { k: 'img', label: 'Fotografija (prazno = naslovna slika poziva)', t: 'image', wide: true },
     { k: 'primaryLabel', label: 'Glavno dugme: tekst', t: 'text' }, { k: 'primaryHref', label: 'Glavno dugme: adresa (prazno = prijava na poziv)', t: 'url' },
     { k: 'secondaryLabel', label: 'Drugo dugme: tekst', t: 'text' }, { k: 'secondaryHref', label: 'Drugo dugme: adresa (prazno = dokumenti poziva)', t: 'url' },
   ],
@@ -101,12 +101,11 @@ export const HEADER_SCHEMA: Field[] = [
     item: [
       { k: 'label', label: 'Naziv', t: 'text' }, { k: 'href', label: 'Adresa (ako nema padajućeg menija)', t: 'url' },
       { k: 'hidden', label: 'Sakrij iz menija', t: 'bool' },
-      { k: 'groups', label: 'Grupe padajućeg menija', t: 'list', itemTitle: 'title', add: 'Dodaj grupu', max: 3, empty: { title: '', items: [] },
-        item: [{ k: 'title', label: 'Naslov grupe', t: 'text', wide: true }, { k: 'items', label: 'Linkovi', t: 'list', itemTitle: 'label', add: 'Dodaj link', max: 10, empty: { label: '', href: '', desc: '', icon: 'file' }, item: navItem }] },
-      { k: 'feature', label: 'Istaknuto u padajućem meniju', t: 'group', fields: [
+      { k: 'groups', label: 'Grupe padajućeg menija', t: 'list', itemTitle: 'title', add: 'Dodaj grupu', max: 3, hint: 'Najviše 4 linka po grupi, da meni ostane pregledan.', empty: { title: '', items: [] },
+        item: [{ k: 'title', label: 'Naslov grupe', t: 'text', wide: true }, { k: 'items', label: 'Linkovi', t: 'list', itemTitle: 'label', add: 'Dodaj link', max: 4, empty: { label: '', href: '', desc: '', icon: 'file' }, item: navItem }] },
+      { k: 'links', label: 'Lijevi stupac padajućeg menija (obični linkovi)', t: 'group', fields: [
         { k: 'title', label: 'Naslov', t: 'text' },
-        { k: 'cards', label: 'Kartice', t: 'list', itemTitle: 'title', add: 'Dodaj karticu', max: 2, empty: { img: '', title: '', text: '', href: '', cta: 'Saznaj više' },
-          item: [{ k: 'img', label: 'Fotografija', t: 'image', wide: true }, { k: 'title', label: 'Naslov', t: 'text' }, { k: 'href', label: 'Adresa', t: 'url' }, { k: 'text', label: 'Tekst', t: 'textarea', wide: true }, { k: 'cta', label: 'Tekst linka', t: 'text' }] },
+        { k: 'items', label: 'Linkovi', t: 'list', itemTitle: 'label', add: 'Dodaj link', max: 8, empty: { label: '', href: '' }, item: [{ k: 'label', label: 'Naziv', t: 'text' }, { k: 'href', label: 'Adresa', t: 'url' }] },
       ] },
     ] },
 ];

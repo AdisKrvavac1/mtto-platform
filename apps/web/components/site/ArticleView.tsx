@@ -3,7 +3,7 @@ import { api, apiSafe, type Doc, type PostListItem } from '@/lib/api';
 import { renderBody, wordCount } from '@/lib/markdown';
 import { dateLong, dateShort, dateTime, daysUntil, fileExt, fileSize, POST_TYPE, DOC_TYPE } from '@/lib/format';
 import { Badge, Button, CATEGORY_TONE, Card, CategoryBadge, Container, FeaturedIcon, FileTypeIcon, GRAD, Head, PostCard, Section, Tag } from '@/components/uui';
-import { AlertTriangle, Bell01, Building07, Calendar, Clock, Download01, Edit05, Eye, Mail01, Phone, RefreshCw01, ShieldTick } from '@untitledui/icons';
+import { Bell01, Download01, Edit05, Eye, Mail01, Phone, Send01 } from '@untitledui/icons';
 import ShareButtons from '@/components/uui/ShareButtons';
 import { t } from '@/lib/i18n';
 import { getLang } from '@/lib/lang.server';
@@ -11,9 +11,10 @@ import { getLang } from '@/lib/lang.server';
 export type ArticlePost = PostListItem & { lang?: string; translated?: boolean; available?: string[]; body: string; formUrl: string | null; updatedAt: string; documents: Doc[]; status?: string; previewExpiresAt?: string | null };
 
 const SITE = 'https://mtto-platform.onrender.com';
+const WRAP = 'mx-auto w-full max-w-[1280px] px-4 md:px-8';
 const SECTOR: Record<string, string> = { Turizam: 'Sektor za turizam i ugostiteljstvo', 'Zaštita okoliša': 'Sektor za zaštitu prirode i okoliša', Trgovina: 'Sektor za trgovinu' };
 
-/** Članak na portalu. Uz preview=true prikazuje traku „Pregled prije objave“ i ne dijeli link. */
+/** Članak na portalu (Figma „Novi layout za vijesti“ 208:68208).  Uz preview=true prikazuje traku „Pregled prije objave“ i ne dijeli link. */
 export default async function ArticleView({ post, preview = false }: { post: ArticlePost; preview?: boolean }) {
   const lang = preview ? 'bs' : await getLang();
   const html = renderBody(post.body);
@@ -31,64 +32,63 @@ export default async function ArticleView({ post, preview = false }: { post: Art
   const readMin = Math.max(1, Math.round(words / 200));
 
   const calls = (await apiSafe<{ items: PostListItem[] }>('/posts?type=JAVNI_POZIV&limit=4', { items: [] })).items.filter((p) => p.id !== post.id).slice(0, 3);
-  const facts: [typeof Calendar, string, string][] = [
-    [Calendar, 'Objavljeno', post.publishedAt ? dateLong(post.publishedAt) : 'još nije objavljeno'],
-    [Clock, 'Vrijeme čitanja', `${readMin} min`],
-    [RefreshCw01, 'Ažurirano', dateTime(post.updatedAt)],
-    [Eye, 'Pregleda', post.views.toLocaleString('bs-BA')],
-    [Building07, 'Autor', sector],
+  const meta: [string, string][] = [
+    ['Objavio', sector],
+    ['Objavljeno', post.publishedAt ? dateLong(post.publishedAt) : 'još nije objavljeno'],
+    ...(post.publishedAt && dateShort(post.updatedAt) !== dateShort(post.publishedAt) ? [['Ažurirano', dateLong(post.updatedAt)] as [string, string]] : []),
   ];
 
   return (
     <>
       {preview && <PreviewBar status={post.status} expiresAt={post.previewExpiresAt} />}
     <>
-      <section className="border-b border-[#e5e5e5] bg-[#fafafa]">
-        <Container className="flex flex-wrap items-center justify-between gap-3 py-3">
+      {/* Figma „Blog post page header“ (208:69029): naslov i uvod, velika fotografija, autor/datum i dijeljenje */}
+      <section className="bg-white pt-8 md:pt-16">
+        <div className={WRAP}>
           <nav aria-label="Putanja" className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-[#525252]">
             <Link href="/" className="hover:text-[#262626]">Naslovna</Link><span className="text-[#d4d4d4]">/</span>
-            <Link href={isCall ? '/javni-pozivi' : '/vijesti'} className="hover:text-[#262626]">{isCall ? 'Javni pozivi' : 'Vijesti'}</Link><span className="text-[#d4d4d4]">/</span>
-            <span className="max-w-[360px] truncate font-semibold text-[var(--br-700)]">{post.title}</span>
+            <Link href={isCall ? '/javni-pozivi' : '/vijesti'} className="hover:text-[#262626]">{isCall ? 'Javni pozivi' : 'Vijesti'}</Link>
           </nav>
-          <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--gr-700)]"><ShieldTick size={16} />Službeni glasnik HNK · objava Ministarstva</span>
-        </Container>
-      </section>
-
-      <section className="bg-white py-10 md:py-14">
-        <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <article className="min-w-0">
+          <div className="mt-8 flex max-w-[768px] flex-col gap-4 md:mt-10 md:gap-6">
             <div className="flex flex-wrap items-center gap-2">
-              <CategoryBadge name={typeLabel} size="md" />
-              {post.category && <CategoryBadge name={post.category} size="md" />}
+              <span className="inline-flex items-center gap-2 rounded-full bg-[var(--br-50)] py-1 pl-1 pr-3 ring-1 ring-inset ring-[var(--br-200)]">
+                <span className="rounded-full bg-white px-2 py-0.5 text-[12px] leading-[18px] font-medium text-[var(--br-700)] ring-1 ring-inset ring-[var(--br-200)]">{post.category || typeLabel}</span>
+                <span className="text-[12px] leading-[18px] font-medium text-[var(--br-700)]">{readMin} min čitanja</span>
+              </span>
+              {post.category && <CategoryBadge name={typeLabel} size="md" />}
               {isCall && <Badge tone={open ? 'success' : 'gray'} size="md" dot>{open ? (left !== null ? `Otvoren · još ${left} dana` : 'Otvoren') : 'Zatvoren'}</Badge>}
               {post.isDemo && <Badge tone="warning" size="md">Demo</Badge>}
             </div>
-            <h1 lang={post.translated ? post.lang : 'bs'} className="mt-4 text-[30px] leading-[38px] md:text-[40px] md:leading-[50px] font-semibold tracking-[-0.02em] text-[#171717] text-balance">{post.title}</h1>
-            {lang === 'en' && !post.translated && <p className="mt-3 rounded-[8px] bg-[#eff8ff] px-3 py-2 text-[14px] text-[#175cd3] ring-1 ring-inset ring-[#b2ddff]" lang="en">{t('en', 'Ovaj tekst je dostupan samo na bosanskom jeziku.')}</p>}
+            <h1 lang={post.translated ? post.lang : 'bs'} className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] text-balance md:text-[48px] md:leading-[60px]">{post.title}</h1>
+            {lang === 'en' && !post.translated && <p className="rounded-[8px] bg-[#eff8ff] px-3 py-2 text-[14px] text-[#175cd3] ring-1 ring-inset ring-[#b2ddff]" lang="en">{t('en', 'Ovaj tekst je dostupan samo na bosanskom jeziku.')}</p>}
+            {post.excerpt && <p className="text-[18px] leading-7 text-[#525252] md:text-[20px] md:leading-[30px]">{post.excerpt}</p>}
+          </div>
 
-            <dl className="mt-6 grid gap-x-6 gap-y-3 rounded-[12px] bg-white p-4 ring-1 ring-inset ring-[#e5e5e5] sm:grid-cols-2 md:p-5">
-              {facts.map(([I, k, v]) => (
-                <div key={k} className="flex items-center gap-2 text-[14px] min-w-0"><I size={16} className="shrink-0 text-[#a3a3a3]" /><dt className="text-[#525252]">{k}:</dt><dd className="truncate font-semibold text-[#171717]">{v}</dd></div>
+          {post.coverImage && (
+            <figure className="mt-10 md:mt-16">
+              <div className="aspect-[16/10] overflow-hidden rounded-[12px] bg-[#f5f5f5] md:aspect-[1216/640]"><img src={post.coverImage} alt="" className="size-full object-cover" /></div>
+              <figcaption className="mt-2 text-[12px] text-[#737373]">Foto: MTTO HNK</figcaption>
+            </figure>
+          )}
+
+          <div className={`flex flex-col gap-6 border-b border-[#e5e5e5] pb-8 md:flex-row md:items-start md:justify-between ${post.coverImage ? 'mt-6 md:mt-8' : 'mt-10 border-t pt-8'}`}>
+            <dl className="flex flex-wrap gap-x-12 gap-y-4">
+              {meta.map(([k, v]) => (
+                <div key={k} className="flex flex-col gap-1 md:gap-3"><dt className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{k}</dt><dd className="text-[16px] leading-6 font-medium text-[#171717] md:text-[18px] md:leading-7">{v}</dd></div>
               ))}
             </dl>
-            <div className="mt-4 flex flex-col gap-3 border-y border-[#e5e5e5] py-3 sm:flex-row sm:items-center sm:justify-between">
-              {!preview && <ShareButtons url={url} title={post.title} compact />}
-              <Badge tone="gray">Audio čitanje · Faza 2</Badge>
-            </div>
+            {!preview && <ShareButtons url={url} title={post.title} compact />}
+          </div>
+        </div>
+      </section>
 
-            {post.coverImage && (
-              <figure className="mt-8">
-                <div className="relative overflow-hidden rounded-[16px] bg-[#f5f5f5] aspect-[16/9]"><img src={post.coverImage} alt="" className="size-full object-cover" /><span className="absolute bottom-3 left-3 rounded-[8px] bg-black/40 px-2.5 py-1 text-[12px] font-semibold text-white backdrop-blur-md">{post.category || typeLabel} · MTTO HNK</span></div>
-                <figcaption className="mt-2 text-[12px] text-[#737373]">Foto: MTTO HNK</figcaption>
-              </figure>
-            )}
-
-            {post.excerpt && <p className="mt-8 border-l-4 border-[var(--gr-500)] bg-[var(--gr-25)] px-5 py-4 text-[18px] leading-7 font-medium text-[#262626]">{post.excerpt}</p>}
-
+      <section className="bg-white pb-16 pt-10 md:pb-24 md:pt-16">
+        <div className={`${WRAP} grid gap-12 lg:grid-cols-[minmax(0,720px)_360px] lg:justify-between`}>
+          <article className="min-w-0">
             {isCall && post.deadline && (
-              <div id="prijava" className="mt-8 flex gap-4 rounded-[12px] bg-[#fffaeb] p-4 md:p-5 ring-1 ring-inset ring-[#fedf89] scroll-mt-28">
+              <div id="prijava" className="mb-8 flex gap-4 rounded-[12px] bg-[#fffaeb] p-4 ring-1 ring-inset ring-[#fedf89] scroll-mt-28 md:p-5">
                 <FeaturedIcon icon={Bell01} size="md" tone={open ? 'warning' : 'error'} />
-                <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex min-w-0 flex-col gap-1">
                   <p className="text-[14px] leading-5 font-semibold text-[#171717]">Ključni rokovi: prijave do {dateTime(post.deadline)} h</p>
                   <p className="text-[14px] leading-5 text-[#525252]">{open ? (left !== null ? `Preostalo je ${left} dana. ` : '') : 'Rok je istekao. '}Nepotpune i nepravovremene prijave se ne razmatraju; uslovi su u tekstu poziva i prilozima.</p>
                   {open && post.formUrl && <div className="mt-3"><Button href={post.formUrl} icon={Edit05}>Podnesi prijavu online</Button></div>}
@@ -96,14 +96,14 @@ export default async function ArticleView({ post, preview = false }: { post: Art
               </div>
             )}
 
-            <div className="prose-uui mt-8" lang={post.translated ? post.lang : 'bs'} dangerouslySetInnerHTML={{ __html: html }} />
+            <div className="prose-uui" lang={post.translated ? post.lang : 'bs'} dangerouslySetInnerHTML={{ __html: html }} />
 
             {post.documents.length > 0 && (
               <div id="dokumenti" className="mt-12 scroll-mt-28">
                 <div className="flex items-end justify-between gap-4"><h2 className="text-[24px] leading-8 font-semibold text-[#171717]">Preuzimanje službene dokumentacije</h2><span className="hidden text-[14px] text-[#737373] sm:block">{downloads.toLocaleString('bs-BA')} preuzimanja</span></div>
                 <ul className="mt-6 flex flex-col gap-3">
                   {post.documents.map((d) => (
-                    <li key={d.id} className="uui-lift flex flex-col gap-3 rounded-[12px] bg-white p-4 ring-1 ring-inset ring-[#e5e5e5] sm:flex-row sm:items-center">
+                    <li key={d.id} className="flex flex-col gap-3 rounded-[12px] bg-white p-4 ring-1 ring-inset ring-[#e5e5e5] sm:flex-row sm:items-center">
                       <span className="flex min-w-0 flex-1 items-center gap-3">
                         <FileTypeIcon ext={fileExt(d.fileName)} />
                         <span className="min-w-0"><span className="block truncate text-[16px] font-semibold text-[#171717]">{d.title}{d.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}</span><span className="text-[14px] text-[#525252]">{DOC_TYPE[d.docType] ?? d.docType} · {fileSize(d.size)}{d.number ? ` · ${d.number}` : ''}</span></span>
@@ -115,22 +115,30 @@ export default async function ArticleView({ post, preview = false }: { post: Art
               </div>
             )}
 
-            <div className={`mt-10 flex flex-col gap-4 rounded-[16px] p-5 text-white md:flex-row md:items-center md:justify-between ${GRAD}`}>
-              <div className="flex items-center gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20"><Phone size={20} /></span><div><p className="text-[16px] font-semibold">Trebate dodatna pojašnjenja?</p><p className="text-[14px] text-[var(--br-100)]">{sector} · radnim danima 08:00–16:00</p></div></div>
-              <div className="flex flex-wrap gap-2"><a href="tel:+38736551823" className="inline-flex h-10 items-center gap-1.5 rounded-[8px] bg-white/10 px-3.5 text-[14px] font-semibold ring-1 ring-inset ring-white/25 hover:bg-white/15"><Phone size={16} />036 551 823</a><a href="mailto:info@mtto.gov.ba" className="inline-flex h-10 items-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-3.5 text-[14px] font-semibold hover:bg-[var(--br-700)]"><Mail01 size={16} />info@mtto.gov.ba</a></div>
+            <div className="mt-12 flex flex-col gap-4 rounded-[12px] bg-[#fafafa] p-5 ring-1 ring-inset ring-[#e5e5e5] md:flex-row md:items-center md:justify-between">
+              <div className="flex items-center gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-white text-[#404040] ring-1 ring-inset ring-[#d4d4d4]"><Phone size={20} /></span><div><p className="text-[16px] font-semibold text-[#171717]">Trebate dodatna pojašnjenja?</p><p className="text-[14px] text-[#525252]">{sector} · radnim danima 08:00–16:00</p></div></div>
+              <div className="flex flex-wrap gap-2"><Button href="tel:+38736551823" variant="secondary" size="sm" icon={Phone}>036 551 823</Button><Button href="mailto:info@mtto.gov.ba" size="sm" icon={Mail01}>info@mtto.gov.ba</Button></div>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-[#e5e5e5] pt-6 text-[14px]">
               <span className="font-semibold text-[#525252]">Oznake:</span>
               {[post.category, typeLabel, 'HNK', 'MTTO'].filter(Boolean).map((t) => <Tag key={t} href={`/vijesti?q=${encodeURIComponent(t)}`} dot={CATEGORY_TONE[t]?.dot}>{t}</Tag>)}
             </div>
-            <div className="mt-6 flex flex-col gap-4 rounded-[12px] bg-[#fafafa] p-4 ring-1 ring-inset ring-[#e5e5e5] sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3"><img src="/mtto-logo.svg" alt="" className="h-8" /><p className="text-[14px] text-[#404040]">Objavio: <b>{sector}</b></p></div>
-              {!preview && <ShareButtons url={url} title={post.title} />}
-            </div>
           </article>
 
-          <aside className="flex flex-col gap-5 lg:sticky lg:top-40 lg:self-start">
+          <aside className="flex flex-col gap-6 lg:sticky lg:top-32 lg:self-start">
+            <div className="flex flex-col gap-5 rounded-[16px] bg-[#fafafa] p-6 ring-1 ring-inset ring-[#e5e5e5]">
+              <span className="flex size-12 items-center justify-center rounded-[10px] bg-white text-[#404040] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-inset ring-[#d4d4d4]"><Send01 size={24} /></span>
+              <div className="flex flex-col gap-2">
+                <p className="text-[18px] leading-7 font-semibold text-[#171717]">E-bilten Ministarstva</p>
+                <p className="text-[16px] leading-6 text-[#525252]">Novi javni pozivi, rokovi i javni uvidi na vaš e-mail.</p>
+              </div>
+              <form action="/obavijesti" method="get" className="flex flex-col gap-3">
+                <input type="email" name="email" required aria-label="E-mail za e-bilten" placeholder="Vaša e-mail adresa" className="h-11 rounded-[8px] border-0 bg-white px-3.5 text-[16px] text-[#171717] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-inset ring-[#d4d4d4] placeholder:text-[#737373] focus:ring-2 focus:ring-[var(--br-300)]" />
+                <p className="text-[14px] text-[#525252]">Vrste obavijesti birate u sljedećem koraku. <Link href="/zastita-podataka" className="underline underline-offset-2 hover:text-[#171717]">Zaštita podataka</Link></p>
+                <button type="submit" className="inline-flex h-11 items-center justify-center rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_-2px_0_rgba(0,0,0,0.05),inset_0_0_0_1px_rgba(0,0,0,0.18)] ring-2 ring-inset ring-white/10 hover:bg-[var(--br-700)]">Pretplati se</button>
+              </form>
+            </div>
             {calls.length > 0 && (
               <Card className="p-5">
                 <div className="flex items-center justify-between"><h2 className="text-[16px] font-semibold text-[#171717]">Povezani natječaji</h2><Link href="/javni-pozivi" className="text-[14px] font-semibold text-[var(--br-700)]">Svi pozivi</Link></div>
@@ -138,35 +146,14 @@ export default async function ArticleView({ post, preview = false }: { post: Art
                   {calls.map((c) => { const d = daysUntil(c.deadline); const o = d === null || d >= 0; return (
                     <li key={c.id}><Link href={`/vijesti/${c.slug}`} className="group block rounded-[10px] bg-[#fafafa] p-3 ring-1 ring-inset ring-[#e5e5e5] hover:ring-[var(--br-300)]">
                       <span className="flex items-center justify-between gap-2"><Badge tone={o ? 'success' : 'gray'} dot>{o ? (d !== null ? `Do ${dateShort(c.deadline!)}` : 'Otvoren') : 'Zatvoren'}</Badge>{c.isDemo && <Badge tone="warning">Demo</Badge>}</span>
-                      <span className="mt-2 block text-[14px] font-semibold leading-5 text-[#171717] group-hover:text-[var(--br-700)] line-clamp-2">{c.title}</span>
+                      <span className="mt-2 block text-[14px] font-semibold leading-5 text-[#171717] line-clamp-2 group-hover:text-[var(--br-700)]">{c.title}</span>
                     </Link></li>
                   ); })}
                 </ul>
               </Card>
             )}
-            <div className={`rounded-[16px] p-5 text-white ${GRAD}`}>
-              <Badge tone="success">E-obavijesti · Faza 2</Badge>
-              <p className="mt-3 text-[18px] font-semibold">Pretplatite se na e-bilten MTTO</p>
-              <p className="mt-1 text-[14px] text-[var(--br-100)]">Obavijesti o novim pozivima, rokovima i javnim uvidima na vaš e-mail.</p>
-              <input disabled placeholder="Vaša e-mail adresa" aria-label="E-mail (Faza 2)" className="mt-4 h-10 w-full rounded-[8px] border-0 bg-white/10 px-3 text-[14px] text-white placeholder:text-white/50 ring-1 ring-inset ring-white/20" />
-              <button disabled className="mt-2 h-10 w-full cursor-not-allowed rounded-[8px] bg-[var(--br-600)] text-[14px] font-semibold opacity-80">Prijavi se na bilten</button>
-            </div>
-            <Card className="p-5">
-              <div className="flex items-center gap-3"><FeaturedIcon icon={AlertTriangle} size="md" tone="error" /><div><p className="text-[16px] font-semibold text-[#171717]">Prijavi ekološki incident</p><p className="text-[12px] text-[#737373]">Građanski eko-alarm, i anonimno</p></div></div>
-              <p className="mt-3 text-[14px] text-[#525252]">Uočili ste divlju deponiju, požar ili zagađenje vode? Pošaljite lokaciju i fotografiju.</p>
-              <Button href="/eko-rizik/prijava" variant="secondary" className="mt-4 w-full" icon={AlertTriangle}>Otvori Eko-alarm prijavu</Button>
-            </Card>
-            <Card className="p-5">
-              <div className="flex items-center justify-between"><p className="text-[12px] font-semibold text-[#525252]">Autentičnost objave</p><Badge tone="gray">Faza 2</Badge></div>
-              <dl className="mt-3 flex flex-col gap-2 text-[14px]">
-                <div className="flex justify-between"><dt className="text-[#525252]">Ukupno pregleda</dt><dd className="font-semibold text-[#171717]">{post.views.toLocaleString('bs-BA')}</dd></div>
-                <div className="flex justify-between"><dt className="text-[#525252]">Preuzimanja</dt><dd className="font-semibold text-[#171717]">{downloads.toLocaleString('bs-BA')}</dd></div>
-                {isCall && <div className="flex justify-between"><dt className="text-[#525252]">Status poziva</dt><dd className={`font-semibold ${open ? 'text-[var(--gr-700)]' : 'text-[#737373]'}`}>{open ? 'Aktivan' : 'Zatvoren'}</dd></div>}
-              </dl>
-              <p className="mt-3 rounded-[8px] bg-[#fafafa] p-3 text-[12px] text-[#737373] ring-1 ring-inset ring-[#e5e5e5]">Digitalni potpis i kontrolni hash objave bit će dostupni u Fazi 2.</p>
-            </Card>
           </aside>
-        </Container>
+        </div>
       </section>
 
       {relatedNews.length > 0 && (

@@ -1,4 +1,4 @@
-/* Naslovna po Figmi (sadržaj i redoslijed sekcija uređuje se u CMS-u: Izgled portala) „MTTO dizajn sistem“ (Početna, desktop 1440 i mobilni 390, 2026-11). Elementi su Untitled UI iz Foundations. */
+/* Naslovna po Figmi (12/2026: sektori u redu, registri iza vijesti, svijetli CTA; sadržaj i redoslijed sekcija uređuje se u CMS-u: Izgled portala) „MTTO dizajn sistem“ (Početna, desktop 1440 i mobilni 390, 2026-11). Elementi su Untitled UI iz Foundations. */
 import Link from 'next/link';
 import { apiSafe, type MapPoint, type PostListItem } from '@/lib/api';
 import { EMPTY, type RiskSummary } from '@/lib/risk';
@@ -137,18 +137,18 @@ export default async function Home() {
     },
 
     destinations: ({ destinations: d }) => d.items.length > 0 && (
-      <div key="destinations" className="bg-white pb-10">
+      <div key="destinations" className="bg-white py-6 md:py-10">
         <div className={wrap}>
-          <div className="relative z-10 -mt-[62px] grid rounded-[16px] bg-white p-3 shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03),inset_0_0_0_1px_#e5e5e5] lg:grid-cols-3">
+          <div className="grid gap-1 rounded-[16px] bg-white p-2 shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03),inset_0_0_0_1px_#e5e5e5] md:p-3 lg:grid-cols-3">
             {d.items.map((x) => (
-              <Link key={x.title + x.href} href={x.href || '/'} className="group flex items-center gap-3 rounded-[8px] p-3 transition-colors hover:bg-[#fafafa]">
-                <span className="block h-[116px] w-[161px] shrink-0 overflow-hidden rounded-[6px] bg-[#f5f5f5] md:h-24 md:w-[162px]">{x.img && <img src={x.img} alt={x.alt} className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />}</span>
-                <span className="flex min-w-0 flex-col gap-3">
-                  <span className="flex flex-col gap-1">
-                    <span className="text-[14px] leading-5 font-semibold text-[#171717]">{x.title}</span>
-                    <span className="line-clamp-2 text-[14px] leading-5 text-[#525252]">{x.text}</span>
+              <Link key={x.title + x.href} href={x.href || '/'} className="group flex items-stretch gap-3 rounded-[8px] p-3 transition-colors hover:bg-[#fafafa]">
+                <span className="block aspect-[176/104] w-[120px] shrink-0 overflow-hidden rounded-[6px] bg-[#f5f5f5] md:w-[144px]">{x.img && <img src={x.img} alt={x.alt} className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-3">
+                  <span className="flex flex-col gap-1 text-[14px] leading-5">
+                    <span className="truncate font-semibold text-[#171717]">{x.title}</span>
+                    <span className="line-clamp-2 text-[#525252] md:line-clamp-1">{x.text}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[14px] leading-5 font-semibold text-[var(--br-700)]">{d.cta}<ArrowUpRight size={20} className="text-[var(--br-600)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
+                  <span className="mt-auto inline-flex items-center gap-1 text-[14px] leading-5 font-semibold text-[var(--br-700)]">{d.cta}<ArrowUpRight size={20} className="text-[var(--br-600)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
                 </span>
               </Link>
             ))}
@@ -157,25 +157,34 @@ export default async function Home() {
       </div>
     ),
 
-    sectors: ({ sectors: s }) => {
-      const I = iconOf(s.icon, 'zap-fast');
-      return (
-        <section key="sectors" className="bg-white py-10">
-          <div className={cx(wrap, 'flex flex-col gap-10 lg:flex-row lg:gap-16')}>
-            <div className="flex flex-col gap-4 md:gap-5 lg:w-[360px] lg:shrink-0">
-              <div className="flex flex-col gap-5">
-                <span className="flex size-10 items-center justify-center rounded-full bg-[var(--br-50)] text-[var(--br-600)] md:size-14"><I size={20} className="md:size-7" /></span>
-                <h2 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] md:text-[36px] md:leading-[44px]">{s.title}</h2>
-              </div>
-              {s.text && <p className="text-[16px] leading-6 text-[#525252] md:text-[18px] md:leading-7">{s.text}</p>}
-            </div>
-            <div className="grid flex-1 gap-8 md:grid-cols-2">
-              {s.items.map((x) => <FeatureCard key={x.title} icon={iconOf(x.icon)} title={x.title} text={x.text} href={x.href || '/'} cta={s.cta} />)}
-            </div>
+    sectors: ({ sectors: s }) => (
+      <section key="sectors" className="bg-white py-12 md:py-24">
+        <div className={cx(wrap, 'flex flex-col gap-10 md:gap-16')}>
+          <div className="flex max-w-[768px] flex-col gap-3">
+            {s.eyebrow && <p className="text-[14px] leading-5 font-semibold text-[var(--br-600)] md:text-[16px] md:leading-6">{s.eyebrow}</p>}
+            <h2 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] md:text-[36px] md:leading-[44px]">{s.title}</h2>
+            {s.text && <p className="mt-2 text-[18px] leading-7 text-[#525252] md:text-[20px] md:leading-[30px]">{s.text}</p>}
           </div>
-        </section>
-      );
-    },
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            {s.items.map((x) => {
+              const I = iconOf(x.icon);
+              return (
+                <Link key={x.title} href={x.href || '/'} className="group flex flex-col gap-8 bg-[#fafafa] p-6 sm:min-h-[280px] sm:gap-12 transition-colors hover:bg-[#f5f5f5] xl:min-h-[328px]">
+                  <span className={cx('flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-[#0f172a] text-white', SKEU)}><I size={24} /></span>
+                  <span className="flex flex-1 flex-col gap-5">
+                    <span className="flex flex-col gap-2">
+                      <span className="text-[18px] leading-7 font-semibold text-[#171717]">{x.title}</span>
+                      <span className="text-[16px] leading-6 text-[#525252]">{x.text}</span>
+                    </span>
+                    <span className="mt-auto inline-flex items-center gap-1.5 text-[16px] leading-6 font-semibold text-[var(--br-700)] group-hover:text-[var(--br-800)]">{s.cta}<ArrowRight size={20} className="transition-transform group-hover:translate-x-1" /></span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    ),
 
     news: ({ news: n }) => (
       <section key="news" className="bg-[#fafafa] py-10 md:py-16">
@@ -270,24 +279,22 @@ export default async function Home() {
       const secondary = c.secondaryHref || (fromCall ? `/vijesti/${realCall!.slug}#dokumenti` : '');
       if (!title) return null;
       return (
-        <section key="cta" className="bg-[#0f172a]">
-          <div className="mx-auto flex max-w-[1440px] flex-col lg:flex-row lg:items-stretch">
-            <div className="aspect-square w-full shrink-0 overflow-hidden bg-[#0f172a] lg:order-2 lg:w-1/2"><img src={img} alt="" className="size-full object-cover" /></div>
-            <div className="flex w-full items-center px-4 py-8 md:px-20 md:py-24 lg:w-1/2">
-              <div className="flex w-full max-w-[560px] flex-col gap-10">
-                <div className="flex flex-col gap-6">
-                  <div className="flex flex-col gap-4">
-                    {c.badge && <span className="self-start"><Pill tone="sky" size="lg">{c.badge}</Pill></span>}
-                    <h2 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[var(--br-50)] md:text-[36px] md:leading-[44px]">{title}</h2>
-                  </div>
-                  {text && <p className="text-[16px] leading-6 text-white md:text-[18px] md:leading-7">{text}</p>}
+        <section key="cta" className="bg-[#e7e5e4] py-12 md:py-24">
+          <div className={cx(wrap, 'flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16')}>
+            <div className="flex w-full flex-col gap-10 lg:w-[499px] lg:shrink-0">
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-4">
+                  {c.badge && <span className="self-start rounded-full px-3 py-1 text-[14px] leading-5 font-medium text-[#0f172a] ring-1 ring-inset ring-[#0f172a]">{c.badge}</span>}
+                  <h2 className="text-[24px] leading-8 font-semibold text-[#0f172a]">{title}</h2>
                 </div>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  {c.primaryLabel && primary && <Link href={primary} className={cx(btn.xl, btn.primary)}><span className="px-0.5">{c.primaryLabel}</span></Link>}
-                  {c.secondaryLabel && secondary && <Link href={secondary} className={cx(btn.xl, 'text-[var(--mtto-blue-400)] ring-1 ring-inset ring-[var(--br-500)] hover:bg-white/5', SKEU)}><Download01 size={20} /><span className="px-0.5">{c.secondaryLabel}</span></Link>}
-                </div>
+                {text && <p className="text-[16px] leading-6 text-[#262626]">{text}</p>}
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                {c.primaryLabel && primary && <Link href={primary} className={cx(btn.xl, 'bg-[#0f172a] text-white ring-2 ring-inset ring-white/10 hover:bg-[#1e293b]', SKEU)}><span className="px-0.5">{c.primaryLabel}</span></Link>}
+                {c.secondaryLabel && secondary && <Link href={secondary} className={cx(btn.xl, 'text-[#0f172a] ring-1 ring-inset ring-[#0f172a] shadow-[0_1px_1px_rgba(0,0,0,0.05)] hover:bg-white/40')}><Download01 size={20} /><span className="px-0.5">{c.secondaryLabel}</span></Link>}
               </div>
             </div>
+            <div className="aspect-[3/2] w-full min-w-0 flex-1 overflow-hidden rounded-[16px] bg-[#d6d3d1]"><img src={img} alt="" className="size-full object-cover" /></div>
           </div>
         </section>
       );

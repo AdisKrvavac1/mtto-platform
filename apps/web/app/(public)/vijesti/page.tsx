@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { apiSafe, type PostListItem } from '@/lib/api';
-import { POST_TYPE, daysUntil } from '@/lib/format';
-import { BlogCard, BlogTag, Container, FeaturedArticle, GlassTag, HB1, HB2, PageHero } from '@/components/uui';
+import { POST_TYPE, dateShort, daysUntil } from '@/lib/format';
+import { BlogCard, BlogTag, Container, HB1, HB2, PageHero } from '@/components/uui';
 import SortSelect from '@/components/site/SortSelect';
-import { ArrowLeft, ArrowRight, Mail01, Ticket01 } from '@untitledui/icons';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Mail01, Ticket01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Vijesti i javni pozivi' };
@@ -71,8 +71,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
           <div className="flex flex-col gap-12 md:gap-16 lg:px-8">
             {featured && (
               <>
-                <div className="hidden md:block"><FeaturedArticle p={featured} tags={<>{featured.category && <GlassTag>{featured.category}</GlassTag>}<GlassTag>{typeLabel(featured.type)}</GlassTag>{featured.isDemo && <GlassTag>Demo</GlassTag>}</>} /></div>
-                <div className="md:hidden"><BlogCard p={featured} label={featured.category || typeLabel(featured.type)} author /></div>
+                <FeaturedRow p={featured} label={`${featured.category || typeLabel(featured.type)} • ${dateShort(featured.publishedAt)}`} tags={tagsFor(featured)} />
               </>
             )}
 
@@ -140,4 +139,28 @@ function CallTag({ p }: { p: PostListItem }) {
   if (!p.deadline) return <BlogTag tone="success">Otvoren</BlogTag>;
   const d = daysUntil(p.deadline) ?? -1;
   return d < 0 ? <BlogTag tone="gray">Zatvoren</BlogTag> : <BlogTag tone={d <= 7 ? 'warning' : 'success'}>{d === 0 ? 'Rok danas' : `Još ${d} dana`}</BlogTag>;
+}
+
+/** Figma „Featured blog post card“ (208:68538): slika lijevo, tekst desno; na mobitelu jedno ispod drugog. */
+function FeaturedRow({ p, label, tags }: { p: PostListItem; label: string; tags: React.ReactNode }) {
+  return (
+    <Link href={`/vijesti/${p.slug}`} className="group grid gap-6 md:grid-cols-2 md:gap-8">
+      <span className="block aspect-[560/320] overflow-hidden rounded-[12px] bg-[#f5f5f5]">
+        {p.coverImage ? <img src={p.coverImage} alt="" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /> : <span className="flex size-full items-center justify-center bg-gradient-to-br from-[var(--br-50)] to-[var(--br-100)]"><img src="/mtto-logo.svg" alt="" className="h-16 opacity-60" /></span>}
+      </span>
+      <span className="flex flex-col gap-6 md:p-6">
+        <span className="flex flex-col gap-2">
+          <span className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{label}</span>
+          <span className="flex flex-col gap-1">
+            <span className="flex items-start gap-4">
+              <span className="flex-1 text-[20px] leading-[30px] font-semibold text-[#171717] group-hover:text-[var(--br-800)] md:text-[24px] md:leading-8">{p.title}</span>
+              <ArrowUpRight size={20} className="mt-1 shrink-0 text-[#a3a3a3] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--br-600)]" />
+            </span>
+            {p.excerpt && <span className="line-clamp-4 text-[16px] leading-6 text-[#525252]">{p.excerpt}</span>}
+          </span>
+        </span>
+        <span className="flex flex-wrap gap-2">{tags}</span>
+      </span>
+    </Link>
+  );
 }
