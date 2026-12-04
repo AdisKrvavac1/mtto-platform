@@ -50,7 +50,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 ## Stanje (3. 12. 2026.)
 
 - Završeni su sprintovi do Sprinta 10 i Sprint 13 (F4-11 obavijesti s web pushom, F4-12 otvoreni podaci, F4-13 zaštita podataka). Svi CI-jevi su zeleni, a zadnji commit je deployan.
-- Katalog modula po instituciji (ADR 0037): `apps/api/src/catalog.ts`, tabela `tenant_features`, stranica `/admin/platforma` samo za administratora platforme (dodjela: env `PLATFORM_ADMIN_EMAILS` na Renderu, primjenjuje se pri pokretanju, ili `npm run platform-admin -w apps/api -- grant <email>`; oduzimanje samo skriptom `revoke`; traži MFA). Nova admin ruta resornog modula unutar zajedničkog prava dobija `@Feature('<modul>')`; javne rute modula također.
+- Katalog modula po instituciji (ADR 0037): `apps/api/src/catalog.ts`, tabela `tenant_features`, stranica `/admin/platforma` samo za administratora platforme (dodjela: env `PLATFORM_ADMIN_EMAILS` na Renderu, primjenjuje se pri pokretanju; nepostojeći nalog se otvara kao ADMIN u MTTO s linkom za aktivaciju; ili `npm run platform-admin -w apps/api -- grant <email>`; oduzimanje samo skriptom `revoke`; traži MFA). Nova admin ruta resornog modula unutar zajedničkog prava dobija `@Feature('<modul>')`; javne rute modula također.
 - Izgled portala (naslovna, zaglavlje, footer) uređuje se u CMS-u (`/admin/izgled-portala`, tabela site_blocks); zadane vrijednosti su u `apps/web/lib/siteBlocks.ts`.
 - API rute nemaju prefiks (`/subscriptions`); web ih poslužuje pod `/api/…`. Lokalno: ALTCHA_ENABLED=false za testiranje obrazaca curl-om.
 - F2-09 Umami je blokiran dok platforma ne prođe tehnički prijem (bez dodatnih troškova). Poslije ide na Render Frankfurt.

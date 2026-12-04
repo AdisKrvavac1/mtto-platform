@@ -40,19 +40,24 @@ export function inviteMail(name: string, link: string, again: boolean) {
   };
 }
 
+/** Link za aktivaciju (72 h, jednokratan) e-mailom; koristi i dodjela administratora platforme pri pokretanju. */
+export async function sendInvite(db: Db, userId: string, to: { email: string; name: string }, again = false) {
+  const token = newInviteToken();
+  await db.q(`UPDATE users SET "inviteHash"=$2, "inviteExpires"=now() + interval '${INVITE_HOURS} hours' WHERE "id"=$1`, [userId, inviteHash(token)]);
+  // token u # dijelu adrese: ne šalje se serveru u zahtjevu za stranicu, ne ostaje u logovima ni u Refereru
+  const link = `${publicBase()}/admin/aktivacija#t=${token}`;
+  // Link ide korisniku e-mailom; administrator ga i dalje vidi jednom, ako mail ne stigne.
+  const mailed = await queueMail(db, { to: to.email, ref: `korisnik:${userId}`, ...inviteMail(to.name, link, again) });
+  return { link, expiresInHours: INVITE_HOURS, mailed, mailConfigured: mailConfigured() };
+}
+
 @Controller('admin/users')
 @UseGuards(AuthGuard)
 export class UsersController {
   constructor(private db: Db, private audit: AuditService) {}
 
-  private async invite(userId: string, to: { email: string; name: string }, again = false) {
-    const token = newInviteToken();
-    await this.db.q(`UPDATE users SET "inviteHash"=$2, "inviteExpires"=now() + interval '${INVITE_HOURS} hours' WHERE "id"=$1`, [userId, inviteHash(token)]);
-    // token u # dijelu adrese: ne šalje se serveru u zahtjevu za stranicu, ne ostaje u logovima ni u Refereru
-    const link = `${publicBase()}/admin/aktivacija#t=${token}`;
-    // Link ide korisniku e-mailom; administrator ga i dalje vidi jednom, ako mail ne stigne.
-    const mailed = await queueMail(this.db, { to: to.email, ref: `korisnik:${userId}`, ...inviteMail(to.name, link, again) });
-    return { link, expiresInHours: INVITE_HOURS, mailed, mailConfigured: mailConfigured() };
+  private invite(userId: string, to: { email: string; name: string }, again = false) {
+    return sendInvite(this.db, userId, to, again);
   }
 
   private async assertNotLastAdmin(userId: string) {

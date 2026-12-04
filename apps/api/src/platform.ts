@@ -4,12 +4,15 @@
  * Isključivanje modula ne briše podatke; brisanje institucije ne postoji (samo deaktivacija).
  */
 import { BadRequestException, Body, Controller, Get, Injectable, NotFoundException, OnModuleInit, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
-import { Db, SYSTEM_TENANT, currentTenant, withTenant } from './db';
+import { DEFAULT_TENANT, Db, SYSTEM_TENANT, currentTenant, id, withTenant } from './db';
 import { PlatformGuard } from './auth';
 import { AuditService } from './audit';
 import { FEATURES, changeProblem, effectiveFeatures, featureDef, forgetFeatures } from './catalog';
 import { forgetTenants } from './tenant';
 import { logJson } from './observability';
+import { sendInvite } from './users.controller';
+import { randomBytes } from 'node:crypto';
+import * as bcrypt from 'bcryptjs';
 
 const ACCENTS = ['tamnoplava', 'plava', 'zelena', 'ljubicasta'];
 const ID_RE = /^[a-z0-9-]{2,40}$/;
@@ -160,7 +163,18 @@ export class PlatformAdminBootstrap implements OnModuleInit {
          WHERE u."id"=o."id" RETURNING u."email", u."tenantId", u."mfaEnabled", o.was`, [emails]));
       for (const r of rows) logJson('info', 'Administrator platforme', { email: mask(r.email), tenant: r.tenantId, mfa: !!r.mfaEnabled, novo: !r.was });
       const missing = emails.filter((e) => !rows.some((r) => r.email.toLowerCase() === e));
-      if (missing.length) logJson('warn', 'Administrator platforme: nalog ne postoji', { emails: missing.map(mask) });
+      // nalog ne postoji ni u jednoj instituciji: otvara se administrator u zadanoj instituciji (MTTO), bez lozinke;
+      // lozinku i drugi faktor korisnik postavlja sam preko linka za aktivaciju poslanog e-mailom
+      for (const email of missing) {
+        const uid = id();
+        const name = 'Administrator platforme';
+        await withTenant(DEFAULT_TENANT, async () => {
+          await this.db.insert('users', { id: uid, email, name, role: 'ADMIN', active: true, platformAdmin: true, passwordHash: await bcrypt.hash(randomBytes(32).toString('base64'), 10) });
+          await this.db.insert('audit_log', { id: id(), userName: 'Sistem (PLATFORM_ADMIN_EMAILS)', action: 'Kreiran administrator platforme', entity: 'korisnik', entityId: uid, target: email });
+          const r = await sendInvite(this.db, uid, { email, name });
+          logJson('info', 'Administrator platforme: nalog kreiran, poslan link za aktivaciju', { email: mask(email), tenant: DEFAULT_TENANT, mailed: r.mailed });
+        });
+      }
     } catch (e: any) {
       logJson('error', 'Administrator platforme nije dodijeljen', { error: e?.message });
     }
