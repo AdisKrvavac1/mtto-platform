@@ -10,6 +10,8 @@ import { Throttle } from '@nestjs/throttler';
 import { THROTTLE_AUTH } from './security';
 import { AuditService } from './audit';
 import { CAN_KEY, ROLE_LABELS, allowedModule, can, permissionsFor, type Action, type Module } from './rbac';
+import { FEATURE_KEY, featureOfModule, tenantFeatures } from './catalog';
+import { tenantInfo } from './tenant';
 import { hashRecovery, newRecoveryCodes, newSecret, normalizeRecovery, openSecret, otpauthUri, sealSecret, verifyTotp } from './mfa';
 
 const DUMMY_HASH = bcrypt.hashSync('timing-safe-dummy', 10);
@@ -64,11 +66,11 @@ async function readSession(jwt: JwtService, req: any): Promise<Session> {
 /** Učitava korisnika iz baze uz svaki zahtjev: deaktiviran nalog ili promijenjena uloga odmah poništava stare sesije. */
 async function loadUser(db: Db, s: Session) {
   // RLS već skriva korisnike drugih institucija; provjera tid čuva od sesije prenesene na tuđu domenu
-  const u = await db.one<any>('SELECT "id","name","email","role","active","sessionVersion","tenantId","sectors","headOf","modules" FROM users WHERE "id"=$1', [s.sub]);
+  const u = await db.one<any>('SELECT "id","name","email","role","active","sessionVersion","tenantId","sectors","headOf","modules","platformAdmin" FROM users WHERE "id"=$1', [s.sub]);
   if (!u || !u.active || Number(u.sessionVersion) !== Number(s.sv ?? 0) || (s.tid && s.tid !== u.tenantId) || u.tenantId !== currentTenant()) {
     throw new UnauthorizedException('Sesija više ne važi, prijavite se ponovo');
   }
-  return { sub: u.id, name: u.name, email: u.email, role: u.role, mfa: !!s.mfa, sv: Number(u.sessionVersion), tenantId: u.tenantId, sectors: (u.sectors ?? []) as string[], headOf: (u.headOf ?? []) as string[], modules: (u.modules ?? []) as string[] };
+  return { sub: u.id, name: u.name, email: u.email, role: u.role, mfa: !!s.mfa, sv: Number(u.sessionVersion), tenantId: u.tenantId, sectors: (u.sectors ?? []) as string[], headOf: (u.headOf ?? []) as string[], modules: (u.modules ?? []) as string[], platformAdmin: !!u.platformAdmin };
 }
 
 /**
@@ -86,6 +88,27 @@ export class AuthGuard implements CanActivate {
     if (!need || !can(req.user.role, need.module, need.action) || !allowedModule(req.user.role, req.user.modules, need.module)) {
       throw new ForbiddenException({ statusCode: 403, code: 'NO_PERMISSION', message: 'Vaša uloga nema pravo na ovu radnju.' });
     }
+    // katalog modula (ADR 0037): modul mora biti uključen za instituciju; podaci ostaju i kad je isključen
+    const feature = this.reflector.getAllAndOverride<string>(FEATURE_KEY, [ctx.getHandler(), ctx.getClass()]) ?? featureOfModule(need.module);
+    if (!(await tenantFeatures(this.db)).has(feature)) {
+      throw new ForbiddenException({ statusCode: 403, code: 'MODULE_OFF', message: 'Ovaj modul nije uključen za vašu instituciju.' });
+    }
+    return true;
+  }
+}
+
+/**
+ * Administrator platforme (ADR 0037): upravlja institucijama i njihovim modulima. Odvojen od administratora
+ * institucije: zastavicu "platformAdmin" daje samo skripta, a sesija mora biti potvrđena drugim faktorom.
+ */
+@Injectable()
+export class PlatformGuard implements CanActivate {
+  constructor(private jwt: JwtService, private db: Db) {}
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
+    const req = ctx.switchToHttp().getRequest();
+    req.user = await loadUser(this.db, await readSession(this.jwt, req));
+    if (!req.user.platformAdmin) throw new ForbiddenException({ statusCode: 403, code: 'NO_PERMISSION', message: 'Samo administrator platforme upravlja institucijama.' });
+    if (!req.user.mfa) throw new ForbiddenException({ statusCode: 403, code: 'PLATFORM_MFA_REQUIRED', message: 'Upravljanje institucijama traži prijavu potvrđenu dvofaktorskom provjerom.' });
     return true;
   }
 }
@@ -119,8 +142,11 @@ export const newInviteToken = () => randomBytes(32).toString('base64url');
 export class AuthController {
   constructor(private db: Db, private jwt: JwtService, private auditLog: AuditService) {}
 
-  private publicUser(u: any) {
-    return { id: u.id, name: u.name, email: u.email, role: u.role, roleLabel: ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role, permissions: permissionsFor(u.role, u.modules ?? []), modules: u.modules ?? [], sectors: u.sectors ?? [], headOf: u.headOf ?? [], mfaEnabled: !!u.mfaEnabled, avatarId: u.avatarId ?? null, ui: u.ui ?? {} };
+  private async publicUser(u: any) {
+    const features = await tenantFeatures(this.db);
+    const t = await tenantInfo(this.db, u.tenantId);
+    return { id: u.id, name: u.name, email: u.email, role: u.role, roleLabel: ROLE_LABELS[u.role as keyof typeof ROLE_LABELS] ?? u.role, permissions: permissionsFor(u.role, u.modules ?? [], features), modules: u.modules ?? [],
+      features: [...features], platformAdmin: !!u.platformAdmin, tenant: { id: t.id, shortName: t.shortName, demo: !!(t as any).demo, theme: t.theme }, sectors: u.sectors ?? [], headOf: u.headOf ?? [], mfaEnabled: !!u.mfaEnabled, avatarId: u.avatarId ?? null, ui: u.ui ?? {} };
   }
   private session(u: any, mfa: boolean) {
     return this.jwt.signAsync({ sub: u.id, name: u.name, role: u.role, mfa, sv: Number(u.sessionVersion ?? 0), tid: u.tenantId });
@@ -165,7 +191,7 @@ export class AuthController {
     await this.resetFailed(user.id);
     await this.audit(user, 'Prijava u CMS', req);
     setSessionCookie(res, await this.session(user, false));
-    return { user: this.publicUser(user), mfaSetupRequired: mfaRequired() };
+    return { user: await this.publicUser(user), mfaSetupRequired: mfaRequired() };
   }
 
   /** Drugi korak prijave: kod iz aplikacije ili rezervni kod. */
@@ -195,7 +221,7 @@ export class AuthController {
     await this.resetFailed(user.id);
     await this.audit(user, `Prijava u CMS (MFA: ${how})`, req);
     setSessionCookie(res, await this.session(user, true));
-    return { user: this.publicUser(user) };
+    return { user: await this.publicUser(user) };
   }
 
   @Get('me')
@@ -203,7 +229,7 @@ export class AuthController {
   async me(@Req() req: any) {
     const u = await this.db.one<any>('SELECT * FROM users WHERE "id"=$1', [req.user.sub]);
     if (!u) throw new UnauthorizedException('Korisnik ne postoji');
-    return { ...this.publicUser(u), sessionMfa: !!req.user.mfa, mfaRequired: mfaRequired(), recoveryLeft: (u.mfaRecovery ?? []).length };
+    return { ...(await this.publicUser(u)), sessionMfa: !!req.user.mfa, mfaRequired: mfaRequired(), recoveryLeft: (u.mfaRecovery ?? []).length };
   }
 
   /** Korak 1 uključivanja: nova tajna, QR kod za aplikaciju. */

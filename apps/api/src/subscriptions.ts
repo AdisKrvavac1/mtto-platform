@@ -17,6 +17,7 @@ import { footer, queueMail } from './mail';
 import { logJson } from './observability';
 import { Can } from './rbac';
 import { THROTTLE_PUBLIC_FORM, verifyAltcha } from './security';
+import { Feature } from './catalog';
 
 export const TOPICS = ['VIJEST', 'JAVNI_POZIV', 'SAOPCENJE'] as const;
 export type Topic = (typeof TOPICS)[number];
@@ -103,6 +104,7 @@ const tokenOf = (t: string) => {
   return t;
 };
 
+@Feature('pretplate')
 @Controller('subscriptions')
 export class SubscriptionsController {
   constructor(private db: Db) {}

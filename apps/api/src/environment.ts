@@ -11,6 +11,7 @@ import { AuthGuard } from './auth';
 import { Can } from './rbac';
 import { AuditService } from './audit';
 import { logJson } from './observability';
+import { Feature } from './catalog';
 
 export const PROTECTED_REGISTRY = 'zasticena-podrucja';
 /** Okvir šire regije (BiH i granični pojas): granice izvan njega su gotovo sigurno pogrešna projekcija. */
@@ -56,6 +57,7 @@ export function cleanBoundary(input: unknown): { geometry: Polygon | MultiPolygo
 
 type Row = { id: string; data: Record<string, any>; lat: number | null; lng: number | null; geojson: any | null };
 
+@Feature('okolis')
 @Controller()
 export class ProtectedAreasController {
   constructor(private db: Db) {}
@@ -76,6 +78,7 @@ export class ProtectedAreasController {
   }
 }
 
+@Feature('okolis')
 @Controller('admin/protected-areas')
 @UseGuards(AuthGuard)
 export class ProtectedAreasAdminController {

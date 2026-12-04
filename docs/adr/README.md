@@ -41,3 +41,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0034](0034-kontrolna-ploca-i-obavjestenja.md) | Kontrolna ploča po ulozi i obavještenja zaposlenima | Prihvaćena |
 | [0035](0035-kalendar-ponavljanje-postavke.md) | Ponavljanje i .ics, izgled, prijave, integracije, karta na kontrolnoj ploči | Prihvaćena |
 | [0036](0036-boja-cms-a.md) | Primarna boja CMS-a: tamnoplava portala, akcentna boja po izboru korisnika | Prihvaćena |
+| [0037](0037-katalog-modula-po-instituciji.md) | Katalog modula po instituciji i administrator platforme | Prihvaćena |

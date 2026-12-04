@@ -6,7 +6,9 @@ const USER = 'mtto_cms_user';
 
 export type Module = 'kontrolna' | 'objave' | 'dokumenti' | 'mediji' | 'registri' | 'eko' | 'uvoz' | 'korisnici' | 'dnevnik' | 'predmeti' | 'pozivi' | 'portal' | 'pretplate' | 'zastita' | 'kalendar' | 'zaposleni';
 export type Action = 'read' | 'write' | 'delete' | 'publish';
-export type CmsUser = { id: string; name: string; email: string; role: string; roleLabel?: string; permissions?: Partial<Record<Module, Action[]>>; sectors?: string[]; headOf?: string[]; modules?: string[]; mfaEnabled?: boolean; avatarId?: string | null; ui?: { density?: 'normal' | 'compact'; startPage?: string; calendarView?: string; accent?: string } };
+export type CmsUser = { id: string; name: string; email: string; role: string; roleLabel?: string; permissions?: Partial<Record<Module, Action[]>>; sectors?: string[]; headOf?: string[]; modules?: string[]; mfaEnabled?: boolean; avatarId?: string | null; ui?: { density?: 'normal' | 'compact'; startPage?: string; calendarView?: string; accent?: string };
+  /** Katalog modula (ADR 0037): uključeni moduli institucije, administrator platforme, institucija. */
+  features?: string[]; platformAdmin?: boolean; tenant?: { id: string; shortName: string; demo?: boolean; theme?: { logo?: string; cmsAccent?: string } } };
 export type Sector = { id: string; key: string; name: string; active: boolean; sort: number };
 
 /** F2-22: sme li korisnik mijenjati sadržaj sektora (ključ = kategorija objave). */
@@ -32,6 +34,11 @@ export function can(u: CmsUser | null, module: Module, action: Action = 'read') 
   return !!u?.permissions?.[module]?.includes(action);
 }
 
+/** Da li je modul kataloga uključen za instituciju (stari zapis bez liste = sve). */
+export function hasFeature(u: CmsUser | null, key: string) {
+  return !u?.features || u.features.includes(key);
+}
+
 /** Da li je korisnik prijavljen (prema podacima za prikaz; server svejedno provjerava kolačić). */
 export function isSignedIn() {
   if (typeof window === 'undefined') return false;
@@ -51,7 +58,7 @@ export async function logout() {
   try { await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-MTTO-CSRF': '1' }, credentials: 'same-origin' }); } catch {}
 }
 
-export class ApiError extends Error { status = 0; }
+export class ApiError extends Error { status = 0; code = ''; }
 
 export async function adminFetch<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
@@ -68,7 +75,7 @@ export async function adminFetch<T = any>(path: string, init: RequestInit = {}):
     try { const j = await res.json(); code = j.code || ''; msg = Array.isArray(j.message) ? j.message.join(', ') : j.message || msg; } catch {}
     // Obavezna dvofaktorska prijava: korisnik bez MFA ide na postavljanje
     if (code === 'MFA_SETUP_REQUIRED' && typeof window !== 'undefined' && !location.pathname.endsWith('/admin/sigurnost')) location.href = '/admin/sigurnost?obavezno=1';
-    const e = new ApiError(msg); e.status = res.status; throw e;
+    const e = new ApiError(msg); e.status = res.status; e.code = code; throw e;
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }
@@ -94,7 +101,7 @@ export async function verifyMfa(mfaToken: string, code: string) {
 /** Svježa uloga i prava sa servera (npr. nakon što administrator promijeni ulogu). */
 export async function refreshUser() {
   const me = await adminFetch<CmsUser>('/auth/me');
-  updateUser({ id: me.id, name: me.name, email: me.email, role: me.role, roleLabel: me.roleLabel, permissions: me.permissions, sectors: me.sectors, headOf: me.headOf, modules: me.modules, mfaEnabled: me.mfaEnabled, avatarId: me.avatarId, ui: me.ui });
+  updateUser({ id: me.id, name: me.name, email: me.email, role: me.role, roleLabel: me.roleLabel, permissions: me.permissions, sectors: me.sectors, headOf: me.headOf, modules: me.modules, mfaEnabled: me.mfaEnabled, avatarId: me.avatarId, ui: me.ui, features: me.features, platformAdmin: me.platformAdmin, tenant: me.tenant });
   return getUser();
 }
 

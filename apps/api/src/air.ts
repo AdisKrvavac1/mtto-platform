@@ -18,6 +18,7 @@ import { AuthGuard } from './auth';
 import { Can } from './rbac';
 import { AuditService } from './audit';
 import { parseCsv } from './registry-core';
+import { Feature } from './catalog';
 
 const UA = 'MTTO-HNK-portal/1.0 (+https://mtto.gov.ba)';
 
@@ -280,6 +281,7 @@ const csvCell = (v: unknown) => { const s = v == null ? '' : String(v); return /
 
 /* ───────── API ───────── */
 
+@Feature('okolis')
 @Controller('air')
 export class AirController {
   constructor(private air: AirService) {}

@@ -9,14 +9,16 @@ import type { NextFunction, Request, Response } from 'express';
 import { DEFAULT_TENANT, Db, currentTenant, tenantContext, withTenant, SYSTEM_TENANT } from './db';
 import { logJson } from './observability';
 
-type Tenant = { id: string; name: string; shortName: string; domains: string[]; theme: Record<string, unknown>; active: boolean };
+export type Tenant = { id: string; name: string; shortName: string; domains: string[]; theme: Record<string, unknown>; active: boolean; demo?: boolean };
 let cache: { at: number; list: Tenant[] } = { at: 0, list: [] };
 const TTL = 60_000;
+/** Poslije izmjene institucije iz CMS-a (administrator platforme). */
+export const forgetTenants = () => { cache = { at: 0, list: [] }; };
 
 export async function tenants(db: Db): Promise<Tenant[]> {
   if (Date.now() - cache.at < TTL && cache.list.length) return cache.list;
   try {
-    const list = await withTenant(SYSTEM_TENANT, () => db.q<Tenant>(`SELECT "id","name","shortName","domains","theme","active" FROM tenants WHERE "active"`));
+    const list = await withTenant(SYSTEM_TENANT, () => db.q<Tenant>(`SELECT "id","name","shortName","domains","theme","active","demo" FROM tenants WHERE "active"`));
     cache = { at: Date.now(), list };
   } catch (e: any) {
     logJson('error', 'Lista institucija nije učitana', { error: e?.message });
@@ -46,13 +48,16 @@ export function tenantMiddleware(db: Db) {
 /** Javni podaci o instituciji za portal (naziv, tema, logo). */
 export async function tenantInfo(db: Db, id: string) {
   const t = (await tenants(db)).find((x) => x.id === id);
-  return t ? { id: t.id, name: t.name, shortName: t.shortName, theme: t.theme } : { id, name: id, shortName: id, theme: {} };
+  return t ? { id: t.id, name: t.name, shortName: t.shortName, theme: t.theme, demo: !!t.demo } : { id, name: id, shortName: id, theme: {}, demo: false };
 }
 
 @Controller('tenant')
 export class TenantController {
   constructor(private db: Db) {}
-  /** GET /api/tenant: institucija za ovu domenu (portal bira naziv, logo i temu). */
+  /** GET /api/tenant: institucija za ovu domenu (portal bira naziv, logo, temu i module u meniju). */
   @Get()
-  info() { return tenantInfo(this.db, currentTenant()); }
+  async info() {
+    const { tenantFeatures } = await import('./catalog');
+    return { ...(await tenantInfo(this.db, currentTenant())), features: [...(await tenantFeatures(this.db))] };
+  }
 }

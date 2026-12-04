@@ -81,7 +81,8 @@ export function cleanUi(b: any) {
     density: b?.density === 'compact' ? 'compact' : 'normal',
     startPage: START_PAGES.includes(b?.startPage) ? b.startPage : '/admin',
     calendarView: ['mjesec', 'sedmica', 'dan', 'lista'].includes(b?.calendarView) ? b.calendarView : 'mjesec',
-    accent: ['tamnoplava', 'plava', 'zelena', 'ljubicasta'].includes(b?.accent) ? b.accent : 'tamnoplava',
+    // bez izbora vrijedi boja institucije (tenants.theme.cmsAccent), pa tamnoplava (ADR 0036, 0037)
+    ...(['tamnoplava', 'plava', 'zelena', 'ljubicasta'].includes(b?.accent) ? { accent: b.accent as string } : {}),
   };
 }
 

@@ -6,11 +6,11 @@ import { useSearchParams } from 'next/navigation';
 import { DOC_SUBNAV, type SubLink } from '@/lib/docFolders';
 import CommandPalette from './CommandPalette';
 import NotificationBell from './NotificationBell';
-import { can, getUser, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
-import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, ChevronLeftDouble, Pin02 } from '@untitledui/icons';
+import { can, getUser, hasFeature, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
+import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, ChevronLeftDouble, Pin02, Server01 } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
-type Item = { href: string; label: string; icon: Icon; perm?: Module; sub?: SubLink[]; keywords?: string };
+type Item = { href: string; label: string; icon: Icon; perm?: Module; sub?: SubLink[]; keywords?: string; feature?: string; platform?: boolean };
 type Group = { key: string; label?: string; items: Item[] };
 
 /** Meni po oblastima (ADR 0033). Grupe se sklapaju; stanje se pamti u pregledniku. */
@@ -29,10 +29,10 @@ export const NAV: Group[] = [
   ] },
   { key: 'resori', label: 'Registri i resori', items: [
     { href: '/admin/registri', label: 'Javni registri', icon: Database01, perm: 'registri', keywords: 'dozvole objekti vodici' },
-    { href: '/admin/kontrolne-liste', label: 'Kontrolne liste', icon: ClipboardCheck, perm: 'registri', keywords: 'inspekcija samoprocjena' },
+    { href: '/admin/kontrolne-liste', label: 'Kontrolne liste', icon: ClipboardCheck, perm: 'registri', feature: 'trgovina', keywords: 'inspekcija samoprocjena' },
     { href: '/admin/mapa', label: 'Lokacije na karti', icon: Map01, perm: 'registri' },
-    { href: '/admin/zasticena-podrucja', label: 'Zaštićena područja', icon: Globe04, perm: 'registri', keywords: 'okolis granice' },
-    { href: '/admin/eko-rizik', label: 'Eko-rizik i prijave', icon: AlertTriangle, perm: 'eko', keywords: 'pozari zagadjenje prijave' },
+    { href: '/admin/zasticena-podrucja', label: 'Zaštićena područja', icon: Globe04, perm: 'registri', feature: 'okolis', keywords: 'okolis granice' },
+    { href: '/admin/eko-rizik', label: 'Eko-rizik i prijave', icon: AlertTriangle, perm: 'eko', feature: 'okolis', keywords: 'pozari zagadjenje prijave' },
   ] },
   { key: 'gradjani', label: 'Građani', items: [
     { href: '/admin/predmeti', label: 'E-pisarnica', icon: Inbox01, perm: 'predmeti', keywords: 'predmeti zahtjevi' },
@@ -45,6 +45,7 @@ export const NAV: Group[] = [
   { key: 'admin', label: 'Administracija', items: [
     { href: '/admin/korisnici', label: 'Korisnici i dnevnik', icon: Users01, perm: 'korisnici', keywords: 'uloge prava dnevnik' },
     { href: '/admin/zastita-podataka', label: 'Zaštita podataka', icon: Lock01, perm: 'zastita', keywords: 'gdpr licni podaci' },
+    { href: '/admin/platforma', label: 'Institucije i moduli', icon: Server01, platform: true, keywords: 'tenant ministarstva katalog modula platforma' },
   ] },
 ];
 export const ALL_ITEMS: Item[] = [...NAV.flatMap((g) => g.items), { href: '/admin/postavke', label: 'Postavke', icon: Settings01, keywords: 'profil zaposleni radne grupe obavijesti' }, { href: '/admin/sigurnost', label: 'Sigurnost naloga', icon: ShieldTick, keywords: 'lozinka 2fa' }];
@@ -111,7 +112,10 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
   const active = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
   const name = user?.name ?? 'Urednik MTTO';
   const ini = name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
-  const visible = (i: Item) => !i.perm || !user?.permissions || can(user, i.perm);
+  const visible = (i: Item) => (i.platform ? !!user?.platformAdmin : !i.perm || !user?.permissions || can(user, i.perm)) && (!i.feature || hasFeature(user, i.feature));
+  // akcentna boja: izbor korisnika, pa boja institucije (administrator platforme), pa tamnoplava portala
+  const accent = user?.ui?.accent ?? user?.tenant?.theme?.cmsAccent ?? 'tamnoplava';
+  const logo = user?.tenant?.theme?.logo ?? '/mtto-logo.svg';
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter(visible) })).filter((g) => g.items.length);
   // rail = suženi meni (samo ikone) kad meni nije zakačen; širi se na prelaz mišem ili fokus
   const rail = !pinned && !hover && !open;
@@ -122,11 +126,12 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
   const settingsOn = path.startsWith('/admin/postavke') || path.startsWith('/admin/sigurnost');
 
   return (
-    <div className={`cms-theme min-h-screen bg-white ${user?.ui?.density === 'compact' ? 'cms-compact' : ''} ${user?.ui?.accent && user.ui.accent !== 'tamnoplava' ? `cms-accent-${user.ui.accent}` : ''}`}>
+    <div className={`cms-theme min-h-screen bg-white ${user?.ui?.density === 'compact' ? 'cms-compact' : ''} ${accent !== 'tamnoplava' ? `cms-accent-${accent}` : ''}`}>
       <aside onMouseEnter={() => !pinned && setHover(true)} onMouseLeave={() => !pinned && setHover(false)} onFocus={() => !pinned && setHover(true)}
         className={`fixed left-0 top-0 z-50 flex h-full flex-col border-r border-[#e5e5e5] bg-white transition-[width,transform] duration-200 ${open ? 'w-[296px] translate-x-0' : '-translate-x-full lg:translate-x-0'} ${rail ? 'lg:w-[68px]' : 'lg:w-[280px]'} ${!pinned && hover ? 'lg:shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]' : ''}`} aria-label="Navigacija CMS-a">
         <div className={`flex items-center gap-2 pt-6 lg:pt-8 ${rail ? 'flex-col px-3' : 'px-5'}`}>
-          <Link href="/admin" className="flex min-w-0 items-center" aria-label="MTTO CMS – kontrolna ploča">{rail ? <img src="/mtto-logo.svg" alt="" className="h-8 w-8 object-cover object-left" /> : <img src="/mtto-logo.svg" alt="Ministarstvo trgovine, turizma i zaštite okoliša HNK" className="h-9 w-auto" />}</Link>
+          <Link href="/admin" className="flex min-w-0 items-center" aria-label="MTTO CMS – kontrolna ploča">{rail ? <img src={logo} alt="" className="h-8 w-8 object-cover object-left" /> : <img src={logo} alt={user?.tenant?.shortName ?? 'Ministarstvo trgovine, turizma i zaštite okoliša HNK'} className="h-9 w-auto" />}</Link>
+          {user?.tenant?.demo && !rail && <span className="ml-2 shrink-0 rounded-[6px] bg-[#fef0c7] px-1.5 py-0.5 text-[11px] font-semibold text-[#93370d]" title="Demo institucija: podaci nisu stvarni">DEMO</span>}
           <span className={rail ? '' : 'ml-auto flex items-center gap-0.5'}>
             <button type="button" onClick={() => setPalette(true)} className="rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa] hover:text-[#404040]" aria-label="Pretraga (Ctrl+K)" title="Pretraga (Ctrl+K)"><SearchLg size={20} /></button>
             <span className="hidden lg:inline-flex"><NotificationBell /></span>
@@ -184,7 +189,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
 
       <div className={`transition-[padding] duration-200 ${pinned ? 'lg:pl-[280px]' : 'lg:pl-[68px]'}`}>
         <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-[#e5e5e5] bg-white px-4 lg:hidden">
-          <Link href="/admin"><img src="/mtto-logo.svg" alt="MTTO CMS" className="h-8 w-auto" /></Link>
+          <Link href="/admin"><img src={logo} alt={user?.tenant?.shortName ?? 'MTTO CMS'} className="h-8 w-auto" /></Link>{user?.tenant?.demo && <span className="ml-2 rounded-[6px] bg-[#fef0c7] px-1.5 py-0.5 text-[11px] font-semibold text-[#93370d]">DEMO</span>}
           <span className="flex items-center gap-1">
             <button type="button" className="rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa]" onClick={() => setPalette(true)} aria-label="Pretraga"><SearchLg size={22} /></button>
             <NotificationBell size={22} />

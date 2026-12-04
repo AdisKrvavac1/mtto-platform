@@ -12,6 +12,7 @@ import { AuditService } from './audit';
 import { FileStore } from './storage';
 import { sniffImage } from './risk';
 import { slugify } from './util';
+import { Feature } from './catalog';
 
 const MAX_PHOTO = 8 * 1024 * 1024;
 const MAX_BATCH = 20;
@@ -42,6 +43,7 @@ export function publishProblems(photos: { alt: string; author: string }[]) {
   return p;
 }
 
+@Feature('mediji')
 @Controller('albums')
 export class PublicAlbumsController {
   constructor(private db: Db) {}

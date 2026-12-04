@@ -5,6 +5,7 @@ import { AuthGuard } from './auth';
 import { Can, can } from './rbac';
 import { AuditService } from './audit';
 import { slugify } from './util';
+import { Feature } from './catalog';
 
 type Link = { label: string; url: string };
 type Step = { title: string; text: string; links: Link[] };
@@ -31,6 +32,7 @@ export function cleanSteps(v: unknown): Step[] {
   });
 }
 
+@Feature('objave')
 @Controller('life-events')
 export class PublicLifeEventsController {
   constructor(private db: Db) {}

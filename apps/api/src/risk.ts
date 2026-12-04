@@ -11,6 +11,7 @@ import { Throttle } from '@nestjs/throttler';
 import { clientIp, THROTTLE_PUBLIC_FORM, verifyAltcha } from './security';
 import { SourceHub } from './sources';
 import { AirService } from './air';
+import { Feature, tenantFeatures } from './catalog';
 
 /* ───────────── Vanjski izvori (s keširanjem) ───────────── */
 
@@ -235,18 +236,22 @@ export function sniffImage(b: Buffer): string | null {
   return null;
 }
 
+@Feature('okolis')
 @Controller()
 export class RiskController {
   constructor(private db: Db, private risk: RiskService, private files: FileStore) {}
 
   @Get('risk/summary')
   async summary() {
-    const [f, w, r, a, landslides, reports] = await Promise.all([
+    const [f0, w, r, a, landslides, reports] = await Promise.all([
       this.risk.fires(), this.risk.warnings(), this.risk.rivers(), this.risk.air(),
       this.db.q(`SELECT * FROM landslides ORDER BY "risk" DESC, "updatedAt" DESC`),
       this.db.q(`SELECT r.*, ${PHOTOS_AGG} FROM eco_reports r WHERE r."isPublic" AND r."createdAt" > now() - interval '60 days' ORDER BY r."createdAt" DESC LIMIT 100`),
     ]);
     const today = new Date().toISOString().slice(0, 10);
+    // konektor NASA FIRMS (katalog modula): isključen za instituciju = bez požara na karti, podaci ostaju u kešu
+    const firmsOn = (await tenantFeatures(this.db)).has('firms');
+    const f = firmsOn ? f0 : ({ ...f0, data: [], error: 'Konektor NASA FIRMS nije uključen za ovu instituciju.', stale: false } as typeof f0);
     const fires24 = f.data.filter((x: Fire) => x.date >= new Date(Date.now() - 86400000).toISOString().slice(0, 10)).length;
     const maxWarn = w.data.reduce((m: number, x: Warning) => Math.max(m, x.level), 0);
     const worstRiver = (r.data as River[]).reduce<River | null>((m, x) => (!m || (x.ratio ?? 0) > (m.ratio ?? 0) ? x : m), null);

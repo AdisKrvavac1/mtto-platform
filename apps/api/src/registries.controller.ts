@@ -22,6 +22,7 @@ import {
   Field, FieldError, MAX_IMPORT_ROWS, SchemaError, mapHeader, normalizeFields, parseCoord, parseCsv, publicData, publicFields,
   searchText, toCsv, validateEntry,
 } from './registry-core';
+import { Feature } from './catalog';
 
 export type Registry = {
   id: string; slug: string; name: string; description: string; sector: string | null; fields: Field[]; titleField: string | null;
@@ -397,6 +398,7 @@ function sendCsv(res: Response, name: string, body: string) {
 
 /* ───────── Javni API (otvoreni podaci) ───────── */
 
+@Feature('registri')
 @Controller('registries')
 @Throttle({ default: { ttl: 60_000, limit: 120 } })
 export class PublicRegistriesController {

@@ -18,6 +18,7 @@ import { assertScope } from './sectors';
 import { Field, parseDate, searchText, validateEntry } from './registry-core';
 import { footer, queueMail } from './mail';
 import { logJson } from './observability';
+import { Feature } from './catalog';
 
 export const CATEGORIZATION_FORM = 'zahtjev-za-kategorizaciju';
 export const ACCOMMODATION_REGISTRY = 'ugostiteljski-objekti';
@@ -97,6 +98,7 @@ export function reminderMail(kind: '90' | '30' | 'ISTEKLA', e: { naziv: string; 
 type CaseRow = { id: string; number: string; sector: string | null; status: string; data: Record<string, any>; applicantEmail: string | null; registryEntryId: string | null; isDemo: boolean; slug: string };
 type Reg = { id: string; name: string; fields: Field[]; titleField: string | null };
 
+@Feature('inspekcija')
 @Controller('admin/cases/:id/categorization')
 @UseGuards(AuthGuard)
 export class CategorizationController {

@@ -9,6 +9,7 @@ import { AuthGuard } from './auth';
 import { Can, can } from './rbac';
 import { AuditService } from './audit';
 import { slugify } from './util';
+import { Feature } from './catalog';
 
 export const PRICE_REGISTRY = 'pracenje-cijena';
 
@@ -50,6 +51,7 @@ export function cleanUsage(v: unknown): string[] {
   return u;
 }
 
+@Feature('trgovina')
 @Controller('checklists')
 export class PublicChecklistsController {
   constructor(private db: Db) {}
@@ -69,6 +71,7 @@ export class PublicChecklistsController {
   }
 }
 
+@Feature('trgovina')
 @Controller('admin/checklists')
 @UseGuards(AuthGuard)
 export class ChecklistsController {
@@ -179,6 +182,7 @@ export function summarize(rows: PriceRow[], opts: { opcina?: string; history?: n
   return { lastDate: dates[dates.length - 1] ?? null, dates: recent, products, basket: { products: inAll.map((p) => p.proizvod), series: basket } };
 }
 
+@Feature('trgovina')
 @Controller('market')
 export class MarketController {
   constructor(private db: Db) {}

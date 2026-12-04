@@ -29,6 +29,7 @@ import { m0032_user_modules } from './0032_user_modules';
 import { m0033_notifications } from './0033_notifications';
 import { m0034_calendar_repeat } from './0034_calendar_repeat';
 import { m0035_cms_accent } from './0035_cms_accent';
+import { m0036_tenant_features } from './0036_tenant_features';
 import { m0008_document_center } from './0008_document_center';
 import { m0007_post_workflow } from './0007_post_workflow';
 import { m0006_tenants } from './0006_tenants';
@@ -43,7 +44,7 @@ import { m0004_file_storage } from './0004_file_storage';
 /** optional: migracija koja može javiti MTTO_SKIP (npr. nedostaje proširenje baze) — tada se preskače bez greške. */
 export type Migration = { id: string; up: string; optional?: boolean };
 
-export const MIGRATIONS: Migration[] = [m0001_baseline, m0002_mfa, m0003_postgis, m0004_file_storage, m0005_rbac_audit, m0006_tenants, m0007_post_workflow, m0008_document_center, m0009_sectors, m0010_registries, m0011_forms_cases, m0012_mail_outbox, m0013_sprint8, m0014_sprint9, m0015_search, m0016_life_events, m0017_transparency, m0018_i18n, m0019_site_blocks, m0020_subscriptions, m0021_privacy, m0022_push, m0023_categorization, m0024_footer_links, m0025_trade, m0026_environment, m0027_consultations, m0028_inspection, m0029_cms_f2, m0030_calendar, m0031_staff, m0032_user_modules, m0033_notifications, m0034_calendar_repeat, m0035_cms_accent];
+export const MIGRATIONS: Migration[] = [m0001_baseline, m0002_mfa, m0003_postgis, m0004_file_storage, m0005_rbac_audit, m0006_tenants, m0007_post_workflow, m0008_document_center, m0009_sectors, m0010_registries, m0011_forms_cases, m0012_mail_outbox, m0013_sprint8, m0014_sprint9, m0015_search, m0016_life_events, m0017_transparency, m0018_i18n, m0019_site_blocks, m0020_subscriptions, m0021_privacy, m0022_push, m0023_categorization, m0024_footer_links, m0025_trade, m0026_environment, m0027_consultations, m0028_inspection, m0029_cms_f2, m0030_calendar, m0031_staff, m0032_user_modules, m0033_notifications, m0034_calendar_repeat, m0035_cms_accent, m0036_tenant_features];
 
 const LOCK_KEY = 72_031_001; // pg_advisory_lock: sprječava da dvije instance migriraju istovremeno
 

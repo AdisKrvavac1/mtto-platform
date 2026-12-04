@@ -8,6 +8,7 @@
 import { Controller, Get, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { Db } from './db';
+import { Feature } from './catalog';
 
 export const MIN_GROUP = 3;
 export type ReportRow = { godina: number; period?: string; podrucje: string; inspekcija: string; nadzora?: number | null; subjekataNepravilnosti?: number | null; prekrsajnihNaloga?: number | null; iznosKazni?: number | null };
@@ -41,6 +42,7 @@ export function aggregate(rows: ReportRow[], plan: PlanRow[], keyOf: (r: { podru
   }).sort((a, b) => (b.nadzora ?? -1) - (a.nadzora ?? -1) || a.key.localeCompare(b.key, 'bs'));
 }
 
+@Feature('inspekcija')
 @Controller('inspection')
 export class InspectionResultsController {
   constructor(private db: Db) {}

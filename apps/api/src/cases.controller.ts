@@ -27,6 +27,7 @@ import { slugify, toInt } from './util';
 import { Field, SchemaError, normalizeFields, validateEntry } from './registry-core';
 import { footer, queueMail } from './mail';
 import { notifyUser } from './notify';
+import { Feature } from './catalog';
 
 const site = () => (process.env.PUBLIC_URL || 'https://mtto-platform.onrender.com').replace(/\/$/, '');
 const fmtDate = (d: string | Date) => new Date(d).toLocaleDateString('bs-BA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Sarajevo' });
@@ -153,6 +154,7 @@ function checkUploads(list: Express.Multer.File[] = []) {
 
 /* ───────── Portal ───────── */
 
+@Feature('predmeti')
 @Controller()
 export class PublicCasesController {
   constructor(private db: Db, private files: FileStore) {}

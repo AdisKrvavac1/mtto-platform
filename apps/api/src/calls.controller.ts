@@ -16,6 +16,7 @@ import { AuditService } from './audit';
 import { assertScope, inScope } from './sectors';
 import { parseCsv } from './registry-core';
 import { slugify } from './util';
+import { Feature } from './catalog';
 
 export type Call = {
   id: string; slug: string; title: string; sector: string | null; summary: string; body: string; eligibility: string;
@@ -57,6 +58,7 @@ const csvCell = (v: unknown) => { const s = v == null ? '' : String(v); const sa
 
 /* ───────── Portal ───────── */
 
+@Feature('pozivi')
 @Controller('calls')
 export class PublicCallsController {
   constructor(private db: Db) {}

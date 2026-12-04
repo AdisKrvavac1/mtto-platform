@@ -788,9 +788,19 @@ export interface Subscribers {
   unsubscribedAt: Timestamp | null;
 }
 
+export interface TenantFeatures {
+  enabled: boolean;
+  feature: string;
+  settings: Generated<Json>;
+  tenantId: string;
+  updatedAt: Generated<Timestamp>;
+  updatedBy: string | null;
+}
+
 export interface Tenants {
   active: Generated<boolean>;
   createdAt: Generated<Timestamp>;
+  demo: Generated<boolean>;
   domains: Generated<string[]>;
   id: string;
   name: string;
@@ -834,6 +844,7 @@ export interface Users {
   name: string;
   passwordHash: string;
   phone: Generated<string>;
+  platformAdmin: Generated<boolean>;
   prefs: Generated<Json>;
   role: Generated<string>;
   sectors: Generated<string[]>;
@@ -911,6 +922,7 @@ export interface DB {
   source_cache: SourceCache;
   staff_push_subscriptions: StaffPushSubscriptions;
   subscribers: Subscribers;
+  tenant_features: TenantFeatures;
   tenants: Tenants;
   user_notifications: UserNotifications;
   users: Users;

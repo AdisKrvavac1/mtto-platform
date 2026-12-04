@@ -1,7 +1,7 @@
 'use client';
 // Postavke → Izgled: akcentna boja, gustina tabela, početna stranica nakon prijave, zadani prikaz kalendara (po korisniku).
 import { useEffect, useState } from 'react';
-import { adminFetch, refreshUser } from '@/lib/adminApi';
+import { adminFetch, getUser, refreshUser } from '@/lib/adminApi';
 import { btnPrimary, input } from '@/components/admin/ui';
 import { Row, SectionHead } from './Row';
 
@@ -17,7 +17,7 @@ const START: [string, string][] = [['/admin', 'Kontrolna ploča'], ['/admin/kale
 export default function Appearance({ toast }: { toast: { ok: (m: string) => void; err: (m: string) => void } }) {
   const [ui, setUi] = useState<Ui | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { adminFetch<{ ui: Partial<Ui> }>('/admin/me').then((m) => setUi({ density: 'normal', startPage: '/admin', calendarView: 'mjesec', accent: 'tamnoplava', ...(m.ui ?? {}) })).catch((e) => toast.err(e.message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { adminFetch<{ ui: Partial<Ui> }>('/admin/me').then((m) => setUi({ density: 'normal', startPage: '/admin', calendarView: 'mjesec', accent: getUser()?.tenant?.theme?.cmsAccent ?? 'tamnoplava', ...(m.ui ?? {}) })).catch((e) => toast.err(e.message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!ui) return <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" />;
   async function save() {
     setBusy(true);
@@ -27,7 +27,7 @@ export default function Appearance({ toast }: { toast: { ok: (m: string) => void
   return (
     <div>
       <SectionHead title="Izgled" sub="Važi samo za vaš nalog, na svim uređajima."><button type="button" className={btnPrimary} disabled={busy} onClick={save}>{busy ? 'Spremanje…' : 'Spremi'}</button></SectionHead>
-      <Row label="Akcentna boja" hint="Glavna dugmad, linkovi, aktivni tabovi i fokus. Zadana je tamnoplava portala; izbor važi samo za vas.">
+      <Row label="Akcentna boja" hint="Glavna dugmad, linkovi, aktivni tabovi i fokus. Bez vašeg izbora vrijedi boja institucije (zadano tamnoplava portala); izbor važi samo za vas.">
         <div className="grid gap-3 sm:grid-cols-2">
           {ACCENTS.map(([v, l, c, h, d]) => (
             <label key={v} className={opt(ui.accent === v)}>

@@ -14,6 +14,7 @@ import { AuditService } from './audit';
 import { THROTTLE_PUBLIC_FORM, verifyAltcha } from './security';
 import { slugify } from './util';
 import { footer, queueMail } from './mail';
+import { Feature } from './catalog';
 
 export const KINDS = { PROPIS: 'Nacrt propisa', PLAN: 'Plan ili strategija', DOZVOLA: 'Zahtjev za okolišnu dozvolu', OSTALO: 'Ostalo' } as const;
 export const COMMENT_STATUS = { PRIMLJENA: 'Primljena', PRIHVACENA: 'Prihvaćena', DJELIMICNO: 'Djelimično prihvaćena', ODBIJENA: 'Nije prihvaćena', NIJE_PREDMET: 'Nije predmet konsultacija' } as const;
@@ -51,6 +52,7 @@ export const publicComment = (c: any) => ({
 
 const csvCell = (v: unknown) => { const s = String(v ?? ''); return /[",\n;]/.test(s) || /^[=+\-@]/.test(s) ? `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"` : s; };
 
+@Feature('objave')
 @Controller('consultations')
 export class PublicConsultationsController {
   constructor(private db: Db) {}

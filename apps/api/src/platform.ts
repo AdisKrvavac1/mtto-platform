@@ -1,0 +1,136 @@
+/**
+ * Upravljanje institucijama i katalogom modula (ADR 0037). Samo administrator platforme (PlatformGuard).
+ * Radi preko svih institucija (Db.system), a svaku izmjenu upisuje u dnevnik institucije administratora.
+ * Isključivanje modula ne briše podatke; brisanje institucije ne postoji (samo deaktivacija).
+ */
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { Db, SYSTEM_TENANT, currentTenant, withTenant } from './db';
+import { PlatformGuard } from './auth';
+import { AuditService } from './audit';
+import { FEATURES, changeProblem, effectiveFeatures, featureDef, forgetFeatures } from './catalog';
+import { forgetTenants } from './tenant';
+
+const ACCENTS = ['tamnoplava', 'plava', 'zelena', 'ljubicasta'];
+const ID_RE = /^[a-z0-9-]{2,40}$/;
+const HOST_RE = /^(localhost|(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/;
+
+type TenantRow = { id: string; name: string; shortName: string; domains: string[]; theme: Record<string, any>; active: boolean; demo: boolean; createdAt: string };
+
+export function cleanDomains(v: unknown): string[] {
+  if (v == null) return [];
+  if (!Array.isArray(v)) throw new BadRequestException('Domene moraju biti lista.');
+  const out = [...new Set(v.map((d) => String(d ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '')).filter(Boolean))];
+  if (out.length > 10) throw new BadRequestException('Najviše 10 domena po instituciji.');
+  const bad = out.filter((d) => !HOST_RE.test(d));
+  if (bad.length) throw new BadRequestException(`Neispravna domena: ${bad.join(', ')}.`);
+  return out;
+}
+
+export function cleanTheme(v: any, prev: Record<string, any> = {}): Record<string, any> {
+  const t = { ...prev };
+  if (v == null || typeof v !== 'object') return t;
+  if ('logo' in v) {
+    const logo = String(v.logo ?? '').trim();
+    if (logo && !(/^\/[\w\-./]{1,300}$/.test(logo) || /^https:\/\/[\w\-.]+(\/[\w\-./%]*)?$/.test(logo))) throw new BadRequestException('Logo mora biti putanja na portalu (/…) ili https adresa.');
+    if (logo) t.logo = logo; else delete t.logo;
+  }
+  if ('cmsAccent' in v) {
+    if (v.cmsAccent && !ACCENTS.includes(v.cmsAccent)) throw new BadRequestException('Nepoznata boja CMS-a.');
+    if (v.cmsAccent) t.cmsAccent = v.cmsAccent; else delete t.cmsAccent;
+  }
+  return t;
+}
+
+function cleanText(v: unknown, label: string, min: number, max: number) {
+  const s = String(v ?? '').trim();
+  if (s.length < min || s.length > max) throw new BadRequestException(`${label}: od ${min} do ${max} znakova.`);
+  return s;
+}
+
+@Controller('admin/platform')
+@UseGuards(PlatformGuard)
+export class PlatformController {
+  constructor(private db: Db, private audit: AuditService) {}
+
+  private sys<T>(fn: () => Promise<T>) { return withTenant(SYSTEM_TENANT, fn); }
+
+  private async domainClash(domains: string[], except?: string) {
+    if (!domains.length) return;
+    const rows = await this.sys(() => this.db.q<{ id: string; d: string }>(`SELECT t."id", d FROM tenants t, unnest(t."domains") d WHERE d = ANY($1::text[]) AND t."id" <> COALESCE($2,'')`, [domains, except ?? null]));
+    if (rows.length) throw new BadRequestException(`Domena ${rows[0].d} već pripada instituciji ${rows[0].id}.`);
+  }
+
+  private async withFeatures(t: TenantRow) {
+    const rows = await this.sys(() => this.db.q<{ feature: string; enabled: boolean; updatedAt: string; updatedBy: string | null }>(`SELECT "feature","enabled","updatedAt","updatedBy" FROM tenant_features WHERE "tenantId"=$1`, [t.id]));
+    const counts = await this.sys(() => this.db.one<{ users: number; posts: number }>(`SELECT (SELECT count(*) FROM users WHERE "tenantId"=$1)::int "users", (SELECT count(*) FROM posts WHERE "tenantId"=$1)::int "posts"`, [t.id]));
+    return { ...t, features: [...effectiveFeatures(rows)], featureLog: rows, counts };
+  }
+
+  @Get('catalog')
+  catalog() { return FEATURES; }
+
+  @Get('tenants')
+  async list() {
+    const list = await this.sys(() => this.db.q<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","createdAt" FROM tenants ORDER BY "demo", "createdAt"`));
+    return Promise.all(list.map((t) => this.withFeatures(t)));
+  }
+
+  @Post('tenants')
+  async create(@Body() b: any, @Req() req: any) {
+    const tid = String(b?.id ?? '').trim().toLowerCase();
+    if (!ID_RE.test(tid)) throw new BadRequestException('Oznaka: 2–40 malih slova, brojeva ili crtica (npr. mpsv).');
+    const exists = await this.sys(() => this.db.one(`SELECT 1 FROM tenants WHERE "id"=$1`, [tid]));
+    if (exists) throw new BadRequestException('Institucija s tom oznakom već postoji.');
+    const name = cleanText(b?.name, 'Naziv', 3, 200);
+    const shortName = cleanText(b?.shortName, 'Kratki naziv', 2, 40);
+    const domains = cleanDomains(b?.domains);
+    await this.domainClash(domains);
+    const theme = cleanTheme(b?.theme, { portalBrand: 'blue' });
+    const demo = !!b?.demo;
+    await this.sys(() => this.db.q(`INSERT INTO tenants ("id","name","shortName","domains","theme","demo") VALUES ($1,$2,$3,$4,$5,$6)`, [tid, name, shortName, domains, JSON.stringify(theme), demo]));
+    forgetTenants();
+    await this.audit.log(req, { action: demo ? 'Demo institucija kreirana' : 'Institucija kreirana', entity: 'institucija', entityId: tid, target: name, after: { name, shortName, domains, demo } });
+    const row = await this.sys(() => this.db.one<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","createdAt" FROM tenants WHERE "id"=$1`, [tid]));
+    return this.withFeatures(row!);
+  }
+
+  @Patch('tenants/:id')
+  async update(@Param('id') tid: string, @Body() b: any, @Req() req: any) {
+    const before = await this.sys(() => this.db.one<TenantRow>(`SELECT "id","name","shortName","domains","theme","active","demo","createdAt" FROM tenants WHERE "id"=$1`, [tid]));
+    if (!before) throw new NotFoundException('Institucija ne postoji.');
+    const next = {
+      name: b?.name !== undefined ? cleanText(b.name, 'Naziv', 3, 200) : before.name,
+      shortName: b?.shortName !== undefined ? cleanText(b.shortName, 'Kratki naziv', 2, 40) : before.shortName,
+      domains: b?.domains !== undefined ? cleanDomains(b.domains) : before.domains,
+      theme: b?.theme !== undefined ? cleanTheme(b.theme, before.theme) : before.theme,
+      active: b?.active !== undefined ? !!b.active : before.active,
+      demo: b?.demo !== undefined ? !!b.demo : before.demo,
+    };
+    if (!next.active && (tid === currentTenant() || tid === req.user.tenantId)) throw new BadRequestException('Ne možete deaktivirati instituciju preko koje ste prijavljeni.');
+    if (b?.domains !== undefined) await this.domainClash(next.domains, tid);
+    await this.sys(() => this.db.q(`UPDATE tenants SET "name"=$2,"shortName"=$3,"domains"=$4,"theme"=$5,"active"=$6,"demo"=$7 WHERE "id"=$1`, [tid, next.name, next.shortName, next.domains, JSON.stringify(next.theme), next.active, next.demo]));
+    forgetTenants();
+    await this.audit.log(req, { action: 'Institucija izmijenjena', entity: 'institucija', entityId: tid, target: next.name, before, after: next });
+    return this.withFeatures({ ...before, ...next });
+  }
+
+  @Put('tenants/:id/features/:feature')
+  async setFeature(@Param('id') tid: string, @Param('feature') feature: string, @Body() b: any, @Req() req: any) {
+    const t = await this.sys(() => this.db.one<{ name: string }>(`SELECT "name" FROM tenants WHERE "id"=$1`, [tid]));
+    if (!t) throw new NotFoundException('Institucija ne postoji.');
+    const def = featureDef(feature);
+    if (!def) throw new BadRequestException('Nepoznat modul.');
+    const enabled = !!b?.enabled;
+    const rows = await this.sys(() => this.db.q<{ feature: string; enabled: boolean }>(`SELECT "feature","enabled" FROM tenant_features WHERE "tenantId"=$1`, [tid]));
+    const current = effectiveFeatures(rows);
+    if (current.has(feature) === enabled) return { ok: true, features: [...current] };
+    const problem = changeProblem(current, feature, enabled);
+    if (problem) throw new BadRequestException(problem);
+    await this.sys(() => this.db.q(`INSERT INTO tenant_features ("tenantId","feature","enabled","updatedBy","updatedAt") VALUES ($1,$2,$3,$4,now())
+      ON CONFLICT ("tenantId","feature") DO UPDATE SET "enabled"=EXCLUDED."enabled","updatedBy"=EXCLUDED."updatedBy","updatedAt"=now()`, [tid, feature, enabled, req.user.name]));
+    forgetFeatures(tid);
+    await this.audit.log(req, { action: enabled ? 'Modul uključen' : 'Modul isključen', entity: 'institucija', entityId: tid, target: `${t.name}: ${def.label}` });
+    const after = await this.sys(() => this.db.q<{ feature: string; enabled: boolean }>(`SELECT "feature","enabled" FROM tenant_features WHERE "tenantId"=$1`, [tid]));
+    return { ok: true, features: [...effectiveFeatures(after)] };
+  }
+}

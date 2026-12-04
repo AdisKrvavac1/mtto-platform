@@ -1,0 +1,23 @@
+# 0037 — Katalog modula po instituciji i administrator platforme
+
+Status: Prihvaćena (4. 12. 2026.), Sprint 14
+
+## Kontekst
+Platforma može preuzeti više ministarstava i uprava HNK (dokument „MTTO platforma: modularni sistem i scenariji“, scenarij D). Svaka institucija treba svoje podatke, domenu i izgled, a funkcije bira iz zajedničkog kataloga. Do sada su postojali institucije (`tenants`, RLS, ADR o institucijama) i moduli po korisniku (ADR 0033), ali ne i moduli po instituciji.
+
+## Odluka
+- **Katalog** (`apps/api/src/catalog.ts`): modul ima ključ, vrstu (jezgro, zajednički, resorni, konektor), module prava koje pokriva, zavisnosti, opis i zadanu vrijednost. Svaki modul prava (`rbac.ts`) pripada tačno jednom modulu kataloga (test).
+- **Tri nivoa**: platforma (koji moduli postoje) → institucija (`tenant_features`) → korisnik (`users.modules`).
+- **Zadano za novu instituciju**: jezgro i zajednički moduli uključeni, osim uvoza; resorni moduli i konektori isključeni. MTTO zadržava sve što koristi (migracija 0036).
+- **Provjera**: AuthGuard za admin rute (403 `MODULE_OFF`), globalni `FeatureGuard` za javne rute označene s `@Feature` (404). Resorni modul unutar zajedničkog prava (trgovina, zaštićena područja, inspekcija) se označava s `@Feature`. Meni i prava u sučelju skrivaju isključene module.
+- **Zavisnosti**: modul se ne može uključiti bez zavisnosti ni isključiti dok ga drugi koristi; modul čija zavisnost nije uključena se ne računa kao uključen.
+- **Isključivanje ne briše podatke.** Brisanje institucije ne postoji, samo deaktivacija.
+- **Administrator platforme** (`users.platformAdmin`) je odvojen od administratora institucije. Dodjeljuje se samo skriptom na serveru (`npm run platform-admin -w apps/api -- grant <email>`), a upravljanje institucijama traži sesiju potvrđenu drugim faktorom. Sve izmjene idu u dnevnik.
+- **Institucija u CMS-u** (`/admin/platforma`): naziv, kratki naziv, domene (jedinstvene među institucijama), logo, zadana boja CMS-a, demo oznaka, aktivnost i moduli.
+- **Demo institucija** (`tenants.demo`) je u CMS-u označena kao DEMO. Pravi se skriptom (`platform-admin demo`), ne migracijom.
+- Boja CMS-a: izbor korisnika → boja institucije (`theme.cmsAccent`) → tamnoplava portala (ADR 0036).
+- Konektor NASA FIRMS: kad je isključen, javni sažetak eko-rizika ne prikazuje požare.
+
+## Posljedice
+- Novo ministarstvo se uključuje konfiguracijom: institucija, domena (Render + DNS), moduli. Kod se ne mijenja.
+- Sljedeće: javni portal treba sakriti stavke menija za isključene module (`/api/tenant` već vraća `features`); resorni moduli drugih ministarstava; konektori s postavkama po instituciji (`tenant_features.settings`).

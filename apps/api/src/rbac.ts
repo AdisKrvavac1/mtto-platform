@@ -52,11 +52,14 @@ export function allowedModule(role: string | undefined, modules: string[] | unde
 }
 
 /** Prava za prikaz u sučelju: { objave: ['read','write',...], ... } */
-export function permissionsFor(role: string, modules?: string[]): Partial<Record<Module, Action[]>> {
+export function permissionsFor(role: string, modules?: string[], features?: Set<string>, featureOf?: (m: Module) => string): Partial<Record<Module, Action[]>> {
   const p = PERMISSIONS[role as Role] ?? {};
-  if (role === 'ADMIN' || !modules?.length) return p;
-  return Object.fromEntries(Object.entries(p).filter(([m]) => allowedModule(role, modules, m as Module))) as Partial<Record<Module, Action[]>>;
+  const fo = featureOf ?? featureOfModuleLazy;
+  return Object.fromEntries(Object.entries(p).filter(([m]) => allowedModule(role, modules, m as Module) && (!features || features.has(fo(m as Module))))) as Partial<Record<Module, Action[]>>;
 }
+// katalog (catalog.ts) uvozi rbac, pa se veza čita tek pri pozivu
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const featureOfModuleLazy = (m: Module): string => require('./catalog').featureOfModule(m);
 
 export const CAN_KEY = 'mtto:can';
 export const Can = (module: Module, action: Action) => SetMetadata(CAN_KEY, { module, action });
