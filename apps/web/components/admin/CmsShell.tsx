@@ -7,7 +7,7 @@ import { DOC_SUBNAV, type SubLink } from '@/lib/docFolders';
 import CommandPalette from './CommandPalette';
 import NotificationBell from './NotificationBell';
 import { can, getUser, hasFeature, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
-import { AlertTriangle, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, ChevronLeftDouble, Pin02, Server01 } from '@untitledui/icons';
+import { AlertTriangle, Bus, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, ChevronLeftDouble, Pin02, Server01 } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 type Item = { href: string; label: string; icon: Icon; perm?: Module; sub?: SubLink[]; keywords?: string; feature?: string; platform?: boolean };
@@ -32,6 +32,7 @@ export const NAV: Group[] = [
     { href: '/admin/kontrolne-liste', label: 'Kontrolne liste', icon: ClipboardCheck, perm: 'registri', feature: 'trgovina', keywords: 'inspekcija samoprocjena' },
     { href: '/admin/mapa', label: 'Lokacije na karti', icon: Map01, perm: 'registri' },
     { href: '/admin/zasticena-podrucja', label: 'Zaštićena područja', icon: Globe04, perm: 'registri', feature: 'okolis', keywords: 'okolis granice' },
+    { href: '/admin/red-voznje', label: 'Red vožnje', icon: Bus, perm: 'registri', feature: 'promet', keywords: 'promet linije autobus polasci stanice' },
     { href: '/admin/eko-rizik', label: 'Eko-rizik i prijave', icon: AlertTriangle, perm: 'eko', feature: 'okolis', keywords: 'pozari zagadjenje prijave' },
   ] },
   { key: 'gradjani', label: 'Građani', items: [

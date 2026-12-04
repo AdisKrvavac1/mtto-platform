@@ -6,6 +6,7 @@ import { CAN_KEY, MODULES, PERMISSIONS, ROLES, can } from './rbac';
 import { diff, ipPrefix } from './audit';
 import { passwordProblem } from './auth';
 import { AdminController } from './admin.controller';
+import { TransportController } from './transport';
 import { AdminRiskController } from './risk';
 import { UsersController } from './users.controller';
 import { AuditController } from './audit.controller';
@@ -21,7 +22,7 @@ import { LifeEventsController } from './life-events.controller';
 
 test('svaka admin ruta ima @Can (ruta bez prava ne smije proći CI)', () => {
   const missing: string[] = [];
-  for (const C of [AdminController, AdminRiskController, UsersController, AuditController, PostsController, DocumentsController, SectorsController, RegistriesController, CasesController, AdminAirController, CallsController, AdminSearchController, LifeEventsController] as any[]) {
+  for (const C of [AdminController, AdminRiskController, UsersController, AuditController, PostsController, DocumentsController, SectorsController, RegistriesController, CasesController, AdminAirController, CallsController, AdminSearchController, LifeEventsController, TransportController] as any[]) {
     for (const name of Object.getOwnPropertyNames(C.prototype)) {
       const fn = C.prototype[name];
       if (name === 'constructor' || typeof fn !== 'function') continue;

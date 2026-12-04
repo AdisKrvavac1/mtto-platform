@@ -54,6 +54,8 @@ export const FEATURES: FeatureDef[] = [
     description: 'Kontrolne liste za samoprocjenu i cijene (potrošačka korpa).' },
   { key: 'inspekcija', label: 'Inspekcija i kategorizacija', kind: 'resorni', modules: [], requires: ['predmeti'], default: false, owner: 'MTTO',
     description: 'Kategorizacija objekata i javni rezultati inspekcije.' },
+  { key: 'promet', label: 'Red vožnje', kind: 'resorni', modules: [], requires: ['registri'], default: false, owner: 'Ministarstvo prometa i veza',
+    description: 'Linije javnog prijevoza, stanice i polasci; pretraga od–do za građane. Pilot, demo podaci.' },
   { key: 'firms', label: 'NASA FIRMS (požari)', kind: 'konektor', modules: [], requires: ['okolis'], default: false,
     description: 'Aktivni požari na karti eko-rizika. Ključ je u Render env.' },
 ];

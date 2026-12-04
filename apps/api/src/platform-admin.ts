@@ -5,7 +5,7 @@
  *   npm run platform-admin -w apps/api -- list             ko je administrator platforme
  *   npm run platform-admin -w apps/api -- demo             demo institucija "demo" (jasno označena, bez domene)
  */
-import { Db } from './db';
+import { Db, id } from './db';
 
 async function main() {
   const [cmd, arg] = process.argv.slice(2);
@@ -22,7 +22,22 @@ async function main() {
       console.log(r.length ? r.map((x) => `${x.email} (${x.tenantId})`).join('\n') : 'Nema administratora platforme.');
     } else if (cmd === 'demo') {
       await db.q(`INSERT INTO tenants ("id","name","shortName","domains","theme","demo") VALUES ('demo','Demo ministarstvo (DEMO)','DEMO','{}', '{"portalBrand":"blue","cmsAccent":"zelena"}', true) ON CONFLICT ("id") DO UPDATE SET "demo"=true`);
-      console.log('Demo institucija "demo" postoji. Moduli: zadani iz kataloga (resorni isključeni).');
+      // pilot resornog modula (ADR 0038): red vožnje s demo linijama (izmišljen prijevoznik, jasno označeno)
+      await db.q(`INSERT INTO tenant_features ("tenantId","feature","enabled","updatedBy") VALUES ('demo','promet',true,'platform-admin demo') ON CONFLICT ("tenantId","feature") DO UPDATE SET "enabled"=true`);
+      const demoLines = [
+        { code: 'D1', name: 'Mostar – Čapljina – Metković (DEMO)', kind: 'medjugradski',
+          stops: [{ name: 'Mostar AS', min: 0 }, { name: 'Buna', min: 15 }, { name: 'Žitomislići', min: 25 }, { name: 'Čapljina', min: 40 }, { name: 'Metković', min: 55 }],
+          departures: [{ time: '06:00', days: 'R' }, { time: '07:30', days: 'RS' }, { time: '10:15', days: 'RSN' }, { time: '14:00', days: 'R' }, { time: '16:30', days: 'RSN' }, { time: '20:45', days: 'RS' }] },
+        { code: 'D2', name: 'Mostar – Jablanica – Konjic (DEMO)', kind: 'medjugradski',
+          stops: [{ name: 'Mostar AS', min: 0 }, { name: 'Raštani', min: 12 }, { name: 'Jablanica', min: 45 }, { name: 'Konjic', min: 75 }],
+          departures: [{ time: '05:45', days: 'R' }, { time: '09:00', days: 'RSN' }, { time: '13:30', days: 'RS' }, { time: '17:15', days: 'RSN' }] },
+      ];
+      for (const l of demoLines) {
+        await db.q(`DELETE FROM transport_lines WHERE "tenantId"='demo' AND "code"=$1 AND "demo"`, [l.code]);
+        await db.q(`INSERT INTO transport_lines ("id","tenantId","code","name","carrier","kind","stops","departures","note","published","demo") VALUES ($1,'demo',$2,$3,'Prijevoznik (DEMO)',$4,$5,$6,'Demo podaci za prezentaciju: linije, vremena i prijevoznik nisu stvarni.',true,true)`,
+          [id(), l.code, l.name, l.kind, JSON.stringify(l.stops), JSON.stringify(l.departures)]);
+      }
+      console.log('Demo institucija "demo" postoji. Uključen pilot modul Red vožnje s 2 demo linije; ostali resorni moduli isključeni.');
     } else {
       console.log('Upotreba: platform-admin grant|revoke <email> | list | demo');
       process.exitCode = 1;

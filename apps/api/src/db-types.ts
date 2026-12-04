@@ -809,6 +809,25 @@ export interface Tenants {
   theme: Generated<Json>;
 }
 
+export interface TransportLines {
+  carrier: Generated<string>;
+  code: string;
+  createdAt: Generated<Timestamp>;
+  demo: Generated<boolean>;
+  departures: Generated<Json>;
+  id: string;
+  kind: Generated<string>;
+  name: string;
+  note: Generated<string>;
+  published: Generated<boolean>;
+  stops: Generated<Json>;
+  tenantId: Generated<string>;
+  updatedAt: Generated<Timestamp>;
+  updatedBy: string | null;
+  validFrom: Timestamp | null;
+  validTo: Timestamp | null;
+}
+
 export interface UserNotifications {
   body: Generated<string>;
   createdAt: Generated<Timestamp>;
@@ -924,6 +943,7 @@ export interface DB {
   subscribers: Subscribers;
   tenant_features: TenantFeatures;
   tenants: Tenants;
+  transport_lines: TransportLines;
   user_notifications: UserNotifications;
   users: Users;
   work_group_members: WorkGroupMembers;

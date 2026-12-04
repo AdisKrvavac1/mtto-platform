@@ -8,7 +8,7 @@ const PATHS: [string, string][] = [
   ['/javni-pozivi', 'pozivi'], ['/obavijesti', 'pretplate'], ['/foto-albumi', 'mediji'],
   ['/registri', 'registri'], ['/turisticki-vodici', 'registri'], ['/mapa', 'registri'],
   ['/e-usluge', 'predmeti'], ['/vijesti', 'objave'], ['/javne-konsultacije', 'objave'], ['/zivotne-situacije', 'objave'],
-  ['/propisi', 'dokumenti'],
+  ['/propisi', 'dokumenti'], ['/red-voznje', 'promet'],
 ];
 
 /** Modul kojem pripada adresa na portalu (najduži odgovarajući prefiks), ili null. */

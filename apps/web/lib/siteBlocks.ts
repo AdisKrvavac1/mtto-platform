@@ -254,6 +254,8 @@ export function neutralDefaults(t: { name: string; shortName?: string }): { home
       ] }],
     },
     { label: 'Javni pozivi', href: '/javni-pozivi', match: ['/javni-pozivi'] },
+    // resorni modul: vidi se samo kad je 'promet' uključen (lib/features.ts)
+    { label: 'Red vožnje', href: '/red-voznje', match: ['/red-voznje'] },
     { label: 'Propisi i obrasci', href: '/propisi', match: ['/propisi'] },
     { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
     { label: 'Kontakt', href: '/o-nama#kontakt', match: [] },
