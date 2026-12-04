@@ -1,7 +1,9 @@
 import 'reflect-metadata';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openPath } from './maintenance';
+import { maintenanceError, openPath } from './maintenance';
+import { isMaintenance } from './observability';
+import { ServiceUnavailableException } from '@nestjs/common';
 
 test('u izradi: otvorene putanje', () => {
   for (const p of ['/health', '/tenant', '/auth/login', '/auth/mfa/verify', '/auth/logout', '/csp-report']) assert.ok(openPath(p), p);
@@ -33,4 +35,10 @@ test('u izradi: posjetilac dobija 503, otvorene putanje prolaze, isključeno rad
     await db.system(() => db.q(`DELETE FROM tenants WHERE "id"=$1`, [D]));
     forgetTenants();
   }
+});
+
+test('u izradi: 503 MAINTENANCE ne ide u Sentry, ostali 503 idu', () => {
+  assert.ok(isMaintenance(maintenanceError()));
+  assert.ok(!isMaintenance(new ServiceUnavailableException('Baza nije dostupna')));
+  assert.ok(!isMaintenance(new Error('x')));
 });

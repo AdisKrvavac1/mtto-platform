@@ -43,6 +43,13 @@ export function logJson(level: 'info' | 'warn' | 'error', msg: string, extra: Re
   (level === 'error' ? console.error : console.log)(line);
 }
 
+/** Odgovor režima „U izradi“: 503 s kodom MAINTENANCE. */
+export function isMaintenance(err: unknown): boolean {
+  if (!(err instanceof HttpException) || err.getStatus() !== HttpStatus.SERVICE_UNAVAILABLE) return false;
+  const r = err.getResponse() as any;
+  return !!r && typeof r === 'object' && r.code === 'MAINTENANCE';
+}
+
 const ABORT_MESSAGES = /^(Request aborted|Unexpected end of form|aborted)$/i;
 export function isClientAbort(err: unknown, req?: { aborted?: boolean; readableAborted?: boolean }): boolean {
   const e = err as { message?: string; code?: string } | undefined;
@@ -65,6 +72,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (!isHttp && isClientAbort(err, req)) {
       logJson('warn', 'Klijent prekinuo zahtjev', { requestId: req.id, method: req.method, path: req.route?.path ?? req.path, error: (err as Error)?.message });
       if (!res.headersSent && !res.writableEnded) res.status(400).json({ statusCode: 400, message: 'Slanje je prekinuto prije kraja. Pokušajte ponovo.', requestId: req.id });
+      return;
+    }
+    // „U izradi“ (ADR 0039): 503 MAINTENANCE je očekivan odgovor, ne kvar, pa ne ide u Sentry ni kao greška
+    if (isMaintenance(err)) {
+      res.status(status).json({ ...(body as object), requestId: req.id });
       return;
     }
     if (status >= 500) {
