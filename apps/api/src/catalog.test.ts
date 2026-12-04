@@ -9,7 +9,7 @@ import { CategorizationController } from './categorization';
 import { InspectionResultsController } from './inspection';
 import { RiskController } from './risk';
 import { PublicCallsController } from './calls.controller';
-import { cleanDomains, cleanTheme } from './platform';
+import { cleanDomains, cleanTheme, platformAdminEmails } from './platform';
 
 test('katalog: svaki modul prava pripada tačno jednom modulu kataloga, zavisnosti postoje', () => {
   for (const m of MODULES) assert.equal(FEATURES.filter((f) => f.modules.includes(m)).length, 1, m);
@@ -111,4 +111,10 @@ test('katalog u bazi: moduli po instituciji, izolacija, demo oznaka', { skip: !p
     });
     forgetFeatures();
   }
+});
+
+test('administrator platforme iz env: lista e-mailova', () => {
+  assert.deepEqual(platformAdminEmails(' A@B.ba, a@b.ba;c@d.com  nije-email '), ['a@b.ba', 'c@d.com']);
+  assert.deepEqual(platformAdminEmails(''), []);
+  assert.deepEqual(platformAdminEmails(undefined), []);
 });

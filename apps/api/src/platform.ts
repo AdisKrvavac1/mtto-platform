@@ -3,12 +3,13 @@
  * Radi preko svih institucija (Db.system), a svaku izmjenu upisuje u dnevnik institucije administratora.
  * Isključivanje modula ne briše podatke; brisanje institucije ne postoji (samo deaktivacija).
  */
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Injectable, NotFoundException, OnModuleInit, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { Db, SYSTEM_TENANT, currentTenant, withTenant } from './db';
 import { PlatformGuard } from './auth';
 import { AuditService } from './audit';
 import { FEATURES, changeProblem, effectiveFeatures, featureDef, forgetFeatures } from './catalog';
 import { forgetTenants } from './tenant';
+import { logJson } from './observability';
 
 const ACCENTS = ['tamnoplava', 'plava', 'zelena', 'ljubicasta'];
 const ID_RE = /^[a-z0-9-]{2,40}$/;
@@ -132,5 +133,36 @@ export class PlatformController {
     await this.audit.log(req, { action: enabled ? 'Modul uključen' : 'Modul isključen', entity: 'institucija', entityId: tid, target: `${t.name}: ${def.label}` });
     const after = await this.sys(() => this.db.q<{ feature: string; enabled: boolean }>(`SELECT "feature","enabled" FROM tenant_features WHERE "tenantId"=$1`, [tid]));
     return { ok: true, features: [...effectiveFeatures(after)] };
+  }
+}
+
+/** E-mail u logu: samo prvo slovo i domena. */
+const mask = (e: string) => e.replace(/^(.).*@/, '$1***@');
+
+/** E-mailovi iz env varijable PLATFORM_ADMIN_EMAILS (odvojeni zarezom), mala slova, bez praznih. */
+export function platformAdminEmails(v = process.env.PLATFORM_ADMIN_EMAILS): string[] {
+  return [...new Set(String(v ?? '').split(/[,;\s]+/).map((e) => e.trim().toLowerCase()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
+}
+
+/**
+ * Dodjela administratora platforme bez Render Shella: pri pokretanju se uloga daje nalozima iz
+ * PLATFORM_ADMIN_EMAILS (Render env, ne repozitorij). Samo dodjeljuje; oduzimanje ide skriptom platform-admin revoke.
+ */
+@Injectable()
+export class PlatformAdminBootstrap implements OnModuleInit {
+  constructor(private db: Db) {}
+  async onModuleInit() {
+    const emails = platformAdminEmails();
+    if (!emails.length) return;
+    try {
+      const rows = await this.db.system(() => this.db.q<{ email: string; tenantId: string; mfaEnabled: boolean; was: boolean }>(
+        `UPDATE users u SET "platformAdmin"=true FROM (SELECT "id", "platformAdmin" AS was FROM users WHERE lower("email") = ANY($1::text[])) o
+         WHERE u."id"=o."id" RETURNING u."email", u."tenantId", u."mfaEnabled", o.was`, [emails]));
+      for (const r of rows) logJson('info', 'Administrator platforme', { email: mask(r.email), tenant: r.tenantId, mfa: !!r.mfaEnabled, novo: !r.was });
+      const missing = emails.filter((e) => !rows.some((r) => r.email.toLowerCase() === e));
+      if (missing.length) logJson('warn', 'Administrator platforme: nalog ne postoji', { emails: missing.map(mask) });
+    } catch (e: any) {
+      logJson('error', 'Administrator platforme nije dodijeljen', { error: e?.message });
+    }
   }
 }

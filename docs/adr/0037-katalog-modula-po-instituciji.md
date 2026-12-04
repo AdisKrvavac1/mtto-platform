@@ -12,7 +12,7 @@ Platforma može preuzeti više ministarstava i uprava HNK (dokument „MTTO plat
 - **Provjera**: AuthGuard za admin rute (403 `MODULE_OFF`), globalni `FeatureGuard` za javne rute označene s `@Feature` (404). Resorni modul unutar zajedničkog prava (trgovina, zaštićena područja, inspekcija) se označava s `@Feature`. Meni i prava u sučelju skrivaju isključene module.
 - **Zavisnosti**: modul se ne može uključiti bez zavisnosti ni isključiti dok ga drugi koristi; modul čija zavisnost nije uključena se ne računa kao uključen.
 - **Isključivanje ne briše podatke.** Brisanje institucije ne postoji, samo deaktivacija.
-- **Administrator platforme** (`users.platformAdmin`) je odvojen od administratora institucije. Dodjeljuje se samo skriptom na serveru (`npm run platform-admin -w apps/api -- grant <email>`), a upravljanje institucijama traži sesiju potvrđenu drugim faktorom. Sve izmjene idu u dnevnik.
+- **Administrator platforme** (`users.platformAdmin`) je odvojen od administratora institucije. Dodjeljuje se na serveru: env varijablom `PLATFORM_ADMIN_EMAILS` u Render env (primjenjuje se pri pokretanju, samo dodjela; e-mail nije u repozitoriju) ili skriptom `npm run platform-admin -w apps/api -- grant <email>`; oduzimanje skriptom `revoke` i uklanjanjem iz varijable, a upravljanje institucijama traži sesiju potvrđenu drugim faktorom. Sve izmjene idu u dnevnik.
 - **Institucija u CMS-u** (`/admin/platforma`): naziv, kratki naziv, domene (jedinstvene među institucijama), logo, zadana boja CMS-a, demo oznaka, aktivnost i moduli.
 - **Demo institucija** (`tenants.demo`) je u CMS-u označena kao DEMO. Pravi se skriptom (`platform-admin demo`), ne migracijom.
 - Boja CMS-a: izbor korisnika → boja institucije (`theme.cmsAccent`) → tamnoplava portala (ADR 0036).

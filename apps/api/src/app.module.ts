@@ -46,7 +46,7 @@ import { DigestScheduler, SubscriptionsAdminController, SubscriptionsController 
 import { TransparencyController } from './transparency.controller';
 import { CallsController, PublicCallsController } from './calls.controller';
 import { AdminAirController, AirController, AirService } from './air';
-import { PlatformController } from './platform';
+import { PlatformAdminBootstrap, PlatformController } from './platform';
 import { FeatureGuard } from './catalog';
 
 const secret = process.env.JWT_SECRET;
@@ -57,6 +57,6 @@ if (!secret || secret.length < 32) {
 @Module({
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]), JwtModule.register({ global: true, secret: secret || 'dev-only-secret-dev-only-secret-0000', signOptions: { expiresIn: '8h' } })],
   controllers: [PlatformController, OverviewController, IntegrationsController, CalendarController, NotificationsController, MeController, StaffController, GroupsController, NoticesController, CasesController, PublicCasesController, RegistriesController, PublicRegistriesController, SectorsController, DocumentsController, PostsController, PreviewController, TenantController, AuditController, UsersController, SecurityController, HealthController, GeoController, AuthController, PublicController, AdminController, RiskController, AdminRiskController, AirController, AdminAirController, CallsController, PublicCallsController, SearchController, AdminSearchController, PublicLifeEventsController, LifeEventsController, TransparencyController, PublicSiteBlocksController, SiteBlocksController, SubscriptionsController, SubscriptionsAdminController, OpenDataController, PrivacyController, PrivacyAdminController, PushController, CategorizationController, PublicChecklistsController, ChecklistsController, MarketController, ProtectedAreasController, ProtectedAreasAdminController, PublicConsultationsController, ConsultationsAdminController, InspectionResultsController, PublicSectorsController, PublicAlbumsController, AlbumsAdminController],
-  providers: [{ provide: APP_GUARD, useClass: IpThrottlerGuard }, { provide: APP_GUARD, useClass: FeatureGuard }, DeadlineDigest, Db, FileStore, AuditService, BackupScheduler, StorageMigrator, PostScheduler, MailScheduler, DigestScheduler, RetentionScheduler, PushScheduler, CategorizationScheduler, PermitExpiryScheduler, AuthGuard, SessionGuard, PlatformGuard, MttoImporter, SourceHub, AirService, RiskService, SearchIndexer],
+  providers: [{ provide: APP_GUARD, useClass: IpThrottlerGuard }, { provide: APP_GUARD, useClass: FeatureGuard }, DeadlineDigest, Db, FileStore, AuditService, BackupScheduler, StorageMigrator, PostScheduler, MailScheduler, DigestScheduler, RetentionScheduler, PushScheduler, CategorizationScheduler, PermitExpiryScheduler, AuthGuard, SessionGuard, PlatformGuard, PlatformAdminBootstrap, MttoImporter, SourceHub, AirService, RiskService, SearchIndexer],
 })
 export class AppModule {}
