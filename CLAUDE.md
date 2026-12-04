@@ -38,7 +38,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 ## Dizajn
 
 - Figma: https://www.figma.com/design/938QlLK0kCtFD9IVII2u3f (tim Mayven), fajl „MTTO dizajn sistem“. Stranice:
-  - **Foundations**: 131 varijabla (Primitives; Brand s modovima Portal = plava i CMS = ljubičasta; Dimenzije), 30 text stilova (Inter), 5 sjena, ikone Untitled UI. Code syntax varijabli odgovara CSS varijablama (`--mtto-*`, `--br-*`).
+  - **Foundations**: 143 varijable (Primitives s navy skalom; Brand s modovima Portal = plava i CMS = tamnoplava; Dimenzije), 30 text stilova (Inter), 5 sjena, ikone Untitled UI. Code syntax varijabli odgovara CSS varijablama (`--mtto-*`, `--br-*`).
   - **Portal**: Button, Badge, FeaturedIcon, Input, Card, NewsCard, SectionHeader, HeroStat, PageHero.
   - **CMS**: PageTitle, CardHeader, MetricCard, Tab, ćelije tabele, EmptyState, Toast, Avatar.
   - **Referenca (stanje koda)**: snimci 65 stranica (desktop 1440 i mobilni 390), obični slojevi.
