@@ -5,6 +5,7 @@ import {
   ShoppingCart01, Sun, Ticket01, Trash03, Users01, Waves, Wind01, Zap, ZapFast, Mail01, Clock, Truck01, Shield01, Route, Bus, Camera01, Home02, Briefcase01,
 } from '@untitledui/icons';
 import type { ComponentType, SVGProps } from 'react';
+import { IcoInspekcija, IcoOkolis, IcoTrgovina, IcoTurizam } from '@/components/home/Icons';
 
 export type IconCmp = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
@@ -31,6 +32,10 @@ export const SITE_ICONS: Record<string, { label: string; I: IconCmp }> = {
   ticket: { label: 'Poziv / ulaznica', I: Ticket01 },
   scales: { label: 'Vaga / pravo', I: Scales02 },
   cart: { label: 'Trgovina', I: ShoppingCart01 },
+  bag: { label: 'Sektor: trgovina', I: IcoTrgovina },
+  'map-fold': { label: 'Sektor: turizam', I: IcoTurizam },
+  leaf: { label: 'Sektor: okoliš', I: IcoOkolis },
+  'shield-check': { label: 'Sektor: inspekcija', I: IcoInspekcija },
   trash: { label: 'Otpad', I: Trash03 },
   alert: { label: 'Upozorenje', I: AlertTriangle },
   bell: { label: 'Zvono', I: Bell01 },

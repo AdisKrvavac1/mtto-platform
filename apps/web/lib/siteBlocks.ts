@@ -8,7 +8,9 @@ export type NavGroup = { title: string; items: NavItem[] };
 export type NavFeature = { title: string; more?: { href: string; label: string }; cards: { img: string; title: string; text: string; href: string; cta: string }[] };
 /** Mega meni (Figma 203:67441): lijevo sivi stupac s običnim linkovima, desno do 3 kategorije s najviše 4 stavke. `feature` (brze kartice) se više ne prikazuje. */
 export type NavLinks = { title: string; items: Link[] };
-export type Nav = { label: string; href?: string; hidden?: boolean; groups?: NavGroup[]; links?: NavLinks; feature?: NavFeature; match?: string[] };
+/** Istaknuta kartica u mega meniju (Figma D / Mega meni, desna tamna kartica). */
+export type NavSpot = { title: string; text: string; label: string; href: string };
+export type Nav = { label: string; href?: string; hidden?: boolean; groups?: NavGroup[]; links?: NavLinks; feature?: NavFeature; spot?: NavSpot; match?: string[] };
 export const MEGA_MAX = 4;
 
 export type HeaderBlock = { topText: string; showAqi: boolean; showRisk: boolean; showClock: boolean; nav: Nav[] };
@@ -22,13 +24,13 @@ export type FooterBlock = {
 };
 
 export type SectionId = 'hero' | 'destinations' | 'sectors' | 'news' | 'eko' | 'areas' | 'gis' | 'registers' | 'cta';
-export type Card = { img: string; alt: string; title: string; text: string; href: string };
+export type Card = { img: string; alt: string; title: string; text: string; href: string; kicker?: string };
 export type IconCard = { icon: string; title: string; text: string; href: string; cta: string };
 export type Head = { eyebrow: string; title: string; text: string; moreLabel?: string; moreHref?: string };
 
 export type HomeBlock = {
   sections: { id: SectionId; enabled: boolean }[];
-  hero: { badge: string; badgeText: string; badgeHref: string; title: string; titleAccent: string; text: string; primaryLabel: string; primaryHref: string; primaryIcon: string; secondaryLabel: string; secondaryHref: string; secondaryIcon: string; interval: number; overlayColor: string; overlayOpacity: number; slides: Img[] };
+  hero: { badge: string; badgeText: string; badgeTextShort?: string; textShort?: string; badgeHref: string; title: string; titleAccent: string; text: string; primaryLabel: string; primaryHref: string; primaryIcon: string; secondaryLabel: string; secondaryHref: string; secondaryIcon: string; interval: number; overlayColor: string; overlayOpacity: number; slides: Img[] };
   destinations: { cta: string; items: Card[] };
   sectors: { eyebrow?: string; icon: string; title: string; text: string; cta: string; items: Omit<IconCard, 'cta'>[] };
   news: Head & { callsTitle: string; archiveLabel: string; archiveHref: string; showDemoCalls: boolean; infoTitle: string; infoText: string; phone: string };
@@ -44,6 +46,7 @@ export const SECTION_LABEL: Record<SectionId, string> = {
   eko: 'Eko-monitoring', areas: 'Zaštićena područja', gis: 'GIS registar', registers: 'Službeni registri', cta: 'Istaknuti javni poziv',
 };
 
+/** Glavni meni 1:1 prema Figmi „Pravac D — Dizajn sistem“ › K04 Navigacija (D / Mega meni, D / Mobilni meni). */
 export const DEFAULT_NAV: Nav[] = [
   { label: 'Naslovna', href: '/', match: [] },
   { label: 'Vijesti', href: '/vijesti', match: ['/vijesti'] },
@@ -51,79 +54,61 @@ export const DEFAULT_NAV: Nav[] = [
     label: 'E-usluge i registri', match: ['/e-usluge', '/registri', '/zivotne-situacije', '/transparentnost'],
     groups: [
       { title: 'E-usluge', items: [
-        { href: '/zivotne-situacije', label: 'Životne situacije', desc: 'Šta vam treba, korak po korak.', icon: 'compass' },
-        { href: '/e-usluge', label: 'Centar e-usluga', desc: 'Registri, obrasci i javni uvidi na jednom mjestu.', icon: 'globe' },
-        { href: '/e-usluge/obrasci', label: 'Elektronski zahtjevi', desc: 'Podnesite zahtjev i pratite status predmeta.', icon: 'edit' },
-        { href: '/javni-pozivi', label: 'Javni pozivi', desc: 'Otvoreni pozivi, rokovi i online prijava.', icon: 'ticket' },
+        { href: '/zivotne-situacije', label: 'Životne situacije' },
+        { href: '/e-usluge', label: 'Centar e-usluga' },
+        { href: '/e-usluge/obrasci', label: 'Elektronski zahtjevi' },
+        { href: '/javni-pozivi', label: 'Javni pozivi' },
       ] },
       { title: 'Registri', items: [
-        { href: '/registri', label: 'Svi registri', desc: 'Pretraga, CSV i otvoreni podaci.', icon: 'database' },
-        { href: '/registri/okolisne-dozvole', label: 'Okolišne dozvole', desc: 'Javni registar izdatih dozvola.', icon: 'file-search' },
-        { href: '/registri/ugostiteljski-objekti', label: 'Ugostiteljski objekti', desc: 'Kategorizirani smještaj, izvoz u CSV.', icon: 'building' },
-        { href: '/registri/turisticke-zajednice', label: 'Turističke zajednice', desc: 'Upisnik i kontakti.', icon: 'building' },
+        { href: '/registri', label: 'Svi registri' },
+        { href: '/registri/okolisne-dozvole', label: 'Okolišne dozvole' },
+        { href: '/registri/ugostiteljski-objekti', label: 'Ugostiteljski objekti' },
+        { href: '/turisticki-vodici', label: 'Turistički vodiči' },
       ] },
     ],
-    links: { title: 'Brzi linkovi', items: [
-      { label: 'Propisi i obrasci', href: '/propisi' },
-      { label: 'Status predmeta', href: '/e-usluge/status' },
-      { label: 'Transparentnost', href: '/transparentnost' },
-      { label: 'Turistički vodiči', href: '/turisticki-vodici' },
-      { label: 'Upravljanje otpadom', href: '/registri/upravljanje-otpadom' },
-      { label: 'Otvoreni podaci', href: '/otvoreni-podaci' },
-    ] },
+    spot: { title: 'Info-desk Ministarstva', text: 'Rad sa strankama radnim danom 08:30–12:00, Braće Fejića bb, Mostar.', label: '+387 36 551 823', href: 'tel:+38736551823' },
   },
   { label: 'Natječaji', href: '/javni-pozivi', match: ['/javni-pozivi'] },
   { label: 'Propisi i obrasci', href: '/propisi', match: ['/propisi'] },
-  { label: 'Trgovina', href: '/trgovina', match: ['/trgovina', '/inspekcija'] },
+  { label: 'Trgovina', href: '/trgovina', match: ['/trgovina'] },
   {
     label: 'Turizam i baština', match: ['/turizam-i-bastina', '/turisticki-vodici', '/foto-albumi'],
     groups: [
       { title: 'Turizam', items: [
-        { href: '/turizam-i-bastina', label: 'Turizam i baština', desc: 'Destinacija HNK, UNESCO baština i poticaji.', icon: 'sun' },
-        { href: '/turisticki-vodici', label: 'Turistički vodiči', desc: 'Ispit, licence i registar vodiča.', icon: 'users' },
-        { href: '/registri/ugostiteljski-objekti', label: 'Ugostiteljski objekti', desc: 'Kategorizacija smještaja.', icon: 'building' },
-        { href: '/turizam-i-bastina/boravisna-taksa', label: 'Boravišna taksa', desc: 'Prijava gostiju na prijava.ba.', icon: 'file' },
+        { href: '/turizam-i-bastina', label: 'Turizam i baština' },
+        { href: '/turisticki-vodici', label: 'Turistički vodiči' },
+        { href: '/registri/ugostiteljski-objekti', label: 'Ugostiteljski objekti' },
+        { href: '/turizam-i-bastina/boravisna-taksa', label: 'Boravišna taksa' },
       ] },
       { title: 'Baština i priroda', items: [
-        { href: '/foto-albumi/hutovo-blato', label: 'Foto albumi', desc: 'Galerije zaštićenih područja.', icon: 'image' },
-        { href: '/zastita-okolisa#podrucja', label: 'Zaštićena područja', desc: 'Blidinje, Hutovo blato, Kanjon Neretve.', icon: 'waves' },
-        { href: '/mapa', label: 'GIS karta', desc: 'Turističke lokacije na karti.', icon: 'map-1' },
+        { href: '/foto-albumi', label: 'Foto albumi' },
+        { href: '/zastita-okolisa#podrucja', label: 'Zaštićena područja' },
+        { href: '/mapa', label: 'GIS karta' },
       ] },
     ],
-    links: { title: 'Destinacije', items: [
-      { label: 'Stari most, Mostar', href: '/turizam-i-bastina' },
-      { label: 'Počitelj', href: '/turizam-i-bastina' },
-      { label: 'Blidinje', href: '/zastita-okolisa#podrucja' },
-      { label: 'Hutovo blato', href: '/foto-albumi/hutovo-blato' },
-    ] },
+    spot: { title: 'Ispiti za turističke vodiče', text: 'Stručni ispit za turističke vodiče, rokovi prijave i registar licenciranih vodiča.', label: 'Prijavi ispit', href: '/turisticki-vodici' },
   },
   {
     label: 'Zaštita okoliša', match: ['/zastita-okolisa', '/eko-rizik', '/mapa'],
     groups: [
       { title: 'Okoliš', items: [
-        { href: '/zastita-okolisa', label: 'Zaštita okoliša', desc: 'Dozvole, javni uvidi i zaštićena područja.', icon: 'waves' },
-        { href: '/registri/okolisne-dozvole', label: 'Okolišne dozvole', desc: 'Registar s rokovima i dosjeima.', icon: 'file-search' },
-        { href: '/registri/upravljanje-otpadom', label: 'Upravljanje otpadom', desc: 'Registar operatera otpada.', icon: 'trash', badge: 'Faza 2' },
+        { href: '/zastita-okolisa', label: 'Zaštita okoliša' },
+        { href: '/registri/okolisne-dozvole', label: 'Okolišne dozvole' },
+        { href: '/registri/upravljanje-otpadom', label: 'Upravljanje otpadom', badge: 'Faza 2' },
       ] },
       { title: 'Rizici', items: [
-        { href: '/eko-rizik', label: 'Eko-rizik HNK', desc: 'Požari, poplave, klizišta i kvalitet zraka.', icon: 'alert' },
-        { href: '/zastita-okolisa/kvalitet-zraka', label: 'Kvalitet zraka', desc: 'Indeks po općinama, pragovi i prognoza.', icon: 'wind' },
-        { href: '/eko-rizik/prijava', label: 'Prijava incidenta', desc: 'Prijavite deponiju, požar ili zagađenje.', icon: 'pin-alert' },
-        { href: '/mapa', label: 'GIS karta', desc: 'Dozvole i zaštićena područja na karti.', icon: 'map-1' },
+        { href: '/eko-rizik', label: 'Eko-rizik HNK' },
+        { href: '/zastita-okolisa/kvalitet-zraka', label: 'Kvalitet zraka' },
+        { href: '/eko-rizik/prijava', label: 'Prijava incidenta' },
+        { href: '/mapa', label: 'GIS karta' },
       ] },
     ],
-    links: { title: 'Uživo', items: [
-      { label: 'Krizni prikaz', href: '/eko-rizik/krizni' },
-      { label: 'Obavijesti i upozorenja', href: '/obavijesti' },
-      { label: 'Javne konsultacije', href: '/javne-konsultacije' },
-      { label: 'Neradni dani', href: '/trgovina/neradni-dani' },
-    ] },
+    spot: { title: 'Eko-monitoring uživo', text: 'Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona.', label: 'Karta rizika', href: '/eko-rizik' },
   },
-  { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
-  { label: 'Kontakt', href: '/kontakt', match: ['/kontakt'] },
+  { label: 'Kontakt', href: '/kontakt', match: ['/kontakt', '/o-nama'] },
 ];
 
-export const DEFAULT_HEADER: HeaderBlock = { topText: 'Službeni portal Ministarstva · Hercegovačko-neretvanski kanton', showAqi: true, showRisk: true, showClock: true, nav: DEFAULT_NAV };
+export const DEFAULT_HEADER: HeaderBlock = { topText: 'Službeni portal Ministarstva trgovine, turizma i zaštite okoliša HNK', showAqi: true, showRisk: true, showClock: true, nav: DEFAULT_NAV };
 
 export const DEFAULT_FOOTER: FooterBlock = {
   newsletterTitle: 'Novosti Ministarstva na e-mail', newsletterText: 'Vijesti, javni pozivi i upozorenja direktno u vaš sandučić.', newsletterBadge: '', showNewsletter: true,
@@ -134,29 +119,29 @@ export const DEFAULT_FOOTER: FooterBlock = {
     { title: 'E-usluge', links: [{ label: 'Životne situacije', href: '/zivotne-situacije' }, { label: 'Elektronski zahtjevi', href: '/e-usluge/obrasci' }, { label: 'Status predmeta', href: '/e-usluge/status' }, { label: 'Javni pozivi', href: '/javni-pozivi' }, { label: 'Propisi i obrasci', href: '/propisi' }] },
     { title: 'Registri', links: [{ label: 'Svi registri', href: '/registri' }, { label: 'Okolišne dozvole', href: '/registri/okolisne-dozvole' }, { label: 'Ugostiteljski objekti', href: '/registri/ugostiteljski-objekti' }, { label: 'Turistički vodiči', href: '/turisticki-vodici' }, { label: 'GIS karta', href: '/mapa' }] },
     { title: 'Okoliš uživo', links: [{ label: 'Eko-rizik HNK', href: '/eko-rizik' }, { label: 'Kvalitet zraka', href: '/zastita-okolisa/kvalitet-zraka' }, { label: 'Prijava incidenta', href: '/eko-rizik/prijava' }, { label: 'Krizni prikaz', href: '/eko-rizik/krizni' }, { label: 'Neradni dani', href: '/trgovina/neradni-dani' }] },
-    { title: 'Informacije', links: [{ label: 'Vijesti', href: '/vijesti' }, { label: 'Transparentnost', href: '/transparentnost' }, { label: 'Javne konsultacije', href: '/javne-konsultacije' }, { label: 'Obavijesti i RSS', href: '/obavijesti' }, { label: 'Otvoreni podaci', href: '/otvoreni-podaci' }, { label: 'Pristup informacijama', href: '/kontakt#upit' }, { label: 'Zaštita podataka', href: '/zastita-podataka' }, { label: 'Kontakt', href: '/kontakt' }, { label: 'Prijava za službenike', href: '/admin/prijava' }] },
+    { title: 'Informacije', links: [{ label: 'Vijesti', href: '/vijesti' }, { label: 'Transparentnost', href: '/transparentnost' }, { label: 'Pristup informacijama', href: '/kontakt#upit' }, { label: 'Kontakt', href: '/kontakt' }, { label: 'Prijava na portal', href: '/admin/prijava' }, { label: 'Obavijesti i RSS', href: '/obavijesti' }, { label: 'Otvoreni podaci', href: '/otvoreni-podaci' }, { label: 'Zaštita podataka', href: '/zastita-podataka' }, { label: 'Javne konsultacije', href: '/javne-konsultacije' }] },
   ],
   social: [{ network: 'facebook', url: '' }, { network: 'instagram', url: '' }],
   copyright: 'Ministarstvo trgovine, turizma i zaštite okoliša HNK. Sva prava zadržana.',
 };
 
 export const DEFAULT_HOME: HomeBlock = {
-  sections: (['hero', 'destinations', 'sectors', 'news', 'registers', 'eko', 'areas', 'gis', 'cta'] as SectionId[]).map((id) => ({ id, enabled: true })),
+  // redoslijed sekcija po Figmi 241:64609 (žuti banner Status predmeta ide odmah iza eko-monitoringa)
+  sections: (['hero', 'sectors', 'news', 'registers', 'eko', 'areas', 'gis', 'cta', 'destinations'] as SectionId[]).map((id) => ({ id, enabled: id !== 'destinations' })),
   hero: {
-    badge: 'Održivi razvoj', badgeText: 'Prirodna baština HNK', badgeHref: '/zastita-okolisa',
-    title: 'Prirodna baština, održivi turizam i transparentna uprava:', titleAccent: 'od Makljena do Jadranskog mora',
-    text: 'Ravnoteža turističkog rasta, očuvanja kraških krajolika i smaragdnog kanjona Neretve, uz europske standarde zaštite prirode u srcu Hercegovine.',
-    primaryLabel: 'Istraži zaštićena područja', primaryHref: '/zastita-okolisa', primaryIcon: 'map',
-    secondaryLabel: 'Eko-monitoring uživo', secondaryHref: '/eko-rizik', secondaryIcon: 'waves',
+    badge: '', badgeText: 'Hercegovačko-neretvanski kanton · od Makljena do Jadrana', badgeTextShort: 'HNK · od Makljena do Jadrana', badgeHref: '',
+    title: 'Prirodna baština, održivi turizam i', titleAccent: 'transparentna uprava.',
+    text: 'Ravnoteža turističkog rasta, očuvanja kraških krajolika i smaragdnog kanjona Neretve — uz europske standarde zaštite prirode i otvorenu, digitalnu upravu.',
+    textShort: 'Ravnoteža turističkog rasta, očuvanja kraških krajolika i smaragdnog kanjona Neretve — uz otvorenu, digitalnu upravu.',
+    primaryLabel: 'Usluge za građane i firme', primaryHref: '/e-usluge', primaryIcon: '',
+    secondaryLabel: 'Najnovije vijesti', secondaryHref: '/vijesti', secondaryIcon: '',
     interval: 5,
-    overlayColor: '#171717',
-    overlayOpacity: 60,
+    overlayColor: '#020d1a',
+    overlayOpacity: 65,
     slides: [
-      { src: '/hero/blagaj-tekija.jpg', srcMobile: '/hero/blagaj-tekija-m.jpg', alt: 'Vrelo Bune i tekija u Blagaju' },
-      { src: '/hero/neum-aerial.jpg', alt: 'Neumski zaljev iz zraka' },
-      { src: '/hero/pocitelj-2.jpg', alt: 'Počitelj na Neretvi' },
       { src: '/hero/neretva.jpg', srcMobile: '/hero/neretva-m.jpg', alt: 'Kanjon Neretve' },
-      { src: '/hero/mostar.jpg', srcMobile: '/hero/mostar-m.jpg', alt: 'Stari most u Mostaru' },
+      { src: '/fig/pa-blidinje.jpg', alt: 'Park prirode Blidinje' },
+      { src: '/fig/tile-hutovo.jpg', alt: 'Park prirode Hutovo blato' },
     ],
   },
   destinations: {
@@ -168,46 +153,44 @@ export const DEFAULT_HOME: HomeBlock = {
     ],
   },
   sectors: {
-    eyebrow: 'Resori Ministarstva', icon: 'zap-fast', title: 'Četiri temeljna sektora ministarstva', text: 'Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima.', cta: 'Saznaj više',
+    eyebrow: 'Resori ministarstva', icon: '', title: 'Četiri temeljna sektora ministarstva', text: 'Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima.', cta: 'Nadležnosti',
     items: [
-      { icon: 'book-open', title: 'Sektor za trgovinu i tržišni nadzor', text: 'Provedba propisa o unutarnjoj trgovini, nadzor radnog vremena i neradne nedjelje, zaštita potrošača i praćenje cijena osnovnih namirnica.', href: '/trgovina' },
-      { icon: 'zap', title: 'Sektor za turizam i ugostiteljstvo', text: 'Razvoj i promocija turizma, kategorizacija ugostiteljskih objekata, stručni ispiti za turističke vodiče i razvoj cikloturizma.', href: '/turizam-i-bastina' },
-      { icon: 'message-smile', title: 'Sektor za zaštitu okoliša i prirode', text: 'Okolišne dozvole, planiranje upravljanja otpadom, praćenje stanja okoliša sliva Neretve i parkovi prirode Hutovo blato i Blidinje.', href: '/zastita-okolisa' },
-      { icon: 'chart-breakout', title: 'Sektor za pravne, opće i financijske poslove', text: 'Usklađenost s propisima Vlade HNK, javne nabavke, pisarnica, budžet i zahtjevi za slobodan pristup informacijama.', href: '/transparentnost' },
+      { icon: 'bag', title: 'Unutarnja trgovina', text: 'Radno vrijeme, zaštita potrošača i samoprocjena trgovaca.', href: '/trgovina' },
+      { icon: 'map-fold', title: 'Turizam i ugostiteljstvo', text: 'Kategorizacija objekata, turistički vodiči i turističke zajednice.', href: '/turizam-i-bastina' },
+      { icon: 'leaf', title: 'Zaštita okoliša', text: 'Okolišne dozvole, otpad, zaštićena područja i kvalitet zraka.', href: '/zastita-okolisa' },
+      { icon: 'shield-check', title: 'Inspekcija', text: 'Nadzor i prijava nepravilnosti ili okolišnog incidenta.', href: '/inspekcija' },
     ],
   },
   news: {
-    eyebrow: 'Informativni bilten', title: 'Aktualnosti i vijesti resora', text: 'Najnovije vijesti, saopćenja i javni pozivi Ministarstva.', moreLabel: 'Sve objave', moreHref: '/vijesti',
+    eyebrow: 'Informativni bilten', title: 'Aktualnosti i vijesti resora', text: 'Najnovije vijesti, saopćenja i javni pozivi Ministarstva.', moreLabel: 'Sve vijesti', moreHref: '/vijesti',
     callsTitle: 'Konkursi i javni uvidi', archiveLabel: 'Arhiva natječaja i odluka', archiveHref: '/javni-pozivi', showDemoCalls: true,
     infoTitle: 'Info-desk Ministarstva', infoText: 'Rad sa strankama radnim danom 08:30–12:00, Braće Fejića bb, Mostar.', phone: '+387 36 551 823',
   },
   eko: { eyebrow: 'Mreža mjernih podataka', title: 'Eko-monitoring uživo', text: 'Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona.' },
   areas: {
-    eyebrow: 'Resor zaštite okoliša i prirode', title: 'Zaštićena područja i prirodni rezervati', text: 'Čuvarske službe, valorizacija kraških fenomena i planovi upravljanja zaštićenim krajolicima.', moreLabel: 'Zaštita okoliša', moreHref: '/zastita-okolisa',
+    eyebrow: 'Resor zaštite okoliša i prirode', title: 'Zaštićena područja i prirodni rezervati', text: 'Čuvarske službe, valorizacija kraških fenomena i planovi upravljanja zaštićenim krajolicima.', moreLabel: 'Sva područja', moreHref: '/zastita-okolisa',
     items: [
-      { title: 'Blidinje i Čvrsnica', text: 'Planinski plato i nekropola stećaka.', img: '/fig/pa-blidinje.jpg', alt: 'Park prirode Blidinje', href: '/zastita-okolisa' },
-      { title: 'Hutovo blato', text: 'Submediteranska močvara i stanište ptica.', img: '/fig/tile-hutovo.jpg', alt: 'Park prirode Hutovo blato', href: '/foto-albumi/hutovo-blato' },
-      { title: 'Vrelo Bune, Blagaj', text: 'Krško vrelo i tekija pod liticom.', img: '/hero/blagaj-m.jpg', alt: 'Vrelo Bune i tekija u Blagaju', href: '/turizam-i-bastina' },
-      { title: 'Kanjon Neretve', text: 'Riječni koridor od Konjica do Čapljine.', img: '/hero/neretva-m.jpg', alt: 'Kanjon Neretve', href: '/zastita-okolisa' },
-      { title: 'Počitelj', text: 'Kulturno-historijska cjelina na lijevoj obali Neretve.', img: '/hero/pocitelj-2.jpg', alt: 'Počitelj na Neretvi', href: '/turizam-i-bastina' },
-      { title: 'Neumsko primorje', text: 'Obala i more pod posebnom zaštitom prostornog plana.', img: '/hero/neum-m.jpg', alt: 'Neumsko primorje', href: '/turizam-i-bastina' },
+      { kicker: 'Park prirode', title: 'Blidinje i Čvrsnica', text: 'Planinski plato i nekropola stećaka.', img: '/fig/pa-blidinje.jpg', alt: 'Park prirode Blidinje', href: '/zastita-okolisa' },
+      { kicker: 'Park prirode', title: 'Hutovo blato', text: 'Submediteranska močvara i stanište ptica.', img: '/fig/tile-hutovo.jpg', alt: 'Park prirode Hutovo blato', href: '/foto-albumi/hutovo-blato' },
+      { kicker: 'Spomenik prirode', title: 'Vrelo Bune, Blagaj', text: 'Krško vrelo i tekija pod liticom.', img: '/hero/blagaj-m.jpg', alt: 'Vrelo Bune i tekija u Blagaju', href: '/turizam-i-bastina' },
+      { kicker: 'Riječni koridor', title: 'Kanjon Neretve', text: 'Riječni koridor od Konjica do Čapljine.', img: '/hero/neretva-m.jpg', alt: 'Kanjon Neretve', href: '/zastita-okolisa' },
     ],
   },
   gis: {
-    eyebrow: 'WGS-84', title: 'GIS registar zaštićenih područja', text: 'Dozvole, ugostiteljski objekti, zaštićena područja i projekti na jednoj karti.',
-    img: '/fig/pa-blidinje.jpg', alt: 'Park prirode Blidinje', tags: 'Posušje, Tomislavgrad, Jablanica', kicker: 'Park prirode', cardTitle: 'Blidinje i Masna Luka',
-    cardText: 'Planinski plato između Čvrsnice i Vran planine, stanište munike i nekropole stećaka.', buttonLabel: 'Otvori punu GIS kartu', href: '/mapa',
+    eyebrow: 'Kontakt i lokacija', title: 'GIS registar i kontakt ministarstva', text: 'Dozvole, ugostiteljski objekti, zaštićena područja i projekti na jednoj karti.',
+    img: '', alt: '', tags: '', kicker: '', cardTitle: 'Info-desk Ministarstva',
+    cardText: '', buttonLabel: 'Upute do nas', href: 'https://www.google.com/maps/search/?api=1&query=Bra%C4%87e+Fej%C4%87a+bb%2C+Mostar',
   },
   registers: {
-    eyebrow: 'Administrativne baze podataka', title: 'Službeni registri i e-evidencije', text: 'Javni registri s pretragom, izvozom u CSV i otvorenim podacima.', moreLabel: 'Centar e-usluga', moreHref: '/e-usluge',
+    eyebrow: 'Administrativne baze podataka', title: 'Službeni registri i e-evidencije', text: 'Javno dostupni registri ministarstva s pretragom, filtrima i preuzimanjem podataka.', moreLabel: 'Svi registri', moreHref: '/registri',
     items: [
-      { icon: 'building', title: 'Registar ugostiteljskih objekata', text: '{objekti} kategoriziranih objekata u 9 općina i gradova, s pretragom i izvozom u CSV.', href: '/registri/ugostiteljski-objekti', cta: 'Pretraži registar' },
-      { icon: 'file', title: 'Registar okolišnih dozvola', text: '{dozvole} dozvola za postrojenja, energetske objekte i deponije, s rokovima važenja.', href: '/registri/okolisne-dozvole', cta: 'Uvid u dozvole' },
-      { icon: 'users', title: 'Ispiti za turističke vodiče', text: 'Stručni ispit za turističke vodiče, rokovi prijave i registar licenciranih vodiča.', href: '/turisticki-vodici', cta: 'Prijavi ispit' },
+      { icon: 'database', title: 'Ugostiteljski objekti', text: 'Rješenja i kategorizacija ugostiteljskih objekata na području kantona.', href: '/registri/ugostiteljski-objekti', cta: '{objekti} zapisa' },
+      { icon: 'database', title: 'Zaštićena područja', text: 'Proglašena i predložena zaštićena područja s granicama i planovima upravljanja.', href: '/mapa', cta: '{podrucja} zapisa' },
+      { icon: 'database', title: 'Okolišne dozvole', text: 'Izdate okolišne dozvole, javni uvidi i rokovi važenja.', href: '/registri/okolisne-dozvole', cta: '{dozvole} zapisa' },
     ],
   },
   cta: {
-    source: 'call', badge: 'Za udruženja i privredu', title: '', text: '', img: '',
+    source: 'call', badge: 'Javni poziv', title: '', text: '', img: '',
     primaryLabel: 'Prijavi projekt online', primaryHref: '', secondaryLabel: 'Kriteriji i upute', secondaryHref: '',
   },
 };

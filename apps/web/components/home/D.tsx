@@ -6,7 +6,7 @@ import { ArrowRight } from '@untitledui/icons';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 /** Kontejner 1280 px; na 1440 px margine 80 px kao u Figmi. */
-export const dwrap = 'mx-auto w-full max-w-[1344px] px-4 md:px-8';
+export const dwrap = 'mx-auto w-full max-w-[1440px] px-5 lg:px-20';
 export const GOLD = 'var(--mtto-institution-herzeg-gold)';
 export const CYAN = 'var(--mtto-institution-neretva-cyan)';
 
@@ -38,51 +38,54 @@ export function DHead({ eyebrow, title, text, actions, dark, eyebrowColor }: { e
 
 export function Arrow() { return <ArrowRight size={16} aria-hidden />; }
 
-/** Žuti banner „Status predmeta“ (Figma 286:68246). */
+/** Žuti banner „Status predmeta“ (Figma 286:68246 desktop, 286:68264 mobilni). */
 export function StatusBanner() {
   return (
     <section className="bg-[var(--mtto-institution-herzeg-gold)]">
-      <div className={cx(dwrap, 'flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between')}>
-        <div className="flex items-center gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-[var(--br-900)] text-[var(--mtto-institution-herzeg-gold)]" aria-hidden>
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
-          </span>
-          <div><h2 className="text-[20px] leading-[30px] font-semibold text-[var(--br-900)]">Status predmeta</h2><p className="text-[14px] leading-5 font-medium text-[var(--br-900)]">Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev — bez poziva i dolaska na šalter.</p></div>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-20 lg:py-10">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-5">
+          <div className="flex items-center gap-3.5 lg:contents">
+            <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[12px] bg-[var(--br-900)] text-[var(--mtto-institution-herzeg-gold)] lg:size-[52px] lg:rounded-[16px]" aria-hidden>
+              <svg viewBox="0 0 24 24" className="size-[22px] lg:size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
+            </span>
+            <h2 className="text-[24px] leading-8 font-semibold text-[var(--br-900)] lg:hidden">Status predmeta</h2>
+          </div>
+          <div className="flex flex-col gap-1"><h2 className="hidden text-[24px] leading-8 font-semibold text-[var(--br-900)] lg:block">Status predmeta</h2><p className="text-[16px] leading-6 font-medium text-[var(--br-900)]"><span className="lg:hidden">Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev.</span><span className="hidden lg:inline">Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev — bez poziva i dolaska na šalter.</span></p></div>
         </div>
-        <form action="/e-usluge/status" className="flex gap-2">
+        <form action="/e-usluge/status" className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-3">
           <label className="sr-only" htmlFor="status-broj">Broj predmeta</label>
-          <input id="status-broj" name="broj" placeholder="Broj predmeta" className="h-10 w-full min-w-0 rounded-[6px] border border-transparent bg-white px-3.5 text-[14px] text-[#171717] placeholder:text-[#737373] md:w-[280px]" />
-          <button className={cx(dbtn.md, dbtn.primary)}>Provjeri status<Arrow /></button>
+          <input id="status-broj" name="broj" placeholder="Broj predmeta" className="h-12 w-full min-w-0 rounded-[6px] border-0 bg-white px-4 text-[16px] leading-6 text-[#171717] placeholder:text-[#525252] lg:w-[280px] lg:px-[18px]" />
+          <button className={cx(dbtn.lg, dbtn.primary, 'w-full lg:h-10 lg:w-auto lg:px-4 lg:text-[14px] lg:leading-5')}>Provjeri status<ArrowRight size={18} aria-hidden /></button>
         </form>
       </div>
     </section>
   );
 }
 
-/** Stupčasti graf u karticama eko-monitoringa (zadnji stupac istaknut cijanom). */
+/** Graf u kartici okoliša (Figma: 24 stupca 7 px, razmak 4, visina 88, zadnji cijan). */
 export function Bars({ values, labels }: { values: (number | null)[]; labels: string[] }) {
   const max = Math.max(1, ...values.map((v) => v ?? 0));
   return (
-    <div>
-      <div className="flex h-[52px] items-end gap-[3px]" aria-hidden>
-        {values.map((v, i) => <span key={i} className="flex-1 rounded-t-[2px]" style={{ height: `${Math.max(4, ((v ?? 0) / max) * 100)}%`, background: i === values.length - 1 ? CYAN : 'var(--br-100)' }} />)}
+    <>
+      <div className="flex h-[88px] items-end gap-1" aria-hidden>
+        {values.map((v, i) => <span key={i} className="min-w-0 flex-1 rounded-[3px]" style={{ height: `${Math.max(4, ((v ?? 0) / max) * 83)}px`, background: i === values.length - 1 ? CYAN : 'var(--br-100)' }} />)}
       </div>
-      <div className="mt-2 flex justify-between text-[11px] leading-4 text-[#737373]">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
-    </div>
+      <div className="flex justify-between text-[12px] leading-[18px] font-medium text-[#737373]">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
+    </>
   );
 }
 
+/** Pravac D / Kartica okoliša (Health): r24, p24, razmak 16; vrijednost 48/60. */
 export function EkoCard({ icon, title, when, label, value, unit, pill, pillTone, bars, labels, source, href }: { icon: ReactNode; title: string; when: string; label: string; value: ReactNode; unit?: string; pill: string; pillTone: 'ok' | 'warn' | 'err' | 'gray'; bars: (number | null)[]; labels: string[]; source: string; href: string }) {
   const tone = { ok: 'bg-[#ecfdf3] text-[#067647]', warn: 'bg-[#fffaeb] text-[#b54708]', err: 'bg-[#fef3f2] text-[#b42318]', gray: 'bg-[#f5f5f5] text-[#525252]' }[pillTone];
   const dot = { ok: 'bg-[#17b26a]', warn: 'bg-[#f79009]', err: 'bg-[#f04438]', gray: 'bg-[#a3a3a3]' }[pillTone];
   return (
-    <Link href={href} className="flex flex-col gap-3 rounded-[16px] bg-white p-6 transition-shadow hover:shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08)]">
-      <span className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-[14px] leading-5 font-semibold text-[var(--br-700)]">{icon}{title}</span><span className="text-[12px] leading-[18px] text-[#737373]">{when}</span></span>
-      <span className="text-[12px] leading-[18px] font-medium text-[#404040]">{label}</span>
-      <span className="flex items-baseline gap-1.5"><span className="text-[36px] leading-[44px] font-semibold tracking-[-0.02em] text-[#171717]">{value}</span>{unit && <span className="text-[16px] font-medium text-[#525252]">{unit}</span>}</span>
-      <span className={cx('inline-flex items-center gap-1.5 self-start rounded-full px-2 py-0.5 text-[12px] leading-[18px] font-medium', tone)}><span className={cx('size-1.5 rounded-full', dot)} />{pill}</span>
+    <Link href={href} className="flex w-[300px] shrink-0 snap-start flex-col gap-4 rounded-[24px] bg-white p-6 lg:w-auto">
+      <span className="flex items-center gap-2"><span className="text-[var(--br-600)]">{icon}</span><span className="flex-1 text-[16px] leading-6 font-semibold text-[var(--br-600)]">{title}</span><span className="text-[14px] leading-5 font-medium text-[#737373]">{when}</span></span>
+      <span className="flex flex-col gap-0.5"><span className="text-[12px] leading-[18px] font-semibold text-[#737373]">{label}</span><span className="flex items-baseline gap-1.5"><span className="text-[48px] leading-[60px] font-semibold text-[#171717]">{value}</span>{unit && <span className="text-[18px] leading-7 font-semibold text-[#737373]">{unit}</span>}</span></span>
+      <span className={cx('inline-flex items-center gap-1.5 self-start rounded-[6px] px-2.5 py-1 text-[12px] leading-[18px] font-semibold', tone)}><span className={cx('size-2 rounded-full', dot)} />{pill}</span>
       <Bars values={bars} labels={labels} />
-      <span className="border-t border-[#f5f5f5] pt-3 text-[12px] leading-[18px] text-[#737373]">{source}</span>
+      <span className="text-[12px] leading-[18px] text-[#737373]">{source}</span>
     </Link>
   );
 }
@@ -108,4 +111,67 @@ export function InfoNote({ children, className }: { children: ReactNode; classNa
       <span>{children}</span>
     </p>
   );
+}
+
+
+/* ───────── Figma 1:1 osnova (desktop 1440 / mobilni 390) ───────── */
+export type Act = { label: string; href: string; v?: 'primary' | 'secondary' | 'gold' | 'outlineDark'; arrow?: boolean; external?: boolean };
+const ACT_V = { primary: dbtn.primary, secondary: dbtn.secondary, gold: dbtn.gold, outlineDark: 'border border-[var(--br-300)] bg-[var(--br-700)] text-white hover:bg-white/10' };
+/** Pravac D / Dugme: size md (40) ili lg (52). */
+export function Btn({ a, size = 'md', className }: { a: Act; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const cls = cx(dbtn[size], ACT_V[a.v ?? 'secondary'], className);
+  const body = <>{a.label}{a.arrow && <ArrowRight size={size === 'lg' ? 20 : 16} aria-hidden />}</>;
+  return a.external || /^(https?:|mailto:|tel:|\/api\/)/.test(a.href) ? <a href={a.href} className={cls} {...(a.external ? { target: '_blank', rel: 'noopener' } : {})}>{body}</a> : <Link href={a.href} className={cls}>{body}</Link>;
+}
+const primFirst = (acts: Act[]) => [...acts].sort((x, y) => Number(['primary', 'gold'].includes(y.v ?? '')) - Number(['primary', 'gold'].includes(x.v ?? '')));
+/** Mobilna dugmad sekcije: puna širina, 52 px, primarno prvo. */
+export function MobileActs({ acts, className }: { acts?: Act[]; className?: string }) {
+  if (!acts?.length) return null;
+  return <div className={cx('flex flex-col gap-2.5 lg:hidden', className)}>{primFirst(acts).map((a) => <Btn key={a.label} a={a} size="lg" className="w-full" />)}</div>;
+}
+/** Sekcija: pozadina, 112/80 (desktop) i 56/20 (mobilni); zaglavlje + sadržaj + mobilna dugmad. */
+export function Sec({ id, bg = 'bg-white', dark, eyebrow, title, text, acts, children, className, gap = 'gap-7 lg:gap-12' }: { id?: string; bg?: string; dark?: boolean; eyebrow?: string; title?: ReactNode; text?: ReactNode; acts?: Act[]; children?: ReactNode; className?: string; gap?: string }) {
+  return (
+    <section id={id} className={cx('scroll-mt-24', bg, className)}>
+      <div className={cx('mx-auto flex w-full max-w-[1440px] flex-col px-5 py-14 lg:px-20 lg:py-[112px]', gap)}>
+        {title && <SHead eyebrow={eyebrow} title={title} text={text} acts={acts} dark={dark} />}
+        {children}
+        <MobileActs acts={acts} />
+      </div>
+    </section>
+  );
+}
+/** Naslov sekcije (Figma „Naslov sekcije“): lijevo 620 px, akcije desno (samo desktop). */
+export function SHead({ eyebrow, title, text, acts, dark }: { eyebrow?: string; title: ReactNode; text?: ReactNode; acts?: Act[]; dark?: boolean }) {
+  return (
+    <div className="flex items-end justify-between gap-8">
+      <div className="flex max-w-[620px] flex-col gap-2.5 lg:gap-3.5">
+        {eyebrow && <p className={cx('text-[14px] leading-5 font-semibold', dark ? 'text-[var(--mtto-institution-herzeg-gold)]' : 'text-[var(--br-600)]')}>{eyebrow}</p>}
+        <h2 className={cx('text-[30px] leading-[38px] font-semibold lg:text-[36px] lg:leading-[44px]', dark ? 'text-white' : 'text-[#171717]')}>{title}</h2>
+        {text && <p className={cx('text-[16px] leading-6 lg:text-[18px] lg:leading-7', dark ? 'text-[var(--br-200)]' : 'text-[#525252]')}>{text}</p>}
+      </div>
+      {acts?.length ? <div className="hidden shrink-0 gap-3 lg:flex">{acts.map((a) => <Btn key={a.label} a={a} />)}</div> : null}
+    </div>
+  );
+}
+/** Okvir fotografije: slika ili Figma placeholder (navy 50, obrub 200, ikona). */
+export function Photo({ src, alt = '', className, dark }: { src?: string | null; alt?: string; className?: string; dark?: boolean }) {
+  return src
+    ? <span className={cx('block overflow-hidden', className)}><img src={src} alt={alt} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /></span>
+    : <span aria-hidden className={cx('flex items-center justify-center border border-dashed', dark ? 'border-[#5479a8] bg-[var(--br-600)] text-[var(--br-200)]' : 'border-[var(--br-200)] bg-[var(--br-50)] text-[#5479a8]', className)}><svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></svg></span>;
+}
+/** Red kartica: na mobilnom horizontalni scroll (širina kartice), na desktopu mreža. */
+export function Scroll({ children, cols = 'lg:grid-cols-4', gap = 'gap-3 lg:gap-4', dots = 0 }: { children: ReactNode; cols?: string; gap?: string; dots?: number }) {
+  return (
+    <div className="flex flex-col gap-7">
+      <div className={cx('-mx-5 flex snap-x snap-mandatory scroll-px-5 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:overflow-visible lg:px-0', cols, gap)}>{children}</div>
+      {dots > 1 && <div aria-hidden className="flex gap-1.5 lg:hidden">{Array.from({ length: dots }, (_, i) => <span key={i} className={cx('h-1.5 rounded-[3px]', i === 0 ? 'w-5 bg-[var(--br-700)]' : 'w-1.5 bg-[var(--br-200)]')} />)}</div>}
+    </div>
+  );
+}
+/** Oznaka vrste (Figma „Marker“ oznaka 11 px, verzal, kvadratna tačka). */
+export function Mark({ children, solid }: { children: ReactNode; solid?: boolean }) {
+  return solid
+    ? <span className="inline-flex h-6 items-center rounded-[6px] bg-[var(--br-700)] px-2.5 text-[12px] leading-[18px] font-semibold text-white">{children}</span>
+    : <span className="inline-flex h-6 items-center gap-1.5 rounded-[4px] border border-[var(--br-100)] bg-[var(--br-50)] pl-2 pr-[9px] text-[11px] leading-4 font-semibold uppercase tracking-[0.06em] text-[var(--br-700)]"><span className="size-1.5 bg-[var(--br-700)]" />{children}</span>;
 }

@@ -30,7 +30,7 @@ function popupHtml(p: MapPoint) {
 /** F4-08: granice zaštićenih područja (samo poligoni; tačke su markeri). */
 export type AreaCollection = { type: 'FeatureCollection'; features: { type: 'Feature'; geometry: any; properties: Record<string, any> }[] };
 
-export default function MapView({ points, height = 520, compact = false, fill = false, areas }: { points: MapPoint[]; height?: number; compact?: boolean; fill?: boolean; areas?: AreaCollection }) {
+export default function MapView({ points, height = 520, compact = false, fill = false, areas, bare = false }: { points: MapPoint[]; height?: number; compact?: boolean; fill?: boolean; areas?: AreaCollection; bare?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Record<string, boolean>>({ TURIZAM: true, ZASTICENO: true, DOZVOLA: true, PROJEKT: true });
   const [selected, setSelected] = useState<MapPoint | null>(null);
@@ -103,8 +103,8 @@ export default function MapView({ points, height = 520, compact = false, fill = 
   }, [points]);
 
   return (
-    <div className={`bg-surface-container-lowest rounded-xl shadow-md overflow-hidden border border-slate-border ${fill ? 'flex h-full flex-col' : ''}`}>
-      <div className="flex flex-wrap items-center gap-space-xs p-space-md border-b border-slate-border">
+    <div className={`${bare ? 'h-full' : 'bg-surface-container-lowest rounded-xl shadow-md overflow-hidden border border-slate-border'} ${fill ? 'flex h-full flex-col' : ''}`}>
+      <div className={`flex flex-wrap items-center gap-space-xs p-space-md border-b border-slate-border ${bare ? 'hidden' : ''}`}>
         {(Object.keys(LAYERS) as MapPoint['layer'][]).map((k) => (
           <button
             key={k}

@@ -9,7 +9,7 @@ const MapView = dynamic(() => import('./MapView'), {
   loading: () => <div className="h-[520px] rounded-xl bg-surface-container-low animate-pulse" />,
 });
 
-export default function MapSection({ points, height = 520, compact = false, title = true, fill = false, areas }: { points: MapPoint[]; height?: number; compact?: boolean; title?: boolean; fill?: boolean; areas?: AreaCollection }) {
+export default function MapSection({ points, height = 520, compact = false, title = true, fill = false, areas, bare = false }: { points: MapPoint[]; height?: number; compact?: boolean; title?: boolean; fill?: boolean; areas?: AreaCollection; bare?: boolean }) {
   return (
     <div className={fill ? 'flex h-full flex-col' : 'space-y-space-md'}>
       {title && (
@@ -23,7 +23,7 @@ export default function MapSection({ points, height = 520, compact = false, titl
           </div>
         </div>
       )}
-      <MapView points={points} height={height} compact={compact} fill={fill} areas={areas} />
+      <MapView points={points} height={height} compact={compact} fill={fill} areas={areas} bare={bare} />
     </div>
   );
 }

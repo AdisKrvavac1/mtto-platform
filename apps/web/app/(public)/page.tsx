@@ -12,7 +12,9 @@ import { getBlock } from '@/lib/siteBlocks.server';
 import { sectionsOf, type HomeBlock, type SectionId } from '@/lib/siteBlocks';
 import { iconOf } from '@/lib/siteIcons';
 import { Pill, type PillTone } from '@/components/home/ui';
-import { CYAN, DHead, EkoCard, GOLD, StatusBanner, cx, dbtn, dwrap, Arrow } from '@/components/home/D';
+import { Btn, CYAN, EkoCard, GOLD, Mark, Photo, Scroll, Sec, StatusBanner, cx, dbtn } from '@/components/home/D';
+import HeroSearchInput from '@/components/home/HeroSearchInput';
+import { IcoRijeka, IcoUpozorenje, IcoZrak } from '@/components/home/Icons';
 import { aqiClass } from '@/lib/risk';
 import { AlertTriangle, ArrowRight, ArrowUpRight, Clock, Mail01, MarkerPin02, Phone01, SearchLg, Waves, Wind01 } from '@untitledui/icons';
 import { filterByFeatures, linkAllowed } from '@/lib/features';
@@ -90,8 +92,8 @@ export default async function Home() {
   const home = filterByFeatures(homeRaw, features);
   const SECTION_FEATURE: Partial<Record<SectionId, string>> = { eko: 'okolis', areas: 'okolis', gis: 'registri', registers: 'registri' };
   const sectionOn = (id: SectionId) => !features || !SECTION_FEATURE[id] || features.includes(SECTION_FEATURE[id]!);
-  const posts = news.items.filter((p) => p.type !== 'JAVNI_POZIV' && !/^test/i.test(p.title));
-  const featured = posts.find((p) => p.coverImage) ?? posts[0];
+  const posts = news.items.filter((p) => !/^test/i.test(p.title));
+  const featured = posts.find((p) => p.pinned) ?? posts.find((p) => p.type === 'JAVNI_POZIV') ?? posts[0];
   const rest = posts.filter((p) => p !== featured).slice(0, 4);
   const realCall = callsRes.items[0];
   const calls: Call[] = [
@@ -108,7 +110,7 @@ export default async function Home() {
   const today = risk.today || sarajevoToday();
   const stations = ['mostar', 'capljina', 'konjic', 'neum'].map((k) => air.points.find((p) => p.key === k)).filter((p): p is AirOverview['points'][number] => !!p).map((p) => ({ key: p.key, name: p.name, days: p.days }));
   const rivers = ['konjic', 'mostar', 'buna'].map((k) => risk.rivers.items.find((r) => r.key === k)).filter((r): r is NonNullable<typeof r> => !!r);
-  const fill = (t: string) => t.replace(/\{objekti\}/g, String(stats.facilities)).replace(/\{dozvole\}/g, String(stats.permits)).replace(/\{lokacije\}/g, String(stats.locations));
+  const fill = (t: string) => t.replace(/\{objekti\}/g, String(stats.facilities)).replace(/\{dozvole\}/g, String(stats.permits)).replace(/\{lokacije\}/g, String(stats.locations)).replace(/\{podrucja\}/g, String(points.filter((x) => x.layer === 'ZASTICENO').length));
 
   const mostarAir = risk.air?.items.find((x) => x.key === 'mostar') ?? null;
   const aqi = mostarAir?.aqi ?? null;
@@ -122,45 +124,50 @@ export default async function Home() {
   const tagOf = (p: PostListItem) => (p.type === 'JAVNI_POZIV' ? 'Javni poziv' : POST_TYPE[p.type] ?? 'Vijest');
   const photo = (src: string | null | undefined, alt: string, cls = '') => src ? <img src={src} alt={alt} className={cx('size-full object-cover', cls)} /> : <span className="flex size-full items-center justify-center bg-[var(--br-50)] text-[12px] text-[var(--br-400)]"><img src="/portal/izohipse.svg" alt="" className="size-full object-cover opacity-40" /></span>;
 
+  const H = 'text-[14px] leading-5 font-semibold';
   const R: Record<SectionId, (h: HomeBlock) => React.ReactNode> = {
-    // 03 · Hero (Figma 241:64812): navy 700, tekstura izohipsi, triptih fotografija i pretraga preko njih
+    // 03 · Hero (Figma 241:64812 desktop / 251:65211 mobilni)
     hero: ({ hero: h }) => {
-      const slides = h.slides.filter((x) => x.src).slice(0, 3);
-      const card = (x: { src: string; alt?: string } | undefined, cls: string) => (
-        <div className={cx('relative overflow-hidden rounded-[24px] bg-[var(--br-600)]', cls)}>
+      const sl = h.slides.filter((x) => x.src);
+      const tile = (x: { src: string; srcMobile?: string; alt?: string } | undefined, cls: string) => (
+        <div className={cx('relative overflow-hidden bg-[var(--br-600)]', cls)}>
           {x?.src && <img src={x.src} alt={x.alt ?? ''} className="absolute inset-0 size-full object-cover" />}
           <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,13,26,0)_0%,rgba(2,13,26,0.65)_100%)]" />
-          {x?.alt && <span className="absolute left-5 top-5 flex items-center gap-2 rounded-[6px] bg-[var(--br-900)] py-1.5 pl-3 pr-3.5 text-[12px] leading-[18px] font-semibold text-white"><span className="size-1.5 rounded-full" style={{ background: CYAN }} />{x.alt}</span>}
+          {x?.alt && <span className="absolute left-5 top-5 flex items-center gap-1.5 rounded-[6px] bg-[var(--br-900)] py-[5px] pl-2.5 pr-3 text-[12px] leading-[18px] font-semibold text-white lg:gap-2 lg:py-1.5 lg:pl-3 lg:pr-3.5"><span className="size-1.5 rounded-full" style={{ background: CYAN }} />{x.alt}</span>}
         </div>
       );
+      const chips = ([['e-Usluge', '/e-usluge'], ['Javni pozivi', '/javni-pozivi'], ['Okolišne dozvole', '/registri/okolisne-dozvole']] as const).filter(([, hr]) => linkAllowed(hr, features));
       return (
         <section key="hero" className="relative isolate overflow-hidden bg-[var(--br-700)]">
-          <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute -top-[140px] left-[120px] -z-10 h-[1176px] w-[1440px] max-w-none" />
-          <div className={cx(dwrap, 'flex flex-col gap-12 py-14 md:gap-16 md:py-24')}>
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-              <div className="flex flex-col gap-7">
-                {(h.badgeText || h.badge) && <Link href={h.badgeHref || '/'} className="flex items-center gap-2.5 text-[14px] leading-5 font-semibold tracking-[0.04em] text-[var(--br-200)] hover:text-white"><span className="h-0.5 w-7" style={{ background: GOLD }} />{h.badgeText || h.badge}</Link>}
-                <h1 className="max-w-[800px] text-[44px] leading-[0.98] font-semibold tracking-[-0.035em] text-white md:text-[64px] xl:text-[84px]">{h.title}{h.titleAccent && <> <span className="font-normal" style={{ color: CYAN }}>{h.titleAccent}</span></>}</h1>
+          <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute -top-[140px] left-[120px] -z-10 hidden h-[1176px] w-[1440px] max-w-none lg:block" />
+          <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute left-0 top-0 -z-10 h-[900px] w-[390px] max-w-none object-cover lg:hidden" />
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 pb-12 pt-10 lg:gap-16 lg:px-20 lg:py-24">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="flex flex-col gap-6 lg:gap-7">
+                {(h.badgeText || h.badge) && <p className="flex items-center gap-2 text-[12px] leading-[18px] font-semibold text-[var(--br-200)] lg:gap-2.5 lg:text-[14px] lg:leading-5 lg:tracking-[0.04em]"><span aria-hidden className="h-0.5 w-5 lg:w-7" style={{ background: GOLD }} /><span className="lg:hidden">{h.badgeTextShort || h.badgeText}</span><span className="hidden lg:inline">{h.badgeText || h.badge}</span></p>}
+                <h1 className="text-[42px] leading-[1.02] font-semibold tracking-[-0.035em] text-white lg:w-[800px] lg:text-[84px] lg:leading-[0.98]">{h.title} {h.titleAccent && <span className="font-normal" style={{ color: CYAN }}>{h.titleAccent}</span>}</h1>
               </div>
-              <div className="flex flex-col gap-7 pb-2.5 lg:w-[380px] lg:shrink-0">
-                {h.text && <p className="text-[18px] leading-7 text-[var(--br-200)]">{h.text}</p>}
-                <div className="flex flex-col items-start gap-3">
-                  {h.primaryLabel && <Link href={h.primaryHref || '/'} className={cx(dbtn.lg, dbtn.gold)}>{h.primaryLabel}<ArrowRight size={20} /></Link>}
-                  {h.secondaryLabel && <Link href={h.secondaryHref || '/'} className={cx(dbtn.lg, 'border border-[var(--br-300)] bg-[var(--br-700)] text-white hover:bg-[var(--br-600)]')}>{h.secondaryLabel}</Link>}
+              <div className="flex flex-col gap-6 lg:w-[380px] lg:gap-7 lg:pb-2.5">
+                {h.text && <p className="text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7"><span className="lg:hidden">{h.textShort || h.text}</span><span className="hidden lg:inline">{h.text}</span></p>}
+                <div className="flex flex-col gap-2.5 lg:items-start lg:gap-3">
+                  {h.primaryLabel && h.primaryHref && <Btn a={{ label: h.primaryLabel, href: h.primaryHref, v: 'gold', arrow: true }} size="lg" className="w-full lg:w-auto" />}
+                  {h.secondaryLabel && h.secondaryHref && <Btn a={{ label: h.secondaryLabel, href: h.secondaryHref, v: 'outlineDark' }} size="lg" className="w-full lg:w-auto" />}
                 </div>
               </div>
             </div>
             <div className="flex flex-col items-center">
-              <div className="grid w-full gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,488px)] md:-mb-[52px]">
-                {card(slides[0], 'h-[300px] md:h-[520px]')}
-                <div className="hidden flex-col gap-4 md:flex">{card(slides[1], 'h-[252px]')}{card(slides[2], 'h-[252px]')}</div>
+              <div className="-mb-8 flex w-full gap-4 lg:-mb-[52px]">
+                {tile(sl[0], 'h-[260px] flex-1 rounded-[20px] lg:h-[520px] lg:rounded-[24px]')}
+                <div className="hidden w-[488px] shrink-0 flex-col gap-4 lg:flex">{tile(sl[1], 'h-[252px] rounded-[24px]')}{tile(sl[2], 'h-[252px] rounded-[24px]')}</div>
               </div>
-              <form action="/pretraga" role="search" className="relative z-10 mt-4 flex w-full max-w-[1040px] flex-wrap items-center gap-3 rounded-[12px] bg-white py-3 pl-6 pr-3 shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)] md:mt-0 md:flex-nowrap md:gap-4">
-                <SearchLg size={22} className="shrink-0 text-[#737373]" aria-hidden />
-                <label className="sr-only" htmlFor="hero-q">Pretraga portala</label>
-                <input id="hero-q" name="q" placeholder="Pretražite usluge, obrasce, registre i dokumente…" className="min-w-0 flex-1 border-0 bg-transparent py-2 text-[16px] leading-7 text-[#171717] placeholder:text-[#737373] focus:outline-none focus:ring-0 md:text-[18px]" />
-                <span className="hidden gap-2 lg:flex">{[['e-Usluge', '/e-usluge'], ['Javni pozivi', '/javni-pozivi'], ['Okolišne dozvole', '/registri/okolisne-dozvole']].filter(([, x]) => linkAllowed(x, features)).map(([l, x]) => <Link key={x} href={x} className="rounded-[6px] bg-[var(--br-50)] px-3 py-1.5 text-[14px] leading-5 font-medium text-[var(--br-700)] hover:bg-[var(--br-100)]">{l}</Link>)}</span>
-                <button className={cx(dbtn.lg, dbtn.primary, 'max-md:h-11 max-md:w-full')}>Traži</button>
+              <form action="/pretraga" role="search" className="relative flex w-[calc(100%-24px)] flex-col gap-2.5 rounded-[12px] bg-white p-3.5 shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)] lg:w-[1040px] lg:flex-row lg:items-center lg:gap-4 lg:py-3 lg:pl-6 lg:pr-3">
+                <label className="flex h-12 items-center gap-2.5 rounded-[6px] bg-[var(--br-50)] px-3 lg:h-auto lg:flex-1 lg:gap-4 lg:bg-transparent lg:p-0">
+                  <SearchLg size={22} className="size-[18px] shrink-0 text-[var(--br-700)] lg:size-[22px]" />
+                  <span className="sr-only">Pretraga portala</span>
+                  <HeroSearchInput />
+                </label>
+                <span className="flex flex-wrap gap-1.5 lg:gap-2">{chips.map(([l, hr]) => <Link key={l} href={hr} className="rounded-[6px] bg-[var(--br-50)] px-2.5 py-[5px] text-[12px] leading-[18px] font-semibold text-[var(--br-700)] hover:bg-[var(--br-100)] lg:px-3 lg:py-1.5 lg:text-[14px] lg:leading-5 lg:font-medium">{l}</Link>)}</span>
+                <button className={cx(dbtn.lg, dbtn.primary, 'hidden lg:inline-flex')}>Traži</button>
               </form>
             </div>
           </div>
@@ -168,184 +175,206 @@ export default async function Home() {
       );
     },
 
-    // stara traka destinacija: u novom dizajnu pretraga preko hero fotografija zauzima to mjesto
-    destinations: () => null,
-
-    // 05 · Sektori (Figma 241:64882)
+    // 05 · Sektori (Figma 241:64882 / 251:65259)
     sectors: ({ sectors: s }) => (
-      <section key="sectors" className="bg-white py-14 md:py-24">
-        <div className={cx(dwrap, 'flex flex-col gap-10 md:gap-12')}>
-          <DHead eyebrow={s.eyebrow || 'Resori ministarstva'} title={s.title} text={s.text} actions={<Link href="/o-nama" className={cx(dbtn.md, dbtn.secondary)}>Organizacija ministarstva</Link>} />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {s.items.map((x) => {
-              const I = iconOf(x.icon);
-              return (
-                <Link key={x.title} href={x.href || '/'} className="group flex flex-col overflow-hidden rounded-[16px] border border-[#e5e5e5] bg-white transition-shadow hover:shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08)]">
-                  <span className="relative block h-[164px] overflow-hidden bg-[var(--br-50)] transition-colors group-hover:bg-[var(--br-100)]"><img src="/portal/izohipse.svg" alt="" aria-hidden className="absolute inset-0 size-full object-cover opacity-30" /></span>
-                  <span className="relative flex flex-1 flex-col gap-2 px-5 pb-5 pt-9">
-                    <span className="absolute -top-6 left-5 flex size-11 items-center justify-center rounded-[10px] border border-[#e5e5e5] bg-white text-[var(--br-700)] transition-colors group-hover:border-transparent group-hover:bg-[var(--mtto-institution-herzeg-gold)]"><I size={20} /></span>
-                    <span className="text-[18px] leading-7 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{x.title}</span>
-                    <span className="line-clamp-3 text-[14px] leading-5 text-[#525252]">{x.text}</span>
-                    <span className="mt-auto inline-flex items-center gap-1 pt-3 text-[14px] leading-5 font-semibold text-[var(--br-700)]">{s.cta || 'Nadležnosti'}<ArrowUpRight size={16} /></span>
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    ),
-
-    // 06 · Vijesti (Figma 241:64896)
-    news: ({ news: n }) => {
-      const three = rest.slice(0, 3);
-      return (
-        <section key="news" className="bg-[var(--br-25)] py-14 md:py-24">
-          <div className={cx(dwrap, 'flex flex-col gap-10 md:gap-12')}>
-            <DHead eyebrow={n.eyebrow} title={n.title} text={n.text} actions={<><Link href="/obavijesti" className={cx(dbtn.md, dbtn.secondary)}>Pretplata na e-bilten</Link><Link href={n.moreHref || '/vijesti'} className={cx(dbtn.md, dbtn.primary)}>{n.moreLabel || 'Sve vijesti'}<Arrow /></Link></>} />
-            {featured && (
-              <Link href={`/vijesti/${featured.slug}`} className="group grid items-center gap-8 md:grid-cols-2 md:gap-10">
-                <span className="block aspect-[16/10] overflow-hidden rounded-[16px] border border-[var(--br-100)] bg-[var(--br-50)]">{photo(featured.coverImage, '', 'transition-transform duration-700 group-hover:scale-[1.03]')}</span>
-                <span className="flex flex-col gap-4">
-                  <span className="flex items-center gap-2 text-[12px] leading-[18px]"><span className="rounded-[4px] bg-[var(--br-700)] px-2 py-0.5 font-semibold text-white">{tagOf(featured)}</span><span className="text-[#737373]">{dateShort(featured.publishedAt)}</span></span>
-                  <span className="text-[22px] leading-8 font-semibold text-[#171717] group-hover:text-[var(--br-700)] md:text-[24px]">{featured.title}</span>
-                  {featured.excerpt && <span className="line-clamp-3 text-[16px] leading-6 text-[#525252]">{featured.excerpt}</span>}
-                  <span className="inline-flex items-center gap-1 text-[14px] leading-5 font-semibold text-[var(--br-700)]">Pročitaj objavu<ArrowUpRight size={16} /></span>
+      <Sec key="sectors" eyebrow={s.eyebrow} title={s.title} text={s.text} acts={[{ label: 'Organizacija ministarstva', href: '/o-nama', v: 'secondary' }]}>
+        <Scroll dots={s.items.length}>
+          {s.items.map((x) => {
+            const I = iconOf(x.icon);
+            return (
+              <Link key={x.title} href={x.href || '/'} className="group relative flex w-[272px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-[#e5e5e5] bg-white transition-colors hover:border-[var(--br-200)] lg:w-auto">
+                <span className="relative block h-[168px] bg-[var(--br-50)]"><span aria-hidden className="absolute inset-0 bg-[var(--br-900)] opacity-0 transition-opacity group-hover:opacity-20" /></span>
+                <span className="absolute left-6 top-[143px] flex size-[50px] items-center justify-center rounded-[14px] border border-[#e5e5e5] bg-white text-[var(--br-900)] transition-colors group-hover:border-[var(--mtto-institution-herzeg-gold)] group-hover:bg-[var(--mtto-institution-herzeg-gold)]"><I size={22} /></span>
+                <span className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-10">
+                  <span className="text-[20px] leading-[30px] font-semibold text-[#171717] group-hover:text-[var(--br-600)]">{x.title}</span>
+                  <span className="text-[14px] leading-5 text-[#525252]">{x.text}</span>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[14px] leading-5 font-semibold text-[var(--br-700)]">{s.cta || 'Nadležnosti'}<ArrowUpRight size={16} /></span>
                 </span>
               </Link>
-            )}
-            {three.length > 0 && (
-              <div className="grid gap-8 border-t border-[var(--br-100)] pt-10 md:grid-cols-3">
+            );
+          })}
+        </Scroll>
+      </Sec>
+    ),
+
+    // 06 · Vijesti (Figma 241:64896 / 252:64729)
+    news: ({ news: n }) => {
+      const f = featured;
+      const three = rest.slice(0, 3);
+      const meta = (p: PostListItem) => p.deadline ? (new Date(p.deadline) >= new Date() ? `Otvoren · rok ${dateShort(p.deadline)}` : `Zatvoren · ${dateShort(p.deadline)}`) : dateShort(p.publishedAt);
+      return (
+        <Sec key="news" bg="bg-[var(--br-25)]" eyebrow={n.eyebrow} title={n.title} text={<span className="hidden lg:inline">{n.text}</span>} acts={[{ label: 'Pretplata na e-bilten', href: '/obavijesti', v: 'secondary' }, { label: n.moreLabel || 'Sve vijesti', href: n.moreHref || '/vijesti', v: 'primary', arrow: true }]}>
+          {f && (
+            <Link href={`/vijesti/${f.slug}`} className="group flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
+              <Photo src={f.coverImage} className="h-[200px] rounded-[16px] border border-[var(--br-200)] lg:h-[360px] lg:w-[540px] lg:shrink-0" />
+              <span className="flex flex-col gap-4">
+                <span className="flex items-center gap-2.5"><span className="hidden lg:inline-flex"><Mark solid>{tagOf(f)}</Mark></span><span className="lg:hidden"><Mark>{tagOf(f)}</Mark></span><span className="text-[12px] leading-[18px] font-medium text-[#737373]">{meta(f)}{f.isDemo && ' · Demo'}</span></span>
+                <span className="text-[18px] leading-7 font-semibold text-[#171717] group-hover:text-[var(--br-700)] lg:text-[24px] lg:leading-8">{f.title}</span>
+                {f.excerpt && <span className="text-[14px] leading-5 text-[#525252] lg:text-[16px] lg:leading-6">{f.excerpt}</span>}
+                <span className="hidden items-center gap-1.5 pt-2 text-[16px] leading-6 font-semibold text-[var(--br-700)] lg:inline-flex">Pročitaj objavu<ArrowUpRight size={18} /></span>
+              </span>
+            </Link>
+          )}
+          {three.length > 0 && (
+            <>
+              <div className="hidden h-px bg-[#e5e5e5] lg:block" />
+              <div className="hidden grid-cols-3 gap-6 lg:grid">
                 {three.map((p) => (
-                  <Link key={p.id} href={`/vijesti/${p.slug}`} className="group flex flex-col gap-3">
-                    <span className="relative block aspect-[16/8] overflow-hidden rounded-[12px] border border-[var(--br-100)] bg-[var(--br-50)]">{photo(p.coverImage, '', 'transition-transform duration-700 group-hover:scale-[1.03]')}
-                      <span className="absolute bottom-3 left-3 hidden items-center gap-1 rounded-[6px] px-2.5 py-1 text-[12px] font-semibold text-[var(--br-900)] group-hover:inline-flex" style={{ background: GOLD }}>Pročitaj<ArrowUpRight size={14} /></span></span>
-                    <span className="flex items-center gap-2 text-[11px] leading-4"><span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.08em] text-[var(--br-700)]"><span className="size-1.5 bg-[var(--br-700)]" />{tagOf(p)}</span><span className="text-[#737373]">{dateShort(p.publishedAt)}</span>{p.isDemo && <span className="text-[#b54708]">Demo</span>}</span>
-                    <span className="line-clamp-2 text-[16px] leading-6 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{p.title}</span>
+                  <Link key={p.id} href={`/vijesti/${p.slug}`} className="group flex flex-col gap-4">
+                    <span className="relative block"><Photo src={p.coverImage} className="h-[200px] rounded-[16px] border border-[var(--br-200)]" />
+                      <span aria-hidden className="absolute inset-0 rounded-[16px] bg-[var(--br-900)] opacity-0 transition-opacity group-hover:opacity-30" />
+                      <span className="absolute left-4 top-4 hidden items-center gap-1.5 rounded-[6px] py-2 pl-3.5 pr-3 text-[14px] leading-5 font-semibold text-[var(--br-900)] group-hover:inline-flex" style={{ background: GOLD }}>Pročitaj<ArrowUpRight size={16} /></span></span>
+                    <span className="flex items-center gap-2.5"><Mark>{tagOf(p)}</Mark><span className="text-[12px] leading-[18px] font-medium text-[#737373]">{dateShort(p.publishedAt)}{p.isDemo && ' · Demo'}</span></span>
+                    <span className="text-[18px] leading-7 font-semibold text-[#171717] group-hover:text-[var(--br-600)]">{p.title}</span>
                     {p.excerpt && <span className="line-clamp-2 text-[14px] leading-5 text-[#525252]">{p.excerpt}</span>}
                   </Link>
                 ))}
               </div>
-            )}
-            {posts.length === 0 && <p className="text-[16px] text-[#525252]">Još nema objavljenih vijesti.</p>}
+              <ul className="flex flex-col lg:hidden">
+                {three.map((p) => (
+                  <li key={p.id} className="border-t border-[var(--br-100)]"><Link href={`/vijesti/${p.slug}`} className="flex items-start gap-3 py-4">
+                    <span className="flex min-w-0 flex-1 flex-col gap-1"><span className="text-[12px] leading-[18px] font-semibold text-[var(--br-600)]">{tagOf(p)} · {dateShort(p.publishedAt)}</span><span className="text-[16px] leading-6 font-semibold text-[#171717]">{p.title}</span></span>
+                    <ArrowUpRight size={18} className="mt-0.5 shrink-0 text-[var(--br-700)]" />
+                  </Link></li>
+                ))}
+              </ul>
+            </>
+          )}
+          {!f && <p className="text-[16px] text-[#525252]">Još nema objavljenih vijesti.</p>}
+        </Sec>
+      );
+    },
+
+    // 07 · Registri (Figma 241:64929 / 252:64779)
+    registers: ({ registers: r }) => (
+      <Sec key="registers" bg="bg-[var(--br-800)]" dark eyebrow={r.eyebrow} title={r.title} text={r.text} acts={[{ label: 'Otvoreni podaci', href: '/otvoreni-podaci', v: 'outlineDark' }, { label: r.moreLabel || 'Svi registri', href: r.moreHref || '/registri', v: 'gold', arrow: true }]}>
+        <div className="grid gap-3 lg:grid-cols-3 lg:gap-6">
+          {r.items.map((x) => {
+            const I = iconOf(x.icon);
+            return (
+              <Link key={x.title} href={x.href || '/'} className="group flex flex-col gap-6 rounded-[20px] border border-[var(--br-600)] bg-[var(--br-700)] p-7 transition-colors hover:border-[var(--mtto-institution-herzeg-gold)] hover:bg-[var(--br-600)]">
+                <span className="flex size-[46px] items-center justify-center rounded-[12px] bg-[var(--br-600)]" style={{ color: GOLD }}><I size={22} /></span>
+                <span className="text-[20px] leading-[30px] font-semibold text-white">{x.title}</span>
+                <span className="text-[14px] leading-5 text-[var(--br-200)]">{fill(x.text)}</span>
+                <span className="mt-auto flex items-center justify-between border-t border-[var(--br-600)] pt-4 text-[14px] leading-5"><span className="font-medium text-[var(--br-300)]">{fill(x.cta)}</span><span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: GOLD }}>Pretraži<ArrowUpRight size={16} /></span></span>
+              </Link>
+            );
+          })}
+        </div>
+      </Sec>
+    ),
+
+    // 08 · Okoliš uživo (Figma 241:64943 / 252:64833) + 08b žuti banner
+    eko: ({ eko: e }) => {
+      const t = mostarAir?.time ? new Date(mostarAir.time).toLocaleTimeString('bs-BA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sarajevo' }) : null;
+      const DOTS = [['Dobar ≤20', '#17b26a'], ['Prihvatljiv ≤40', '#75e0a7'], ['Umjeren ≤60', '#fdb022'], ['Loš ≤80', '#f97066'], ['Vrlo loš ≤100', '#d92d20'], ['Ekstremno >100', '#7a271a']];
+      return (
+        <div key="eko">
+          <Sec bg="bg-[var(--br-100)]" eyebrow={e.eyebrow} title={e.title} text={e.text} acts={[{ label: 'Metodologija i izvori', href: '/zastita-okolisa/kvalitet-zraka', v: 'secondary' }, { label: 'Otvori kartu okoliša', href: '/eko-rizik', v: 'primary', arrow: true }]}>
+            <div className="flex flex-col gap-5 lg:gap-12">
+              <Scroll cols="lg:grid-cols-3" gap="gap-3 lg:gap-6">
+                <EkoCard href="/zastita-okolisa/kvalitet-zraka" icon={<IcoZrak size={20} className="text-[var(--mtto-institution-neretva-cyan)]" />} title="Zrak · Mostar" when={t ? `Danas, ${t}` : 'Danas'}
+                  label="Prosjek 24 h" value={aqi ?? '–'} unit="EAQI" pill={aqiL.label} pillTone={aqiL.tone === 'success' ? 'ok' : aqiL.tone === 'warning' ? 'warn' : aqiL.tone === 'error' ? 'err' : 'gray'}
+                  bars={mostarAirDays.slice(-24).map((d) => d.pm10Mean)} labels={mostarAirDays.length ? [dayLabel(mostarAirDays.slice(-24)[0].date), '', '', '', 'sada'] : ['00', '06', '12', '18', 'sada']} source={`Izvor: Copernicus CAMS · razred ${aqiL.label}`} />
+                <EkoCard href="/eko-rizik" icon={<IcoRijeka size={20} className="text-[var(--mtto-institution-neretva-cyan)]" />} title={`Neretva · ${neretva?.name ?? 'Mostar'}`} when="Danas"
+                  label="Protok, dnevna procjena" value={nToday != null ? Math.round(nToday) : '–'} unit="m³/s" pill={neretva?.status === 'VISOKO' ? 'Visok vodostaj' : neretva?.status === 'POVISENO' ? 'Povišen protok' : neretva ? 'Uobičajeno stanje' : 'Nema podataka'} pillTone={neretva?.status === 'VISOKO' ? 'err' : neretva?.status === 'POVISENO' ? 'warn' : neretva ? 'ok' : 'gray'}
+                  bars={neretva ? neretva.discharge.slice(Math.max(0, neretva.todayIndex - 23), neretva.todayIndex + 1) : []} labels={neretva ? [dayLabel(neretva.days[Math.max(0, neretva.todayIndex - 23)]), '', '', '', 'danas'] : ['', '', '', '', 'danas']} source="Izvor: Copernicus GloFAS — modelska procjena, ne mjerna stanica" />
+                <EkoCard href="/eko-rizik" icon={<IcoUpozorenje size={20} className="text-[var(--mtto-institution-neretva-cyan)]" />} title="Meteo upozorenja · HNK" when="Danas"
+                  label="Aktivna upozorenja" value={warnToday.length} unit="aktivnih" pill={warnToday.length ? `${warnToday.length} upozorenja` : 'Bez upozorenja'} pillTone={warnToday.some((w) => w.level >= 3) ? 'err' : warnToday.length ? 'warn' : 'ok'}
+                  bars={warnBars} labels={['−6 dana', '', 'danas', '', '+7 dana']} source="Izvor: Meteoalarm" />
+              </Scroll>
+              <div className="flex flex-wrap items-center gap-2.5 lg:gap-5">
+                <span className="text-[12px] leading-[18px] font-semibold text-[#525252] max-lg:hidden">EAQI razredi:</span>
+                {DOTS.map(([l, c]) => <span key={l} className="hidden items-center gap-1.5 text-[12px] leading-[18px] font-medium text-[#525252] lg:flex"><span className="size-2 rounded-full" style={{ background: c }} />{l}</span>)}
+                <span className="text-[12px] leading-[18px] font-medium text-[#525252] lg:hidden">EAQI: Dobar ≤20 · Prihvatljiv ≤40 · Umjeren ≤60 · Loš ≤80</span>
+              </div>
+            </div>
+          </Sec>
+          <StatusBanner />
+        </div>
+      );
+    },
+
+    // 09 · Destinacije / zaštićena područja (Figma 247:65032 / 252:65059)
+    areas: ({ areas: a }) => a.items.length > 0 && (
+      <Sec key="areas" bg="bg-[#f5f5f5]" eyebrow={a.eyebrow} title={a.title} text={<span className="hidden lg:inline">{a.text}</span>} acts={[{ label: 'Karta područja', href: '/mapa', v: 'secondary' }, { label: a.moreLabel || 'Sva područja', href: a.moreHref || '/zastita-okolisa', v: 'primary', arrow: true }]}>
+        <Scroll gap="gap-3 lg:gap-6">
+          {a.items.slice(0, 4).map((x) => (
+            <Link key={x.title} href={x.href || '/'} className="group flex w-[240px] shrink-0 snap-start flex-col gap-3.5 lg:w-auto">
+              <span className="relative block"><Photo src={x.img} alt={x.alt} className="h-[300px] rounded-[16px] border border-[var(--br-200)]" />
+                <span aria-hidden className="absolute inset-0 rounded-[16px] bg-[var(--br-900)] opacity-0 transition-opacity group-hover:opacity-30" />
+                <span className="absolute left-4 top-4 hidden items-center gap-1.5 rounded-[6px] py-2 pl-3.5 pr-3 text-[14px] leading-5 font-semibold text-[var(--br-900)] group-hover:inline-flex" style={{ background: GOLD }}>Istraži<ArrowUpRight size={16} /></span></span>
+              {x.kicker && <span className="text-[12px] leading-[18px] font-semibold text-[var(--br-600)]">{x.kicker}</span>}
+              <span className="text-[18px] leading-7 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{x.title}</span>
+              {x.text && <span className="text-[14px] leading-5 text-[#525252]">{x.text}</span>}
+            </Link>
+          ))}
+        </Scroll>
+      </Sec>
+    ),
+
+    // 10 · Kontakt i karta (Figma 241:64994 / 252:65133)
+    gis: ({ gis: g, news: n }) => {
+      const rows = [[MarkerPin02, 'Adresa', 'Braće Fejića bb, Mostar'], [Clock, 'Rad sa strankama', 'Radnim danom 08:30–12:00'], [Phone01, 'Telefon', '036 551 823'], [Mail01, 'E-mail', 'info@mtto.gov.ba']] as const;
+      const btns = <><Btn a={{ label: 'Kontakt obrazac', href: '/kontakt#upit', v: 'secondary' }} className="max-lg:order-2 max-lg:h-[52px] max-lg:w-full max-lg:text-[16px]" /><Btn a={{ label: g.buttonLabel || 'Upute do nas', href: g.href || '/kontakt', v: 'primary', arrow: true, external: /^https?:/.test(g.href) }} className="max-lg:order-1 max-lg:h-[52px] max-lg:w-full max-lg:text-[16px]" /></>;
+      return (
+        <section key="gis" className="bg-[var(--br-200)]">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-7 px-5 py-14 lg:gap-12 lg:px-20 lg:py-[112px]">
+            <div className="flex max-w-[620px] flex-col gap-2.5 lg:gap-3.5">
+              <p className={cx(H, 'text-[var(--br-600)]')}>{g.eyebrow || 'Kontakt i lokacija'}</p>
+              <h2 className="text-[30px] leading-[38px] font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]"><span className="lg:hidden">{g.cardTitle || n.infoTitle || 'Info-desk Ministarstva'}</span><span className="hidden lg:inline">{g.title}</span></h2>
+              {g.text && <p className="hidden text-[18px] leading-7 text-[#525252] lg:block">{g.text}</p>}
+            </div>
+            <div className="flex flex-col gap-7 lg:flex-row lg:gap-6">
+              <div className="h-[220px] overflow-hidden rounded-[20px] bg-[var(--br-50)] lg:h-[440px] lg:flex-1 lg:rounded-[24px]"><MapSection points={points} compact bare fill title={false} height={440} /></div>
+              <div className="flex flex-col gap-4 rounded-[20px] bg-white p-5 lg:w-[510px] lg:shrink-0 lg:gap-6 lg:rounded-[24px] lg:p-8">
+                <h3 className="hidden text-[24px] leading-8 font-semibold text-[#171717] lg:block">{g.cardTitle || n.infoTitle || 'Info-desk Ministarstva'}</h3>
+                {rows.map(([I, k, v]) => (
+                  <div key={k} className="flex items-center gap-3.5">
+                    <span className="hidden size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-[var(--br-50)] text-[var(--br-700)] lg:flex"><I size={18} /></span>
+                    <span className="flex flex-col gap-0.5"><span className="text-[12px] leading-[18px] font-semibold text-[#737373]">{k}</span><span className="text-[16px] leading-6 font-semibold text-[#171717]">{k === 'Telefon' ? <a href="tel:+38736551823">{v}</a> : k === 'E-mail' ? <a href={`mailto:${v}`}>{v}</a> : v}</span></span>
+                  </div>
+                ))}
+                <div className="hidden h-px bg-[#e5e5e5] lg:block" />
+                <div className="flex flex-col gap-2.5 lg:flex-row lg:gap-3">{btns}</div>
+              </div>
+            </div>
           </div>
         </section>
       );
     },
 
-    // 08 · Okoliš uživo (Figma 241:64943) + žuti banner Status predmeta
-    eko: ({ eko: e }) => (
-      <div key="eko">
-        <section className="bg-[var(--br-100)] py-14 md:py-24">
-          <div className={cx(dwrap, 'flex flex-col gap-10')}>
-            <DHead eyebrow={e.eyebrow} title={e.title} text={e.text} actions={<><Link href="/zastita-okolisa/kvalitet-zraka" className={cx(dbtn.md, dbtn.secondary)}>Metodologija i izvori</Link><Link href="/eko-rizik" className={cx(dbtn.md, dbtn.primary)}>Otvori kartu okoliša<Arrow /></Link></>} />
-            <div className="grid gap-4 md:grid-cols-3">
-              <EkoCard href="/zastita-okolisa/kvalitet-zraka" icon={<Wind01 size={18} />} title="Zrak · Mostar" when={mostarAir?.time ? `Danas, ${new Date(mostarAir.time).toLocaleTimeString('bs-BA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sarajevo' })}` : 'Danas'}
-                label="Europski indeks kvalitete zraka" value={aqi ?? '–'} unit="EAQI" pill={aqiL.label} pillTone={aqiL.tone === 'success' ? 'ok' : aqiL.tone === 'warning' ? 'warn' : aqiL.tone === 'error' ? 'err' : 'gray'}
-                bars={mostarAirDays.slice(-14).map((d) => d.pm10Mean)} labels={mostarAirDays.length ? [dayLabel(mostarAirDays.slice(-14)[0].date), 'PM10 po danima', 'danas'] : ['', '', '']} source="Izvor: Copernicus CAMS · procjena modela, ne mjerna stanica" />
-              <EkoCard href="/eko-rizik" icon={<Waves size={18} />} title={`Neretva · ${neretva?.name ?? 'Mostar'}`} when="Danas"
-                label="Protok, dnevna procjena" value={nToday != null ? Math.round(nToday) : '–'} unit="m³/s" pill={neretva?.status === 'VISOKO' ? 'Visok vodostaj' : neretva?.status === 'POVISENO' ? 'Povišen protok' : neretva ? 'Uobičajeno stanje' : 'Nema podataka'} pillTone={neretva?.status === 'VISOKO' ? 'err' : neretva?.status === 'POVISENO' ? 'warn' : neretva ? 'ok' : 'gray'}
-                bars={neretva ? neretva.discharge.slice(Math.max(0, neretva.todayIndex - 13), neretva.todayIndex + 1) : []} labels={neretva ? [dayLabel(neretva.days[Math.max(0, neretva.todayIndex - 13)]), 'po danima', 'danas'] : ['', '', '']} source="Izvor: Copernicus GloFAS — modelska procjena, ne mjerna stanica" />
-              <EkoCard href="/eko-rizik" icon={<AlertTriangle size={18} />} title="Meteo upozorenja · HNK" when="Danas"
-                label="Aktivna upozorenja" value={warnToday.length} unit="aktivnih" pill={warnToday.length ? `${warnToday.length} upozorenja` : 'Bez upozorenja'} pillTone={warnToday.some((w) => w.level >= 3) ? 'err' : warnToday.length ? 'warn' : 'ok'}
-                bars={warnBars} labels={['−6 dana', 'po danima', '+7 dana']} source="Izvor: Meteoalarm" />
-            </div>
-          </div>
-        </section>
-        <StatusBanner />
-      </div>
-    ),
-
-    // 09 · Zaštićena područja (Figma 247:65032)
-    areas: ({ areas: a }) => a.items.length > 0 && (
-      <section key="areas" className="bg-[#f5f5f5] py-14 md:py-24">
-        <div className={cx(dwrap, 'flex flex-col gap-10 md:gap-12')}>
-          <DHead eyebrow={a.eyebrow} title={a.title} text={a.text} actions={<><Link href="/mapa" className={cx(dbtn.md, dbtn.secondary)}>Karta područja</Link><Link href={a.moreHref || '/zastita-okolisa'} className={cx(dbtn.md, dbtn.primary)}>{a.moreLabel || 'Sva područja'}<Arrow /></Link></>} />
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {a.items.slice(0, 4).map((x) => (
-              <Link key={x.title} href={x.href || '/'} className="group flex flex-col gap-3">
-                <span className="relative block aspect-square overflow-hidden rounded-[16px] bg-[var(--br-50)]">{photo(x.img, x.alt, 'transition-transform duration-700 group-hover:scale-[1.03]')}
-                  <span className="absolute bottom-4 left-4 hidden items-center gap-1 rounded-[6px] px-2.5 py-1 text-[12px] font-semibold text-[var(--br-900)] group-hover:inline-flex" style={{ background: GOLD }}>Istraži<ArrowUpRight size={14} /></span></span>
-                <span className="text-[16px] leading-6 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{x.title}</span>
-                {x.text && <span className="text-[14px] leading-5 text-[#525252]">{x.text}</span>}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-    ),
-
-    // 10 · Kontakt i karta (Figma 241:64994)
-    gis: ({ gis: g, news: n }) => (
-      <section key="gis" className="bg-[var(--br-200)] py-14 md:py-24">
-        <div className={cx(dwrap, 'flex flex-col gap-10')}>
-          <DHead eyebrow="Kontakt i lokacija" eyebrowColor="var(--br-700)" title={g.title || 'GIS registar i kontakt ministarstva'} text={g.text} />
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_496px]">
-            <div className="min-h-[420px] overflow-hidden rounded-[16px] bg-white"><MapSection points={points} compact title={false} height={440} /></div>
-            <div className="flex flex-col gap-6 rounded-[16px] bg-white p-8">
-              <h3 className="text-[20px] leading-[30px] font-semibold text-[#171717]">{n.infoTitle || 'Info-desk Ministarstva'}</h3>
-              <ul className="flex flex-col gap-5">
-                {([[MarkerPin02, 'Adresa', 'Braće Fejića bb, Mostar'], [Clock, 'Rad sa strankama', 'Radnim danom 08:30–12:00'], [Phone01, 'Telefon', n.phone || '036 551 823'], [Mail01, 'E-mail', 'info@mtto.gov.ba']] as const).map(([I, k, v]) => (
-                  <li key={k} className="flex items-center gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><I size={18} /></span><span><span className="block text-[12px] leading-[18px] text-[#737373]">{k}</span><span className="block text-[16px] leading-6 font-semibold text-[#171717]">{k === 'Telefon' ? <a href={`tel:${v.replace(/[^+\d]/g, '')}`}>{v}</a> : k === 'E-mail' ? <a href={`mailto:${v}`}>{v}</a> : v}</span></span></li>
-                ))}
-              </ul>
-              <div className="mt-auto flex flex-wrap gap-3"><Link href="/kontakt#upit" className={cx(dbtn.md, dbtn.secondary)}>Kontakt obrazac</Link><Link href={g.href || '/mapa'} className={cx(dbtn.md, dbtn.primary)}>{g.buttonLabel || 'Upute do nas'}<Arrow /></Link></div>
-            </div>
-          </div>
-        </div>
-      </section>
-    ),
-
-    // 07 · Registri (Figma 241:64929)
-    registers: ({ registers: r }) => (
-      <section key="registers" className="relative isolate overflow-hidden bg-[var(--br-900)] py-14 md:py-24">
-        <div className={cx(dwrap, 'flex flex-col gap-10 md:gap-12')}>
-          <DHead dark eyebrow={r.eyebrow} title={r.title} text={r.text} actions={<><Link href="/otvoreni-podaci" className={cx(dbtn.md, dbtn.darkOutline)}>Otvoreni podaci</Link><Link href={r.moreHref || '/registri'} className={cx(dbtn.md, dbtn.gold)}>{r.moreLabel || 'Svi registri'}<Arrow /></Link></>} />
-          <div className="grid gap-4 md:grid-cols-3">
-            {r.items.map((x) => {
-              const I = iconOf(x.icon);
-              return (
-                <Link key={x.title} href={x.href || '/'} className="group flex flex-col gap-4 rounded-[16px] border border-[var(--br-700)] bg-[var(--br-800)] p-6 transition-colors hover:border-[var(--mtto-institution-herzeg-gold)] hover:bg-[var(--br-700)]">
-                  <span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--br-700)]" style={{ color: GOLD }}><I size={20} /></span>
-                  <span className="text-[18px] leading-7 font-semibold text-white">{x.title}</span>
-                  <span className="text-[14px] leading-5 text-[var(--br-200)]">{fill(x.text)}</span>
-                  <span className="mt-auto flex items-center justify-between border-t border-[var(--br-700)] pt-4 text-[14px] leading-5"><span className="text-[var(--br-300)]">{x.cta}</span><span className="inline-flex items-center gap-1 font-semibold" style={{ color: GOLD }}>Pretraži<ArrowUpRight size={16} /></span></span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    ),
-
-    // 11 · CTA — Javni poziv (Figma 241:65066)
+    // 11 · CTA — Javni poziv (Figma 241:65066 / 252:65175)
     cta: ({ cta: c }) => {
       const fromCall = c.source !== 'custom';
       if (fromCall && !realCall) return null;
       const title = fromCall ? realCall!.title : c.title;
       const text = fromCall ? realCall!.excerpt : c.text;
-      const img = c.img || (fromCall ? realCall!.coverImage : null) || '/hero/pocitelj-2.jpg';
+      const img = c.img || (fromCall ? realCall!.coverImage : null);
       const primary = c.primaryHref || (fromCall ? `/vijesti/${realCall!.slug}#prijava` : '');
       const secondary = c.secondaryHref || (fromCall ? `/vijesti/${realCall!.slug}#dokumenti` : '');
-      const until = fromCall && realCall!.deadline ? `otvoren do ${dateShort(realCall!.deadline)}` : '';
+      const dl = fromCall && realCall!.deadline ? realCall!.deadline : null;
+      const until = dl ? (new Date(dl) >= new Date() ? `otvoren do ${dateShort(dl)}` : `zatvoren ${dateShort(dl)}`) : '';
       if (!title) return null;
       return (
-        <section key="cta" className="bg-[var(--br-700)] py-14 md:py-24">
-          <div className={cx(dwrap, 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16')}>
-            <div className="flex flex-col gap-6">
-              <span className="inline-flex items-center gap-2 self-start rounded-[6px] bg-[var(--br-600)] px-2.5 py-1 text-[12px] leading-[18px] font-semibold text-white"><span className="size-1.5 rounded-full" style={{ background: GOLD }} />{c.badge || 'Javni poziv'}{until && ` · ${until}`}</span>
-              <h2 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-white md:text-[40px] md:leading-[50px]">{title}</h2>
-              {text && <p className="text-[16px] leading-6 text-[var(--br-200)]">{text}</p>}
-              <div className="flex flex-wrap gap-3">
-                {c.primaryLabel && primary && <Link href={primary} className={cx(dbtn.lg, dbtn.gold)}>{c.primaryLabel}<ArrowRight size={20} /></Link>}
-                {c.secondaryLabel && secondary && <Link href={secondary} className={cx(dbtn.lg, dbtn.darkOutline)}>{c.secondaryLabel}</Link>}
+        <section key="cta" className="bg-[var(--br-700)]">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-16 px-5 py-14 lg:flex-row lg:items-center lg:px-20 lg:py-[112px]">
+            <div className="flex flex-col gap-5 lg:w-[607px] lg:shrink-0 lg:gap-6">
+              <span className="inline-flex items-center gap-2 self-start rounded-[6px] bg-[var(--br-600)] px-2.5 py-1 text-[12px] leading-[18px] font-semibold text-white lg:px-3 lg:py-[5px]"><span className="size-2 rounded-full" style={{ background: GOLD }} />{c.badge || 'Javni poziv'}{until && ` · ${until}`}</span>
+              <h2 className="text-[30px] leading-[38px] font-semibold text-white lg:text-[48px] lg:leading-[60px]">{title}</h2>
+              {text && <p className="text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7">{text}</p>}
+              <div className="flex flex-col gap-2.5 lg:flex-row lg:gap-3 lg:pt-2">
+                {c.primaryLabel && primary && <Btn a={{ label: c.primaryLabel, href: primary, v: 'gold', arrow: true }} size="lg" className="w-full lg:w-auto" />}
+                {c.secondaryLabel && secondary && <Btn a={{ label: c.secondaryLabel, href: secondary, v: 'outlineDark' }} size="lg" className="w-full lg:w-auto" />}
               </div>
             </div>
-            <div className="aspect-[3/2] overflow-hidden rounded-[24px] bg-[var(--br-600)]"><img src={img} alt="" className="size-full object-cover" /></div>
+            <Photo src={img} dark className="hidden h-[456px] flex-1 rounded-[24px] border border-[#5479a8] lg:flex" />
           </div>
         </section>
       );
     },
+
+    destinations: () => null,
   };
 
   return <>{sectionsOf(home).filter((s) => s.enabled && sectionOn(s.id)).map((s) => R[s.id](home))}</>;
