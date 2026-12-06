@@ -274,8 +274,8 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
       <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute -top-[300px] left-[200px] -z-10 h-[1176px] w-[1440px] max-w-none opacity-60" />
       <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pb-10 pt-8 lg:gap-8 lg:px-20 lg:pb-16 lg:pt-14">
         {crumbs && crumbs.length > 0 && (
-          <nav aria-label="Putanja" className="flex flex-wrap items-center gap-2 text-[14px] leading-5 font-medium">
-            <Link href="/" aria-label="Naslovna" className="text-[var(--br-200)] hover:text-white"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 21v-7.4c0-.56 0-.84.109-1.054a1 1 0 0 1 .437-.437C9.76 12 10.04 12 10.6 12h2.8c.56 0 .84 0 1.054.109a1 1 0 0 1 .437.437C15 12.76 15 13.04 15 13.6V21M11.018 2.764 4.235 8.039c-.453.353-.68.529-.843.75a2 2 0 0 0-.318.65C3 9.704 3 9.991 3 10.565V17.8c0 1.12 0 1.68.218 2.108a2 2 0 0 0 .874.874C4.52 21 5.08 21 6.2 21h11.6c1.12 0 1.68 0 2.108-.218a2 2 0 0 0 .874-.874C21 19.48 21 18.92 21 17.8v-7.235c0-.574 0-.861-.074-1.126a2.002 2.002 0 0 0-.318-.65c-.163-.221-.39-.397-.843-.75l-6.783-5.275c-.351-.273-.527-.41-.72-.462a1 1 0 0 0-.523 0c-.194.052-.37.189-.721.462Z" /></svg></Link>
+          <nav aria-label="Putanja" className="flex items-center gap-2 overflow-hidden whitespace-nowrap text-[14px] leading-5 font-medium lg:flex-wrap">
+            <Link href="/" aria-label="Naslovna" className="shrink-0 text-[var(--br-200)] hover:text-white"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 21v-7.4c0-.56 0-.84.109-1.054a1 1 0 0 1 .437-.437C9.76 12 10.04 12 10.6 12h2.8c.56 0 .84 0 1.054.109a1 1 0 0 1 .437.437C15 12.76 15 13.04 15 13.6V21M11.018 2.764 4.235 8.039c-.453.353-.68.529-.843.75a2 2 0 0 0-.318.65C3 9.704 3 9.991 3 10.565V17.8c0 1.12 0 1.68.218 2.108a2 2 0 0 0 .874.874C4.52 21 5.08 21 6.2 21h11.6c1.12 0 1.68 0 2.108-.218a2 2 0 0 0 .874-.874C21 19.48 21 18.92 21 17.8v-7.235c0-.574 0-.861-.074-1.126a2.002 2.002 0 0 0-.318-.65c-.163-.221-.39-.397-.843-.75l-6.783-5.275c-.351-.273-.527-.41-.72-.462a1 1 0 0 0-.523 0c-.194.052-.37.189-.721.462Z" /></svg></Link>
             {crumbs.map((c, i) => (
               <span key={i} className="flex items-center gap-2">
                 <svg viewBox="0 0 24 24" className="size-3.5 text-[var(--br-300)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m9 18 6-6-6-6" /></svg>
@@ -286,7 +286,7 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
         )}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <div className="flex min-w-0 max-w-[760px] flex-1 flex-col gap-3 lg:gap-4">
-            {eyebrow && <span className="flex items-center gap-2.5 text-[14px] font-semibold text-[var(--br-200)]"><span aria-hidden className="h-0.5 w-5 bg-[var(--mtto-institution-herzeg-gold)] lg:w-7" />{eyebrow}</span>}
+            {eyebrow && <span className="flex items-center gap-2.5 overflow-hidden whitespace-nowrap text-[14px] font-semibold text-[var(--br-200)]"><span aria-hidden className="h-0.5 w-5 shrink-0 bg-[var(--mtto-institution-herzeg-gold)] lg:w-7" /><span className="truncate">{eyebrow}</span></span>}
             <h1 className="text-[36px] leading-[44px] tracking-[-0.02em] font-semibold text-white lg:text-[56px] lg:leading-[64px]">{title}</h1>
             {children && <div className="text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7">{children}</div>}
           </div>
@@ -314,7 +314,7 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
             {st.map((x) => (
               <div key={x.label} className="flex min-w-0 flex-col-reverse justify-end gap-1 rounded-[16px] border border-[#d4d4d4] bg-white px-6 py-5">
                 <dt className="text-[14px] leading-5 font-medium text-[#525252]">{x.label}</dt>
-                <dd className="text-[30px] leading-[38px] font-semibold text-[#171717] break-words"><CountUp value={x.value} /></dd>
+                <dd className="truncate text-[30px] leading-[38px] font-semibold text-[#171717]" title={String(x.value)}><CountUp value={x.value} /></dd>
               </div>
             ))}
           </dl>

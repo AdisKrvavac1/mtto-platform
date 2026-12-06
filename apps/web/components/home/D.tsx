@@ -232,3 +232,44 @@ export function ServiceCard({ icon, tag, tagTone = 'success', title, text, meta,
     </div>
   );
 }
+
+/** D / Statistika (Figma: bijela, obrub #d4d4d4, r16, p20/24; vrijednost 30/38, oznaka 14/500). */
+export function Stats({ items, cols = 'lg:grid-cols-4', dark }: { items: [ReactNode, string][]; cols?: string; dark?: boolean }) {
+  return (
+    <dl className={cx('grid grid-cols-2 gap-3 lg:gap-6', cols)}>
+      {items.map(([v, l]) => (
+        <div key={l} className={cx('flex min-w-0 flex-col-reverse justify-end gap-1 rounded-[16px] px-6 py-5', dark ? '' : 'border border-[#d4d4d4] bg-white')}>
+          <dt className={cx('text-[14px] leading-5 font-medium', dark ? 'text-[var(--br-200)]' : 'text-[#525252]')}>{l}</dt>
+          <dd className={cx('truncate text-[30px] leading-[38px] font-semibold', dark ? 'text-white' : 'text-[#171717]')}>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+/** D / Kartica registra (tamna): značka 46, naslov 20/30, opis, podnožje meta + Pretraži. */
+export function RegCard({ icon, title, text, meta, href, cta = 'Pretraži' }: { icon: ReactNode; title: string; text: ReactNode; meta: ReactNode; href: string; cta?: string }) {
+  return (
+    <Link href={href} className="group flex flex-col gap-6 rounded-[20px] border border-[var(--br-600)] bg-[var(--br-700)] p-7 transition-colors hover:border-[var(--mtto-institution-herzeg-gold)] hover:bg-[var(--br-600)]">
+      <span className="flex size-[46px] items-center justify-center rounded-[12px] bg-[var(--br-600)] text-[var(--mtto-institution-herzeg-gold)]">{icon}</span>
+      <span className="text-[20px] leading-[30px] font-semibold text-white">{title}</span>
+      <span className="text-[14px] leading-5 text-[var(--br-200)]">{text}</span>
+      <span className="mt-auto flex items-center justify-between border-t border-[var(--br-600)] pt-4 text-[14px] leading-5"><span className="font-medium text-[var(--br-300)]">{meta}</span><span className="inline-flex items-center gap-1.5 font-semibold text-[var(--mtto-institution-herzeg-gold)]">{cta}<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M7 17 17 7M7 7h10v10" /></svg></span></span>
+    </Link>
+  );
+}
+/** Pravac D / Kartica vijesti (fotografija 200, oznaka + datum, naslov 18/28, opis 14). */
+export function NewsCard({ href, img, tag, date, title, text }: { href: string; img?: string | null; tag: ReactNode; date: string; title: string; text?: string | null }) {
+  return (
+    <Link href={href} className="group flex flex-col gap-4">
+      <span className="relative block"><Photo src={img} className="h-[200px] rounded-[16px] border border-[var(--br-200)]" />
+        <span aria-hidden className="absolute inset-0 rounded-[16px] bg-[var(--br-900)] opacity-0 transition-opacity group-hover:opacity-30" />
+        <span className="absolute left-4 top-4 hidden items-center gap-1.5 rounded-[6px] bg-[var(--mtto-institution-herzeg-gold)] py-2 pl-3.5 pr-3 text-[14px] leading-5 font-semibold text-[var(--br-900)] group-hover:inline-flex">Pročitaj<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M7 17 17 7M7 7h10v10" /></svg></span></span>
+      <span className="flex flex-wrap items-center gap-2.5">{tag}<span className="text-[12px] leading-[18px] font-medium text-[#737373]">{date}</span></span>
+      <span className="text-[18px] leading-7 font-semibold text-[#171717] group-hover:text-[var(--br-600)]">{title}</span>
+      {text && <span className="line-clamp-2 text-[14px] leading-5 text-[#525252]">{text}</span>}
+    </Link>
+  );
+}
+/** D / Polje (oznaka 14/600 + polje 48 px). */
+export const fieldCls = 'h-12 w-full rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:border-[var(--br-600)] focus:outline-none focus:ring-4 focus:ring-[var(--br-ring)]';
+export const labelCls = 'text-[14px] leading-5 font-semibold text-[#404040]';
