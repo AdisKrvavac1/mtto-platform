@@ -5,7 +5,9 @@ import { CASE_STATUS, type CaseStatus } from '@/lib/cases';
 import { dateLong, dateTime } from '@/lib/format';
 import { Badge } from '@/components/uui';
 import { FilePicker, HumanCheck, btnP, fieldCls, labelCls } from '@/components/site/CaseForm';
-import { AlertCircle, CheckCircle, SearchLg, Send01 } from '@untitledui/icons';
+import { AlertCircle, ArrowRight, CheckCircle, Send01 } from '@untitledui/icons';
+
+const dField = 'h-12 w-full rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:border-[var(--br-600)] focus:outline-none focus:ring-4 focus:ring-[var(--br-ring)]';
 
 type Ev = { kind: string; toStatus: CaseStatus | null; statusLabel: string | null; note: string; createdAt: string };
 type St = { number: string; form: string; status: CaseStatus; statusLabel: string; receivedAt: string; dueAt: string; closedAt: string | null; canSupplement: boolean; events: Ev[] };
@@ -33,12 +35,25 @@ export default function CaseStatusLookup() {
 
   return (
     <div className="space-y-8">
-      <form onSubmit={look} className="grid gap-4 rounded-[16px] bg-white p-6 ring-1 ring-inset ring-[#e5e5e5] md:grid-cols-[1fr_1fr_auto] md:items-end md:p-8">
-        <div><label htmlFor="broj" className={labelCls}>Broj predmeta</label><input id="broj" className={`${fieldCls} mt-1.5 h-11 font-mono uppercase`} value={number} onChange={(e) => setNumber(e.target.value)} placeholder="MTTO-2026-00001" required autoComplete="off" /></div>
-        <div><label htmlFor="kod" className={labelCls}>Kod za praćenje</label><input id="kod" className={`${fieldCls} mt-1.5 h-11 font-mono uppercase`} value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABCD-2345" required autoComplete="off" /></div>
-        <button className={btnP} disabled={busy}><SearchLg size={20} />Provjeri</button>
-        {err && <p className="flex items-start gap-2 text-[14px] text-[#b42318] md:col-span-3" role="alert"><AlertCircle size={20} className="shrink-0" />{err}</p>}
-      </form>
+      {/* 04 · Provjera statusa (Figma 313:79844): obrazac 832 + „Šta vidite“ 400 */}
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-12">
+        <form onSubmit={look} className="flex flex-col gap-5 rounded-[20px] bg-[var(--br-25)] p-5 lg:flex-1 lg:p-8">
+          <div className="flex flex-col gap-3"><p className="text-[14px] leading-5 font-semibold text-[var(--br-600)]">Provjera</p><h2 className="text-[30px] leading-[38px] font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]">Unesite podatke s potvrde o prijemu</h2></div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="flex flex-col gap-1.5"><label htmlFor="broj" className="text-[14px] leading-5 font-semibold text-[#404040]">Broj predmeta</label><input id="broj" className={dField} value={number} onChange={(e) => setNumber(e.target.value)} placeholder="npr. UP/1-07-128/26" required autoComplete="off" /><span className="text-[14px] leading-5 text-[#737373]">Nalazi se na potvrdi o prijemu.</span></div>
+            <div className="flex flex-col gap-1.5"><label htmlFor="kod" className="text-[14px] leading-5 font-semibold text-[#404040]">Kod za praćenje</label><input id="kod" className={dField} value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kod s potvrde o prijemu" required autoComplete="off" /><span className="text-[14px] leading-5 text-[#737373]">Dobijate ga odmah po podnošenju zahtjeva.</span></div>
+          </div>
+          {err && <p className="flex items-start gap-2 text-[14px] text-[#b42318]" role="alert"><AlertCircle size={20} className="shrink-0" />{err}</p>}
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <button className="inline-flex h-[52px] items-center justify-center gap-2 rounded-[6px] bg-[var(--br-700)] px-[22px] text-[16px] font-semibold text-white hover:bg-[var(--br-600)] disabled:opacity-60 lg:h-10 lg:px-4 lg:text-[14px]" disabled={busy}>Provjeri<ArrowRight size={16} /></button>
+            <a href="/e-usluge/obrasci" className="inline-flex h-[52px] items-center justify-center rounded-[6px] border border-[#d4d4d4] bg-white px-[22px] text-[16px] font-semibold text-[var(--br-700)] hover:bg-[var(--br-25)] lg:h-10 lg:px-4 lg:text-[14px]">Elektronski zahtjevi</a>
+          </div>
+        </form>
+        <div className="flex flex-col gap-4 lg:w-[400px] lg:shrink-0">
+          <div className="flex flex-col gap-3"><p className="text-[14px] leading-5 font-semibold text-[var(--br-600)]">Nakon provjere</p><h2 className="text-[30px] leading-[38px] font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]">Šta vidite</h2></div>
+          <ul className="flex flex-col gap-4">{['Gdje je zahtjev u postupku', 'Rok za rješavanje', 'Poruke Ministarstva', 'Dostava dopune kad se traži'].map((x) => <li key={x} className="flex gap-3.5 text-[18px] leading-[31px] text-[#404040]"><span aria-hidden className="mt-[11px] size-2 shrink-0 bg-[var(--mtto-institution-herzeg-gold)]" />{x}</li>)}</ul>
+        </div>
+      </div>
 
       {st && (
         <section aria-live="polite" className="rounded-[16px] bg-white p-6 ring-1 ring-inset ring-[#e5e5e5] md:p-8">
