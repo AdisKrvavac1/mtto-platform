@@ -53,7 +53,7 @@ export default async function OkolisPage({ searchParams }: { searchParams: Promi
         </div>
       </section>
 
-      <EkoStrip risk={risk} title="Automatski eko-monitoring uživo" rivers={4} intro="Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona." actions={<><Link href="/eko-rizik" className={cx(dbtn.sm, dbtn.gold)}>Karta rizika<Arrow /></Link><Link href="/eko-rizik" className={cx(dbtn.sm, dbtn.darkOutline)}>Kvalitet zraka po općinama</Link></>} />
+      <EkoStrip risk={risk} title="Automatski eko-monitoring uživo" rivers={4} intro="Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona." acts={[{ label: 'Karta rizika', href: '/eko-rizik', v: 'gold', arrow: true }, { label: 'Kvalitet zraka po općinama', href: '/eko-rizik', v: 'outlineDark' }]} />
 
       {/* EKO-ALARM */}
       <section id="eko-alarm" className="scroll-mt-24 bg-[var(--br-50)] py-16 md:py-20">
