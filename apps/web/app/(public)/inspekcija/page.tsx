@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { apiSafe } from '@/lib/api';
 import type { RegEntry } from '@/lib/registry';
-import { Badge, Card, Container, HB1, HB2, Head, PageHero } from '@/components/uui';
-import { Code02, Download01, ShieldTick } from '@untitledui/icons';
+import { PageHero } from '@/components/uui';
+import { Building07, Check, Clock, ShoppingBag02 } from '@untitledui/icons';
+import { Arrow, DHead, InfoNote, LinkCard, cx, dbtn, dwrap } from '@/components/home/D';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Plan i izvještaj inspekcijskog nadzora', description: 'Šta inspekcija planira kontrolisati i šta je utvrdila, po područjima.' };
@@ -52,37 +53,39 @@ export default async function InspectionPage({ searchParams }: { searchParams: P
   const chart = rows.some((r) => r.planirano || r.nadzora);
   const rY = rep.items.filter((e) => Number(e.data.godina) === year);
 
+  const pill = (on: boolean) => cx('inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[14px] font-semibold', on ? 'bg-[var(--br-700)] text-white' : 'border border-[#d4d4d4] bg-white text-[#404040] hover:border-[var(--br-700)] hover:text-[var(--br-700)]');
   return (
     <>
       <PageHero
-        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Inspekcija' }]}
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Resori' }, { label: 'Inspekcija' }]}
         eyebrow="Inspekcijski nadzor" title="Plan i izvještaj nadzora"
+        search={{ action: '/registri/plan-nadzora', placeholder: 'Pretraži područja nadzora' }}
+        actions={<Link href="/e-usluge/prijava-inspekciji">Prijavi inspekciji</Link>}
         stats={[
           { label: `Planiranih nadzora ${year}.`, value: v(t?.planirano ?? null) },
           { label: 'Izvršenih nadzora', value: v(t?.nadzora ?? null) },
           { label: 'Prekršajnih naloga', value: v(t?.nalozi ?? null) },
           { label: 'Iznos kazni', value: v(t?.kazne ?? null, ' KM') },
         ]}
-        actions={<><Link href="/e-usluge/prijava-inspekciji" className={HB1}><ShieldTick size={20} />Prijavi inspekciji</Link><a href="/api/registries/plan-nadzora/export.csv" className={HB2}><Download01 size={20} />Plan (CSV)</a></>}
       >
         Šta inspekcija planira kontrolisati, šta je izvršeno i šta je utvrđeno, po područjima. Podaci su dostupni i kao otvoreni podaci.
       </PageHero>
 
-      <section className="bg-white py-16 md:py-20">
-        <Container>
-          <Head k={`Godina ${year}.`} t="Plan i izvršenje po područjima" s="Svijetla traka je plan, tamna izvršeni nadzori."
-            action={years.length > 1 ? <div className="flex gap-2">{years.map((y) => <Link key={y} href={`/inspekcija?godina=${y}`} className={`rounded-[8px] px-3 py-1.5 text-[14px] font-semibold ${y === year ? 'bg-[var(--br-50)] text-[var(--br-700)]' : 'text-[#525252] hover:bg-[#fafafa]'}`}>{y}.</Link>)}</div> : undefined} />
-          {res.demo && <p className="mt-6 flex items-start gap-2 rounded-[12px] bg-[#fffcf5] p-4 text-[14px] text-[#b54708] ring-1 ring-inset ring-[#fedf89]"><Badge tone="warning">Demo</Badge>Dio plana ili izvještaja sadrži demo vrijednosti. Službeni plan i izvještaj Ministarstvo upisuje u CMS.</p>}
+      <section className="bg-[var(--br-25)] py-16 md:py-20">
+        <div className={dwrap}>
+          <DHead eyebrow={`Godina ${year}.`} title="Plan i izvršenje po područjima" text="Objavljuju se samo zbirni brojevi po područjima, bez naziva kontrolisanih subjekata."
+            actions={years.length > 1 ? <>{years.map((y) => <Link key={y} href={`/inspekcija?godina=${y}`} aria-current={y === year ? 'page' : undefined} className={pill(y === year)}>{y === year && <Check size={16} />}{y}.</Link>)}</> : undefined} />
+          {res.demo && <InfoNote className="mt-8">Dio plana ili izvještaja sadrži demo vrijednosti. Službeni plan i izvještaj Ministarstvo upisuje u CMS.</InfoNote>}
           {rows.length === 0 ? <p className="mt-8 text-[16px] text-[#525252]">Za {year}. još nema upisanog plana ni izvještaja.</p> : (
             <>
-              {chart && <Card className="mt-8 p-6"><PlanChart rows={rows} /></Card>}
-              <div className="mt-8 overflow-x-auto rounded-[12px] ring-1 ring-inset ring-[#e5e5e5]">
+              {chart && <div className="mt-6 rounded-[16px] border border-[#e5e5e5] bg-white p-6"><p className="mb-4 text-[13px] text-[#525252]">Svijetla traka je plan, tamna izvršeni nadzori.</p><PlanChart rows={rows} /></div>}
+              <div className="mt-6 overflow-x-auto rounded-[16px] border border-[#e5e5e5] bg-white">
                 <table className="w-full min-w-[820px] text-left text-[14px]">
-                  <thead className="bg-[#fafafa] text-[12px] font-medium text-[#525252]"><tr><th className="px-5 py-3">Područje</th><th className="px-5 py-3 text-right">Plan</th><th className="px-5 py-3 text-right">Izvršeno</th><th className="px-5 py-3 text-right">Izvršenje plana</th><th className="px-5 py-3 text-right">Subjekata s nepravilnostima</th><th className="px-5 py-3 text-right">Udio</th><th className="px-5 py-3 text-right">Naloga</th><th className="px-5 py-3 text-right">Kazne (KM)</th></tr></thead>
-                  <tbody className="divide-y divide-[#e5e5e5]">
+                  <thead className="bg-[var(--br-25)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#737373]"><tr><th className="px-5 py-3">Područje</th><th className="px-5 py-3 text-right">Plan</th><th className="px-5 py-3 text-right">Izvršeno</th><th className="px-5 py-3 text-right">Izvršenje</th><th className="px-5 py-3 text-right">S nepravilnostima</th><th className="px-5 py-3 text-right">Udio</th><th className="px-5 py-3 text-right">Naloga</th><th className="px-5 py-3 text-right">Kazne (KM)</th></tr></thead>
+                  <tbody className="divide-y divide-[#e5e5e5] text-[#404040]">
                     {rows.map((r) => (
                       <tr key={r.key}>
-                        <td className="px-5 py-4 font-medium text-[#171717]">{r.key}{r.suppressed && <span className="block text-[12px] font-normal text-[#737373]">Manje od {res.minGroup} nadzora: detalji se ne objavljuju</span>}</td>
+                        <td className="px-5 py-4 font-semibold text-[#171717]">{r.key}{r.suppressed && <span className="block text-[12px] font-normal text-[#737373]">Manje od {res.minGroup} nadzora: detalji se ne objavljuju</span>}</td>
                         <td className="px-5 py-4 text-right tabular-nums">{v(r.planirano)}</td><td className="px-5 py-4 text-right tabular-nums">{v(r.nadzora)}</td>
                         <td className="px-5 py-4 text-right tabular-nums">{v(r.izvrsenje, ' %')}</td>
                         <td className="px-5 py-4 text-right tabular-nums">{v(r.nepravilnosti)}</td><td className="px-5 py-4 text-right tabular-nums">{r.stopa != null ? `${r.stopa.toLocaleString('bs-BA')} %` : '—'}</td>
@@ -92,7 +95,7 @@ export default async function InspectionPage({ searchParams }: { searchParams: P
                   </tbody>
                 </table>
               </div>
-              <p className="mt-4 text-[14px] text-[#525252]">Objavljuju se samo zbirni brojevi po područjima, bez naziva kontrolisanih subjekata. Udio je dio nadzora u kojima je utvrđena nepravilnost. <a href="/api/inspection/results.csv" className="font-semibold text-[var(--br-700)] hover:underline">Zbirni rezultati (CSV)</a></p>
+              <a href="/api/inspection/results.csv" className={cx(dbtn.sm, dbtn.secondary, 'mt-6')}>Zbirni rezultati (CSV)</a>
             </>
           )}
           {rY.some((e) => e.data.mjere || e.data.izvor) && (
@@ -100,61 +103,44 @@ export default async function InspectionPage({ searchParams }: { searchParams: P
               {rY.filter((e) => e.data.mjere || e.data.izvor).map((e) => <li key={e.id}><b className="font-medium text-[#404040]">{e.data.podrucje}{e.data.period ? `, ${e.data.period}` : ''}:</b> {e.data.mjere}{e.data.izvor && <> <a className="font-medium text-[var(--br-700)] underline" href={e.data.izvor} target="_blank" rel="noopener">Izvor</a></>}</li>)}
             </ul>
           )}
-        </Container>
+        </div>
       </section>
 
       {trend.length > 1 && (
-        <section className="bg-[#fafafa] py-16 md:py-20">
-          <Container>
-            <Head k="Kretanje" t="Rezultati po godinama" s="Zbir svih područja za svaku godinu s upisanim izvještajem." />
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="bg-white py-16 md:py-20">
+          <div className={dwrap}>
+            <DHead eyebrow="Kretanje" title="Rezultati po godinama" text="Zbir svih područja za svaku godinu s upisanim izvještajem." />
+            <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {trend.map((g) => (
-                <Card key={g.key} className="p-6">
-                  <p className="text-[14px] font-medium text-[#525252]">{g.key}.</p>
-                  <p className="mt-2 text-[24px] leading-8 font-semibold text-[#171717]">{v(g.nalozi)} <span className="text-[14px] font-medium text-[#525252]">naloga</span></p>
-                  <p className="mt-1 text-[14px] text-[#525252]">{v(g.nadzora)} nadzora · {v(g.kazne, ' KM')} kazni</p>
-                </Card>
+                <div key={g.key} className="rounded-[12px] border border-[#e5e5e5] bg-white px-5 py-4">
+                  <dt className="text-[13px] text-[#525252]">{g.key}.</dt>
+                  <dd className="mt-1 text-[26px] leading-[34px] font-semibold text-[#171717]">{v(g.nalozi)} <span className="text-[14px] font-medium text-[#525252]">naloga</span></dd>
+                  <dd className="text-[13px] text-[#525252]">{v(g.nadzora)} nadzora · {v(g.kazne, ' KM')} kazni</dd>
+                </div>
               ))}
-            </div>
-          </Container>
+            </dl>
+          </div>
         </section>
       )}
 
       {/* F4-09: javne kontrolne liste */}
-      <section id="kontrolne-liste" className="scroll-mt-28 bg-white py-16 md:py-20">
-        <Container>
-          <Head k="Kontrolne liste" t="Šta inspekcija provjerava" s="Iste liste trgovci i ugostitelji mogu proći sami, prije nadzora." action={<Link href="/inspekcija/kontrolne-liste" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline">Sve liste</Link>} />
+      <section id="kontrolne-liste" className="scroll-mt-24 bg-white py-16 md:py-20">
+        <div className={dwrap}>
+          <DHead eyebrow="Kontrolne liste" title="Šta inspekcija provjerava" text="Iste liste trgovci i ugostitelji mogu proći sami, prije nadzora." actions={<Link href="/inspekcija/kontrolne-liste" className={cx(dbtn.sm, dbtn.secondary)}>Sve liste<Arrow /></Link>} />
           {lists.length === 0 ? <p className="mt-8 text-[16px] text-[#525252]">Kontrolne liste još nisu objavljene.</p> : (
-            <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {lists.map((l) => (
-                <li key={l.slug}>
-                  <Card className="flex h-full flex-col p-6">
-                    <div className="flex flex-wrap items-center gap-2">{l.inspection && <Badge tone="brand">{l.inspection} inspekcija</Badge>}{!l.verified && <Badge tone="warning">U pripremi</Badge>}</div>
-                    <h3 className="mt-4 text-[18px] font-semibold text-[#171717]">{l.title}</h3>
-                    <p className="mt-2 flex-1 text-[14px] text-[#525252]">{l.description}</p>
-                    <div className="mt-5 flex flex-wrap gap-3 border-t border-[#e5e5e5] pt-4 text-[14px] font-semibold">
-                      <Link href={`/inspekcija/kontrolne-liste/${l.slug}`} className="text-[var(--br-700)] hover:underline">Lista ({l.itemCount} pitanja)</Link>
-                      {l.usage.includes('SAMOPROCJENA') && <Link href={`/trgovina/samoprocjena/${l.slug}`} className="text-[var(--br-700)] hover:underline">Provjerite se sami</Link>}
-                    </div>
-                  </Card>
-                </li>
+                <LinkCard key={l.slug} icon={/ugost/i.test(l.title) ? <Building07 size={20} /> : <ShoppingBag02 size={20} />} tag={l.verified ? (l.inspection ? `${l.inspection} inspekcija` : 'Objavljeno') : 'U pripremi'} tagTone={l.verified ? 'brand' : 'success'} title={l.title} text={l.description} meta={<Link href={`/inspekcija/kontrolne-liste/${l.slug}`} className="flex items-center gap-1.5 hover:underline"><Clock size={16} />Lista ({l.itemCount} pitanja)</Link>} cta={l.usage.includes('SAMOPROCJENA') ? 'Provjerite se sami' : 'Otvori listu'} href={l.usage.includes('SAMOPROCJENA') ? `/trgovina/samoprocjena/${l.slug}` : `/inspekcija/kontrolne-liste/${l.slug}`} />
               ))}
-            </ul>
+            </div>
           )}
-        </Container>
+        </div>
       </section>
 
-      <section className="bg-[#fafafa] py-12">
-        <Container>
-          <div className="flex flex-col gap-4 rounded-[16px] bg-white p-6 ring-1 ring-inset ring-[#e5e5e5] md:flex-row md:items-center md:justify-between">
-            <div><p className="flex items-center gap-2 text-[16px] font-semibold text-[#171717]"><Code02 size={20} className="text-[#737373]" />Otvoreni podaci</p>
-              <p className="mt-1 text-[14px] text-[#525252]">Plan i izvještaj su javni registri: pretraga, CSV i JSON bez prijave.</p></div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/registri/plan-nadzora" className="inline-flex h-10 items-center rounded-[8px] px-4 text-[14px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]">Registar plana</Link>
-              <Link href="/registri/izvjestaj-nadzora" className="inline-flex h-10 items-center rounded-[8px] px-4 text-[14px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]">Registar izvještaja</Link>
-            </div>
-          </div>
-        </Container>
+      <section className="bg-[#f5f5f5] py-14 md:py-16">
+        <div className={dwrap}>
+          <DHead eyebrow="Otvoreni podaci" title="Plan i izvještaj su javni registri" text="Pretraga, CSV i JSON bez prijave." actions={<><Link href="/registri/plan-nadzora" className={cx(dbtn.md, dbtn.primary)}>Registar plana<Arrow /></Link><Link href="/registri/izvjestaj-nadzora" className={cx(dbtn.md, dbtn.secondary)}>Registar izvještaja</Link></>} />
+        </div>
       </section>
     </>
   );
