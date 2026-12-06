@@ -41,57 +41,66 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
   const field = input;
 
-  // Untitled UI PRO – "Log in / Split mockup" (1646:403218)
+  // Figma 331:98928 „13 Prijava na portal“: lijevo obrazac 640 (p120), desno tamni pregled CMS-a 800.
+  const lbl = 'text-[14px] leading-5 font-semibold text-[#404040]';
+  const fld = 'h-12 w-full rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:border-[#0b3a6b] focus:outline-none focus:ring-4 focus:ring-[var(--br-ring)]';
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-cm-app px-4 py-12">
-          <div className="flex w-full max-w-[440px] flex-col items-center gap-6">
-            <a href="/" aria-label="Javni portal" className="flex items-center gap-2.5"><span className="flex size-8 items-center justify-center rounded-[8px] bg-cm-br text-[14px] font-semibold text-cm-tnb">M</span><span className="text-[18px] leading-7 font-semibold text-cm-t1">MTTO CMS</span></a>
-            <div className="flex w-full flex-col gap-5 rounded-[16px] border border-cm-ob bg-cm-pov p-8 shadow-[0_12px_24px_-12px_rgba(10,13,18,0.12)]">
-              <div className="flex flex-col gap-3">
-                <h1 className="text-[24px] leading-8 font-semibold text-cm-t1">{mfaToken ? 'Potvrda prijave' : 'Prijava u CMS'}</h1>
-                <p className="text-[14px] leading-5 text-cm-t2">{mfaToken ? (useRecovery ? 'Unesite jedan od rezervnih kodova koje ste sačuvali pri uključivanju.' : 'Unesite šestocifreni kod iz aplikacije za autentifikaciju na telefonu.') : 'Dobro došli. Unesite podatke svog službenog naloga.'}</p>
-              </div>
-              {izrada && <p className="rounded-[12px] bg-cm-up-bg p-4 text-[14px] leading-5 text-cm-up ring-1 ring-cm-up-ob">Portal i CMS su trenutno <strong>u izradi</strong>. Prijava je moguća samo administratoru platforme.</p>}
-              <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
-                {mfaToken ? (
-                  <div className="flex flex-col gap-4">
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-[14px] leading-5 font-medium text-cm-t2">{useRecovery ? 'Rezervni kod' : 'Kod za potvrdu'}</span>
-                      <input key={useRecovery ? 'rc' : 'otp'} className={`${field} tracking-[0.3em] text-center font-medium`} autoFocus required value={code} onChange={(e) => setCode(useRecovery ? e.target.value.toUpperCase() : e.target.value.replace(/\D/g, '').slice(0, 6))}
-                        inputMode={useRecovery ? 'text' : 'numeric'} autoComplete="one-time-code" placeholder={useRecovery ? 'XXXX-XXXX' : '000000'} maxLength={useRecovery ? 9 : 6} aria-describedby="mfa-help" />
-                    </label>
-                    <p id="mfa-help" className="flex items-center gap-2 text-[14px] leading-5 text-cm-t2"><Phone01 size={16} className="text-cm-i2" />Kod se mijenja svakih 30 sekundi.</p>
-                    <div className="flex items-center justify-between gap-2 text-[14px] leading-5">
-                      <button type="button" className="inline-flex items-center gap-1 font-semibold text-cm-t2 hover:text-cm-t1" onClick={() => { setMfaToken(null); setCode(''); setErr(null); setUseRecovery(false); }}><ArrowLeft size={16} />Nazad</button>
-                      <button type="button" className="font-semibold text-cm-tb hover:underline" onClick={() => { setUseRecovery((v) => !v); setCode(''); setErr(null); }}>{useRecovery ? 'Koristi kod iz aplikacije' : 'Nemate telefon? Rezervni kod'}</button>
-                    </div>
-                  </div>
-                ) : (<>
-                <div className="flex flex-col gap-5">
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[14px] leading-5 font-medium text-cm-t1">E-mail</span>
-                    <input className={field} type="email" autoComplete="username" placeholder="ime.prezime@mtto.gov.ba" required value={email} onChange={(e) => setEmail(e.target.value)} />
-                  </label>
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[14px] leading-5 font-medium text-cm-t1">Lozinka</span>
-                    <span className="relative">
-                      <input className={`${field} pr-11`} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} />
-                      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? 'Sakrij lozinku' : 'Prikaži lozinku'} className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-cm-i2 hover:text-cm-t2">{show ? <EyeOff size={16} /> : <Eye size={16} />}</button>
-                    </span>
-                  </label>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12px] leading-[18px] text-cm-t3">Sesija traje 8 sati</span>
-                  <a href="mailto:info@mtto.gov.ba?subject=CMS%20%E2%80%93%20zaboravljena%20lozinka" className="text-[12px] leading-[18px] font-semibold text-cm-tb hover:underline">Zaboravljena lozinka</a>
-                </div>
-                </>)}
-                {err && <p role="alert" className="flex items-start gap-2 p-3 rounded-[8px] border border-cm-er-ob bg-cm-er-bg text-cm-er text-[14px] leading-5"><AlertCircle size={20} className="shrink-0" />{err}</p>}
-                <button className={`${btnPrimary} w-full`} disabled={busy}>{busy ? 'Provjera…' : mfaToken ? 'Potvrdi' : 'Prijavi se'}</button>
-              </form>
-              <p className="text-center text-[14px] leading-5 text-cm-t2">Nemate nalog? <a href="mailto:tajnik@mtto.gov.ba?subject=CMS%20%E2%80%93%20zahtjev%20za%20nalog" className="hover:text-cm-tb hover:underline">Zatražite pristup</a></p>
-            </div>
-            <footer className="text-center text-[12px] leading-[18px] text-cm-t3">© {new Date().getFullYear()} Ministarstvo trgovine, turizma i zaštite okoliša HNK</footer>
+    <div className="flex min-h-screen bg-white">
+      <div className="flex w-full flex-col justify-center px-5 py-14 lg:w-[640px] lg:shrink-0 lg:p-[120px]">
+        <div className="flex w-full max-w-[400px] flex-col gap-6">
+          <a href="/" aria-label="Javni portal" className="self-start"><img src="/mtto-logo.svg" alt="Ministarstvo trgovine, turizma i zaštite okoliša HNK" className="h-[42px] w-auto" /></a>
+          <span className="self-start rounded-[4px] border border-[#87a5c7] py-1 pl-2 pr-[9px] text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#062343]">CMS · MTTO HNK</span>
+          <div className="flex flex-col gap-3">
+            <p className="text-[14px] leading-5 font-semibold text-[#0b3a6b]">Službeni nalog</p>
+            <h1 className="text-[30px] leading-[38px] font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]">{mfaToken ? 'Potvrda prijave' : 'Prijava u CMS'}</h1>
+            <p className="text-[16px] leading-6 text-[#525252] lg:text-[18px] lg:leading-7">{mfaToken ? (useRecovery ? 'Unesite jedan od rezervnih kodova koje ste sačuvali pri uključivanju.' : 'Unesite šestocifreni kod iz aplikacije za autentifikaciju na telefonu.') : 'Dobro došli. Unesite podatke svog službenog naloga.'}</p>
           </div>
+          {izrada && <p className="rounded-[12px] border border-[#fedf89] bg-[#fffaeb] p-4 text-[14px] leading-5 text-[#93370d]">Portal i CMS su trenutno <strong>u izradi</strong>. Prijava je moguća samo administratoru platforme.</p>}
+          <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
+            {mfaToken ? (
+              <div className="flex flex-col gap-4">
+                <label className="flex flex-col gap-1.5">
+                  <span className={lbl}>{useRecovery ? 'Rezervni kod' : 'Kod za potvrdu'}</span>
+                  <input key={useRecovery ? 'rc' : 'otp'} className={`${fld} text-center font-medium tracking-[0.3em]`} autoFocus required value={code} onChange={(e) => setCode(useRecovery ? e.target.value.toUpperCase() : e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    inputMode={useRecovery ? 'text' : 'numeric'} autoComplete="one-time-code" placeholder={useRecovery ? 'XXXX-XXXX' : '000000'} maxLength={useRecovery ? 9 : 6} aria-describedby="mfa-help" />
+                </label>
+                <p id="mfa-help" className="flex items-center gap-2 text-[14px] leading-5 text-[#737373]"><Phone01 size={16} />Kod se mijenja svakih 30 sekundi.</p>
+                <div className="flex items-center justify-between gap-2 text-[14px] leading-5">
+                  <button type="button" className="inline-flex items-center gap-1 font-semibold text-[#525252] hover:text-[#171717]" onClick={() => { setMfaToken(null); setCode(''); setErr(null); setUseRecovery(false); }}><ArrowLeft size={16} />Nazad</button>
+                  <button type="button" className="font-semibold text-[#062343] hover:underline" onClick={() => { setUseRecovery((v) => !v); setCode(''); setErr(null); }}>{useRecovery ? 'Koristi kod iz aplikacije' : 'Nemate telefon? Rezervni kod'}</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <label className="flex flex-col gap-1.5"><span className={lbl}>E-mail</span><input className={fld} type="email" autoComplete="username" placeholder="ime.prezime@mtto.gov.ba" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+                <label className="flex flex-col gap-1.5"><span className={lbl}>Lozinka</span>
+                  <span className="relative"><input className={`${fld} pr-11`} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? 'Sakrij lozinku' : 'Prikaži lozinku'} className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-[#737373] hover:text-[#404040]">{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></span>
+                  <span className="text-[14px] leading-5 text-[#737373]">Sesija traje 8 sati.</span>
+                </label>
+              </>
+            )}
+            {err && <p role="alert" className="flex items-start gap-2 rounded-[8px] border border-[#fecdca] bg-[#fef3f2] p-3 text-[14px] leading-5 text-[#b42318]"><AlertCircle size={20} className="shrink-0" />{err}</p>}
+            <div className="flex flex-col gap-3">
+              <button className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-[6px] bg-[#062343] px-[22px] text-[16px] font-semibold text-white hover:bg-[#0b3a6b] disabled:opacity-60" disabled={busy}>{busy ? 'Provjera…' : mfaToken ? 'Potvrdi' : 'Prijavi se'}</button>
+              {!mfaToken && <a href="mailto:info@mtto.gov.ba?subject=CMS%20%E2%80%93%20zaboravljena%20lozinka" className="inline-flex h-[52px] w-full items-center justify-center rounded-[6px] border border-[#d4d4d4] bg-white px-[22px] text-[16px] font-semibold text-[#062343] hover:bg-[#f5f8fc]">Zaboravljena lozinka</a>}
+            </div>
+          </form>
+          <p className="flex gap-3.5 text-[18px] leading-[31px] text-[#404040]"><span aria-hidden className="mt-[11px] size-2 shrink-0 bg-[var(--mtto-institution-herzeg-gold)]" /><span>Nemate nalog? Zatražite pristup na <a href="mailto:tajnik@mtto.gov.ba?subject=CMS%20%E2%80%93%20zahtjev%20za%20nalog" className="font-semibold text-[#062343] hover:underline">tajnik@mtto.gov.ba</a>.</span></p>
+        </div>
+      </div>
+      <div className="hidden flex-1 flex-col justify-center gap-6 bg-[#041529] px-20 py-[120px] lg:flex">
+        <div className="flex max-w-[640px] flex-col gap-3">
+          <p className="text-[14px] leading-5 font-semibold text-[var(--mtto-institution-herzeg-gold)]">CMS · MTTO HNK</p>
+          <h2 className="text-[36px] leading-[44px] font-semibold text-white">Uređivanje portala na jednom mjestu</h2>
+          <p className="text-[18px] leading-7 text-[#b5c8de]">Vijesti, javni pozivi, registri, dokumenti i prijave građana — za službenike Ministarstva.</p>
+        </div>
+        <figure className="flex max-w-[640px] flex-col gap-2">
+          <span className="flex h-[360px] items-center justify-center rounded-[20px] border border-dashed border-[#5479a8] bg-[#051c36]"><img src="/mtto-logo-bijeli.svg" alt="" className="h-16 w-auto opacity-60" /></span>
+          <figcaption className="text-[14px] leading-5 text-[#87a5c7]">Pregled kontrolne ploče CMS-a</figcaption>
+        </figure>
+        <p className="text-[12px] leading-[18px] text-[#87a5c7]">© {new Date().getFullYear()} Ministarstvo trgovine, turizma i zaštite okoliša HNK</p>
+      </div>
     </div>
   );
 }

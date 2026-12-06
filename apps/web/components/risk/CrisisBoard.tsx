@@ -2,13 +2,10 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import RiverChart from './RiverChart';
-import { MsIcon } from '@/lib/msIcon';
-import { LEVEL, LS_STATUS, WARN_COLOR, fireConfidence, fireTime, fmtTime, type RiskSummary, down } from '@/lib/risk';
+import { LEVEL, fmtTime, type RiskSummary, down } from '@/lib/risk';
 
 const RiskMap = dynamic(() => import('./RiskMap'), { ssr: false, loading: () => <div className="h-full min-h-[420px] bg-white/5 animate-pulse rounded-[8px]" /> });
 const REFRESH = 5 * 60_000;
-const Icon = ({ n, s = 20, c = '' }: { n: string; s?: number; c?: string }) => <MsIcon name={n} size={s} className={c} />;
 
 /** Krizni prikaz za operativni centar / zidni ekran: tamna tema, automatsko osvježavanje svakih 5 minuta. */
 export default function CrisisBoard({ initial }: { initial: RiskSummary }) {
@@ -32,71 +29,40 @@ export default function CrisisBoard({ initial }: { initial: RiskSummary }) {
   const lv = LEVEL[d.level] ?? LEVEL[1];
   const active = d.landslides.filter((l) => l.status !== 'SANIRANO');
 
+  const stats: [string, string][] = [
+    [down(d.fires) ? '—' : String(d.fires.last24h), 'Žarišta 24 h'],
+    [down(d.warnings) ? '—' : String(d.warnings.items.length), 'Upozorenja'],
+    [String(d.rivers.items.filter((r) => r.status === 'POVISENO' || r.status === 'VISOKO').length), 'Rijeke povišeno'],
+    [String(active.length), 'Aktivna klizišta'],
+  ];
+  // Figma 329:95767: tamna (#020d1a) stranica 40/80, zaglavlje s dugmadi, 4 statistike, karta sa slojevima, oznaka izvora.
   return (
-    <div className="min-h-screen bg-[#061424] text-white flex flex-col">
-      <header className={`flex flex-wrap items-center justify-between gap-[12px] px-[16px] md:px-[24px] py-[12px] ${lv.bg}`}>
-        <div className="flex items-center gap-[12px]">
-          <Icon n={lv.icon} s={32} />
-          <div className="flex flex-col">
-            <span className="font-bold text-[12px] tracking-[1.2px] uppercase opacity-90">Eko-rizik HNK · krizni prikaz</span>
-            <span className="font-bold text-[24px] md:text-[28px] leading-[1.1]">{lv.label}</span>
+    <div className="flex min-h-screen flex-col bg-[#020d1a] text-white">
+      <div className="border-b-2 border-[var(--mtto-institution-herzeg-gold)] bg-[var(--br-900)]">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-5 py-2.5 text-[12px] leading-[18px] font-medium lg:px-20">
+          <span className="text-[var(--br-200)] max-lg:hidden">Službeni portal Ministarstva trgovine, turizma i zaštite okoliša HNK</span>
+          <span className="flex items-center gap-2"><span className="text-[var(--br-300)]">{lv.label}</span><span className="tabular-nums font-semibold text-white" suppressHydrationWarning>{now ? now.toLocaleTimeString('bs-BA', { timeZone: 'Europe/Sarajevo' }) : '--:--:--'}</span></span>
+        </div>
+      </div>
+      {stale && <p className="bg-[#93000a] px-5 py-1.5 text-[13px] lg:px-20">Osvježavanje nije uspjelo – prikazani su zadnji dostupni podaci ({fmtTime(d.generatedAt)}).</p>}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-5 py-8 lg:px-20 lg:py-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex max-w-[840px] flex-col gap-3">
+            <p className="text-[14px] leading-5 font-semibold text-[var(--mtto-institution-herzeg-gold)]">Eko-rizik HNK · uživo</p>
+            <h1 className="text-[30px] leading-[38px] font-semibold lg:text-[36px] lg:leading-[44px]">Krizni prikaz</h1>
+            <p className="text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7">Prikaz za krizni štab i medije: žarišta, upozorenja, rijeke i klizišta na jednoj karti.</p>
+          </div>
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <Link href="/eko-rizik/prijava" className="inline-flex h-10 items-center justify-center gap-2 rounded-[6px] bg-[var(--mtto-institution-herzeg-gold)] px-4 text-[14px] font-semibold text-[var(--br-900)] hover:brightness-95">Prijavi incident<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg></Link>
+            <Link href="/eko-rizik" className="inline-flex h-10 items-center justify-center rounded-[6px] border border-[var(--br-300)] bg-[var(--br-700)] px-4 text-[14px] font-semibold text-white hover:bg-white/10">Izlaz iz kriznog prikaza</Link>
           </div>
         </div>
-        <div className="flex items-center gap-[16px]">
-          <span className="font-rmono text-[28px] md:text-[34px] tabular-nums" suppressHydrationWarning>{now ? now.toLocaleTimeString('bs-BA', { timeZone: 'Europe/Sarajevo' }) : '--:--:--'}</span>
-          <Link href="/eko-rizik" className="bg-black/20 hover:bg-black/30 rounded-[4px] px-[12px] py-[8px] font-semibold text-[14px] flex items-center gap-[6px]"><Icon n="close_fullscreen" s={18} />Izlaz</Link>
-        </div>
-      </header>
-      {stale && <p className="bg-[#93000a] px-[24px] py-[6px] text-[13px]">Osvježavanje nije uspjelo – prikazani su zadnji dostupni podaci ({fmtTime(d.generatedAt)}).</p>}
-
-      <div className="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-[16px] p-[16px] md:p-[24px]">
-        <div className="xl:col-span-8 flex flex-col gap-[16px]">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-[12px]">
-            {[
-              ['local_fire_department', 'Žarišta 24 h', down(d.fires) ? '—' : d.fires.last24h, d.fires.last24h ? 'text-[#ff8a73]' : ''],
-              ['thunderstorm', 'Upozorenja', down(d.warnings) ? '—' : d.warnings.items.length, d.warnings.items.length ? 'text-[#fadc12]' : ''],
-              ['water', 'Rijeke povišeno', d.rivers.items.filter((r) => r.status === 'POVISENO' || r.status === 'VISOKO').length, ''],
-              ['landslide', 'Aktivna klizišta', active.length, active.length ? 'text-[#ffb870]' : ''],
-            ].map(([i, l, v, c]) => (
-              <div key={l as string} className="bg-white/5 rounded-[8px] p-[16px] flex flex-col gap-[4px]">
-                <span className="flex items-center gap-[6px] font-bold text-[12px] tracking-[0.6px] uppercase text-white/70"><Icon n={i as string} s={16} />{l}</span>
-                <span className={`font-extrabold text-[44px] leading-[48px] tabular-nums ${c}`}>{v as any}</span>
-              </div>
-            ))}
-          </div>
-          <div className="flex-1 min-h-[420px]"><RiskMap data={d} height={560} dark /></div>
-        </div>
-
-        <aside className="xl:col-span-4 flex flex-col gap-[16px]">
-          <section className="bg-white/5 rounded-[8px] p-[16px] flex flex-col gap-[8px]">
-            <h2 className="font-bold text-[16px] flex items-center gap-[8px]"><Icon n="thunderstorm" s={18} />Meteo upozorenja</h2>
-            {d.warnings.items.length === 0 && <p className="text-white/70 text-[14px]">{down(d.warnings) ? 'Izvor nedostupan.' : 'Nema aktivnih upozorenja.'}</p>}
-            {d.warnings.items.slice(0, 5).map((w, i) => (
-              <div key={i} className="border-l-[5px] pl-[10px] py-[2px]" style={{ borderColor: WARN_COLOR[w.color] ?? '#fadc12' }}>
-                <p className="font-semibold text-[14px]">{w.event} · {w.region}</p>
-                <p className="text-[12px] text-white/60">do {fmtTime(w.expires)}</p>
-              </div>
-            ))}
-          </section>
-          <section className="bg-white/5 rounded-[8px] p-[16px] flex flex-col gap-[8px]">
-            <h2 className="font-bold text-[16px] flex items-center gap-[8px]"><Icon n="local_fire_department" s={18} />Zadnja žarišta</h2>
-            {d.fires.items.length === 0 && <p className="text-white/70 text-[14px]">{down(d.fires) ? 'Izvor nedostupan.' : 'Nema detekcija u 72 h.'}</p>}
-            {d.fires.items.slice(0, 5).map((f, i) => (
-              <p key={i} className="text-[13px] flex justify-between gap-2"><span>{fireTime(f)}</span><span className="text-white/60">{f.lat.toFixed(2)}, {f.lng.toFixed(2)} · {fireConfidence(f.confidence)}</span></p>
-            ))}
-          </section>
-          <section className="flex flex-col gap-[8px]">
-            {d.rivers.items.slice(0, 2).map((r) => <RiverChart key={r.key} r={r} dark />)}
-          </section>
-          <section className="bg-white/5 rounded-[8px] p-[16px] flex flex-col gap-[8px]">
-            <h2 className="font-bold text-[16px] flex items-center gap-[8px]"><Icon n="landslide" s={18} />Klizišta u praćenju</h2>
-            {active.length === 0 && <p className="text-white/70 text-[14px]">Nema aktivnih zapisa.</p>}
-            {active.slice(0, 5).map((l) => (
-              <p key={l.id} className="text-[13px] flex justify-between gap-2"><span>{l.name}</span><span style={{ color: LS_STATUS[l.status]?.color }} className="font-bold uppercase text-[11px] brightness-150">{LS_STATUS[l.status]?.label}</span></p>
-            ))}
-          </section>
-          <p className="text-[12px] text-white/50">Osvježava se svakih 5 minuta · zadnje {fmtTime(d.generatedAt)} · hitno: 121 / 123 / 124</p>
-        </aside>
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+          {stats.map(([v, l]) => <div key={l} className="flex flex-col-reverse justify-end gap-1 rounded-[16px] bg-[var(--br-700)] px-6 py-5"><dt className="text-[14px] leading-5 font-medium text-[var(--br-200)]">{l}</dt><dd className="text-[30px] leading-[38px] font-semibold tabular-nums">{v}</dd></div>)}
+        </dl>
+        <div className="overflow-hidden rounded-[24px]"><RiskMap data={d} height={520} /></div>
+        <span className="self-start rounded-[4px] border border-[var(--mtto-institution-neretva-cyan)] py-1 pl-2 pr-[9px] text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[var(--mtto-institution-neretva-cyan)]">■ Opasnost od požara: EFFIS / Copernicus EMS · Žarišta: NASA FIRMS · Rijeke: Copernicus GloFAS (modelska procjena) · © OpenStreetMap © CARTO</span>
+        <p className="text-[12px] text-white/50">Osvježava se svakih 5 minuta · zadnje {fmtTime(d.generatedAt)} · hitno: 121 / 123 / 124</p>
       </div>
     </div>
   );
