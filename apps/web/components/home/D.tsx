@@ -371,3 +371,17 @@ export function DateItem({ date, title, text, green }: { date: Date; title: stri
     </div>
   );
 }
+/** D / Stavka liste s brojem: navy oznaka 27×28 r6, tekst 18/31, podebljani naslov. */
+export function NumList({ items }: { items: [string, ReactNode][] }) {
+  return <ol className="flex flex-col gap-3">{items.map(([t, x], i) => <li key={t} className="flex gap-4 text-[18px] leading-[31px] text-[#404040]"><span className="mt-0.5 flex h-7 min-w-[27px] shrink-0 items-center justify-center rounded-[6px] bg-[var(--br-700)] text-[14px] leading-5 font-semibold text-white">{i + 1}</span><span><b className="font-semibold text-[#171717]">{t}</b>{x ? <> — {x}</> : null}</span></li>)}</ol>;
+}
+/** Naslov sekcije bez dugmadi (za kolone unutar Sub). */
+export function SubHead({ eyebrow, title, text, dark }: { eyebrow?: string; title: ReactNode; text?: ReactNode; dark?: boolean }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {eyebrow && <p className={cx('text-[14px] leading-5 font-semibold', dark ? 'text-[var(--mtto-institution-herzeg-gold)]' : 'text-[var(--br-600)]')}>{eyebrow}</p>}
+      <h2 className={cx('text-[30px] leading-[38px] font-semibold lg:text-[36px] lg:leading-[44px]', dark ? 'text-white' : 'text-[#171717]')}>{title}</h2>
+      {text && <p className={cx('text-[16px] leading-6 lg:text-[18px] lg:leading-7', dark ? 'text-[var(--br-200)]' : 'text-[#525252]')}>{text}</p>}
+    </div>
+  );
+}
