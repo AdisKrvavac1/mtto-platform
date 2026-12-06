@@ -279,7 +279,7 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
             {crumbs.map((c, i) => (
               <span key={i} className="flex items-center gap-2">
                 <svg viewBox="0 0 24 24" className="size-4 text-[var(--br-400)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m9 18 6-6-6-6" /></svg>
-                {c.href && i < crumbs.length - 1 ? <Link href={c.href} className="text-[var(--br-200)] hover:text-white">{c.label}</Link> : <span className="font-semibold text-[var(--mtto-institution-herzeg-gold)]" aria-current="page">{c.label}</span>}
+                {i === crumbs.length - 1 ? <span className="font-semibold text-[var(--mtto-institution-herzeg-gold)]" aria-current="page">{c.label}</span> : c.href ? <Link href={c.href} className="text-[var(--br-200)] hover:text-white">{c.label}</Link> : <span className="text-[var(--br-200)]">{c.label}</span>}
               </span>
             ))}
           </nav>

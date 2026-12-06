@@ -4,11 +4,9 @@ import { apiSafe } from '@/lib/api';
 import { dateLong } from '@/lib/format';
 import { EMPTY_PRICES, km, pct, type Prices } from '@/lib/trade';
 import BasketChart from '@/components/trade/BasketChart';
-import { Badge, Card, Container, CountUp, Faq, FeaturedIcon, GRAD, HB1, HB2, HB2L, Head, PageHero } from '@/components/uui';
-import {
-  AlertTriangle, Bell01, Building07, Calendar, CheckCircle, Clock, File06, FileCheck02, LineChartUp01,
-  Mail01, Map01, MarkerPin02, Package, Phone, Receipt, Scales02, ShieldTick, ShoppingBag01, ShoppingCart01, Sun, Tag01, Users01,
-} from '@untitledui/icons';
+import { BlogTag, CountUp, PageHero } from '@/components/uui';
+import { Arrow, DHead, cx, dbtn, dwrap } from '@/components/home/D';
+import { AlertTriangle, ArrowUpRight, Building07, CheckCircle, Clock, FileCheck02, InfoCircle, Minus, Package, Phone, Plus, Receipt, Scales02, ShieldTick, ShoppingBag01, Sun, Tag01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Trgovina i zaštita potrošača' };
@@ -68,209 +66,163 @@ export default async function TrgovinaPage() {
   const last = series[series.length - 1];
   const change = series.length > 1 ? ((last.total - series[0].total) / series[0].total) * 100 : null;
 
+  const ghost = 'relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-[12px] border border-[var(--br-100)] bg-[var(--br-50)] text-[var(--br-600)]';
   return (
     <>
       <PageHero
-        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Trgovina' }]}
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Resori' }, { label: 'Trgovina' }]}
         eyebrow="Sektor za trgovinu"
         title="Trgovina i zaštita potrošača"
-        actions={<><Link href="/trgovina/neradni-dani" className={HB1}><Calendar size={20} />Rade li trgovine u nedjelju?</Link><Link href="/e-usluge/prijava-inspekciji" className={HB2}><AlertTriangle size={20} />Prijavi nepravilnost</Link></>}
-        stats={[
-          { label: 'Neradnih nedjelja do kraja godine', value: String(left)},
-          { label: 'Proizvoda u praćenju cijena', value: prices.products.length ? String(prices.products.length) : '—'},
-          { label: 'Koraka do otvaranja trgovine', value: String(STEPS.length)},
-          { label: 'Neradna nedjelja u primjeni', value: '2 godine'},
-        ]}
+        search={{ action: '/pretraga', placeholder: 'Pretraži trgovinu i propise' }}
+        actions={<Link href="/e-usluge/prijava-inspekciji">Prijavi nepravilnost</Link>}
       >
         Radno vrijeme i neradni dani, cijene osnovnih proizvoda, prava potrošača i vodič za trgovce na jednom mjestu.
       </PageHero>
 
-      {/* BRZI LINKOVI */}
-      <section className="border-b border-[#e5e5e5] bg-white">
-        <Container className="grid gap-2 py-4 sm:grid-cols-2 lg:grid-cols-4">
-          {([[Calendar, 'Neradni dani', 'Nedjelje i praznici', '#radno-vrijeme', true], [LineChartUp01, 'Cijene', 'Korpa i opskrbljenost', '#cijene', false], [Building07, 'Otvaram trgovinu', 'Vodič korak po korak', '#otvaram-trgovinu', false], [ShieldTick, 'Samoprocjena', 'Provjera prije inspekcije', '/trgovina/samoprocjena', false]] as const).map(([I, t, s, href, rip]) => (
-            <Link key={t} href={href} className="group flex items-center gap-3 rounded-[12px] p-3 hover:bg-[#fafafa]"><FeaturedIcon icon={I} tone={rip ? 'success' : 'brand'} size="md" ripple={rip} /><span><b className="block text-[16px] font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{t}</b><span className="text-[14px] text-[#525252]">{s}</span></span></Link>
-          ))}
-        </Container>
-      </section>
-
-      {/* 1 RADNO VRIJEME */}
-      <section id="radno-vrijeme" className="scroll-mt-28 bg-white py-16 md:py-24">
-        <Container>
-          <Head k="Radno vrijeme i neradni dani" t="Rade li trgovine u nedjelju?" />
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-stretch">
-          <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
-            <div className={`flex flex-col rounded-[16px] p-6 text-white ${GRAD}`}>
-              <span className="flex size-12 items-center justify-center rounded-[10px] bg-white/10 ring-1 ring-inset ring-white/20"><Calendar size={24} /></span>
-              <p className="mt-5 text-[28px] leading-9 font-semibold tracking-[-0.02em]">Ne, uz izuzetke.</p>
-              <p className="mt-2 text-[14px] leading-5 text-[var(--br-100)]">Zakon o unutrašnjoj trgovini FBiH („Sl. novine FBiH”, br. 87/2024): prodajni objekti nedjeljom su zatvoreni, uz zakonom propisane izuzetke. Primjena od 17. 11. 2024.</p>
-              <div className="mt-auto flex flex-wrap gap-2 pt-4"><Badge tone="success">Federalni propis</Badge></div>
-            </div>
-            {([[ShoppingCart01, 'Prodajni objekti', 'Nedjeljom zatvoreni, osim izuzetaka propisanih zakonom.', null], [CheckCircle, 'Zakonski izuzeci', 'Popis izuzetaka i rad za praznike objavljuje Ministarstvo.', null], [AlertTriangle, 'Rad protivno propisu', 'Otvoren objekt nedjeljom prijavite tržišnoj inspekciji.', null]] as const).map(([I, t, s, note]) => (
-              <Card key={t} className="uui-lift flex flex-col p-6"><FeaturedIcon icon={I} tone="brand" size="lg" ripple={false} /><p className="mt-5 text-[18px] font-semibold text-[#171717]">{t}</p><p className="mt-2 text-[14px] leading-5 text-[#525252]">{s}</p>{note && <div className="mt-auto pt-4"><Badge tone="gray">{note}</Badge></div>}</Card>
-            ))}
-          </div>
-          <Card className="flex flex-col p-6">
-            <div className="flex items-center justify-between gap-2"><h3 className="text-[18px] font-semibold text-[#171717]">Kalendar neradnih dana</h3><Link href="/trgovina/neradni-dani#kalendar" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline">Cijeli kalendar</Link></div>
-            <p className="mt-1 text-[14px] text-[#525252]">Naredne nedjelje i državni praznici.</p>
-            <ul className="mt-4 flex flex-1 flex-col justify-between divide-y divide-[#e5e5e5]">
-              {next.map((x) => [new Date(`${x.date}T12:00:00`), x.name, x.kind !== 'Nedjelja'] as const).map(([dt, n, hol]) => (
-                  <li key={dt.toISOString() + n} className="flex items-center gap-4 py-2.5">
-                    <span className={`flex size-12 shrink-0 flex-col items-center justify-center rounded-[10px] ring-1 ring-inset ${hol ? 'bg-[var(--gr-50)] text-[var(--gr-700)] ring-[var(--gr-200)]' : 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-200)]'}`}><b className="text-[18px] leading-5">{dt.getDate()}</b><span className="text-[11px] leading-3 font-semibold">{dt.getMonth() + 1}.</span></span>
-                    <span className="min-w-0"><b className="block text-[14px] font-semibold text-[#171717]">{n}</b><span className="text-[14px] capitalize text-[#525252]">{DAYS[dt.getDay()]}, {fmt(dt)}</span></span>
-                  </li>
-                ))}
+      {/* 1 RADNO VRIJEME (Figma 317:84353) */}
+      <section id="radno-vrijeme" className="scroll-mt-24 bg-[var(--br-25)] py-16 md:py-20">
+        <div className={cx(dwrap, 'grid gap-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-16')}>
+          <div>
+            <p className="text-[13px] font-semibold text-[var(--br-600)]">Radno vrijeme i neradni dani</p>
+            <h2 className="mt-2 text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] md:text-[36px] md:leading-[44px]">Rade li trgovine u nedjelju? Ne, uz izuzetke.</h2>
+            <p className="mt-4 text-[16px] leading-6 text-[#525252]">Zakon o unutrašnjoj trgovini FBiH („Sl. novine FBiH”, br. 87/2024): prodajni objekti nedjeljom su zatvoreni, uz zakonom propisane izuzetke. Primjena od 17. 11. 2024.</p>
+            <ul className="mt-5 flex flex-col gap-3 text-[15px] text-[#404040]">
+              {[['Prodajni objekti', 'nedjeljom zatvoreni, osim izuzetaka propisanih zakonom.'], ['Zakonski izuzeci', 'popis izuzetaka i rad za praznike objavljuje Ministarstvo.'], ['Rad protivno propisu', 'otvoren objekt nedjeljom prijavite tržišnoj inspekciji.']].map(([b, x]) => <li key={b} className="flex gap-3"><span aria-hidden className="mt-2 size-[7px] shrink-0 bg-[var(--mtto-institution-herzeg-gold)]" /><span><b className="font-semibold text-[#171717]">{b}</b> — {x}</span></li>)}
             </ul>
-            <a href="/trgovina/neradni-dani.ics" className="mt-4 text-[14px] font-semibold text-[var(--br-700)] hover:underline">Dodaj u svoj kalendar (.ics)</a>
-          </Card>
+            <div className="mt-5 flex flex-wrap gap-2"><BlogTag tone="outline">Federalni propis</BlogTag><BlogTag tone="outline">{left} neradnih nedjelja do kraja godine</BlogTag></div>
           </div>
-        </Container>
+          <div>
+            <ul className="flex flex-col gap-2.5">
+              {next.map((x) => [new Date(`${x.date}T12:00:00`), x.name, x.kind !== 'Nedjelja'] as const).map(([dt, n, hol]) => (
+                <li key={dt.toISOString() + n} className="flex items-center gap-4 rounded-[12px] border border-[#e5e5e5] bg-white p-3">
+                  <span className={cx('flex size-12 shrink-0 flex-col items-center justify-center rounded-[8px]', hol ? 'bg-[#dcfae6] text-[#067647]' : 'bg-[var(--br-50)] text-[var(--br-700)]')}><b className="text-[18px] leading-5">{dt.getDate()}</b><span className="text-[11px] leading-3 font-semibold">{dt.getMonth() + 1}.</span></span>
+                  <span className="min-w-0"><b className="block text-[14px] font-semibold text-[#171717]">{n}</b><span className="text-[13px] text-[#525252]">{DAYS[dt.getDay()]}, {fmt(dt)}</span></span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap gap-2"><Link href="/trgovina/neradni-dani#kalendar" className={cx(dbtn.sm, dbtn.primary)}>Cijeli kalendar<Arrow /></Link><a href="/trgovina/neradni-dani.ics" className={cx(dbtn.sm, dbtn.secondary)}>Dodaj u kalendar (.ics)</a></div>
+          </div>
+        </div>
       </section>
 
       {/* 2 CIJENE (F4-04) */}
-      <section id="cijene" className="scroll-mt-28 bg-[#fafafa] py-16 md:py-24">
-        <Container>
-          <Head k="Praćenje cijena" t="Potrošačka korpa" s={prices.lastDate ? `Osnovni proizvodi i kretanje ukupne cijene korpe. Zadnje praćenje: ${dateLong(prices.lastDate)}.` : 'Cijene i dostupnost osnovnih proizvoda u trgovinama kantona.'}
-            action={<div className="flex flex-wrap items-center gap-2">{prices.demo && <Badge tone="warning" size="md">Demo podaci</Badge>}<Link href="/trgovina/cijene" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline">Sve cijene i opskrbljenost</Link></div>} />
+      <section id="cijene" className="scroll-mt-24 bg-white py-16 md:py-20">
+        <div className={dwrap}>
+          <DHead eyebrow="Praćenje cijena" title="Potrošačka korpa" text={prices.lastDate ? `Osnovni proizvodi i kretanje ukupne cijene korpe. Zadnje praćenje: ${dateLong(prices.lastDate)}.` : 'Cijene i dostupnost osnovnih proizvoda u trgovinama kantona.'} actions={prices.demo ? <BlogTag tone="warning">Demo podaci</BlogTag> : undefined} />
           {!prices.lastDate ? (
-            <Card className="mt-10 p-8 text-center"><LineChartUp01 size={28} className="mx-auto text-[#a3a3a3]" /><p className="mt-4 text-[18px] font-semibold text-[#171717]">Praćenje cijena još nije objavljeno</p><p className="mx-auto mt-2 max-w-[560px] text-[16px] text-[#525252]">Rezultati se pojavljuju ovdje čim Ministarstvo objavi prvo praćenje.</p></Card>
+            <p className="mt-8 flex items-center gap-3 rounded-[10px] border border-[var(--br-100)] bg-[var(--br-25)] px-4 py-3.5 text-[14px] text-[var(--br-800)]"><InfoCircle size={20} className="shrink-0 text-[var(--br-700)]" />Praćenje cijena još nije objavljeno. Rezultati se pojavljuju ovdje čim Ministarstvo objavi prvo praćenje.</p>
           ) : (
-          <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_520px]">
-            <Card className="p-6">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div><p className="text-[14px] font-medium text-[#525252]">Ukupno, korpa od {prices.basket.products.length} proizvoda</p><p className="mt-1 text-[36px] leading-[44px] font-semibold text-[#171717]">{last ? <CountUp value={`${km(last.total)} KM`} /> : '—'}</p></div>
-                {change != null && <Badge tone={change > 0 ? 'error' : 'success'} size="md">{pct(change)} od {dateLong(series[0].datum)}</Badge>}
+            <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_520px]">
+              <div className="rounded-[16px] border border-[#e5e5e5] p-6">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div><p className="text-[14px] text-[#525252]">Ukupno, korpa od {prices.basket.products.length} proizvoda</p><p className="mt-1 text-[36px] leading-[44px] font-semibold text-[#171717]">{last ? <CountUp value={`${km(last.total)} KM`} /> : '—'}</p></div>
+                  {change != null && <BlogTag tone={change > 0 ? 'pink' : 'success'}>{pct(change)} od {dateLong(series[0].datum)}</BlogTag>}
+                </div>
+                <div className="mt-6"><BasketChart series={series} /></div>
               </div>
-              <div className="mt-6"><BasketChart series={series} /></div>
-            </Card>
-            <Card className="overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[460px] text-[14px]">
-                  <thead><tr className="bg-[#fafafa] text-left text-[12px] font-medium text-[#525252]"><th className="px-5 py-3">Proizvod</th><th className="px-5 py-3 text-right">Prosjek</th><th className="px-5 py-3 text-right">Promjena</th></tr></thead>
-                  <tbody>
-                    {prices.products.slice(0, 10).map((x) => (
-                      <tr key={x.proizvod + x.jedinica} className="border-t border-[#e5e5e5]">
-                        <td className="px-5 py-3"><b className="font-semibold text-[#171717]">{x.proizvod}</b> <span className="text-[#737373]">{x.jedinica}</span></td>
-                        <td className="px-5 py-3 text-right font-semibold text-[#171717]">{km(x.avg)} KM</td>
-                        <td className={`px-5 py-3 text-right font-semibold ${x.change == null ? 'text-[#737373]' : x.change > 0 ? 'text-[#d92d20]' : x.change < 0 ? 'text-[var(--gr-700)]' : 'text-[#737373]'}`}>{pct(x.change)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="overflow-hidden rounded-[16px] border border-[#e5e5e5]">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[460px] text-[14px]">
+                    <thead><tr className="bg-[var(--br-25)] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-[#737373]"><th className="px-5 py-3">Proizvod</th><th className="px-5 py-3 text-right">Prosjek</th><th className="px-5 py-3 text-right">Promjena</th></tr></thead>
+                    <tbody>
+                      {prices.products.slice(0, 10).map((x) => (
+                        <tr key={x.proizvod + x.jedinica} className="border-t border-[#e5e5e5]">
+                          <td className="px-5 py-3"><b className="font-semibold text-[#171717]">{x.proizvod}</b> <span className="text-[#737373]">{x.jedinica}</span></td>
+                          <td className="px-5 py-3 text-right font-semibold text-[#171717]">{km(x.avg)} KM</td>
+                          <td className={`px-5 py-3 text-right font-semibold ${x.change == null ? 'text-[#737373]' : x.change > 0 ? 'text-[#d92d20]' : x.change < 0 ? 'text-[#067647]' : 'text-[#737373]'}`}>{pct(x.change)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </Card>
-          </div>
+            </div>
           )}
-        </Container>
+          <Link href="/trgovina/cijene" className={cx(dbtn.sm, dbtn.secondary, 'mt-6')}>Sve cijene i opskrbljenost<Arrow /></Link>
+        </div>
       </section>
 
       {/* 3 OTVARAM TRGOVINU */}
-      <section id="otvaram-trgovinu" className="scroll-mt-28 bg-white py-16 md:py-24">
-        <Container>
-          <Head k="Vodič za trgovce" t="Otvaram trgovinu" s="Pregled koraka od registracije do otvaranja prodajnog objekta, s institucijom koja je nadležna za svaki korak." action={<Badge tone="gray" size="md">Nadležnosti: provjeriti s Ministarstvom</Badge>} />
-          <ol className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {STEPS.map(([I, t, s, who], i) => (
-              <li key={t}>
-                <Card className="uui-lift flex h-full flex-col p-6">
-                  <div className="flex items-center justify-between"><FeaturedIcon icon={I} tone="brand" size="md" ripple={false} /><span className="text-[36px] leading-none font-semibold text-[var(--br-100)]">{String(i + 1).padStart(2, '0')}</span></div>
-                  <h3 className="mt-5 text-[18px] font-semibold text-[#171717]">{t}</h3>
-                  <p className="mt-2 flex-1 text-[14px] text-[#525252]">{s}</p>
-                  <p className="mt-5 flex items-center gap-2 border-t border-[#e5e5e5] pt-4 text-[14px] font-semibold text-[var(--br-700)]"><Building07 size={16} />{who}</p>
-                </Card>
+      <section id="otvaram-trgovinu" className="scroll-mt-24 bg-[var(--br-50)] py-16 md:py-20">
+        <div className={dwrap}>
+          <DHead eyebrow="Vodič za trgovce" title="Otvaram trgovinu" text="Pregled koraka od registracije do otvaranja prodajnog objekta, s institucijom koja je nadležna za svaki korak." />
+          <ol className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {STEPS.map(([I, t, x, who], i) => (
+              <li key={t} className="flex flex-col rounded-[16px] border border-[#e5e5e5] bg-white p-6">
+                <span className="flex items-center justify-between"><span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><I size={20} /></span><span className="flex size-7 items-center justify-center rounded-[4px] bg-[var(--br-700)] text-[12px] font-semibold text-white">{i + 1}</span></span>
+                <h3 className="mt-5 text-[18px] leading-7 font-semibold text-[#171717]">{t}</h3>
+                <p className="mt-1 flex-1 text-[14px] leading-5 text-[#525252]">{x} <span className="text-[#737373]">· {who}</span></p>
               </li>
             ))}
           </ol>
-          <div className="mt-6 flex flex-wrap gap-3"><Link href="/zivotne-situacije/otvaram-trgovacku-radnju" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><Building07 size={20} />Cijeli vodič</Link><Link href="/trgovina/samoprocjena" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-white px-4 text-[16px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]"><ShieldTick size={20} />Samoprocjena prije inspekcije</Link><Link href="/propisi?q=trgovin" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><File06 size={20} />Propisi i obrasci za trgovinu</Link></div>
-        </Container>
+          <div className="mt-5"><BlogTag tone="warning">Nadležnosti: provjeriti s Ministarstvom</BlogTag></div>
+          <div className="mt-6 flex flex-wrap gap-2"><Link href="/zivotne-situacije/otvaram-trgovacku-radnju" className={cx(dbtn.sm, dbtn.primary)}>Cijeli vodič<Arrow /></Link><Link href="/trgovina/samoprocjena" className={cx(dbtn.sm, dbtn.secondary)}>Samoprocjena prije inspekcije</Link><Link href="/propisi?q=trgovin" className={cx(dbtn.sm, dbtn.secondary)}>Propisi i obrasci za trgovinu</Link></div>
+        </div>
       </section>
 
       {/* 4 PRAVA POTROŠAČA */}
-      <section id="potrosaci" className="scroll-mt-28 bg-[#fafafa] py-16 md:py-24">
-        <Container className="grid gap-8 lg:grid-cols-[1fr_420px]">
+      <section id="potrosaci" className="scroll-mt-24 bg-white py-16 md:py-20">
+        <div className={cx(dwrap, 'grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16')}>
           <div>
-            <Head k="Zaštita potrošača" t="Koja su moja prava?" s="Odgovori na najčešće situacije u kupovini. Tekst je informativan; službeno tumačenje daje nadležna inspekcija." />
-            <div className="mt-8"><Faq items={RIGHTS} /></div>
-          </div>
-          <div className="flex flex-col gap-5 self-start">
-            <Card className="p-6">
-              <FeaturedIcon icon={ShieldTick} tone="error" size="md" />
-              <h3 className="mt-5 text-[18px] font-semibold text-[#171717]">Prijava nepravilnosti</h3>
-              <p className="mt-2 text-[14px] text-[#525252]">Pogrešne cijene, račun koji nije izdan ili rad protivno propisima prijavite inspekciji.</p>
-              <p className="mt-5 text-[14px] font-semibold text-[#171717]">Božana Babić, inspekcija</p>
-              <a href="tel:+38736552103" className="mt-3 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><Phone size={20} />036 552 103</a>
-              <Link href="/e-usluge/prijava-inspekciji" className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] bg-white px-4 text-[16px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]"><ShieldTick size={20} />Prijavi online, i anonimno</Link>
-            </Card>
-            <div className={`rounded-[16px] p-6 text-white ${GRAD}`} id="mapa-nedjelja">
-              <Badge tone="gray">Faza 2</Badge>
-              <p className="mt-3 text-[18px] font-semibold">Gdje kupiti nedjeljom</p>
-              <p className="mt-1 text-[14px] text-[var(--br-100)]">Karta objekata koji po zakonu smiju raditi nedjeljom i za praznike, po općinama.</p>
-              <span className={`mt-5 w-full cursor-not-allowed opacity-70 ${HB2L}`}><Map01 size={20} />Karta u pripremi</span>
+            <DHead eyebrow="Zaštita potrošača" title="Koja su moja prava?" text="Odgovori na najčešće situacije u kupovini. Tekst je informativan; službeno tumačenje daje nadležna inspekcija." />
+            <div className="mt-8 border-t border-[#e5e5e5]">
+              {RIGHTS.map((r, i) => (
+                <details key={r.q} open={i === 0} className="group border-b border-[#e5e5e5] py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold text-[#171717] group-open:text-[var(--br-700)] [&::-webkit-details-marker]:hidden">
+                    {r.q}
+                    <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-[4px] bg-[var(--br-50)] text-[var(--br-700)] group-open:bg-[var(--mtto-institution-herzeg-gold)] group-open:text-[var(--br-900)]"><Plus size={16} className="group-open:hidden" /><Minus size={16} className="hidden group-open:block" /></span>
+                  </summary>
+                  <p className="mt-2 pr-10 text-[14px] leading-[22px] text-[#525252]">{r.a}</p>
+                </details>
+              ))}
             </div>
           </div>
-        </Container>
+          <div className="flex flex-col rounded-[16px] border border-[#e5e5e5] bg-white p-6 lg:self-start">
+            <span className="flex items-start justify-between"><span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><AlertTriangle size={20} /></span><BlogTag tone="success">I anonimno</BlogTag></span>
+            <h3 className="mt-5 text-[18px] leading-7 font-semibold text-[#171717]">Prijava nepravilnosti</h3>
+            <p className="mt-1 text-[14px] leading-5 text-[#525252]">Pogrešne cijene, račun koji nije izdan ili rad protivno propisima prijavite inspekciji. Božana Babić, inspekcija.</p>
+            <span className="mt-5 flex items-center justify-between border-t border-[#e5e5e5] pt-4 text-[13px]"><a href="tel:+38736552103" className="flex items-center gap-1.5 text-[#404040] hover:text-[var(--br-700)]"><Phone size={16} />036 552 103</a><Link href="/e-usluge/prijava-inspekciji" className="inline-flex items-center gap-1 font-semibold text-[var(--br-700)]">Prijavi online<ArrowUpRight size={16} /></Link></span>
+          </div>
+        </div>
       </section>
 
-      {/* 6 PROIZVEDENO U HERCEGOVINI */}
-      <section id="proizvedeno" className="scroll-mt-28 bg-white py-16 md:py-24">
-        <Container>
-          <Head k="Lokalna privreda" t="Proizvedeno u Hercegovini" s="Katalog domaćih proizvođača po kategorijama. Proizvođači se upisuju kroz CMS nakon provjere podataka." action={<Badge tone="warning" size="md">Demo · bez upisanih proizvođača</Badge>} />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {LOCAL.map(([I, t, s]) => (
-              <Card key={t} className="uui-lift flex items-center gap-4 p-5"><FeaturedIcon icon={I} tone="success" size="lg" ripple={false} /><span><b className="block text-[16px] font-semibold text-[#171717]">{t}</b><span className="text-[14px] text-[#525252]">{s}</span><span className="mt-1 block text-[12px] font-medium text-[#737373]">0 proizvođača u katalogu</span></span></Card>
+      {/* 5 PROIZVEDENO U HERCEGOVINI */}
+      <section id="proizvedeno" className="scroll-mt-24 bg-[var(--br-25)] py-16 md:py-20">
+        <div className={dwrap}>
+          <DHead eyebrow="Lokalna privreda" title="Proizvedeno u Hercegovini" text="Katalog domaćih proizvođača po kategorijama. Proizvođači se upisuju kroz CMS nakon provjere podataka." />
+          <div className="mt-5"><BlogTag tone="warning">Demo · bez upisanih proizvođača</BlogTag></div>
+          <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {LOCAL.map(([I, t, x]) => (
+              <div key={t} className="flex flex-col gap-2">
+                <div className={ghost}><img src="/portal/izohipse.svg" alt="" aria-hidden className="absolute inset-0 size-full object-cover opacity-40" /><I size={32} className="relative" /></div>
+                <p className="mt-2 text-[12px] font-semibold text-[var(--br-600)]">0 proizvođača u katalogu</p>
+                <h3 className="text-[18px] leading-7 font-semibold text-[#171717]">{t}</h3>
+                <p className="text-[14px] text-[#525252]">{x}</p>
+              </div>
             ))}
           </div>
-        </Container>
+        </div>
       </section>
 
-      {/* 7 PIJACE / 8 PROPISI / 9 OBAVIJESTI */}
-      <section id="pijace" className="scroll-mt-28 bg-[#fafafa] py-16 md:py-24">
-        <Container>
-          <Head k="Tržnice i sajmovi" t="Pijace, sajmovi i sezonska prodaja" />
-          <div className="mt-10 grid gap-4 lg:grid-cols-3">
-            <Card className="p-6"><FeaturedIcon icon={MarkerPin02} tone="brand" size="md" ripple={false} /><div className="mt-5 flex items-center gap-2"><h3 className="text-[18px] font-semibold text-[#171717]">Pijace i tržnice</h3><Badge tone="warning">Demo</Badge></div><p className="mt-2 text-[14px] text-[#525252]">Raspored i radno vrijeme gradskih pijaca po općinama, s lokacijom na karti.</p></Card>
-            <Card className="p-6"><FeaturedIcon icon={Calendar} tone="brand" size="md" ripple={false} /><div className="mt-5 flex items-center gap-2"><h3 className="text-[18px] font-semibold text-[#171717]">Kalendar sajmova</h3><Badge tone="gray">Faza 2</Badge></div><p className="mt-2 text-[14px] text-[#525252]">Sajmovi, izložbe i manifestacije s prodajom, s datumima i uslovima učešća.</p></Card>
-            <Card className="p-6"><FeaturedIcon icon={ShoppingBag01} tone="brand" size="md" ripple={false} /><div className="mt-5 flex items-center gap-2"><h3 className="text-[18px] font-semibold text-[#171717]">Sezonska i ulična prodaja</h3><Badge tone="gray">Provjeriti s općinom</Badge></div><p className="mt-2 text-[14px] text-[#525252]">Uslovi za štand, ambulantnu i sezonsku prodaju i obrasci zahtjeva.</p></Card>
-          </div>
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            <div id="propisi" className="flex flex-col gap-4 rounded-[16px] bg-white p-6 ring-1 ring-inset ring-[#e5e5e5] sm:flex-row sm:items-center sm:justify-between">
-              <span className="flex items-center gap-4"><FeaturedIcon icon={File06} tone="brand" size="lg" ripple={false} /><span><b className="block text-[16px] font-semibold text-[#171717]">Propisi i obrasci za trgovinu</b><span className="text-[14px] text-[#525252]">Zakoni, pravilnici i obrasci zahtjeva</span></span></span>
-              <Link href="/propisi?q=trgovin" className="inline-flex h-10 shrink-0 items-center justify-center rounded-[8px] bg-white px-4 text-[14px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]">Otvori arhivu</Link>
-            </div>
-            <div id="obavijesti" className={`flex flex-col gap-4 rounded-[16px] p-6 text-white sm:flex-row sm:items-center sm:justify-between ${GRAD}`}>
-              <span className="flex items-center gap-4"><span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-white/10 ring-1 ring-white/20"><Bell01 size={24} /></span><span><b className="block text-[16px] font-semibold">Obavijesti za trgovce</b><span className="text-[14px] text-[var(--br-100)]">Izmjene propisa, neradni dani i rokovi na e-mail</span></span></span>
-              <Badge tone="gray">Faza 2</Badge>
-            </div>
-          </div>
-        </Container>
+      {/* 6 STATISTIKA */}
+      <section id="statistika" className="scroll-mt-24 bg-[#f5f5f5] py-16 md:py-20">
+        <div className={dwrap}>
+          <DHead eyebrow="Statistika" title="Trgovina u brojkama" text="Federalni pokazatelji iz javnih izvora i kantonalni pokazatelji koji se uvode s podacima Ministarstva." />
+          <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {([['1.377 KM', 'Prosječna neto plata u trgovini, FBiH · sept. 2026.'], ['6,51 %', 'Rast fiskalnog prometa, FBiH · I–VII 2025.'], ['Faza 2', 'Prodajni objekti u HNK'], ['Faza 2', 'Prijave potrošača']] as const).map(([v, l]) => (
+              <div key={l} className="flex flex-col-reverse rounded-[12px] border border-[#e5e5e5] bg-white px-5 py-4"><dt className="text-[13px] text-[#525252]">{l}</dt><dd className="text-[26px] leading-[34px] font-semibold text-[#171717]">{v.startsWith('Faza') ? v : <CountUp value={v} />}</dd></div>
+            ))}
+          </dl>
+          <div className="mt-4"><BlogTag tone="outline">Izvor: Federalno ministarstvo trgovine, Paragraf.ba</BlogTag></div>
+        </div>
       </section>
 
-      {/* 10 STATISTIKA */}
-      <section id="statistika" className="scroll-mt-28 bg-white py-16 md:py-24">
-        <Container>
-          <Head k="Statistika" t="Trgovina u brojkama" s="Federalni pokazatelji iz javnih izvora i kantonalni pokazatelji koji se uvode s podacima Ministarstva." />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="p-6"><p className="text-[14px] font-medium text-[#525252]">Prosječna neto plata u trgovini, FBiH</p><p className="mt-2 text-[30px] leading-[38px] font-semibold text-[#171717]"><CountUp value="1.377 KM" /></p><p className="mt-1 text-[12px] text-[#737373]">Septembar 2026. · Federalno ministarstvo trgovine</p></Card>
-            <Card className="p-6"><p className="text-[14px] font-medium text-[#525252]">Rast fiskalnog prometa, FBiH</p><p className="mt-2 text-[30px] leading-[38px] font-semibold text-[#171717]"><CountUp value="6,51 %" /></p><p className="mt-1 text-[12px] text-[#737373]">I–VII 2025. u odnosu na 2024. · Federalno ministarstvo trgovine</p></Card>
-            <Card className="p-6"><div className="flex items-center justify-between"><p className="text-[14px] font-medium text-[#525252]">Prodajni objekti u HNK</p><Badge tone="gray">Faza 2</Badge></div><p className="mt-2 text-[30px] leading-[38px] font-semibold text-[#a3a3a3]">—</p><p className="mt-1 text-[12px] text-[#737373]">Iz evidencije Ministarstva</p></Card>
-            <Card className="p-6"><div className="flex items-center justify-between"><p className="text-[14px] font-medium text-[#525252]">Prijave potrošača</p><Badge tone="gray">Faza 2</Badge></div><p className="mt-2 text-[30px] leading-[38px] font-semibold text-[#a3a3a3]">—</p><p className="mt-1 text-[12px] text-[#737373]">Iz online prijava na portalu</p></Card>
-          </div>
-          <p className="mt-4 text-[12px] text-[#737373]">Izvor federalnih pokazatelja: izjave federalnog ministra trgovine, Paragraf.ba (3. 9. 2025. i 19. 11. 2026.).</p>
-        </Container>
-      </section>
-
-      {/* 11 KONTAKT */}
-      <section id="kontakt" className="scroll-mt-28 bg-[#fafafa] py-16 md:py-24">
-        <Container>
-          <div className="flex flex-col gap-6 rounded-[16px] bg-white p-6 ring-1 ring-inset ring-[#e5e5e5] md:flex-row md:items-center md:justify-between md:p-8">
-            <div className="flex items-center gap-4"><FeaturedIcon icon={Users01} tone="brand" size="lg" /><div><p className="text-[18px] font-semibold text-[#171717]">Sektor za trgovinu</p><p className="text-[14px] text-[#525252]">Nazif Nezirić · radnim danima 08:00–16:00</p></div></div>
-            <div className="flex flex-wrap gap-2">
-              <a href="tel:+38736551823" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-white px-4 text-[16px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]"><Phone size={20} />036 551 823</a>
-              <a href="mailto:info@mtto.gov.ba" className="inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><Mail01 size={20} />info@mtto.gov.ba</a>
-            </div>
-          </div>
-        </Container>
+      {/* 7 KONTAKT */}
+      <section id="kontakt" className="scroll-mt-24 bg-white py-14 md:py-16">
+        <div className={dwrap}>
+          <DHead eyebrow="Sektor za trgovinu" title="Nazif Nezirić" text="Radnim danima 08:00–16:00" actions={<><a href="tel:+38736551823" className={cx(dbtn.sm, dbtn.primary)}>036 551 823<Arrow /></a><a href="mailto:info@mtto.gov.ba" className={cx(dbtn.sm, dbtn.secondary)}>info@mtto.gov.ba</a></>} />
+        </div>
       </section>
     </>
   );
 }
-
