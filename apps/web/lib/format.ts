@@ -49,3 +49,14 @@ export const PERMIT_STATUS: Record<string, { label: string; cls: string }> = {
   U_OBNOVI: { label: 'U obnovi', cls: 'bg-herzeg-gold-soft text-[#786000] border border-herzeg-gold' },
   ISTEKLA: { label: 'Istekla', cls: 'bg-error-container text-on-error-container border border-error/20' },
 };
+
+/** Kratki datum na karticama vijesti (Figma: „27. nov 2026“). */
+export function dateCard(d?: string | Date | null) {
+  if (!d) return '';
+  const x = new Date(parse(d).toLocaleString('en-US', { timeZone: 'Europe/Sarajevo' }));
+  return `${x.getDate()}. ${MONTHS[x.getMonth()].slice(0, 3)} ${x.getFullYear()}`;
+}
+/** Dugi datum bez završne tačke (Figma: „18. novembar 2026“). */
+export function dateFull(d?: string | Date | null) {
+  return dateLong(d).replace(/\.$/, '');
+}

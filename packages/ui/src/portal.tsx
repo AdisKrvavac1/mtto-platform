@@ -263,7 +263,7 @@ export function FeaturedPost({ href, image, title, excerpt, category, date, badg
 /** Zaglavlje podstranice (Figma „Headers“ 183:95551): tamna podloga, putanja, oznaka, naslov, uvod,
     najviše dva dugmeta i do četiri statistike (oznaka + vrijednost) u mreži 2 × 2 desno. */
 export type HeroStat = { label: string; value: string | number };
-export type Crumb = { label: string; href?: string };
+export type Crumb = { label: string; href?: string; short?: string };
 export type HeroSearch = { action: string; placeholder: string; name?: string; hidden?: Record<string, string>; label?: string };
 export function PageHero({ crumbs, eyebrow, title, children, stats, actions, search }: { crumbs?: Crumb[]; eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; stats?: HeroStat[]; actions?: ReactNode; search?: HeroSearch }) {
   const st = (stats ?? []).slice(0, 4);
@@ -279,7 +279,7 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
             {crumbs.map((c, i) => (
               <span key={i} className="flex items-center gap-2">
                 <svg viewBox="0 0 24 24" className="size-3.5 text-[var(--br-300)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m9 18 6-6-6-6" /></svg>
-                {i === crumbs.length - 1 ? <span className="font-semibold text-[var(--mtto-institution-herzeg-gold)]" aria-current="page">{c.label}</span> : c.href ? <Link href={c.href} className="text-[var(--br-200)] hover:text-white">{c.label}</Link> : <span className="text-[var(--br-200)]">{c.label}</span>}
+                {i === crumbs.length - 1 ? <span className="font-semibold text-[var(--mtto-institution-herzeg-gold)]" aria-current="page">{c.label}</span> : c.href ? <Link href={c.href} className="text-[var(--br-200)] hover:text-white">{c.label}</Link> : <span className="text-[var(--br-200)]">{c.short ? <><span className="lg:hidden">{c.short}</span><span className="max-lg:hidden">{c.label}</span></> : c.label}</span>}
               </span>
             ))}
           </nav>
@@ -434,10 +434,12 @@ export function NewsCard({ p, label, badges, rowOnMobile }: { p: PostLike; label
   );
 }
 /* ── Vijesti (Figma „Vijesti — Desktop/Mobilni“ 189:100533) ───────────── */
-export type BlogTone = 'brand' | 'indigo' | 'pink' | 'success' | 'warning' | 'gray' | 'navy' | 'gold' | 'outline';
+export type BlogTone = 'brand' | 'indigo' | 'pink' | 'success' | 'warning' | 'gray' | 'navy' | 'gold' | 'outline' | 'cyan' | 'neutral';
 const BLOG_TONE: Record<BlogTone, string> = {
   navy: 'bg-[var(--br-700)] text-white ring-[var(--br-700)] [&>span]:bg-[var(--mtto-institution-herzeg-gold)]',
   gold: 'bg-[var(--mtto-institution-herzeg-gold)] text-[var(--br-900)] ring-[var(--mtto-institution-herzeg-gold)]',
+  cyan: 'bg-white text-[#054f70] ring-[#00abeb] [&>span]:bg-[#00abeb]',
+  neutral: 'bg-white text-[#404040] ring-[#a3a3a3] [&>span]:bg-[#737373]',
   outline: 'bg-white text-[#404040] ring-[#d4d4d4]',
   brand: 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-100)] [&>span]:bg-[var(--br-700)]',
   indigo: 'bg-[#eef2ff] text-[#4338ca] ring-[#c7d2fe]',
