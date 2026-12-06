@@ -25,7 +25,7 @@ export const NAV: Group[] = [
     { href: '/admin/pozivi', label: 'Javni pozivi', icon: Ticket01, perm: 'pozivi', keywords: 'konkursi grantovi' },
     { href: '/admin/konsultacije', label: 'Javne konsultacije', icon: MessageChatSquare, perm: 'objave' },
     { href: '/admin/zivotne-situacije', label: 'Životne situacije', icon: Compass03, perm: 'objave' },
-    { href: '/admin/dokumenti', label: 'Dokumenti i propisi', icon: Folder, perm: 'dokumenti', sub: DOC_SUBNAV, keywords: 'zakoni pravilnici obrasci' },
+    { href: '/admin/dokumenti', label: 'Dokumenti i propisi', icon: Folder, perm: 'dokumenti', keywords: 'zakoni pravilnici obrasci' },
     { href: '/admin/multimedija', label: 'Multimedija', icon: Image01, perm: 'mediji', keywords: 'foto albumi slike' },
   ] },
   { key: 'resori', label: 'Registri i resori', items: [

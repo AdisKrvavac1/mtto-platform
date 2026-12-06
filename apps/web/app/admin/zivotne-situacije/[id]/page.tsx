@@ -4,23 +4,38 @@ import { useRouter } from 'next/navigation';
 import { use, useEffect, useState } from 'react';
 import { adminFetch, useCan, useSectors } from '@/lib/adminApi';
 import type { CmsLifeEvent, LELink, LEStep } from '@/lib/lifeEvents';
-import { Card, CardHeader, Field, PageTitle, btnPrimary, btnSecondary, iconBtn, input, useToast } from '@/components/admin/ui';
-import { ArrowDown, ArrowUp, LinkExternal01, Plus, Save01, Trash01 } from '@untitledui/icons';
+import { Badge, FormField, PageTitle, Panel, RowMenu, Switch, btnPrimary, btnSecondary, btnSm, iconBtn, input, useToast } from '@/components/admin/ui';
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Eye, Link01, Save01, Trash01 } from '@untitledui/icons';
 import { MsIcon } from '@/lib/msIcon';
 
 const ICONS = ['help', 'restaurant', 'bed', 'storefront', 'payments', 'tour', 'factory', 'report', 'gavel', 'warning', 'eco', 'water_drop', 'forest', 'description', 'badge', 'local_shipping'];
 
-function Links({ value, onChange, disabled }: { value: LELink[]; onChange: (v: LELink[]) => void; disabled?: boolean }) {
+/** Linkovi kao čipovi (Figma): naziv + adresa; klik otvara uređivanje, „+ Dodaj link“ dodaje novi. */
+function Links({ value, onChange, disabled, big }: { value: LELink[]; onChange: (v: LELink[]) => void; disabled?: boolean; big?: boolean }) {
+  const [edit, setEdit] = useState<number | null>(null);
   return (
-    <div className="space-y-2">
-      {value.map((l, i) => (
-        <div key={i} className="flex flex-wrap gap-2">
-          <input aria-label="Naziv linka" className={`${input} !w-auto min-w-[160px] flex-1`} placeholder="Naziv, npr. Zahtjev za kategorizaciju" value={l.label} disabled={disabled} onChange={(e) => onChange(value.map((x, k) => k === i ? { ...x, label: e.target.value } : x))} />
-          <input aria-label="Adresa" className={`${input} !w-auto min-w-[200px] flex-[1.4] font-mono text-[13px]`} placeholder="/e-usluge/obrasci/… ili https://" value={l.url} disabled={disabled} onChange={(e) => onChange(value.map((x, k) => k === i ? { ...x, url: e.target.value } : x))} />
-          <button type="button" className={iconBtn} aria-label="Ukloni link" disabled={disabled} onClick={() => onChange(value.filter((_, k) => k !== i))}><Trash01 /></button>
+    <div className="flex flex-col items-start gap-2">
+      {value.map((l, i) => edit === i || (!l.label && !l.url) ? (
+        <div key={i} className="flex w-full flex-wrap gap-2">
+          <input aria-label="Naziv linka" autoFocus className={`${input} !w-auto min-w-[160px] flex-1`} placeholder="Naziv, npr. Zahtjev za kategorizaciju" value={l.label} disabled={disabled} onChange={(e) => onChange(value.map((x, k) => k === i ? { ...x, label: e.target.value } : x))} />
+          <input aria-label="Adresa" className={`${input} !w-auto min-w-[200px] flex-[1.4] text-[13px]`} placeholder="/e-usluge/obrasci/… ili https://" value={l.url} disabled={disabled} onChange={(e) => onChange(value.map((x, k) => k === i ? { ...x, url: e.target.value } : x))} />
+          <button type="button" className={btnSecondary} onClick={() => setEdit(null)}>Gotovo</button>
+          <button type="button" className={iconBtn} aria-label="Ukloni link" disabled={disabled} onClick={() => { onChange(value.filter((_, k) => k !== i)); setEdit(null); }}><Trash01 /></button>
         </div>
+      ) : big ? (
+        <div key={i} className="flex w-full gap-3">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cm-brb text-cm-tb"><ArrowUpRight size={14} /></span>
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <p className="text-[16px] leading-6 font-semibold text-cm-t1">{l.label}</p>
+            <button type="button" disabled={disabled} onClick={() => setEdit(i)} className="inline-flex max-w-full items-center gap-1.5 rounded-[6px] border border-cm-ob bg-cm-pov2 px-2.5 py-1 text-[12px] leading-[18px] font-semibold text-cm-tb hover:border-cm-obj"><Link01 size={14} /><span className="truncate">{l.url}</span></button>
+          </div>
+        </div>
+      ) : (
+        <button key={i} type="button" disabled={disabled} onClick={() => setEdit(i)} title="Uredi link" className="inline-flex max-w-full items-center gap-1.5 rounded-[6px] border border-cm-ob bg-cm-pov2 px-2.5 py-1 text-[12px] leading-[18px] hover:border-cm-obj">
+          <Link01 size={14} className="shrink-0 text-cm-tb" /><b className="truncate font-semibold text-cm-tb">{l.label}</b><span className="truncate text-cm-t3">{l.url}</span>
+        </button>
       ))}
-      {!disabled && <button type="button" className="inline-flex items-center gap-1 text-[14px] font-semibold text-[var(--br-700)]" onClick={() => onChange([...value, { label: '', url: '' }])}><Plus className="size-4" />Dodaj link</button>}
+      {!disabled && !big && <button type="button" className="text-[12px] leading-[18px] font-semibold text-cm-tb hover:underline" onClick={() => { onChange([...value, { label: '', url: '' }]); setEdit(value.length); }}>+ Dodaj link</button>}
     </div>
   );
 }
@@ -56,66 +71,61 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
   }
   const ro = !canWrite;
 
+  const inline = 'w-full rounded-[6px] border border-transparent bg-transparent px-1.5 -mx-1.5 hover:border-cm-ob focus:border-cm-fok focus:outline-none';
   return (
     <form onSubmit={save}>
-      <PageTitle kicker={e.summary || 'Životna situacija'} crumbs={['Životne situacije', e.title]} title={e.title}>
-        {e.published && <Link href={`/zivotne-situacije/${e.slug}`} target="_blank" className={btnSecondary}><LinkExternal01 />Na portalu</Link>}
-        {canWrite && <button className={btnPrimary} disabled={busy}><Save01 />Spremi</button>}
-      </PageTitle>
-      <div className="grid items-start gap-6 xl:grid-cols-12">
-        <div className="space-y-6 xl:col-span-8">
-          <Card>
-            <CardHeader title="Koraci" description="Redoslijed kojim građanin ili firma rješava situaciju. Uz korak dodajte linkove na obrasce, registre ili propise." />
-            <ol className="divide-y divide-cm-ob">
+      <PageTitle kicker={`Životne situacije › ${e.summary || 'vodič korak po korak'}`} title={e.title} />
+      <div className="mb-[var(--cm-razmak-sekcija)] flex flex-wrap items-center gap-3">
+        <span className="flex flex-1 items-center gap-2">{e.published ? <Badge tone="success" dot>Na portalu</Badge> : <Badge tone="gray" dot>Skriveno</Badge>}{e.verified ? <Badge tone="brand" dot>Provjereno</Badge> : <Badge tone="warning" dot>U pripremi</Badge>}</span>
+        <div className="btn-row flex gap-2.5">
+          {e.published && <Link href={`/zivotne-situacije/${e.slug}`} target="_blank" className={btnSecondary}><Eye />Pregled</Link>}
+          {canWrite && <button className={btnPrimary} disabled={busy}><Save01 />Spremi</button>}
+        </div>
+      </div>
+      <div className="grid items-start gap-[var(--cm-razmak-sekcija)] lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-[var(--cm-razmak-sekcija)]">
+          <Panel title="Koraci" sub="Redoslijed kojim građanin ili firma rješava situaciju. Uz korak dodajte linkove na obrasce." actions={!ro ? <button type="button" className="flex shrink-0 items-center gap-1 text-[14px] font-semibold text-cm-tb hover:underline" onClick={() => set('steps', [...e.steps, { title: '', text: '', links: [] }])}>Dodaj korak<ArrowRight size={16} /></button> : undefined}>
+            <ol className="flex flex-col gap-3">
               {e.steps.map((s, i) => (
-                <li key={i} className="flex gap-4 p-4 md:p-6">
-                  <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--br-100)] text-[14px] font-semibold text-[var(--br-700)]">{i + 1}</span>
-                  <div className="min-w-0 flex-1 space-y-3">
-                    <input aria-label={`Naslov koraka ${i + 1}`} className={`${input} font-semibold`} value={s.title} disabled={ro} onChange={(x) => setStep(i, { title: x.target.value })} placeholder="Naslov koraka" />
-                    <textarea aria-label={`Opis koraka ${i + 1}`} className={input} rows={3} value={s.text} disabled={ro} onChange={(x) => setStep(i, { text: x.target.value })} placeholder="Šta se radi, gdje i u kojem roku" />
+                <li key={i} className="flex gap-3 rounded-cm-k border border-cm-ob p-3.5">
+                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cm-brb text-[14px] font-semibold text-cm-tb">{i + 1}</span>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <input aria-label={`Naslov koraka ${i + 1}`} className={`${inline} text-[16px] leading-6 font-semibold text-cm-t1`} value={s.title} disabled={ro} onChange={(x) => setStep(i, { title: x.target.value })} placeholder="Naslov koraka" />
+                    <textarea aria-label={`Opis koraka ${i + 1}`} className={`${inline} resize-none text-[14px] leading-5 text-cm-t2 [field-sizing:content]`} rows={2} value={s.text} disabled={ro} onChange={(x) => setStep(i, { text: x.target.value })} placeholder="Šta se radi, gdje i u kojem roku" />
                     <Links value={s.links ?? []} disabled={ro} onChange={(v) => setStep(i, { links: v })} />
                   </div>
-                  {!ro && <div className="flex shrink-0 flex-col gap-1">
-                    <button type="button" className={iconBtn} aria-label="Pomjeri gore" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></button>
-                    <button type="button" className={iconBtn} aria-label="Pomjeri dolje" disabled={i === e.steps.length - 1} onClick={() => move(i, 1)}><ArrowDown /></button>
-                    <button type="button" className={`${iconBtn} hover:!text-cm-er`} aria-label="Ukloni korak" onClick={() => set('steps', e.steps.filter((_, k) => k !== i))}><Trash01 /></button>
-                  </div>}
+                  {!ro && <RowMenu label={`Korak ${i + 1}`} items={[
+                    { label: 'Pomjeri gore', icon: ArrowUp, onClick: () => move(i, -1), hidden: i === 0 },
+                    { label: 'Pomjeri dolje', icon: ArrowDown, onClick: () => move(i, 1), hidden: i === e.steps.length - 1 },
+                    { label: 'Ukloni korak', icon: Trash01, danger: true, onClick: () => set('steps', e.steps.filter((_, k) => k !== i)) },
+                  ]} />}
                 </li>
               ))}
             </ol>
-            {!ro && <div className="border-t border-cm-ob p-4 md:px-6"><button type="button" className={btnSecondary} onClick={() => set('steps', [...e.steps, { title: '', text: '', links: [] }])}><Plus />Dodaj korak</button></div>}
-          </Card>
-          <Card>
-            <CardHeader title="Povezano" description="Dodatni linkovi uz situaciju (propisi, registri, druge stranice)." />
-            <div className="p-4 md:p-6"><Links value={e.links} disabled={ro} onChange={(v) => set('links', v)} /></div>
-          </Card>
+          </Panel>
+          <Panel title="Povezano" sub="Dodatni linkovi uz situaciju (propisi, registri, druge stranice)." actions={!ro ? <button type="button" className="flex shrink-0 items-center gap-1 text-[14px] font-semibold text-cm-tb hover:underline" onClick={() => set('links', [...e.links, { label: '', url: '' }])}>Dodaj link<ArrowRight size={16} /></button> : undefined}>
+            <Links big value={e.links} disabled={ro} onChange={(v) => set('links', v)} />
+          </Panel>
         </div>
-        <div className="space-y-6 xl:col-span-4">
-          <Card>
-            <CardHeader title="Osnovno" />
-            <div className="space-y-5 p-4 md:p-6">
-              <Field label="Naslov" required><input className={input} value={e.title} disabled={ro} onChange={(x) => set('title', x.target.value)} required /></Field>
-              <Field label="Kratki opis"><textarea className={input} rows={3} value={e.summary} disabled={ro} onChange={(x) => set('summary', x.target.value)} /></Field>
-              <Field label="Za koga"><select className={input} value={e.audience} disabled={ro} onChange={(x) => set('audience', x.target.value as CmsLifeEvent['audience'])}><option value="GRADJANI">Građane</option><option value="PRIVREDA">Privredu</option></select></Field>
-              <Field label="Sektor"><select className={input} value={e.sector ?? ''} disabled={ro} onChange={(x) => set('sector', x.target.value || null)}><option value="">Više sektora</option>{sectors.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}</select></Field>
-              <Field label="Nadležni (kontakt)"><input className={input} value={e.contact} disabled={ro} onChange={(x) => set('contact', x.target.value)} /></Field>
-              <Field label="Ikona" hint="Naziv ikone Material Symbols.">
-                <div className="flex flex-wrap gap-1.5">{ICONS.map((ic) => (
-                  <button key={ic} type="button" disabled={ro} title={ic} aria-pressed={e.icon === ic} onClick={() => set('icon', ic)} className={`flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ${e.icon === ic ? 'bg-[var(--br-100)] ring-[var(--br-600)] text-[var(--br-700)]' : 'ring-cm-ob text-cm-t2 hover:bg-cm-pov2'}`}><MsIcon name={ic} size={20} /></button>
-                ))}</div>
-              </Field>
-              <Field label="Riječi za pretragu" hint="Kako ljudi to kažu: npr. „restoran, apartman, zvjezdice“."><input className={input} value={e.keywords} disabled={ro} onChange={(x) => set('keywords', x.target.value)} /></Field>
-            </div>
-          </Card>
-          <Card>
-            <CardHeader title="Objava" />
-            <div className="space-y-4 p-4 md:p-6 text-[14px]">
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={e.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-cm-t1">Prikaži na portalu</span><span className="block text-cm-t2">Vidljivo u listi, na stranici i u pretrazi.</span></span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={e.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-cm-t1">Sadržaj provjeren</span><span className="block text-cm-t2">Uklanja oznaku „u pripremi“. Potvrđuje urednik nakon provjere s nadležnim sektorom.</span></span></label>
-              <Field label="Redoslijed u listi"><input type="number" min={0} className={`${input} !w-28`} value={e.position} disabled={ro} onChange={(x) => set('position', Number(x.target.value))} /></Field>
-            </div>
-          </Card>
-          {canDelete && <button type="button" className={`${btnSecondary} w-full !text-cm-er`} onClick={remove}><Trash01 />Obriši situaciju</button>}
+        <div className="flex flex-col gap-[var(--cm-razmak-sekcija)]">
+          <Panel title="Osnovno">
+            <FormField label="Naslov" required><input className={input} value={e.title} disabled={ro} onChange={(x) => set('title', x.target.value)} required /></FormField>
+            <FormField label="Kratki opis"><input className={input} value={e.summary} disabled={ro} onChange={(x) => set('summary', x.target.value)} /></FormField>
+            <FormField label="Za koga"><select className={input} value={e.audience} disabled={ro} onChange={(x) => set('audience', x.target.value as CmsLifeEvent['audience'])}><option value="GRADJANI">Građane</option><option value="PRIVREDA">Privredu</option></select></FormField>
+            <FormField label="Sektor"><select className={input} value={e.sector ?? ''} disabled={ro} onChange={(x) => set('sector', x.target.value || null)}><option value="">Više sektora</option>{sectors.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}</select></FormField>
+            <FormField label="Nadležni (kontakt)"><input className={input} value={e.contact} disabled={ro} onChange={(x) => set('contact', x.target.value)} /></FormField>
+            <FormField label="Ikona" hint="Ikona na kartici situacije na portalu.">
+              <div className="relative"><MsIcon name={e.icon} size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cm-tb" />
+                <select className={`${input} pl-9`} value={e.icon} disabled={ro} onChange={(x) => set('icon', x.target.value)}>{(ICONS.includes(e.icon) ? ICONS : [e.icon, ...ICONS]).map((ic) => <option key={ic} value={ic}>{ic}</option>)}</select></div>
+            </FormField>
+            <FormField label="Riječi za pretragu" hint="Kako ljudi to kažu: npr. „restoran, apartman, zvjezdice“."><input className={input} value={e.keywords} disabled={ro} onChange={(x) => set('keywords', x.target.value)} /></FormField>
+          </Panel>
+          <Panel title="Objava">
+            <Switch label="Prikaži na portalu" hint="Vidljivo u listi, na stranici i u pretrazi." checked={e.published} disabled={ro} onChange={(v) => set('published', v)} />
+            <div className="border-t border-cm-ob pt-3"><Switch label="Sadržaj provjeren" hint="Uklanja oznaku „u pripremi“. Potvrđuje urednik nakon provjere s nadležnim sektorom." checked={e.verified} disabled={!canVerify} onChange={(v) => set('verified', v)} /></div>
+            <div className="border-t border-cm-ob pt-3"><FormField label="Redoslijed u listi"><input type="number" min={0} className={input} value={e.position} disabled={ro} onChange={(x) => set('position', Number(x.target.value))} /></FormField></div>
+          </Panel>
+          {canDelete && <div><button type="button" className={`${btnSm} bg-cm-er text-white hover:opacity-90`} onClick={remove}><Trash01 />Obriši situaciju</button></div>}
         </div>
       </div>
       {toast.node}

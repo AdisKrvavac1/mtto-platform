@@ -2,8 +2,8 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { adminFetch, useCan } from '@/lib/adminApi';
-import { Badge, Card, CardHeader, EmptyState, Field, PageTitle, btnPrimary, btnSecondary, iconBtn, input, useToast } from '@/components/admin/ui';
-import { Globe01, Map01, MarkerPin02, Plus, Trash01 } from '@untitledui/icons';
+import { EmptyState, FormField, PageTitle, Panel, RowMenu, Tabs, Toolbar, btnPrimary, btnSecondary, input, useToast } from '@/components/admin/ui';
+import { ArrowUpRight, Eye, InfoCircle, Map01, Trash01 } from '@untitledui/icons';
 import { LAYERS } from '@/components/site/MapView';
 import type { MapPoint } from '@/lib/api';
 
@@ -40,43 +40,49 @@ export default function MapAdmin() {
     try { await adminFetch(`/admin/locations/${l.id}`, { method: 'DELETE' }); toast.ok('Lokacija uklonjena'); load(); } catch (e: any) { toast.err(e.message); }
   }
 
+  const [layer, setLayer] = useState<'' | MapPoint['layer']>('');
+  const list = rows.filter((l) => !layer || l.layer === layer);
+  const n = (k: MapPoint['layer']) => rows.filter((l) => l.layer === k).length;
+
   return (
     <>
-      <PageTitle kicker="Turističke lokacije, zaštićena područja i projekti na javnoj karti." crumbs={['Lokacije na karti']} title="Lokacije na karti">
-        <a href="/mapa" target="_blank" rel="noopener" className={btnSecondary}><Globe01 />Javna karta</a>
-      </PageTitle>
-      <div className="grid items-start gap-6 xl:grid-cols-12">
-        <Card className="xl:col-span-7">
-          <CardHeader title="Dodaj lokaciju" description="Kliknite na kartu da postavite oznaku." />
-          <form onSubmit={save} className="space-y-5 p-4 md:p-6">
-            <div className="overflow-hidden rounded-[8px]"><LocationPicker key={key} lat={f.lat} lng={f.lng} height={420} onChange={(lat, lng) => setF((s) => ({ ...s, lat, lng }))} /></div>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Naziv" required><input className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></Field>
-              <Field label="Sloj"><select className={input} value={f.layer} onChange={(e) => setF({ ...f, layer: e.target.value as MapPoint['layer'] })}>{(['TURIZAM', 'ZASTICENO', 'PROJEKT'] as const).map((k) => <option key={k} value={k}>{LAYERS[k].label}</option>)}</select></Field>
+      <PageTitle list title="Lokacije na karti" kicker="Turističke lokacije, zaštićena područja i projekti na javnoj karti." />
+      <Toolbar tabs={<Tabs<'' | MapPoint['layer']> value={layer} onChange={setLayer} items={[{ value: '', label: 'Sve', count: rows.length }, ...(['TURIZAM', 'ZASTICENO', 'PROJEKT'] as const).map((k) => ({ value: k, label: LAYERS[k].label, count: n(k) }))]} />}>
+        <a href="/mapa" target="_blank" rel="noopener" className={btnSecondary}><ArrowUpRight />Javna karta</a>
+      </Toolbar>
+      <div className="grid items-start gap-[var(--cm-razmak-sekcija)] lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="flex min-w-0 flex-col gap-[var(--cm-razmak-sekcija)]">
+          <div>
+            <div className="overflow-hidden rounded-cm-c border border-cm-ob bg-cm-pov"><LocationPicker key={key} lat={f.lat} lng={f.lng} height={420} onChange={(lat, lng) => setF((s) => ({ ...s, lat, lng }))} /></div>
+            <p className="mt-2 text-[12px] leading-[18px] text-cm-t3">Kliknite na kartu da postavite lokaciju; tačku možete i povući.</p>
+          </div>
+          <Panel title={`Ručno unesene lokacije · ${list.length}`} className="!gap-1">
+            {list.length === 0 ? <EmptyState icon={Map01} title="Nema lokacija">Dodajte prvu lokaciju na karti.</EmptyState> : (
+              <ul className="flex flex-col">
+                {list.map((l) => (
+                  <li key={l.id} className="flex items-center gap-3 rounded-cm-k px-2 py-2.5 hover:bg-cm-hover">
+                    <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: LAYERS[l.layer]?.color }} />
+                    <span className="min-w-0 flex-1"><span className="block truncate text-[14px] leading-5 font-medium text-cm-t1">{l.name}</span><span className="block truncate text-[12px] leading-[18px] text-cm-t3">{LAYERS[l.layer]?.label}{l.description ? ` · ${l.description}` : ''}</span></span>
+                    {canEdit && <RowMenu label={`Radnje: ${l.name}`} items={[{ label: 'Pogledaj na javnoj karti', icon: Eye, href: '/mapa', external: true }, { label: 'Ukloni s karte', icon: Trash01, danger: true, onClick: () => remove(l) }]} />}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+        <form onSubmit={save} className="lg:sticky lg:top-0">
+          <Panel title="Dodaj lokaciju" sub={f.lat !== null ? `${f.lat}° N, ${f.lng}° E` : 'Lokacija nije postavljena'}>
+            <FormField label="Naziv" required><input className={input} value={f.name} placeholder="Naziv lokacije" onChange={(e) => setF({ ...f, name: e.target.value })} required /></FormField>
+            <FormField label="Sloj"><select className={input} value={f.layer} onChange={(e) => setF({ ...f, layer: e.target.value as MapPoint['layer'] })}>{(['TURIZAM', 'ZASTICENO', 'PROJEKT'] as const).map((k) => <option key={k} value={k}>{LAYERS[k].label}</option>)}</select></FormField>
+            <FormField label="Opis"><input className={input} value={f.description} placeholder="Kratak opis za oblačić na karti" onChange={(e) => setF({ ...f, description: e.target.value })} /></FormField>
+            <FormField label="Link na detalje" hint="Opcionalno"><input className={input} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} placeholder="/vijesti/… ili https://…" /></FormField>
+            <button className={`${btnPrimary} w-full`} disabled={busy || !canEdit} title={canEdit ? undefined : 'Vaša uloga ne može dodavati lokacije'}><Map01 />Objavi na karti</button>
+            <div className="flex gap-2.5 rounded-cm-k border border-cm-in-ob bg-cm-in-bg p-3.5">
+              <InfoCircle size={18} className="mt-px shrink-0 text-cm-in" />
+              <div><p className="text-[14px] leading-5 font-semibold text-cm-t1">Automatske lokacije</p><p className="mt-1 text-[12px] leading-[18px] text-cm-t2">Okolišne dozvole i ugostiteljski objekti pojavljuju se na karti automatski, iz svojih registara.</p></div>
             </div>
-            <Field label="Opis"><input className={input} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
-            <Field label="Link na detalje" hint="Opcionalno"><input className={input} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} placeholder="/vijesti/… ili https://…" /></Field>
-            <div className="flex flex-col-reverse gap-3 border-t border-cm-ob pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <span className="flex items-center gap-1.5 text-[14px] text-cm-t2"><MarkerPin02 size={16} className={f.lat !== null ? 'text-[var(--br-600)]' : 'text-cm-i2'} />{f.lat !== null ? `${f.lat}° N, ${f.lng}° E` : 'Lokacija nije postavljena'}</span>
-              <button className={btnPrimary} disabled={busy || !canEdit} title={canEdit ? undefined : 'Vaša uloga ne može dodavati lokacije'}><Plus />Objavi na karti</button>
-            </div>
-            <p className="text-[14px] text-cm-t3">Okolišne dozvole i ugostiteljski objekti pojavljuju se na karti automatski, iz svojih registara.</p>
-          </form>
-        </Card>
-        <Card className="overflow-hidden xl:col-span-5">
-          <CardHeader title="Ručno unesene lokacije" badge={<Badge tone="brand">{rows.length}</Badge>} />
-          {rows.length === 0 ? <EmptyState icon={Map01} title="Nema lokacija">Dodajte prvu lokaciju na karti lijevo.</EmptyState> : (
-            <ul className="divide-y divide-cm-ob">
-              {rows.map((l) => (
-                <li key={l.id} className="flex items-center gap-3 px-4 py-4 md:px-6">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: `${LAYERS[l.layer]?.color}1a`, color: LAYERS[l.layer]?.color }}><MarkerPin02 size={20} /></span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium text-cm-t1">{l.name}</span><span className="block truncate text-[14px] text-cm-t2">{LAYERS[l.layer]?.label}{l.description ? ` · ${l.description}` : ''}</span></span>
-                  <button type="button" onClick={() => remove(l)} className={`${iconBtn} hover:!text-cm-er`} title="Ukloni"><Trash01 /></button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+          </Panel>
+        </form>
       </div>
       {toast.node}
     </>

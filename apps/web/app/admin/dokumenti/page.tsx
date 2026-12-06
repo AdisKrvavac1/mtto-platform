@@ -1,10 +1,10 @@
 'use client';
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { DOC_QUICK } from '@/lib/docFolders';
+import { DOC_FOLDERS, DOC_QUICK } from '@/lib/docFolders';
 import { adminFetch, getUser, inMySectors, useCan, useSectors } from '@/lib/adminApi';
-import { Avatar, Badge, Card, CardHeader, EmptyState, Field, MetricCard, PageTitle, ProgressBar, StatusChip, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
-import { AlertTriangle, Archive, Clock, ClockRewind, Download01, Edit01, Folder, FolderClosed, Globe01, Lock01, SearchLg, ShieldTick, Trash01, UploadCloud02, XClose } from '@untitledui/icons';
+import { Avatar, Badge, EmptyState, Field, MetricCard, MobileCard, PageTitle, Pagination, Panel, RowMenu, SearchInput, StatusChip, TableCard, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import { AlertTriangle, Archive, Clock, ClockRewind, Download01, Edit01, File06, Folder, InfoCircle, Lock01, Trash01, UploadCloud02, XClose } from '@untitledui/icons';
 import { DOC_TYPE, dateShort, dateTime, fileExt, fileSize } from '@/lib/format';
 
 type Doc = {
@@ -52,7 +52,13 @@ function DocumentsAdmin() {
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const weekAgo = Date.now() - 7 * 864e5;
-  const rows = useMemo(() => (all ?? []).filter((d) => (!folder || d.docType === folder) && (!q || d.title.toLowerCase().includes(q.toLowerCase()) || d.fileName.toLowerCase().includes(q.toLowerCase())) && (quick !== 'recent' || new Date(d.createdAt).getTime() > weekAgo) && (quick !== 'public' || (d.status === 'VAZECI' && !d.postId && !d.permitId)) && (quick !== 'archive' || d.status === 'ARHIVIRAN') && (quick !== 'due' || isDue(d)) && (quick !== 'internal' || d.accessLevel === 'INTERNO')), [all, folder, q, quick, weekAgo]);
+  const quickOk = (d: Doc, k: string) => (k !== 'recent' || new Date(d.createdAt).getTime() > weekAgo) && (k !== 'public' || (d.status === 'VAZECI' && !d.postId && !d.permitId)) && (k !== 'archive' || d.status === 'ARHIVIRAN') && (k !== 'due' || isDue(d)) && (k !== 'internal' || d.accessLevel === 'INTERNO');
+  const rows = useMemo(() => (all ?? []).filter((d) => (!folder || d.docType === folder) && (!q || d.title.toLowerCase().includes(q.toLowerCase()) || d.fileName.toLowerCase().includes(q.toLowerCase())) && quickOk(d, quick)), [all, folder, q, quick, weekAgo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [page, setPage] = useState(1);
+  const [per, setPer] = useState(10);
+  useEffect(() => setPage(1), [folder, quick, q]);
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  const shown = rows.slice((page - 1) * per, page * per);
   const total = (all ?? []).reduce((s, r) => s + r.size, 0);
   const byExt = (e: string[]) => (all ?? []).filter((d) => e.includes(fileExt(d.fileName))).length;
   const quota = 1024 * 1024 * 1024;
@@ -86,36 +92,60 @@ function DocumentsAdmin() {
   const current = folder ? DOC_TYPE[folder] ?? folder : DOC_QUICK[quick] ?? 'Svi dokumenti';
   const dueCount = (all ?? []).filter(isDue).length;
 
+  const navBtn = (on: boolean) => `flex w-full items-center gap-2.5 rounded-cm-k px-2.5 py-2 text-left text-[14px] leading-5 ${on ? 'bg-cm-akt font-semibold text-cm-tb' : 'font-medium text-cm-t1 hover:bg-cm-hover'}`;
+  const count = (n: number, on: boolean) => <span className={`ml-auto rounded-full px-1.5 py-px text-[12px] leading-[18px] font-semibold ${on ? 'bg-cm-brb text-cm-tb' : 'bg-cm-ne-bg text-cm-ne'}`}>{n}</span>;
+  const kind = (d: Doc) => d.postId ? 'Prilog objave' : d.permitId ? 'Dosje dozvole' : d.sector;
+
   return (
     <>
-      <PageTitle kicker="Zakoni, pravilnici, obrasci i prilozi objava na jednom mjestu." crumbs={['Dokumenti i propisi']} title="Dokumenti i propisi">
-        <a href="/admin/korisnici#audit" className={btnSecondary}><ShieldTick />Dnevnik</a>
-        {canEdit && <button type="button" onClick={() => fileInput.current?.click()} className={btnPrimary}><UploadCloud02 />Učitaj dokument</button>}
-      </PageTitle>
-
-      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
-        <MetricCard title="Ukupno dokumenata" value={all?.length ?? '–'} footer={`${(all ?? []).filter((d) => d.status === 'VAZECI').length} važećih`} />
-        <MetricCard title="PDF" value={byExt(['PDF'])} footer="Akti i rješenja" />
-        <MetricCard title="Word i Excel" value={byExt(['DOC', 'DOCX', 'XLS', 'XLSX'])} footer="Obrasci i tablice" />
-        <Card className="flex min-w-0 flex-col p-4 md:p-6">
-          <h3 className="text-[14px] font-semibold text-cm-t1 md:text-[16px]">Prostor</h3>
-          <p className="mt-2 text-[24px] leading-8 font-semibold tracking-[-0.02em] text-cm-t1 md:mt-5 md:text-[30px] md:leading-[38px]">{fileSize(total)}</p>
-          <div className="mt-2 md:mt-3"><ProgressBar value={pct} /></div>
-          <p className="mt-1 text-[12px] text-cm-t2 md:mt-2 md:text-[14px]">{pct < 1 ? '<1' : pct.toFixed(0)}% od 1 GB</p>
-        </Card>
+      <PageTitle list title="Dokumenti i propisi" kicker="Zakoni, pravilnici, obrasci i prilozi objava na jednom mjestu." />
+      <div className="mb-[var(--cm-razmak-sekcija)] flex flex-wrap items-center gap-3">
+        <p className="flex-1 text-[16px] leading-6 font-semibold text-cm-t1">{all ? `${rows.length} ${rows.length % 10 === 1 && rows.length % 100 !== 11 ? 'dokument' : 'dokumenata'}` : '…'}{(folder || quick) && <span className="font-normal text-cm-t3"> · {current}</span>}</p>
+        <div className="btn-row flex gap-2.5">
+          <a href="/admin/korisnici#audit" className={btnSecondary}><Clock />Dnevnik</a>
+          {canEdit && <button type="button" onClick={() => fileInput.current?.click()} className={btnPrimary}><Download01 />Učitaj dokument</button>}
+        </div>
       </div>
 
-      <div className="mt-8">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid grid-cols-2 gap-[var(--cm-razmak-kartica)] xl:grid-cols-4">
+        <MetricCard title="Ukupno dokumenata" value={all?.length ?? '–'} footer={<span className="text-cm-ok">{(all ?? []).filter((d) => d.status === 'VAZECI').length} važećih</span>} />
+        <MetricCard title="PDF" value={byExt(['PDF'])} footer="Akti i rješenja" />
+        <MetricCard title="Word i Excel" value={byExt(['DOC', 'DOCX', 'XLS', 'XLSX'])} footer="Obrasci i tablice" />
+        <MetricCard title="Prostor" value={fileSize(total)} footer={`${pct < 1 ? '<1' : pct.toFixed(0)}% od 1 GB`} />
+      </div>
+
+      <div className="mt-[var(--cm-razmak-sekcija)] grid items-start gap-[var(--cm-razmak-sekcija)] lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="flex flex-col gap-[var(--cm-razmak-sekcija)] max-lg:hidden">
+          <Panel title="Mape" className="!gap-2">
+            <ul className="flex flex-col gap-0.5">
+              <li><button type="button" className={navBtn(!folder && !quick)} onClick={() => go('')}><File06 size={18} className="shrink-0" />Svi dokumenti{count(all?.length ?? 0, !folder && !quick)}</button></li>
+              {DOC_FOLDERS.map((k) => { const on = folder === k; return <li key={k}><button type="button" className={navBtn(on)} onClick={() => go(`mapa=${k}`)}><File06 size={18} className="shrink-0" />{DOC_TYPE[k] ?? k}{count((all ?? []).filter((d) => d.docType === k).length, on)}</button></li>; })}
+            </ul>
+          </Panel>
+          <Panel title="Brzi filteri" className="!gap-2">
+            <ul className="flex flex-col gap-0.5">
+              {Object.entries(DOC_QUICK).map(([k, l]) => { const on = quick === k; const n = (all ?? []).filter((d) => quickOk(d, k)).length; return <li key={k}><button type="button" className={`${navBtn(on)} pl-9`} onClick={() => go(on ? '' : `filter=${k}`)}>{l}{k !== 'recent' && count(n, on)}</button></li>; })}
+            </ul>
+          </Panel>
+          <div className="flex gap-2.5 rounded-cm-c border border-cm-in-ob bg-cm-in-bg p-3.5">
+            <InfoCircle size={18} className="mt-px shrink-0 text-cm-in" />
+            <div><p className="text-[14px] leading-5 font-semibold text-cm-t1">Rokovi čuvanja</p><p className="mt-1 text-[12px] leading-[18px] text-cm-t2">Zakoni, pravilnici i odluke čuvaju se trajno, ostalo 2 do 10 godina od prestanka važenja.</p></div>
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-col gap-[var(--cm-razmak-sekcija)]">
+          <select className={`${input} lg:hidden`} aria-label="Mapa" value={folder ? `mapa=${folder}` : quick ? `filter=${quick}` : ''} onChange={(e) => go(e.target.value)}>
+            <option value="">Svi dokumenti</option>{DOC_FOLDERS.map((k) => <option key={k} value={`mapa=${k}`}>{DOC_TYPE[k] ?? k}</option>)}{Object.entries(DOC_QUICK).map(([k, l]) => <option key={k} value={`filter=${k}`}>{l}</option>)}
+          </select>
           <form onSubmit={upload}
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files?.[0]); }}
-            className={`rounded-[12px] bg-cm-pov ring-inset transition-shadow ${drag ? 'ring-2 ring-[var(--br-600)]' : 'ring-1 ring-cm-ob'} ${file ? 'p-5' : 'px-6 py-4'}`}>
+            className={`rounded-cm-c border border-dashed transition-colors ${drag ? 'border-cm-fok bg-cm-akt' : 'border-cm-obj'} ${file ? 'bg-cm-pov p-5' : 'px-6 py-6'}`}>
             <input ref={fileInput} type="file" className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
             {!file ? (
-              <button type="button" onClick={() => fileInput.current?.click()} className="flex w-full flex-col items-center gap-3 text-center">
-                <span className="flex size-10 items-center justify-center rounded-[8px] text-cm-t2 ring-1 ring-inset ring-cm-obj shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UploadCloud02 size={20} /></span>
-                <span className="text-[14px] text-cm-t2"><b className="font-semibold text-[var(--br-700)]">Kliknite za učitavanje</b> ili prevucite datoteku</span>
-                <span className="text-[12px] text-cm-t3">PDF, DOC, DOCX, XLS ili XLSX do 10 MB</span>
+              <button type="button" onClick={() => fileInput.current?.click()} disabled={!canEdit} className="flex w-full flex-col items-center gap-2 text-center">
+                <span className="flex size-10 items-center justify-center rounded-full border border-cm-ob bg-cm-pov text-cm-i1"><Download01 size={20} /></span>
+                <span className="text-[14px] leading-5 font-semibold text-cm-t1">Kliknite za učitavanje ili prevucite datoteku</span>
+                <span className="text-[12px] leading-[18px] text-cm-t3">PDF, DOC, DOCX, XLS ili XLSX do 10 MB</span>
               </button>
             ) : (
               <div className="flex flex-col gap-5">
@@ -136,42 +166,37 @@ function DocumentsAdmin() {
           </form>
 
           {dueCount > 0 && quick !== 'due' && (
-            <p className="flex flex-wrap items-center gap-2 rounded-[12px] bg-cm-up-bg px-4 py-3 text-[14px] leading-5 text-cm-up ring-1 ring-inset ring-cm-up-ob"><AlertTriangle size={20} className="shrink-0" />{dueCount} dokumenata ima istekao rok čuvanja i čeka pregled komisije.<button type="button" onClick={() => go('filter=due')} className="font-semibold underline">Prikaži</button></p>
+            <p className="flex flex-wrap items-center gap-2 rounded-cm-c border border-cm-up-ob bg-cm-up-bg px-4 py-3 text-[14px] leading-5 text-cm-up"><AlertTriangle size={18} className="shrink-0" />{dueCount} dokumenata ima istekao rok čuvanja.<button type="button" className="font-semibold underline" onClick={() => go('filter=due')}>Pogledaj</button></p>
           )}
-          <Card className="overflow-hidden">
-            <CardHeader title={current} badge={<Badge tone="brand">{rows.length} dokumenata</Badge>} actions={<label className="relative w-full md:w-[280px]"><span className="sr-only">Pretraga</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" /><input className={`${input} pl-10`} placeholder="Pretraži" value={q} onChange={(e) => setQ(e.target.value)} /></label>} />
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px]">
-                <thead><tr><th className={th}>Naziv</th><th className={th}>Vrsta</th><th className={th}>Učitano</th><th className={th}>Učitao/la</th><th className={th}>Status</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
-                <tbody>
-                  {all === null && <tr><td colSpan={6} className={td}><div className="h-20 animate-pulse rounded-[8px] bg-cm-hover" /></td></tr>}
-                  {all && rows.length === 0 && <tr><td colSpan={6}><EmptyState icon={Folder} title="Mapa je prazna">Nema dokumenata za odabrani filter.</EmptyState></td></tr>}
-                  {rows.map((d) => (
-                    <Fragment key={d.id}>
-                      <tr className={tr}>
-                        <td className={td}>
-                          <div className="flex items-center gap-3">
-                            <FileIcon name={d.fileName} />
-                            <div className="min-w-[200px] max-w-[360px]"><span className="block line-clamp-1 font-medium text-cm-t1">{d.title}</span><span className="flex items-center gap-2"><span className="line-clamp-1">{d.number || d.fileName} · {fileSize(d.size)}</span>{d.isDemo && <Badge tone="warning">Demo</Badge>}</span></div>
-                          </div>
-                        </td>
-                        <td className={td}><Badge tone="gray">{DOC_TYPE[d.docType] ?? d.docType}</Badge><span className="mt-1 block text-[12px]">{d.postId ? 'Prilog objave' : d.permitId ? 'Dosje dozvole' : d.sector}</span></td>
-                        <td className={`${td} whitespace-nowrap`}>{dateShort(d.createdAt)}<span className="block text-[12px]">{d.downloads} preuzimanja</span></td>
-                        <td className={td}><Uploader d={d} /></td>
-                        <td className={td}><span className="flex flex-wrap items-center gap-1.5"><StatusChip status={d.status} />{d.accessLevel === 'INTERNO' && <Badge tone="gray"><Lock01 size={12} className="mr-1" />Interno</Badge>}{(d.version ?? 1) > 1 && <Badge tone="brand">v{d.version}</Badge>}{isDue(d) && <Badge tone="warning">Rok istekao</Badge>}{d.disposedAt && <Badge tone="gray">Izlučen</Badge>}</span></td>
-                        <td className={`${td} whitespace-nowrap text-right`}>
-                          {!d.disposedAt && <a href={`/api/admin/documents/${d.id}/file`} className={iconBtn} title="Preuzmi" aria-label={`Preuzmi: ${d.title}`}><Download01 /></a>}
-                          {canEdit && !d.disposedAt && <button type="button" onClick={() => remove(d)} className={`${iconBtn} hover:!text-cm-er`} title="Obriši (samo greške pri unosu)" aria-label={`Obriši: ${d.title}`}><Trash01 /></button>}
-                          <button type="button" onClick={() => setOpen(d.id)} className={iconBtn} title="Detalji, verzije i rok čuvanja" aria-label={`Detalji: ${d.title}`}><Edit01 /></button>
-                        </td>
-                      </tr>
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-          <p className="flex items-start gap-2 text-[14px] leading-5 text-cm-t2"><ShieldTick size={16} className="mt-0.5 shrink-0 text-[var(--br-600)]" />Rokovi čuvanja: zakoni, pravilnici i odluke čuvaju se trajno, ostalo 2 do 10 godina od prestanka važenja. Istekli rok ništa ne briše: dokument ide na listu za pregled, a izlučuje se ručno uz zapisnik komisije.</p>
+          <div className="w-full sm:w-[260px]"><SearchInput value={q} onChange={setQ} placeholder="Pretraži" /></div>
+          <TableCard footer={<Pagination page={page} pages={pages} onPage={setPage} perPage={per} onPerPage={(v) => { setPer(v); setPage(1); }} />}
+            mobile={<>{shown.map((d) => <MobileCard key={d.id} top={<><StatusChip status={d.status} /><span>{DOC_TYPE[d.docType] ?? d.docType} · {kind(d)}</span></>} title={<button type="button" className="text-left" onClick={() => setOpen(d.id)}>{d.title}</button>} meta={<><span>{fileSize(d.size)}</span><span>{dateShort(d.createdAt)}</span><span>{d.downloads} preuzimanja</span></>} />)}
+              {all && rows.length === 0 && <EmptyState icon={Folder} title="Mapa je prazna">Nema dokumenata za odabrani filter.</EmptyState>}{pages > 1 && <Pagination page={page} pages={pages} onPage={setPage} />}</>}>
+            <table className="w-full min-w-[820px]">
+              <thead><tr><th className={th}>Naziv</th><th className={`${th} w-[160px]`}>Vrsta</th><th className={`${th} w-[90px]`}>Veličina</th><th className={`${th} w-[120px]`}>Učitano</th><th className={`${th} w-[130px]`}>Status</th><th className={`${th} w-[64px]`}><span className="sr-only">Radnje</span></th></tr></thead>
+              <tbody>
+                {all === null && <tr><td colSpan={6} className={td}><div className="h-20 animate-pulse rounded-[8px] bg-cm-hover" /></td></tr>}
+                {all && rows.length === 0 && <tr><td colSpan={6}><EmptyState icon={Folder} title="Mapa je prazna">Nema dokumenata za odabrani filter.</EmptyState></td></tr>}
+                {shown.map((d) => (
+                  <tr key={d.id} className={tr}>
+                    <td className={`${td} max-w-0`}>
+                      <button type="button" onClick={() => setOpen(d.id)} className="block w-full truncate text-left font-medium text-cm-t1 hover:text-cm-tb">{d.title}</button>
+                      <span className="block truncate text-[12px] leading-[18px] text-cm-t3">{d.number || d.fileName}{d.postId || d.permitId ? '' : ` · ${d.downloads} preuzimanja`}{d.isDemo ? ' · Demo' : ''}{d.accessLevel === 'INTERNO' ? ' · Interno' : ''}{(d.version ?? 1) > 1 ? ` · v${d.version}` : ''}</span>
+                    </td>
+                    <td className={`${td} max-w-0 truncate`}>{kind(d)}</td>
+                    <td className={`${td} whitespace-nowrap tabular-nums`}>{fileSize(d.size)}</td>
+                    <td className={`${td} whitespace-nowrap tabular-nums`}>{dateShort(d.createdAt)}</td>
+                    <td className={td}>{d.disposedAt ? <Badge tone="gray" dot>Izlučen</Badge> : <StatusChip status={d.status} />}</td>
+                    <td className={`${td} text-right`}><RowMenu label={`Radnje: ${d.title}`} items={[
+                      { label: 'Detalji i verzije', icon: Edit01, onClick: () => setOpen(d.id) },
+                      { label: 'Preuzmi', icon: Download01, href: `/api/admin/documents/${d.id}/file`, external: true, hidden: !!d.disposedAt },
+                      { label: 'Obriši (greška pri unosu)', icon: Trash01, danger: true, onClick: () => remove(d), hidden: !canEdit || !!d.disposedAt },
+                    ]} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableCard>
         </div>
       </div>
       {open && <DocDrawer id={open} all={all ?? []} canEdit={canEdit} onClose={() => setOpen(null)} onChanged={load} toast={toast} />}
