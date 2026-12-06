@@ -39,23 +39,24 @@ export function DHead({ eyebrow, title, text, actions, dark, eyebrowColor }: { e
 export function Arrow() { return <ArrowRight size={16} aria-hidden />; }
 
 /** Žuti banner „Status predmeta“ (Figma 286:68246 desktop, 286:68264 mobilni). */
-export function StatusBanner() {
+/** Žuti banner „Status predmeta“ (Figma 08b). Tekstovi i ikona dolaze iz Izgleda portala na naslovnoj; ostale stranice koriste zadano. */
+export function StatusBanner({ title = 'Status predmeta', text = 'Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev — bez poziva i dolaska na šalter.', textShort = 'Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev.', placeholder = 'Broj predmeta', button = 'Provjeri status', icon }: { title?: string; text?: string; textShort?: string; placeholder?: string; button?: string; icon?: ReactNode } = {}) {
   return (
     <section className="bg-[var(--mtto-institution-herzeg-gold)]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-20 lg:py-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-5">
           <div className="flex items-center gap-3.5 lg:contents">
             <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[12px] bg-[var(--br-900)] text-[var(--mtto-institution-herzeg-gold)] lg:size-[52px] lg:rounded-[16px]" aria-hidden>
-              <svg viewBox="0 0 24 24" className="size-[22px] lg:size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
+              {icon ?? <svg viewBox="0 0 24 24" className="size-[22px] lg:size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg>}
             </span>
-            <h2 className="text-[24px] leading-8 font-semibold text-[var(--br-900)] lg:hidden">Status predmeta</h2>
+            <h2 className="text-[24px] leading-8 font-semibold text-[var(--br-900)] lg:hidden">{title}</h2>
           </div>
-          <div className="flex flex-col gap-1"><h2 className="hidden text-[24px] leading-8 font-semibold text-[var(--br-900)] lg:block">Status predmeta</h2><p className="text-[16px] leading-6 font-medium text-[var(--br-900)]"><span className="lg:hidden">Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev.</span><span className="hidden lg:inline">Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev — bez poziva i dolaska na šalter.</span></p></div>
+          <div className="flex flex-col gap-1"><h2 className="hidden text-[24px] leading-8 font-semibold text-[var(--br-900)] lg:block">{title}</h2><p className="text-[16px] leading-6 font-medium text-[var(--br-900)]"><span className="lg:hidden">{textShort || text}</span><span className="hidden lg:inline">{text}</span></p></div>
         </div>
         <form action="/e-usluge/status" className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-3">
-          <label className="sr-only" htmlFor="status-broj">Broj predmeta</label>
-          <input id="status-broj" name="broj" placeholder="Broj predmeta" className="h-12 w-full min-w-0 rounded-[6px] border-0 bg-white px-4 text-[16px] leading-6 text-[#171717] placeholder:text-[#525252] lg:w-[280px] lg:px-[18px]" />
-          <button className={cx(dbtn.lg, dbtn.primary, 'w-full lg:h-10 lg:w-auto lg:px-4 lg:text-[14px] lg:leading-5')}>Provjeri status<ArrowRight size={18} aria-hidden /></button>
+          <label className="sr-only" htmlFor="status-broj">{placeholder}</label>
+          <input id="status-broj" name="broj" placeholder={placeholder} className="h-12 w-full min-w-0 rounded-[6px] border-0 bg-white px-4 text-[16px] leading-6 text-[#171717] placeholder:text-[#525252] lg:w-[280px] lg:px-[18px]" />
+          <button className={cx(dbtn.lg, dbtn.primary, 'w-full lg:h-10 lg:w-auto lg:px-4 lg:text-[14px] lg:leading-5')}>{button}<ArrowRight size={18} aria-hidden /></button>
         </form>
       </div>
     </section>

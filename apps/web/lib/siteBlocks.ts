@@ -26,24 +26,29 @@ export type FooterBlock = {
 export type SectionId = 'hero' | 'destinations' | 'sectors' | 'news' | 'eko' | 'areas' | 'gis' | 'registers' | 'cta';
 export type Card = { img: string; alt: string; title: string; text: string; href: string; kicker?: string };
 export type IconCard = { icon: string; title: string; text: string; href: string; cta: string };
-export type Head = { eyebrow: string; title: string; text: string; moreLabel?: string; moreHref?: string };
+export type Head = { eyebrow: string; title: string; text: string; moreLabel?: string; moreHref?: string; secondaryLabel?: string; secondaryHref?: string };
+/** Red kontakta (ikona, oznaka, vrijednost, opcionalni link: tel:, mailto: ili adresa). */
+export type InfoRow = { icon: string; label: string; value: string; href?: string };
+/** Žuti banner „Status predmeta“ ispod eko-monitoringa. */
+export type StatusBlock = { show: boolean; icon?: string; title: string; text: string; textShort?: string; placeholder: string; button: string };
 
 export type HomeBlock = {
   sections: { id: SectionId; enabled: boolean }[];
-  hero: { badge: string; badgeText: string; badgeTextShort?: string; textShort?: string; badgeHref: string; title: string; titleAccent: string; text: string; primaryLabel: string; primaryHref: string; primaryIcon: string; secondaryLabel: string; secondaryHref: string; secondaryIcon: string; interval: number; overlayColor: string; overlayOpacity: number; slides: Img[] };
+  hero: { badge: string; badgeText: string; badgeTextShort?: string; textShort?: string; badgeHref: string; title: string; titleAccent: string; text: string; primaryLabel: string; primaryHref: string; primaryIcon: string; secondaryLabel: string; secondaryHref: string; secondaryIcon: string; interval: number; overlayColor: string; overlayOpacity: number; slides: Img[];
+    showSearch?: boolean; searchPlaceholder?: string; searchPlaceholderShort?: string; searchButton?: string; chips?: Link[] };
   destinations: { cta: string; items: Card[] };
-  sectors: { eyebrow?: string; icon: string; title: string; text: string; cta: string; items: Omit<IconCard, 'cta'>[] };
-  news: Head & { callsTitle: string; archiveLabel: string; archiveHref: string; showDemoCalls: boolean; infoTitle: string; infoText: string; phone: string };
-  eko: Head;
-  areas: Head & { items: Card[] };
-  gis: Head & { img: string; alt: string; tags: string; kicker: string; cardTitle: string; cardText: string; buttonLabel: string; href: string };
-  registers: Head & { items: IconCard[] };
+  sectors: { eyebrow?: string; icon: string; title: string; text: string; cta: string; moreLabel?: string; moreHref?: string; items: (Omit<IconCard, 'cta'> & { img?: string; alt?: string })[] };
+  news: Head & { readLabel?: string; emptyText?: string; callsTitle: string; archiveLabel: string; archiveHref: string; showDemoCalls: boolean; infoTitle: string; infoText: string; phone: string };
+  eko: Head & { airTitle?: string; airHref?: string; riverTitle?: string; riverHref?: string; warnTitle?: string; warnHref?: string; showLegend?: boolean; status?: StatusBlock };
+  areas: Head & { linkLabel?: string; items: Card[] };
+  gis: Head & { img: string; alt: string; tags: string; kicker: string; cardTitle: string; cardText: string; buttonLabel: string; href: string; showMap?: boolean; rows?: InfoRow[] };
+  registers: Head & { linkLabel?: string; items: IconCard[] };
   cta: { source: 'call' | 'custom'; badge: string; title: string; text: string; img: string; primaryLabel: string; primaryHref: string; secondaryLabel: string; secondaryHref: string };
 };
 
 export const SECTION_LABEL: Record<SectionId, string> = {
-  hero: 'Hero (fotografije)', destinations: 'Destinacije', sectors: 'Sektori', news: 'Aktualnosti i konkursi',
-  eko: 'Eko-monitoring', areas: 'Zaštićena područja', gis: 'GIS registar', registers: 'Službeni registri', cta: 'Istaknuti javni poziv',
+  hero: 'Hero, fotografije i pretraga', destinations: 'Destinacije (stari dizajn)', sectors: 'Sektori', news: 'Vijesti',
+  eko: 'Eko-monitoring i Status predmeta', areas: 'Zaštićena područja', gis: 'Kontakt i karta', registers: 'Službeni registri', cta: 'Istaknuti javni poziv',
 };
 
 /** Glavni meni 1:1 prema Figmi „Pravac D — Dizajn sistem“ › K04 Navigacija (D / Mega meni, D / Mobilni meni). */
@@ -138,6 +143,8 @@ export const DEFAULT_HOME: HomeBlock = {
     interval: 5,
     overlayColor: '#020d1a',
     overlayOpacity: 65,
+    showSearch: true, searchPlaceholder: 'Pretražite usluge, obrasce, registre i dokumente…', searchPlaceholderShort: 'Usluge, obrasci, registri…', searchButton: 'Traži',
+    chips: [{ label: 'e-Usluge', href: '/e-usluge' }, { label: 'Javni pozivi', href: '/javni-pozivi' }, { label: 'Okolišne dozvole', href: '/registri/okolisne-dozvole' }],
     slides: [
       { src: '/hero/neretva.jpg', srcMobile: '/hero/neretva-m.jpg', alt: 'Kanjon Neretve' },
       { src: '/fig/pa-blidinje.jpg', alt: 'Park prirode Blidinje' },
@@ -153,7 +160,7 @@ export const DEFAULT_HOME: HomeBlock = {
     ],
   },
   sectors: {
-    eyebrow: 'Resori ministarstva', icon: '', title: 'Četiri temeljna sektora ministarstva', text: 'Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima.', cta: 'Nadležnosti',
+    eyebrow: 'Resori ministarstva', icon: '', title: 'Četiri temeljna sektora ministarstva', text: 'Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima.', cta: 'Nadležnosti', moreLabel: 'Organizacija ministarstva', moreHref: '/o-nama',
     items: [
       { icon: 'bag', title: 'Unutarnja trgovina', text: 'Radno vrijeme, zaštita potrošača i samoprocjena trgovaca.', href: '/trgovina' },
       { icon: 'map-fold', title: 'Turizam i ugostiteljstvo', text: 'Kategorizacija objekata, turistički vodiči i turističke zajednice.', href: '/turizam-i-bastina' },
@@ -163,12 +170,18 @@ export const DEFAULT_HOME: HomeBlock = {
   },
   news: {
     eyebrow: 'Informativni bilten', title: 'Aktualnosti i vijesti resora', text: 'Najnovije vijesti, saopćenja i javni pozivi Ministarstva.', moreLabel: 'Sve vijesti', moreHref: '/vijesti',
+    secondaryLabel: 'Pretplata na e-bilten', secondaryHref: '/obavijesti', readLabel: 'Pročitaj objavu', emptyText: 'Još nema objavljenih vijesti.',
     callsTitle: 'Konkursi i javni uvidi', archiveLabel: 'Arhiva natječaja i odluka', archiveHref: '/javni-pozivi', showDemoCalls: true,
     infoTitle: 'Info-desk Ministarstva', infoText: 'Rad sa strankama radnim danom 08:30–12:00, Braće Fejića bb, Mostar.', phone: '+387 36 551 823',
   },
-  eko: { eyebrow: 'Mreža mjernih podataka', title: 'Eko-monitoring uživo', text: 'Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona.' },
+  eko: {
+    eyebrow: 'Mreža mjernih podataka', title: 'Eko-monitoring uživo', text: 'Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona.',
+    secondaryLabel: 'Metodologija i izvori', secondaryHref: '/zastita-okolisa/kvalitet-zraka', moreLabel: 'Otvori kartu okoliša', moreHref: '/eko-rizik',
+    airTitle: 'Zrak · Mostar', airHref: '/zastita-okolisa/kvalitet-zraka', riverTitle: 'Neretva · {rijeka}', riverHref: '/eko-rizik', warnTitle: 'Meteo upozorenja · HNK', warnHref: '/eko-rizik', showLegend: true,
+    status: { show: true, icon: 'file', title: 'Status predmeta', text: 'Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev — bez poziva i dolaska na šalter.', textShort: 'Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev.', placeholder: 'Broj predmeta', button: 'Provjeri status' },
+  },
   areas: {
-    eyebrow: 'Resor zaštite okoliša i prirode', title: 'Zaštićena područja i prirodni rezervati', text: 'Čuvarske službe, valorizacija kraških fenomena i planovi upravljanja zaštićenim krajolicima.', moreLabel: 'Sva područja', moreHref: '/zastita-okolisa',
+    eyebrow: 'Resor zaštite okoliša i prirode', title: 'Zaštićena područja i prirodni rezervati', text: 'Čuvarske službe, valorizacija kraških fenomena i planovi upravljanja zaštićenim krajolicima.', moreLabel: 'Sva područja', moreHref: '/zastita-okolisa', secondaryLabel: 'Karta područja', secondaryHref: '/mapa', linkLabel: 'Istraži',
     items: [
       { kicker: 'Park prirode', title: 'Blidinje i Čvrsnica', text: 'Planinski plato i nekropola stećaka.', img: '/fig/pa-blidinje.jpg', alt: 'Park prirode Blidinje', href: '/zastita-okolisa' },
       { kicker: 'Park prirode', title: 'Hutovo blato', text: 'Submediteranska močvara i stanište ptica.', img: '/fig/tile-hutovo.jpg', alt: 'Park prirode Hutovo blato', href: '/foto-albumi/hutovo-blato' },
@@ -180,9 +193,16 @@ export const DEFAULT_HOME: HomeBlock = {
     eyebrow: 'Kontakt i lokacija', title: 'GIS registar i kontakt ministarstva', text: 'Dozvole, ugostiteljski objekti, zaštićena područja i projekti na jednoj karti.',
     img: '', alt: '', tags: '', kicker: '', cardTitle: 'Info-desk Ministarstva',
     cardText: '', buttonLabel: 'Upute do nas', href: 'https://www.google.com/maps/search/?api=1&query=Bra%C4%87e+Fej%C4%87a+bb%2C+Mostar',
+    secondaryLabel: 'Kontakt obrazac', secondaryHref: '/kontakt#upit', showMap: true,
+    rows: [
+      { icon: 'pin', label: 'Adresa', value: 'Braće Fejića bb, Mostar' },
+      { icon: 'clock', label: 'Rad sa strankama', value: 'Radnim danom 08:30–12:00' },
+      { icon: 'phone', label: 'Telefon', value: '036 551 823', href: 'tel:+38736551823' },
+      { icon: 'mail', label: 'E-mail', value: 'info@mtto.gov.ba', href: 'mailto:info@mtto.gov.ba' },
+    ],
   },
   registers: {
-    eyebrow: 'Administrativne baze podataka', title: 'Službeni registri i e-evidencije', text: 'Javno dostupni registri ministarstva s pretragom, filtrima i preuzimanjem podataka.', moreLabel: 'Svi registri', moreHref: '/registri',
+    eyebrow: 'Administrativne baze podataka', title: 'Službeni registri i e-evidencije', text: 'Javno dostupni registri ministarstva s pretragom, filtrima i preuzimanjem podataka.', moreLabel: 'Svi registri', moreHref: '/registri', secondaryLabel: 'Otvoreni podaci', secondaryHref: '/otvoreni-podaci', linkLabel: 'Pretraži',
     items: [
       { icon: 'database', title: 'Ugostiteljski objekti', text: 'Rješenja i kategorizacija ugostiteljskih objekata na području kantona.', href: '/registri/ugostiteljski-objekti', cta: '{objekti} zapisa' },
       { icon: 'database', title: 'Zaštićena područja', text: 'Proglašena i predložena zaštićena područja s granicama i planovima upravljanja.', href: '/mapa', cta: '{podrucja} zapisa' },
@@ -279,9 +299,12 @@ export function neutralDefaults(t: { name: string; shortName?: string }): { home
       primaryLabel: 'Elektronski zahtjevi', primaryHref: '/e-usluge/obrasci', primaryIcon: 'edit',
       secondaryLabel: 'Sve vijesti', secondaryHref: '/vijesti', secondaryIcon: 'globe',
       slides: [], overlayColor: '#062343', overlayOpacity: 100,
+      chips: [{ label: 'Elektronski zahtjevi', href: '/e-usluge/obrasci' }, { label: 'Javni pozivi', href: '/javni-pozivi' }],
     },
     destinations: { ...DEFAULT_HOME.destinations, items: [] },
-    sectors: { ...DEFAULT_HOME.sectors, eyebrow: '', title: 'Sektori', text: '', items: [] },
+    sectors: { ...DEFAULT_HOME.sectors, eyebrow: '', title: 'Sektori', text: '', moreLabel: 'O nama', items: [] },
+    eko: { ...DEFAULT_HOME.eko, status: { ...DEFAULT_HOME.eko.status!, show: false } },
+    gis: { ...DEFAULT_HOME.gis, eyebrow: 'Kontakt', title: 'Kontakt i lokacija', text: '', cardTitle: 'Kontakt', href: '/kontakt', rows: [] },
     news: {
       ...DEFAULT_HOME.news, eyebrow: 'Aktualnosti', title: 'Vijesti i saopćenja', text: `Najnovije vijesti i javni pozivi: ${name}.`,
       callsTitle: 'Javni pozivi', archiveLabel: 'Svi javni pozivi', showDemoCalls: false,

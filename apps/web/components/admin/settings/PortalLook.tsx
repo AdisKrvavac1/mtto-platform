@@ -13,6 +13,17 @@ type Loaded = { data: any; updatedAt: string | null; updatedBy: string | null; h
 const defaults = () => defaultsFor(typeof window !== 'undefined' ? getUser()?.tenant : null);
 const fmt = (d: string) => new Intl.DateTimeFormat('bs-BA', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sarajevo' }).format(new Date(d));
 
+const HELP: Partial<Record<SectionId, string>> = {
+  hero: 'Nadnaslov, naslov, tekst, dva dugmeta, tri fotografije i kartica pretrage s brzim linkovima.',
+  sectors: 'Zaglavlje sekcije, dugme i kartice sektora (ikona, fotografija, naziv, opis, link).',
+  news: 'Istaknuta i tri najnovije vijesti dolaze iz Objava; ovdje su zaglavlje, dugmad i tekstovi.',
+  registers: 'Tamna sekcija s karticama registara; brojevi zapisa se upisuju sami.',
+  eko: 'Mjerenja dolaze automatski (CAMS, GloFAS, Meteoalarm); ovdje su naslovi, linkovi kartica i žuti banner „Status predmeta“.',
+  areas: 'Četiri kartice s fotografijom, oznakom, naslovom i tekstom.',
+  gis: 'Karta (lokacije u „Lokacije na karti“) i kartica kontakta s redovima i dugmadi.',
+  cta: 'Plava sekcija na dnu: zadnji javni poziv ili vlastiti tekst.',
+};
+
 export default function PortalLook() {
   const toast = useToast();
   const canWrite = useCan('portal', 'write');
@@ -58,9 +69,11 @@ export default function PortalLook() {
   }
 
   const home = draft.home as HomeBlock | undefined;
-  const sections = useMemo(() => (home ? sectionsOf(home) : []), [home]);
+  const all = useMemo(() => (home ? sectionsOf(home) : []), [home]);
+  // „Destinacije“ su iz starog dizajna i nisu dio naslovne po Figmi: ne nude se u builderu
+  const sections = useMemo(() => all.filter((s) => s.id !== 'destinations'), [all]);
   const m = meta[tab];
-  const setSections = (s: HomeBlock['sections']) => edit('home', { ...home, sections: s });
+  const setSections = (s: HomeBlock['sections']) => edit('home', { ...home, sections: [...s, ...all.filter((x) => x.id === 'destinations')] });
   const moveSection = (i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= sections.length) return; const n = [...sections]; [n[i], n[j]] = [n[j], n[i]]; setSections(n); };
 
   const actions = (
@@ -112,7 +125,7 @@ export default function PortalLook() {
           </Card>
           <Card>
             <CardHeader title={SECTION_LABEL[section]} badge={sections.find((s) => s.id === section)?.enabled === false ? <Badge tone="gray">Sakrivena</Badge> : undefined}
-              description={section === 'news' ? 'Vijesti i javni pozivi dolaze iz Objava i Javnih poziva; ovdje su naslovi i tekstovi sekcije.' : section === 'eko' ? 'Mjerenja dolaze automatski (CAMS i GloFAS); ovdje su naslovi sekcije.' : section === 'gis' ? 'Lokacije na karti uređuju se u „Lokacije na karti“.' : undefined} />
+              description={HELP[section]} />
             <div className="p-5 md:p-6"><Fields fields={HOME_SCHEMA[section]} value={(home as any)[section] ?? {}} onChange={(v) => edit('home', { ...home, [section]: v })} disabled={!canWrite} /></div>
           </Card>
         </div>
