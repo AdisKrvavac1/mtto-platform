@@ -178,7 +178,7 @@ export function Mark({ children, solid }: { children: ReactNode; solid?: boolean
 
 /* ───────── Podstranice (Figma: sekcije 96/80 desktop, 56/20 mobilni; „D / Naslov sekcije“ 840 px) ───────── */
 /** Sekcija podstranice. `acts` desno od naslova (desktop); na mobilnom ispod naslova: jedno dugme ostaje md, više dugmadi puna širina. */
-export function Sub({ id, bg = 'bg-white', dark, eyebrow, title, text, acts, children, className, gap = 'gap-6 lg:gap-10' }: { id?: string; bg?: string; dark?: boolean; eyebrow?: string; title?: ReactNode; text?: ReactNode; acts?: Act[]; children?: ReactNode; className?: string; gap?: string }) {
+export function Sub({ id, bg = 'bg-white', dark, eyebrow, title, text, acts, children, className, gap = 'gap-6 lg:gap-10', mobileFull }: { id?: string; bg?: string; dark?: boolean; eyebrow?: string; title?: ReactNode; text?: ReactNode; acts?: Act[]; children?: ReactNode; className?: string; gap?: string; mobileFull?: boolean }) {
   return (
     <section id={id} className={cx('scroll-mt-24', bg, className)}>
       <div className={cx('mx-auto flex w-full max-w-[1440px] flex-col px-5 py-14 lg:px-20 lg:py-24', gap)}>
@@ -192,7 +192,7 @@ export function Sub({ id, bg = 'bg-white', dark, eyebrow, title, text, acts, chi
             {acts?.length ? (
               <>
                 <div className="hidden shrink-0 gap-3 lg:flex">{acts.map((a) => <Btn key={a.label} a={a} />)}</div>
-                {acts.length === 1 ? <div className="lg:hidden"><Btn a={acts[0]} /></div> : <MobileActs acts={acts} className="gap-3" />}
+                {acts.length === 1 && !mobileFull ? <div className="lg:hidden"><Btn a={acts[0]} /></div> : <MobileActs acts={acts} className="gap-3" />}
               </>
             ) : null}
           </div>
@@ -300,4 +300,15 @@ export function SectorCard({ icon, title, text, href, cta = 'Detalji', photo }: 
 export function PlaceCard({ img, kicker, title, text, href }: { img?: string | null; kicker?: string; title: string; text?: string; href?: string }) {
   const body = <><Photo src={img} className="h-[300px] rounded-[16px] border border-[var(--br-200)]" /><span className="flex flex-col gap-1.5">{kicker && <span className="text-[12px] leading-[18px] font-semibold text-[var(--br-600)]">{kicker}</span>}<span className="text-[18px] leading-7 font-semibold text-[#171717]">{title}</span>{text && <span className="text-[14px] leading-5 text-[#525252]">{text}</span>}</span></>;
   return href ? <Link href={href} className="group flex flex-col gap-3.5">{body}</Link> : <div className="flex flex-col gap-3.5">{body}</div>;
+}
+/** D / CTA sekcija (zlatna): tekst 720 + dugmad 52 px; mobilni puna širina. */
+export function GoldCta({ eyebrow, title, text, acts }: { eyebrow: string; title: ReactNode; text?: ReactNode; acts: Act[] }) {
+  return (
+    <section className="bg-[var(--mtto-institution-herzeg-gold)]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-5 py-14 lg:flex-row lg:items-center lg:justify-between lg:px-20 lg:py-24">
+        <div className="flex max-w-[720px] flex-col gap-3"><p className="text-[14px] leading-5 font-semibold text-[var(--br-900)]">{eyebrow}</p><h2 className="text-[30px] leading-[38px] font-semibold text-[#020d1a] lg:text-[36px] lg:leading-[44px]">{title}</h2>{text && <p className="text-[16px] leading-6 text-[var(--br-800)] lg:text-[18px] lg:leading-7">{text}</p>}</div>
+        <div className="flex shrink-0 flex-col gap-3 lg:flex-row">{acts.map((x) => <Btn key={x.label} a={x} size="lg" className="max-lg:w-full" />)}</div>
+      </div>
+    </section>
+  );
 }

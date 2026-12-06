@@ -7,9 +7,9 @@ import { Sub, cx, type Act } from './D';
 const RIVER = { NORMALNO: 'uobičajen protok', POVISENO: 'povišen protok', VISOKO: 'visok protok', NEPOZNATO: 'nema podataka' } as const;
 const DEFAULT_ACTS: Act[] = [{ label: 'Karta rizika', href: '/eko-rizik', v: 'gold', arrow: true }, { label: 'Prijavi incident', href: '/eko-rizik/prijava', v: 'outlineDark' }];
 
-function Cells({ cells }: { cells: [string, string][] }) {
+function Cells({ cells, cols = 'lg:grid-cols-4' }: { cells: [string, string][]; cols?: string }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+    <dl className={cx('grid grid-cols-2 gap-3 lg:gap-6', cols)}>
       {cells.map(([v, l]) => <div key={l} className="flex min-w-0 flex-col-reverse justify-end gap-1 rounded-[16px] bg-[var(--br-800)] px-6 py-5"><dt className="text-[14px] leading-5 font-medium text-[var(--br-200)]">{l}</dt><dd className="whitespace-nowrap text-[30px] leading-[38px] font-semibold text-white">{v}</dd></div>)}
     </dl>
   );
@@ -23,7 +23,7 @@ export default function EkoStrip({ risk, intro, title = 'Eko-monitoring uživo',
   const cells = rivers > 1 ? airCells : [...airCells, ...riverCells];
   return (
     <Sub id="eko-monitoring" bg="bg-[var(--br-800)]" dark eyebrow="Mreža mjernih podataka" title={title} text={intro} acts={acts}>
-      {cells.length > 0 ? <Cells cells={cells} /> : <p className="text-[14px] text-[var(--br-300)]">Mjerni podaci trenutno nisu dostupni.</p>}
+      {cells.length > 0 ? <Cells cells={cells} cols={rivers > 1 ? 'lg:grid-cols-3' : undefined} /> : <p className="text-[14px] text-[var(--br-300)]">Mjerni podaci trenutno nisu dostupni.</p>}
       {rivers > 1 && riverCells.length > 0 && <Cells cells={riverCells} />}
       <span className={cx('self-start max-w-full [&>span]:whitespace-normal')}><BlogTag tone="cyan">Zrak: Copernicus CAMS (EAQI) · Rijeke: Copernicus GloFAS, modelska procjena</BlogTag></span>
     </Sub>

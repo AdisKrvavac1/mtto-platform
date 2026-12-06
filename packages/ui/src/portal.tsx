@@ -434,11 +434,12 @@ export function NewsCard({ p, label, badges, rowOnMobile }: { p: PostLike; label
   );
 }
 /* ── Vijesti (Figma „Vijesti — Desktop/Mobilni“ 189:100533) ───────────── */
-export type BlogTone = 'brand' | 'indigo' | 'pink' | 'success' | 'warning' | 'gray' | 'navy' | 'gold' | 'outline' | 'cyan' | 'neutral';
+export type BlogTone = 'brand' | 'indigo' | 'pink' | 'success' | 'warning' | 'gray' | 'navy' | 'gold' | 'outline' | 'cyan' | 'neutral' | 'red';
 const BLOG_TONE: Record<BlogTone, string> = {
   navy: 'bg-[var(--br-700)] text-white ring-[var(--br-700)] [&>span]:bg-[var(--mtto-institution-herzeg-gold)]',
   gold: 'bg-[var(--mtto-institution-herzeg-gold)] text-[var(--br-900)] ring-[var(--mtto-institution-herzeg-gold)]',
   cyan: 'bg-white text-[#054f70] ring-[#00abeb] [&>span]:bg-[#00abeb]',
+  red: 'bg-[#fef3f2] text-[#b42318] ring-[#fecdca] [&>span]:bg-[#f04438]',
   neutral: 'bg-white text-[#404040] ring-[#a3a3a3] [&>span]:bg-[#737373]',
   outline: 'bg-white text-[#404040] ring-[#d4d4d4]',
   brand: 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-100)] [&>span]:bg-[var(--br-700)]',

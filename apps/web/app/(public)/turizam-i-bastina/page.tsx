@@ -3,7 +3,7 @@ import { apiSafe, type PostListItem, type Facility } from '@/lib/api';
 import { EMPTY, type RiskSummary } from '@/lib/risk';
 import { dateShort, daysUntil } from '@/lib/format';
 import EkoStrip from '@/components/home/EkoStrip';
-import { Btn, Note, PlaceCard, ServiceCard, Sub, type Act } from '@/components/home/D';
+import { Btn, GoldCta, Note, PlaceCard, ServiceCard, Sub } from '@/components/home/D';
 import { BlogTag, PageHero } from '@/components/uui';
 import { ArrowUpRight, Building07, ChevronRight, Home02, Route, Ticket01, Users01 } from '@untitledui/icons';
 
@@ -78,12 +78,7 @@ export default async function TurizamPage({ searchParams }: { searchParams: Prom
       </Sub>
 
       {/* 08 · Ispitni ciklus (D / CTA) */}
-      <section className="bg-[var(--mtto-institution-herzeg-gold)]">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-5 py-14 lg:flex-row lg:items-center lg:justify-between lg:px-20 lg:py-24">
-          <div className="flex max-w-[720px] flex-col gap-3"><p className="text-[14px] leading-5 font-semibold text-[var(--br-900)]">Ispitni ciklus 2026</p><h2 className="text-[30px] leading-[38px] font-semibold text-[#020d1a] lg:text-[36px] lg:leading-[44px]">Stručni ispiti za turističke vodiče i voditelje poslovnica</h2><p className="text-[16px] leading-6 text-[var(--br-800)] lg:text-[18px] lg:leading-7">Uslovi, prijava i literatura za polaganje općeg i posebnog dijela ispita.</p></div>
-          <div className="flex flex-col gap-3 lg:flex-row">{([{ label: 'Uvjeti i prijava', href: '/turisticki-vodici', v: 'primary', arrow: true }, { label: 'Katalog pitanja', href: '/propisi', v: 'secondary' }] as Act[]).map((x) => <Btn key={x.label} a={x} size="lg" className="max-lg:w-full" />)}</div>
-        </div>
-      </section>
+      <GoldCta eyebrow="Ispitni ciklus 2026" title="Stručni ispiti za turističke vodiče i voditelje poslovnica" text="Uslovi, prijava i literatura za polaganje općeg i posebnog dijela ispita." acts={[{ label: 'Uvjeti i prijava', href: '/turisticki-vodici', v: 'primary', arrow: true }, { label: 'Katalog pitanja', href: '/propisi', v: 'secondary' }]} />
 
       {/* 09 · Javni pozivi */}
       <Sub bg="bg-[var(--br-25)]">
