@@ -2,8 +2,8 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { adminFetch, useCan } from '@/lib/adminApi';
-import { Avatar, Badge, Card, CardHeader, EmptyState, Field, MetricCard, PageTitle, ProgressBar, StatusChip, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
-import { ClipboardCheck, Download01, Edit01, File06, LinkExternal01, Map01, MarkerPin02, Plus, SearchLg, Trash01, XClose } from '@untitledui/icons';
+import { Avatar, Badge, EmptyState, Field, MetricCard, MobileCard, PageTitle, Pagination, Panel, RowMenu, SearchInput, StatusChip, TableCard, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import { ClipboardCheck, Download01, Edit01, Eye, Map01, Plus, Trash01, XClose } from '@untitledui/icons';
 import type { MapPoint } from '@/lib/api';
 import { PERMIT_STATUS, dateShort, daysUntil } from '@/lib/format';
 
@@ -27,6 +27,8 @@ export default function RegistryAdmin() {
   const [fm, setFm] = useState('');
   const [fs, setFs] = useState('');
   const [fa, setFa] = useState('');
+  const [page, setPage] = useState(1);
+  const [per, setPer] = useState(10);
   const toast = useToast();
   const load = () => adminFetch<Permit[]>('/admin/permits').then(setRows).catch((e) => toast.err(e.message));
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -77,70 +79,72 @@ export default function RegistryAdmin() {
   const maxM = Math.max(1, ...byMuni.map(([, n]) => n));
   const close = () => { setForm(null); setFile(null); };
 
+  const pages = Math.max(1, Math.ceil(shown.length / per));
+  const paged = shown.slice((page - 1) * per, page * per);
+  const until = (p: Permit) => { const d = daysUntil(p.validUntil)!; const soon = d >= 0 && d <= 90; return <span className={soon ? 'font-medium text-cm-up' : ''}>{dateShort(p.validUntil)}{soon && ` · još ${d} dana`}</span>; };
+  const menu = (p: Permit) => [
+    { label: 'Uredi dozvolu', icon: Edit01, onClick: () => edit(p), hidden: !canEdit },
+    { label: 'Javni dosje', icon: Eye, href: `/registri/okolisne-dozvole/${p.id}`, external: true },
+    { label: 'Obriši', icon: Trash01, danger: true, onClick: () => remove(p), hidden: !canEdit },
+  ];
+  const action = canEdit ? <button type="button" onClick={() => setForm({ ...EMPTY })} className={btnPrimary}><Plus />Nova dozvola</button> : undefined;
+
   return (
     <>
-      <PageTitle kicker="Unos, izmjena i objava dozvola. Svaki zapis odmah se prikazuje u javnom registru i na karti." crumbs={['Okolišne dozvole']} title="Registar okolišnih dozvola">
-        <a href="/registri/okolisne-dozvole/izvoz?format=csv" className={btnSecondary}><Download01 />Izvoz CSV</a>
-        {canEdit && <button type="button" onClick={() => setForm({ ...EMPTY })} className={btnPrimary}><Plus />Nova dozvola</button>}
-      </PageTitle>
+      <PageTitle title="Okolišne dozvole" kicker="Registar okolišnih dozvola · unos, izmjena i objava. Svaki zapis odmah se prikazuje u javnom registru i na karti." />
+      <div className="mb-[var(--cm-razmak-sekcija)] flex flex-wrap items-center gap-3">
+        <span className="flex-1">{rows.some((r) => r.isDemo) && <Badge tone="warning" dot>Demo podaci</Badge>}</span>
+        <div className="btn-row flex gap-2.5"><a href="/registri/okolisne-dozvole/izvoz?format=csv" className={btnSecondary}><Download01 />Izvoz CSV</a>{action}</div>
+      </div>
 
-      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
-        <MetricCard title="Ukupno dozvola" value={rows.length} footer={`${rows.filter((r) => r.status === 'VAZECA').length} važećih`} />
-        <MetricCard title="U obnovi" value={rows.filter((r) => r.status === 'U_OBNOVI').length} footer="Postupak u toku" />
-        <MetricCard title="Ističe za 90 dana" value={expiring.length} footer={expiring.length ? <span className="text-cm-er">Potrebna obnova</span> : 'Nema upozorenja'} />
+      <div className="grid grid-cols-2 gap-[var(--cm-razmak-kartica)] xl:grid-cols-4">
+        <MetricCard title="Ukupno dozvola" value={rows.length} footer={<span className="text-cm-ok">{rows.filter((r) => r.status === 'VAZECA').length} važećih</span>} />
+        <MetricCard title="U obnovi" value={rows.filter((r) => r.status === 'U_OBNOVI').length} footer={<span className="text-cm-up">Postupak u toku</span>} />
+        <MetricCard title="Ističe za 90 dana" value={expiring.length} footer={expiring.length ? <span className="text-cm-up">Potrebna obnova</span> : 'Nema upozorenja'} />
         <MetricCard title="Na karti" value={points.length} footer={`${rows.length - points.length} bez lokacije`} />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
-        <Card className="overflow-hidden">
-          <CardHeader title="Lokacije postrojenja" description="Dozvole s unesenom lokacijom." actions={<a href="/admin/mapa" className={btnSecondary}><Map01 />Sve lokacije</a>} />
-          <div className="p-2"><div className="overflow-hidden rounded-[8px]"><MapSection points={points} height={320} compact title={false} /></div></div>
-        </Card>
-        <Card className="flex flex-col">
-          <CardHeader title="Po općinama" menu />
-          <ul className="flex flex-1 flex-col gap-5 p-4 md:p-6">
+      <div className="mt-[var(--cm-razmak-sekcija)] grid items-start gap-[var(--cm-razmak-sekcija)] xl:grid-cols-[minmax(0,1fr)_300px]">
+        <Panel title="Lokacije postrojenja" sub="Dozvole s unesenom lokacijom." actions={<a href="/admin/mapa" className={btnSecondary}><Map01 />Sve lokacije</a>}>
+          <div className="overflow-hidden rounded-cm-k border border-cm-ob"><MapSection points={points} height={320} compact title={false} /></div>
+        </Panel>
+        <Panel title="Po općinama" className="!gap-2">
+          <ul className="flex flex-col">
             {byMuni.length === 0 && <li className="text-[14px] text-cm-t2">Registar je prazan.</li>}
-            {byMuni.map(([m, n]) => <li key={m}><span className="flex justify-between text-[14px] font-medium text-cm-t2"><span>{m}</span><span className="text-cm-t2">{n}</span></span><span className="mt-2 block"><ProgressBar value={(n / maxM) * 100} /></span></li>)}
+            {byMuni.map(([m, n]) => <li key={m}><button type="button" onClick={() => setFm(fm === m ? '' : m)} className={`flex w-full justify-between rounded-cm-k px-2 py-2 text-[14px] leading-5 ${fm === m ? 'bg-cm-akt font-semibold text-cm-tb' : 'text-cm-t1 hover:bg-cm-hover'}`}><span>{m}</span><span className="font-semibold tabular-nums">{n}</span></button></li>)}
           </ul>
-        </Card>
+        </Panel>
       </div>
 
-      <Card className="mt-6 overflow-hidden">
-        <CardHeader title="Sve dozvole" badge={<Badge tone="brand">{shown.length} od {rows.length}</Badge>} />
-        <div className="grid gap-3 border-b border-cm-ob px-4 py-4 md:grid-cols-2 md:px-6 lg:grid-cols-[1fr_180px_180px_180px]">
-          <label className="relative"><span className="sr-only">Pretraga</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" /><input className={`${input} pl-10`} placeholder="Operater, postrojenje ili broj" value={fq} onChange={(e) => setFq(e.target.value)} /></label>
-          <select className={input} value={fm} onChange={(e) => setFm(e.target.value)} aria-label="Općina"><option value="">Sve općine</option>{MUNICIPALITIES.map((m) => <option key={m}>{m}</option>)}</select>
-          <select className={input} value={fa} onChange={(e) => setFa(e.target.value)} aria-label="Djelatnost"><option value="">Sve djelatnosti</option>{ACTIVITIES.map((m) => <option key={m}>{m}</option>)}</select>
-          <select className={input} value={fs} onChange={(e) => setFs(e.target.value)} aria-label="Status"><option value="">Svi statusi</option>{Object.entries(PERMIT_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
+      <div className="mb-3 mt-[var(--cm-razmak-sekcija)] flex flex-col gap-3 xl:flex-row xl:items-center">
+        <h2 className="shrink-0 text-[16px] leading-6 font-semibold text-cm-t1">Sve dozvole · {shown.length} od {rows.length}</h2>
+        <div className="w-full xl:w-[260px]"><SearchInput value={fq} onChange={(v) => { setFq(v); setPage(1); }} placeholder="Operater, postrojenje ili broj" /></div>
+        <div className="flex flex-1 flex-wrap gap-3 xl:justify-end [&_select]:w-auto [&_select]:min-w-[160px]">
+          <select className={input} value={fm} onChange={(e) => { setFm(e.target.value); setPage(1); }} aria-label="Općina"><option value="">Sve općine</option>{MUNICIPALITIES.map((m) => <option key={m}>{m}</option>)}</select>
+          <select className={input} value={fa} onChange={(e) => { setFa(e.target.value); setPage(1); }} aria-label="Djelatnost"><option value="">Sve djelatnosti</option>{ACTIVITIES.map((m) => <option key={m}>{m}</option>)}</select>
+          <select className={input} value={fs} onChange={(e) => { setFs(e.target.value); setPage(1); }} aria-label="Status"><option value="">Svi statusi</option>{Object.entries(PERMIT_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px]">
-            <thead><tr><th className={th}>Operater</th><th className={th}>Lokacija</th><th className={th}>Postrojenje</th><th className={th}>Status</th><th className={th}>Važi do</th><th className={th}>Prilozi</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
-            <tbody>
-              {shown.length === 0 && <tr><td colSpan={7}><EmptyState icon={ClipboardCheck} title="Nema dozvola" action={canEdit ? <button type="button" onClick={() => setForm({ ...EMPTY })} className={btnPrimary}><Plus />Nova dozvola</button> : undefined}>Nijedan zapis ne odgovara filterima.</EmptyState></td></tr>}
-              {shown.map((p) => {
-                const d = daysUntil(p.validUntil)!;
-                const soon = d >= 0 && d <= 90;
-                return (
-                  <tr key={p.id} className={tr}>
-                    <td className={td}><div className="flex items-center gap-3"><Avatar name={p.operator} /><div className="min-w-0"><span className="block font-medium text-cm-t1">{p.operator}{p.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}</span><span>{p.registerNumber}</span></div></div></td>
-                    <td className={td}><span className="block text-cm-t1">{p.municipality}</span><span>{p.address || '—'}</span></td>
-                    <td className={td}><span className="block text-cm-t1">{p.facility}</span><Badge tone="gray">{p.activity}</Badge></td>
-                    <td className={td}><StatusChip status={p.status} /></td>
-                    <td className={`${td} whitespace-nowrap`}><span className={soon ? 'font-medium text-cm-er' : ''}>{dateShort(p.validUntil)}</span>{soon && <span className="block text-[12px] text-cm-er">još {d} dana</span>}</td>
-                    <td className={td}><span className="flex items-center gap-1.5">{p.lat ? <MarkerPin02 size={16} className="text-[var(--br-600)]" /> : <MarkerPin02 size={16} className="text-cm-i2" />}<File06 size={16} className="text-cm-i2" />{p.documentCount}</span></td>
-                    <td className={`${td} whitespace-nowrap text-right`}>
-                      <a href={`/registri/okolisne-dozvole/${p.id}`} target="_blank" rel="noopener" className={iconBtn} title="Javni dosje"><LinkExternal01 /></a>
-                      <button type="button" onClick={() => remove(p)} className={`${iconBtn} hover:!text-cm-er`} title="Obriši"><Trash01 /></button>
-                      <button type="button" onClick={() => edit(p)} className={iconBtn} title="Uredi"><Edit01 /></button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      </div>
+      <TableCard footer={<Pagination page={page} pages={pages} onPage={setPage} perPage={per} onPerPage={(v) => { setPer(v); setPage(1); }} />}
+        mobile={<>{paged.map((p) => <MobileCard key={p.id} top={<><StatusChip status={p.status} /><span>{p.municipality} · {p.activity}</span></>} title={<button type="button" className="text-left" onClick={() => edit(p)}>{p.operator}</button>} meta={<><span>{p.registerNumber}</span>{until(p)}</>} />)}
+          {shown.length === 0 && <EmptyState icon={ClipboardCheck} title="Nema dozvola">Nijedan zapis ne odgovara filterima.</EmptyState>}</>}>
+        <table className="w-full min-w-[960px]">
+          <thead><tr><th className={th}>Operater</th><th className={`${th} w-[130px]`}>Lokacija</th><th className={th}>Postrojenje</th><th className={`${th} w-[120px]`}>Status</th><th className={`${th} w-[200px]`}>Važi do</th><th className={`${th} w-[64px]`}><span className="sr-only">Radnje</span></th></tr></thead>
+          <tbody>
+            {shown.length === 0 && <tr><td colSpan={6}><EmptyState icon={ClipboardCheck} title="Nema dozvola" action={action}>Nijedan zapis ne odgovara filterima.</EmptyState></td></tr>}
+            {paged.map((p) => (
+              <tr key={p.id} className={tr}>
+                <td className={td}><div className="flex items-center gap-2.5"><Avatar name={p.operator} size={26} /><div className="min-w-0"><button type="button" onClick={() => edit(p)} className="block text-left font-medium text-cm-t1 hover:text-cm-tb">{p.operator}</button><span className="text-[12px] leading-[18px] text-cm-t3">{p.registerNumber}</span></div></div></td>
+                <td className={`${td} max-w-0 truncate`}>{p.municipality ? `${p.municipality}, HNK` : '—'}</td>
+                <td className={td}><span className="block text-cm-t1">{p.facility}</span><span className="text-[12px] leading-[18px] text-cm-t3">{p.activity}</span></td>
+                <td className={td}><StatusChip status={p.status} /></td>
+                <td className={`${td} whitespace-nowrap tabular-nums`}>{until(p)}</td>
+                <td className={`${td} text-right`}><RowMenu label={`Radnje: ${p.operator}`} items={menu(p)} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableCard>
 
       {form && (
         <>

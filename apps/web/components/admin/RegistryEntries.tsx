@@ -4,20 +4,21 @@ import { useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/adminApi';
 import { type RegEntry, type RegField, type Registry, listFields, show, titleOf } from '@/lib/registry';
 import { dateShort, dateTime } from '@/lib/format';
-import { Badge, Card, EmptyState, Field, btnDanger, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, type useToast } from '@/components/admin/ui';
+import { Badge, Card, EmptyState, Field, Pagination, RowMenu, SearchInput, TableCard, Toolbar, btnDanger, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, type useToast } from '@/components/admin/ui';
 import { Archive, Database01, Edit01, LinkExternal01, MarkerPin02, Plus, SearchLg, Trash01, XClose } from '@untitledui/icons';
 
 const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker'), { ssr: false, loading: () => <div className="h-[260px] rounded-lg bg-cm-hover animate-pulse" /> });
 
 type Page = { items: RegEntry[]; total: number; page: number; limit: number };
 
-export default function RegistryEntries({ reg, canEdit, canDelete, toast, onChanged }: { reg: Registry; canEdit: boolean; canDelete: boolean; toast: ReturnType<typeof useToast>; onChanged: () => void }) {
+export default function RegistryEntries({ reg, canEdit, canDelete, toast, onChanged, tabs, newKey = 0 }: { reg: Registry; canEdit: boolean; canDelete: boolean; toast: ReturnType<typeof useToast>; onChanged: () => void; tabs?: React.ReactNode; newKey?: number }) {
   const [res, setRes] = useState<Page | null>(null);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('AKTIVAN');
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<RegEntry | 'new' | null>(null);
   const cols = listFields(reg.fields);
+  useEffect(() => { if (newKey) setOpen('new'); }, [newKey]);
 
   const load = () => {
     const p = new URLSearchParams({ page: String(page), limit: '50' });
@@ -30,51 +31,38 @@ export default function RegistryEntries({ reg, canEdit, canDelete, toast, onChan
 
   return (
     <>
-      <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-cm-ob px-4 py-4 md:flex-row md:items-center md:px-6">
-          <label className="relative flex-1"><span className="sr-only">Pretraga zapisa</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" />
-            <input className={`${input} pl-10`} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={`Pretraga: ${reg.fields.filter((f) => f.search || f.unique || f.key === reg.titleField).map((f) => f.label.toLowerCase()).slice(0, 3).join(', ')}`} /></label>
-          <select aria-label="Status zapisa" className={`${input} md:w-[180px]`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-            <option value="AKTIVAN">Aktivni</option><option value="ARHIVIRAN">Arhivirani</option><option value="">Svi</option>
-          </select>
-          {canEdit && <button type="button" className={btnPrimary} onClick={() => setOpen('new')}><Plus />Novi zapis</button>}
-        </div>
+      <Toolbar tabs={tabs} search={<SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder={`Pretraga: ${reg.fields.filter((f) => f.search || f.unique || f.key === reg.titleField).map((f) => f.label.toLowerCase()).slice(0, 2).join(' / ')}`} />}>
+        <div className="w-[260px]"><SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder={`Pretraga: ${reg.fields.filter((f) => f.search || f.unique || f.key === reg.titleField).map((f) => f.label.toLowerCase()).slice(0, 2).join(' / ')}`} /></div>
+        <select aria-label="Status zapisa" className={input} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <option value="AKTIVAN">Aktivni</option><option value="ARHIVIRAN">Arhivirani</option><option value="">Svi</option>
+        </select>
+      </Toolbar>
+      <TableCard footer={res && res.items.length > 0 ? <Pagination page={page} pages={pages} onPage={setPage} /> : undefined}>
         {!res ? <div className="m-6 h-48 animate-pulse rounded-[12px] bg-cm-hover" /> : res.items.length === 0 ? (
-          <EmptyState icon={Database01} title={q ? 'Nema zapisa za ovu pretragu' : 'Registar još nema zapisa'}>{canEdit && !q ? 'Dodajte prvi zapis ili uvezite postojeću evidenciju iz Excela (kartica Uvoz CSV).' : null}</EmptyState>
+          <EmptyState icon={Database01} title={q ? 'Nema zapisa za ovu pretragu' : 'Registar još nema zapisa'}>{canEdit && !q ? 'Dodajte prvi zapis ili uvezite postojeću evidenciju iz Excela (Uvoz CSV).' : null}</EmptyState>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead><tr>{cols.map((f) => <th key={f.key} className={`${th} ${['number', 'integer'].includes(f.type) ? 'text-right' : ''}`}>{f.label}</th>)}<th className={th}>Izmijenjeno</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
+            <table className="w-full min-w-[760px]">
+              <thead><tr>{cols.map((f) => <th key={f.key} className={`${th} ${['number', 'integer'].includes(f.type) ? '!text-right' : ''}`}>{f.label}</th>)}<th className={`${th} w-[120px]`}>Izmijenjeno</th><th className={`${th} w-[64px]`}><span className="sr-only">Radnje</span></th></tr></thead>
               <tbody>
                 {res.items.map((e) => (
                   <tr key={e.id} className={tr}>
                     {cols.map((f, i) => (
-                      <td key={f.key} className={`${td} ${i === 0 ? 'min-w-[260px] font-medium text-cm-t1' : 'whitespace-nowrap'} ${['number', 'integer'].includes(f.type) ? 'text-right tabular-nums' : ''}`}>
-                        {i === 0 ? <button type="button" className="text-left hover:underline" onClick={() => setOpen(e)}>{show(f, e.data[f.key])}</button> : show(f, e.data[f.key])}
-                        {i === 0 && reg.geo && e.lat != null && <MarkerPin02 size={14} aria-label="Na karti" className="ml-1.5 inline text-cm-i2" />}
-                        {i === 0 && e.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}
-                        {i === 0 && e.status === 'ARHIVIRAN' && <Badge tone="gray" className="ml-2">Arhiviran</Badge>}
+                      <td key={f.key} className={`${td} ${i === 0 ? 'min-w-[240px]' : 'whitespace-nowrap'} ${['number', 'integer'].includes(f.type) ? 'text-right font-semibold tabular-nums text-cm-t1' : ''}`}>
+                        {i === 0 ? <><button type="button" className="block text-left font-medium text-cm-t1 hover:text-cm-tb" onClick={() => setOpen(e)}>{show(f, e.data[f.key])}</button>
+                          <span className="text-[12px] leading-[18px] text-cm-t3">{e.status === 'ARHIVIRAN' ? 'Arhiviran' : reg.public ? 'Javno polje' : 'Interno'}{reg.geo && e.lat != null ? ' · na karti' : ''}{e.isDemo ? ' · Demo' : ''}</span></> : show(f, e.data[f.key])}
                       </td>
                     ))}
-                    
-                    <td className={`${td} whitespace-nowrap`}>{dateShort(e.updatedAt)}</td>
-                    <td className={`${td} text-right whitespace-nowrap`}>
-                      {reg.public && e.status === 'AKTIVAN' && <a className={iconBtn} href={`/registri/${reg.slug}/${e.id}`} target="_blank" rel="noopener" title="Javni prikaz"><LinkExternal01 /></a>}
-                      <button type="button" className={iconBtn} title={canEdit ? 'Uredi' : 'Pregled'} onClick={() => setOpen(e)}><Edit01 /></button>
-                    </td>
+                    <td className={`${td} whitespace-nowrap tabular-nums`}>{dateShort(e.updatedAt)}</td>
+                    <td className={`${td} text-right`}><RowMenu items={[
+                      { label: canEdit ? 'Uredi zapis' : 'Pregled', icon: Edit01, onClick: () => setOpen(e) },
+                      { label: 'Javni prikaz', icon: LinkExternal01, href: `/registri/${reg.slug}/${e.id}`, external: true, hidden: !reg.public || e.status !== 'AKTIVAN' },
+                    ]} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
         )}
-        {res && res.total > res.limit && (
-          <div className="flex items-center justify-between border-t border-cm-ob px-6 py-3 text-[14px] text-cm-t2">
-            <span>Stranica {page} od {pages} · {res.total} zapisa</span>
-            <span className="flex gap-2"><button type="button" className={btnSecondary} disabled={page <= 1} onClick={() => setPage(page - 1)}>Prethodna</button><button type="button" className={btnSecondary} disabled={page >= pages} onClick={() => setPage(page + 1)}>Sljedeća</button></span>
-          </div>
-        )}
-      </Card>
+      </TableCard>
       {open && <EntryDrawer reg={reg} entry={open === 'new' ? null : open} canEdit={canEdit} canDelete={canDelete} toast={toast} onClose={() => setOpen(null)} onSaved={() => { setOpen(null); load(); onChanged(); }} />}
     </>
   );

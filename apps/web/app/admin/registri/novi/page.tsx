@@ -7,7 +7,7 @@ export default function NewRegistry() {
   const canPublish = useCan('registri', 'publish');
   return (
     <>
-      <PageTitle kicker="Definišite polja; zapise dodajete ručno ili uvozom CSV-a nakon kreiranja." crumbs={['Javni registri', 'Novi registar']} title="Novi registar" />
+      <PageTitle kicker="Javni registri › Definišite polja; zapise dodajete ručno ili uvozom CSV-a nakon kreiranja." title="Novi registar" />
       {canPublish ? <RegistrySettings canPublish /> : <p className="text-[16px] text-cm-t2">Registre kreira administrator.</p>}
     </>
   );

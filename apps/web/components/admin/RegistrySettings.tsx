@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import { adminFetch, useSectors } from '@/lib/adminApi';
 import { type RegField, type Registry, typeLabel } from '@/lib/registry';
 import FieldsEditor, { type Draft, type Flag, draft, toFields } from '@/components/admin/FieldsEditor';
-import { Badge, Card, CardHeader, Field, btnPrimary, btnTertiary, input, useToast } from '@/components/admin/ui';
+import { Badge, FormField, Panel, Switch, btnPrimary, btnSecondary, input, useToast } from '@/components/admin/ui';
+import { InfoCircle, Plus } from '@untitledui/icons';
 
 const FLAGS: Flag[] = [
   { k: 'required', label: 'Obavezno', hint: 'Zapis se ne može spremiti bez ove vrijednosti' },
@@ -48,49 +49,41 @@ export default function RegistrySettings({ registry, canPublish, onSaved }: { re
   const removed = registry?.fields.filter((f) => !fields.some((d) => d.key === f.key)) ?? [];
 
   return (
-    <form onSubmit={save} className="space-y-6">
-      <Card>
-        <CardHeader title="Osnovno" description="Naziv i opis prikazuju se na vrhu javne stranice registra." />
-        <div className="grid gap-4 p-6 md:grid-cols-12">
-          <div className="md:col-span-8"><Field label="Naziv registra" required><input className={input} value={s.name} required minLength={3} disabled={locked} onChange={(e) => set('name', e.target.value)} placeholder="npr. Registar turističkih vodiča" /></Field></div>
-          <div className="md:col-span-4"><Field label="Sektor" hint="Zapise mijenjaju samo korisnici tog sektora"><select className={input} value={s.sector} disabled={locked} onChange={(e) => set('sector', e.target.value)}><option value="">Svi sektori</option>{sectors.filter((x) => x.active || x.key === s.sector).map((x) => <option key={x.id} value={x.key}>{x.name}</option>)}</select></Field></div>
-          <div className="md:col-span-12"><Field label="Opis"><textarea className={input} rows={2} value={s.description} disabled={locked} onChange={(e) => set('description', e.target.value)} placeholder="Šta registar sadrži i kome je namijenjen" /></Field></div>
-          <div className="md:col-span-8"><Field label="Pravni osnov" hint="Zakon ili pravilnik po kojem se registar vodi"><input className={input} value={s.legalBasis} disabled={locked} onChange={(e) => set('legalBasis', e.target.value)} /></Field></div>
-          <div className="md:col-span-4">
-            <Field label="Adresa na portalu" hint={registry ? 'Ne mijenja se nakon kreiranja' : 'Prazno = iz naziva'}>
-              <div className="flex items-center rounded-[8px] ring-1 ring-inset ring-cm-obj bg-cm-pov2 text-[14px]"><span className="pl-3 text-cm-t3">/registri/</span>
-                <input className="h-10 min-w-0 flex-1 rounded-r-[8px] bg-cm-pov px-2 text-[16px] outline-none disabled:bg-cm-pov2" value={s.slug} disabled={!!registry || locked} onChange={(e) => set('slug', e.target.value)} /></div>
-            </Field>
-          </div>
-          <div className="md:col-span-12 grid gap-3 sm:grid-cols-2">
-            <Toggle checked={s.public} disabled={locked} onChange={(v) => set('public', v)} title="Objavljen na portalu" text="Javna polja vidljiva su na portalu, u CSV-u i u javnom API-ju." />
-            <Toggle checked={s.geo} disabled={locked} onChange={(v) => set('geo', v)} title="Zapisi imaju lokaciju" text="Unos koordinata i prikaz zapisa na karti." />
-          </div>
-        </div>
-      </Card>
-
-      <Card>
-        <CardHeader title="Polja" badge={<Badge tone="gray">{fields.length}</Badge>} description="Redoslijed polja je redoslijed u formi, tabeli i CSV-u. Ključ polja se ne mijenja nakon spremanja." />
-        <FieldsEditor fields={fields} setFields={setFields} locked={locked} flags={FLAGS} />
-      </Card>
-
-      <Card>
-        <CardHeader title="Prikaz" description="Naslov zapisa u tabeli, dosjeu i na karti." />
-        <div className="grid gap-4 p-6 md:grid-cols-2">
-          <Field label="Naslovno polje"><select className={input} value={s.titleField} disabled={locked} onChange={(e) => set('titleField', e.target.value)}><option value="">Prvo tekstualno polje</option>{textFields.map((f) => <option key={f._id} value={f.key}>{f.label}</option>)}</select></Field>
-          <div className="text-[14px] text-cm-t2">
-            <p><span className="font-medium text-cm-t2">{fields.filter((f) => f.public).length}</span> javnih i <span className="font-medium text-cm-t2">{fields.filter((f) => !f.public).length}</span> internih polja. Interna polja (napomene, kontakt podnosioca) vidi samo CMS.</p>
-            {removed.length > 0 && <p className="mt-2 text-cm-up">Uklanjate: {removed.map((f) => `${f.label} (${typeLabel(f.type)})`).join(', ')}. Postojeće vrijednosti ostaju u bazi i internom izvozu, ali se više ne prikazuju.</p>}
-          </div>
-        </div>
-      </Card>
-
-      {!locked && (
-        <div className="btn-row sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-cm-ob bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
-          {!registry && <button type="button" className={btnTertiary} onClick={() => router.push('/admin/registri')}>Odustani</button>}
-          <button className={btnPrimary} disabled={busy}>{registry ? 'Spremi postavke' : 'Kreiraj registar'}</button>
+    <form onSubmit={save}>
+      {!registry && (
+        <div className="mb-[var(--cm-razmak-sekcija)] flex flex-wrap items-center gap-3">
+          <span className="flex-1"><Badge tone="gray" dot>Nacrt</Badge></span>
+          {!locked && <div className="btn-row flex gap-2.5"><button type="button" className={btnSecondary} onClick={() => router.push('/admin/registri')}>Odustani</button><button className={btnPrimary} disabled={busy}><Plus />Kreiraj registar</button></div>}
         </div>
       )}
+      <div className="grid items-start gap-[var(--cm-razmak-sekcija)] lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-[var(--cm-razmak-sekcija)]">
+          <Panel title="Osnovno" sub="Naziv i opis prikazuju se na vrhu javne stranice registra.">
+            <FormField label="Naziv registra" required><input className={input} value={s.name} required minLength={3} disabled={locked} onChange={(e) => set('name', e.target.value)} placeholder="npr. Registar turističkih vodiča" /></FormField>
+            <FormField label="Sektor" hint="Zapise mijenjaju samo korisnici tog sektora"><select className={input} value={s.sector} disabled={locked} onChange={(e) => set('sector', e.target.value)}><option value="">Svi sektori</option>{sectors.filter((x) => x.active || x.key === s.sector).map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}</select></FormField>
+            <FormField label="Opis"><input className={input} value={s.description} disabled={locked} onChange={(e) => set('description', e.target.value)} placeholder="Šta registar sadrži i kome je namijenjen" /></FormField>
+            <FormField label="Pravni osnov"><input className={input} value={s.legalBasis} disabled={locked} onChange={(e) => set('legalBasis', e.target.value)} placeholder="Zakon ili pravilnik po kojem se registar vodi" /></FormField>
+            <FormField label="Adresa na portalu" hint={registry ? 'Ne mijenja se nakon kreiranja' : 'Prazno = iz naziva'}>
+              <div className={`${input} flex items-center !px-0`}><span className="pl-3 text-cm-t3">/registri/</span>
+                <input className="h-full min-w-0 flex-1 border-0 bg-transparent py-0 pl-0.5 pr-3 shadow-none outline-none focus:!border-0 focus:!shadow-none" value={s.slug} disabled={!!registry || locked} onChange={(e) => set('slug', e.target.value)} /></div>
+            </FormField>
+            <Switch checked={s.public} disabled={locked} onChange={(v) => set('public', v)} label="Objavljen na portalu" hint="Javna polja vidljiva su na portalu, u CSV-u i u javnom API-ju." />
+            <div className="border-t border-cm-ob pt-3"><Switch checked={s.geo} disabled={locked} onChange={(v) => set('geo', v)} label="Zapisi imaju lokaciju" hint="Unos koordinata i prikaz zapisa na karti." /></div>
+          </Panel>
+          <Panel title={`Polja · ${fields.length}`} sub="Redoslijed polja je redoslijed u formi, tabeli i CSV-u. Ključ polja se ne mijenja nakon kreiranja.">
+            <div className="-mx-[var(--cm-padding-kartica)] -mb-[var(--cm-padding-kartica)]"><FieldsEditor fields={fields} setFields={setFields} locked={locked} flags={FLAGS} /></div>
+          </Panel>
+        </div>
+        <Panel title="Prikaz" sub="Naslov zapisa u tabeli, dosjeu i na karti." className="lg:sticky lg:top-0">
+          <FormField label="Naslovno polje"><select className={input} value={s.titleField} disabled={locked} onChange={(e) => set('titleField', e.target.value)}><option value="">Prvo tekstualno polje</option>{textFields.map((f) => <option key={f._id} value={f.key}>{f.label}</option>)}</select></FormField>
+          <div className="flex gap-2.5 rounded-cm-k border border-cm-in-ob bg-cm-in-bg p-3.5">
+            <InfoCircle size={18} className="mt-px shrink-0 text-cm-in" />
+            <div><p className="text-[14px] leading-5 font-semibold text-cm-t1">{fields.filter((f) => f.public).length} javnih i {fields.filter((f) => !f.public).length} internih polja</p><p className="mt-1 text-[12px] leading-[18px] text-cm-t2">Interna polja (napomene, kontakt podnosioca) vidi samo CMS; ne pojavljuju se na portalu, u CSV-u ni u API-ju.</p></div>
+          </div>
+          {removed.length > 0 && <p className="text-[12px] leading-[18px] text-cm-up">Uklanjate: {removed.map((f) => `${f.label} (${typeLabel(f.type)})`).join(', ')}. Postojeće vrijednosti ostaju u bazi i internom izvozu, ali se više ne prikazuju.</p>}
+          {registry && !locked && <button className={`${btnPrimary} w-full`} disabled={busy}>Spremi postavke</button>}
+        </Panel>
+      </div>
       {toast.node}
     </form>
   );

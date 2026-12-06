@@ -7,7 +7,7 @@ import { Badge, PageTitle, Tabs, btnDanger, btnPrimary, btnSecondary, useToast }
 import RegistryEntries from '@/components/admin/RegistryEntries';
 import RegistryImport from '@/components/admin/RegistryImport';
 import RegistrySettings from '@/components/admin/RegistrySettings';
-import { Download01, LinkExternal01, Trash01 } from '@untitledui/icons';
+import { Download01, Plus, Trash01 } from '@untitledui/icons';
 
 type Tab = 'zapisi' | 'uvoz' | 'postavke';
 
@@ -18,6 +18,7 @@ export default function RegistryPage() {
   const [reg, setReg] = useState<Registry | null>(null);
   const [tab, setTab] = useState<Tab>('zapisi');
   const [count, setCount] = useState<number | undefined>();
+  const [newKey, setNewKey] = useState(0);
   const canPublish = useCan('registri', 'publish');
   const canWrite = useCan('registri', 'write');
   const canDelete = useCan('registri', 'delete');
@@ -34,25 +35,25 @@ export default function RegistryPage() {
 
   if (!reg) return <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover" />;
   const editable = canWrite && inScope;
+  const tabs = <Tabs<Tab> value={tab} onChange={setTab} items={[
+    { value: 'zapisi', label: 'Zapisi', count },
+    ...(editable ? [{ value: 'uvoz' as Tab, label: 'Uvoz CSV' }] : []),
+    { value: 'postavke', label: canPublish ? 'Polja i postavke' : 'Polja' },
+  ]} />;
   return (
     <>
-      <PageTitle
-        kicker={reg.description || 'Registar bez opisa'} crumbs={['Javni registri', reg.name]} title={reg.name}
-        badge={<>{reg.public ? <Badge tone="success" dot>Objavljen</Badge> : <Badge tone="gray">Interni</Badge>}{reg.isDemo && <Badge tone="warning">Demo podaci</Badge>}</>}
-      >
-        <a className={btnSecondary} href={`/api/admin/registries/${reg.id}/export.csv`}><Download01 />Izvoz CSV</a>
-        {reg.public && <a className={btnPrimary} href={`/registri/${reg.slug}`} target="_blank" rel="noopener"><LinkExternal01 />Na portalu</a>}
-        {canPublish && count === 0 && <button type="button" className={btnDanger} onClick={remove}><Trash01 />Obriši</button>}
-      </PageTitle>
-      {!inScope && canWrite && <p className="mb-6 rounded-[8px] bg-cm-pov2 p-3 text-[14px] text-cm-t2 ring-1 ring-inset ring-cm-ob">Registar pripada sektoru „{reg.sector}“. Zapise možete pregledati, a mijenjaju ih korisnici tog sektora.</p>}
-      <div className="mb-6">
-        <Tabs<Tab> value={tab} onChange={setTab} items={[
-          { value: 'zapisi', label: 'Zapisi', count },
-          ...(editable ? [{ value: 'uvoz' as Tab, label: 'Uvoz CSV' }] : []),
-          { value: 'postavke', label: canPublish ? 'Polja i postavke' : 'Polja' },
-        ]} />
+      <PageTitle kicker={`Javni registri › ${reg.description || 'registar bez opisa'}`} title={reg.name} />
+      <div className="mb-[var(--cm-razmak-sekcija)] flex flex-wrap items-center gap-3">
+        <span className="flex flex-1 flex-wrap items-center gap-2">{reg.public ? <a href={`/registri/${reg.slug}`} target="_blank" rel="noopener"><Badge tone="success" dot>Objavljeno</Badge></a> : <Badge tone="gray" dot>Interni</Badge>}{reg.isDemo && <Badge tone="warning" dot>Demo podaci</Badge>}</span>
+        <div className="btn-row flex flex-wrap gap-2.5">
+          <a className={btnSecondary} href={`/api/admin/registries/${reg.id}/export.csv`}><Download01 />Izvoz CSV</a>
+          {editable && <button type="button" className={btnSecondary} onClick={() => setTab('uvoz')}><Plus />Uvoz CSV</button>}
+          {canPublish && count === 0 && <button type="button" className={btnDanger} onClick={remove}><Trash01 />Obriši</button>}
+          {editable && <button type="button" className={btnPrimary} onClick={() => { setTab('zapisi'); setNewKey((k) => k + 1); }}><Plus />Novi zapis</button>}
+        </div>
       </div>
-      {tab === 'zapisi' && <RegistryEntries reg={reg} canEdit={editable} canDelete={canDelete && inScope} toast={toast} onChanged={loadCount} />}
+      {!inScope && canWrite && <p className="mb-[var(--cm-razmak-sekcija)] rounded-cm-k border border-cm-ob bg-cm-pov2 p-3 text-[14px] text-cm-t2">Registar pripada sektoru „{reg.sector}“. Zapise možete pregledati, a mijenjaju ih korisnici tog sektora.</p>}
+      {tab === 'zapisi' ? <RegistryEntries reg={reg} canEdit={editable} canDelete={canDelete && inScope} toast={toast} onChanged={loadCount} tabs={tabs} newKey={newKey} /> : <div className="mb-[var(--cm-razmak-sekcija)]">{tabs}</div>}
       {tab === 'uvoz' && editable && <RegistryImport reg={reg} toast={toast} onDone={loadCount} />}
       {tab === 'postavke' && <RegistrySettings key={reg.updatedAt} registry={reg} canPublish={canPublish} onSaved={setReg} />}
       {toast.node}
