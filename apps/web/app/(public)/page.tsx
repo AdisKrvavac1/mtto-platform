@@ -289,7 +289,7 @@ export default async function Home() {
                   <li key={k} className="flex items-center gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><I size={18} /></span><span><span className="block text-[12px] leading-[18px] text-[#737373]">{k}</span><span className="block text-[16px] leading-6 font-semibold text-[#171717]">{k === 'Telefon' ? <a href={`tel:${v.replace(/[^+\d]/g, '')}`}>{v}</a> : k === 'E-mail' ? <a href={`mailto:${v}`}>{v}</a> : v}</span></span></li>
                 ))}
               </ul>
-              <div className="mt-auto flex flex-wrap gap-3"><Link href="/o-nama#upit" className={cx(dbtn.md, dbtn.secondary)}>Kontakt obrazac</Link><Link href={g.href || '/mapa'} className={cx(dbtn.md, dbtn.primary)}>{g.buttonLabel || 'Upute do nas'}<Arrow /></Link></div>
+              <div className="mt-auto flex flex-wrap gap-3"><Link href="/kontakt#upit" className={cx(dbtn.md, dbtn.secondary)}>Kontakt obrazac</Link><Link href={g.href || '/mapa'} className={cx(dbtn.md, dbtn.primary)}>{g.buttonLabel || 'Upute do nas'}<Arrow /></Link></div>
             </div>
           </div>
         </div>

@@ -120,7 +120,7 @@ export const DEFAULT_NAV: Nav[] = [
     ] },
   },
   { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
-  { label: 'Kontakt', href: '/o-nama#kontakt', match: [] },
+  { label: 'Kontakt', href: '/kontakt', match: ['/kontakt'] },
 ];
 
 export const DEFAULT_HEADER: HeaderBlock = { topText: 'Službeni portal Ministarstva · Hercegovačko-neretvanski kanton', showAqi: true, showRisk: true, showClock: true, nav: DEFAULT_NAV };
@@ -134,7 +134,7 @@ export const DEFAULT_FOOTER: FooterBlock = {
     { title: 'E-usluge', links: [{ label: 'Životne situacije', href: '/zivotne-situacije' }, { label: 'Elektronski zahtjevi', href: '/e-usluge/obrasci' }, { label: 'Status predmeta', href: '/e-usluge/status' }, { label: 'Javni pozivi', href: '/javni-pozivi' }, { label: 'Propisi i obrasci', href: '/propisi' }] },
     { title: 'Registri', links: [{ label: 'Svi registri', href: '/registri' }, { label: 'Okolišne dozvole', href: '/registri/okolisne-dozvole' }, { label: 'Ugostiteljski objekti', href: '/registri/ugostiteljski-objekti' }, { label: 'Turistički vodiči', href: '/turisticki-vodici' }, { label: 'GIS karta', href: '/mapa' }] },
     { title: 'Okoliš uživo', links: [{ label: 'Eko-rizik HNK', href: '/eko-rizik' }, { label: 'Kvalitet zraka', href: '/zastita-okolisa/kvalitet-zraka' }, { label: 'Prijava incidenta', href: '/eko-rizik/prijava' }, { label: 'Krizni prikaz', href: '/eko-rizik/krizni' }, { label: 'Neradni dani', href: '/trgovina/neradni-dani' }] },
-    { title: 'Informacije', links: [{ label: 'Vijesti', href: '/vijesti' }, { label: 'Transparentnost', href: '/transparentnost' }, { label: 'Javne konsultacije', href: '/javne-konsultacije' }, { label: 'Obavijesti i RSS', href: '/obavijesti' }, { label: 'Otvoreni podaci', href: '/otvoreni-podaci' }, { label: 'Pristup informacijama', href: '/o-nama#upit' }, { label: 'Zaštita podataka', href: '/zastita-podataka' }, { label: 'Kontakt', href: '/o-nama#kontakt' }, { label: 'Prijava za službenike', href: '/admin/prijava' }] },
+    { title: 'Informacije', links: [{ label: 'Vijesti', href: '/vijesti' }, { label: 'Transparentnost', href: '/transparentnost' }, { label: 'Javne konsultacije', href: '/javne-konsultacije' }, { label: 'Obavijesti i RSS', href: '/obavijesti' }, { label: 'Otvoreni podaci', href: '/otvoreni-podaci' }, { label: 'Pristup informacijama', href: '/kontakt#upit' }, { label: 'Zaštita podataka', href: '/zastita-podataka' }, { label: 'Kontakt', href: '/kontakt' }, { label: 'Prijava za službenike', href: '/admin/prijava' }] },
   ],
   social: [{ network: 'facebook', url: '' }, { network: 'instagram', url: '' }],
   copyright: 'Ministarstvo trgovine, turizma i zaštite okoliša HNK. Sva prava zadržana.',
@@ -271,7 +271,7 @@ export function neutralDefaults(t: { name: string; shortName?: string }): { home
     { label: 'Red vožnje', href: '/red-voznje', match: ['/red-voznje'] },
     { label: 'Propisi i obrasci', href: '/propisi', match: ['/propisi'] },
     { label: 'O nama', href: '/o-nama', match: ['/o-nama'] },
-    { label: 'Kontakt', href: '/o-nama#kontakt', match: [] },
+    { label: 'Kontakt', href: '/kontakt', match: [] },
   ];
   const header: HeaderBlock = { topText: `Službeni portal · ${name}`, showAqi: false, showRisk: false, showClock: true, nav };
   const footer: FooterBlock = {

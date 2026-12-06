@@ -97,7 +97,7 @@ export default async function PropisiPage({ searchParams }: { searchParams: Prom
         <div className={dwrap}>
           <DHead eyebrow="Standardizacija predaje" title="Kako ispravno podnijeti zahtjev Ministarstvu?" text="Građani i privredni subjekti zahtjev mogu podnijeti na dva ravnopravna načina, prema Zakonu o upravnom postupku." />
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {([[Mail01, 'Online', '1. Putem e-pisarnice', 'Ispunjeni obrazac s kvalificiranim e-potpisom šalje se na e-protokol.', 'Faza 2', 'Elektronski zahtjevi', '/e-usluge/obrasci'], [Building07, 'Pisarnica', '2. Fizički na protokolu', 'Original s prilozima predaje se u pisarnici u Mostaru, radnim danom.', 'Prijemni štambilj odmah', 'Lokacija pisarnice', '/o-nama#kontakt']] as const).map(([I, tag, t, x, foot, cta, href]) => (
+            {([[Mail01, 'Online', '1. Putem e-pisarnice', 'Ispunjeni obrazac s kvalificiranim e-potpisom šalje se na e-protokol.', 'Faza 2', 'Elektronski zahtjevi', '/e-usluge/obrasci'], [Building07, 'Pisarnica', '2. Fizički na protokolu', 'Original s prilozima predaje se u pisarnici u Mostaru, radnim danom.', 'Prijemni štambilj odmah', 'Lokacija pisarnice', '/kontakt']] as const).map(([I, tag, t, x, foot, cta, href]) => (
               <div key={t} className="flex flex-col rounded-[16px] border border-[#e5e5e5] bg-white p-6">
                 <span className="flex items-start justify-between"><span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><I size={20} /></span><BlogTag tone="success">{tag}</BlogTag></span>
                 <h3 className="mt-5 text-[18px] leading-7 font-semibold text-[#171717]">{t}</h3>

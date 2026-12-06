@@ -122,7 +122,7 @@ export default async function PermitsPage({ searchParams }: { searchParams: Prom
           <Feature icon={Table} title="CSV za Excel" href="/registri/okolisne-dozvole/izvoz?format=csv" cta="Preuzmi CSV">UTF-8, razdvojeno tačka-zarezom, otvara se direktno u Excelu.</Feature>
           <Feature icon={Code02} title="JSON" href="/registri/okolisne-dozvole/izvoz?format=json" cta="Otvori JSON">Strojno čitljiv izvoz cijelog registra za integracije.</Feature>
           <Feature icon={Database01} title="WFS / WMS sloj">OGC geoprostorni servis za GIS alate. <Badge tone="gray" className="ml-1">Faza 2</Badge></Feature>
-          <Feature icon={File06} title="Uvid u spis" href="/o-nama#upit" cta="Pošalji zahtjev">Zahtjev po Zakonu o slobodi pristupa informacijama, rok 15 dana.</Feature>
+          <Feature icon={File06} title="Uvid u spis" href="/kontakt#upit" cta="Pošalji zahtjev">Zahtjev po Zakonu o slobodi pristupa informacijama, rok 15 dana.</Feature>
         </div>
       </Section>
     </>

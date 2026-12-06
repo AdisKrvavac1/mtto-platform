@@ -138,7 +138,7 @@ export default async function TurizamPage({ searchParams }: { searchParams: Prom
             <h3 className="mt-2 text-[20px] font-semibold text-[#171717]">Edukacija i radionice</h3>
             <div className="mt-6 flex flex-col gap-4">
               {[['Usklađivanje s Pravilnikom o kategorizaciji', 'Interaktivna obuka za vlasnike apartmana i soba. Sala Sektora za turizam, Mostar.'], ['Uvođenje EU eko-oznake za smještaj', 'Smjernice za dobijanje okolišnog certifikata za hotele i kampove.']].map(([t, d]) => (
-                <Card key={t} className="uui-lift p-5"><div className="flex items-center gap-2"><Calendar size={16} className="text-[var(--br-600)]" /><Badge tone="gray">Demo · termin uskoro</Badge></div><p className="mt-3 text-[16px] font-semibold text-[#171717]">{t}</p><p className="mt-1 text-[14px] text-[#525252]">{d}</p><Link href="/o-nama#upit" className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-[var(--br-700)]">Prijava na radionicu<ArrowRight size={16} /></Link></Card>
+                <Card key={t} className="uui-lift p-5"><div className="flex items-center gap-2"><Calendar size={16} className="text-[var(--br-600)]" /><Badge tone="gray">Demo · termin uskoro</Badge></div><p className="mt-3 text-[16px] font-semibold text-[#171717]">{t}</p><p className="mt-1 text-[14px] text-[#525252]">{d}</p><Link href="/kontakt#upit" className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-[var(--br-700)]">Prijava na radionicu<ArrowRight size={16} /></Link></Card>
               ))}
             </div>
           </aside>
@@ -182,7 +182,7 @@ export default async function TurizamPage({ searchParams }: { searchParams: Prom
             <h3 className="text-[18px] font-semibold text-[#171717]">Uredovno vrijeme sa strankama</h3>
             <p className="mt-1 text-[14px] text-[#525252]">Prijem stranaka u sjedištu Ministarstva bez prethodnog zakazivanja.</p>
             <dl className="mt-6 space-y-3 text-[14px]">{[['Ponedjeljak – petak', '08:00 – 16:00'], ['Lokacija prijema', 'Braće Fejića bb, Mostar']].map(([a, b]) => <div key={a} className="flex justify-between border-b border-[#e5e5e5] pb-3"><dt className="text-[#525252]">{a}</dt><dd className="font-semibold text-[#171717]">{b}</dd></div>)}</dl>
-            <Button href="/o-nama#upit" className="mt-6 w-full !bg-[#062343]" icon={CheckCircle}>Pošalji upit sektoru</Button>
+            <Button href="/kontakt#upit" className="mt-6 w-full !bg-[#062343]" icon={CheckCircle}>Pošalji upit sektoru</Button>
           </Card>
         </Container>
       </section>

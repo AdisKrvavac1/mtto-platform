@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function CountUp({ value, duration = 1400 }: { value: string | number; duration?: number }) {
   const str = String(value);
   // samo cijeli broj s tačkama hiljada (ne datum „11.06.2026.“ ni redni broj „3.“)
-  const m = str.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?![\d.])(.*)$/);
+  const m = /^0\d|^\d+[:+]|^\+/.test(str) ? null : str.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?![\d.])(.*)$/); // ne vrijeme „08:00“ ni telefon
   const target = m ? parseInt(m[1].replace(/\./g, ''), 10) : NaN;
   const suffix = m ? m[2] : '';
   const ref = useRef<HTMLSpanElement>(null);

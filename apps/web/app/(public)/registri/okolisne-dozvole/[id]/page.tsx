@@ -100,7 +100,7 @@ export default async function PermitDossier({ params }: { params: Promise<{ id: 
             </table>
           </TableCard>
         </div>
-        <p className="mt-8 flex items-center gap-2 text-[14px] text-[#737373]"><Calendar size={16} />Javnost ima pravo uvida u podatke o okolišu prema Aarhuškoj konvenciji. Zahtjev za uvid u spis šalje se putem <Link href="/o-nama#upit" className="font-semibold text-[var(--br-700)]">obrasca za upit</Link>.</p>
+        <p className="mt-8 flex items-center gap-2 text-[14px] text-[#737373]"><Calendar size={16} />Javnost ima pravo uvida u podatke o okolišu prema Aarhuškoj konvenciji. Zahtjev za uvid u spis šalje se putem <Link href="/kontakt#upit" className="font-semibold text-[var(--br-700)]">obrasca za upit</Link>.</p>
       </Section>
     </>
   );

@@ -185,7 +185,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
             <SearchBox onNavigate={() => setOpen(false)} placeholder={tr('Pretraga vijesti, propisa, registara, usluga')} />
           </div>
           <ul className="flex flex-col px-2 py-3">
-            {nav.filter((_, i) => NAV[i].href !== '/o-nama#kontakt').map((n) => (
+            {nav.filter((_, i) => NAV[i].href !== '/kontakt').map((n) => (
               <li key={n.label}>
                 {n.groups ? (
                   <>
@@ -216,7 +216,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
           </ul>
           <div className="border-t border-[#e9eaeb] px-5 py-6">
             <ul className="grid grid-cols-2 gap-x-4 gap-y-3 text-[16px] leading-6 font-semibold text-[#535862]">
-              {[['Kontakt', '/o-nama#kontakt'], ['Eko-rizik uživo', '/eko-rizik'], ['GIS karta', '/mapa'], ['Pristup informacijama', '/o-nama#upit'], ['Natječaji', '/javni-pozivi'], ['Krizni prikaz', '/eko-rizik/krizni']].filter(([, h]) => linkAllowed(h, features)).map(([l, h]) => <li key={l}><Link href={h} className="hover:text-[#181d27]">{l}</Link></li>)}
+              {[['Kontakt', '/kontakt'], ['Eko-rizik uživo', '/eko-rizik'], ['GIS karta', '/mapa'], ['Pristup informacijama', '/kontakt#upit'], ['Natječaji', '/javni-pozivi'], ['Krizni prikaz', '/eko-rizik/krizni']].filter(([, h]) => linkAllowed(h, features)).map(([l, h]) => <li key={l}><Link href={h} className="hover:text-[#181d27]">{l}</Link></li>)}
             </ul>
             <div className="mt-6 flex flex-col gap-3">
               {eko && <Link href="/eko-rizik/prijava" className={`flex h-11 items-center justify-center gap-2 rounded-[8px] text-[16px] font-semibold ${primary}`}><MarkerPin04 size={20} />Prijavi ekološki incident</Link>}
