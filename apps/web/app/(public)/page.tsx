@@ -12,7 +12,7 @@ import { getBlock } from '@/lib/siteBlocks.server';
 import { SECTOR_TEXTURES, TEXTURE_BY_ICON, sectionsOf, type HomeBlock, type SectionId } from '@/lib/siteBlocks';
 import { iconOf } from '@/lib/siteIcons';
 import { Pill, type PillTone } from '@/components/home/ui';
-import { Btn, type Act, CYAN, EkoCard, GOLD, Mark, Photo, Scroll, Sec, StatusBanner, cx } from '@/components/home/D';
+import { Btn, type Act, CYAN, EkoCard, GOLD, Mark, NewsRow, Photo, Scroll, Sec, StatusBanner, cx } from '@/components/home/D';
 import { IcoRijeka, IcoUpozorenje, IcoZrak } from '@/components/home/Icons';
 import { aqiClass } from '@/lib/risk';
 import { ArrowUpRight } from '@untitledui/icons';
@@ -93,7 +93,7 @@ export default async function Home() {
   const sectionOn = (id: SectionId) => !features || !SECTION_FEATURE[id] || features.includes(SECTION_FEATURE[id]!);
   const posts = news.items.filter((p) => !/^test/i.test(p.title));
   const featured = posts.find((p) => p.pinned) ?? posts.find((p) => p.type === 'JAVNI_POZIV') ?? posts[0];
-  const rest = posts.filter((p) => p !== featured).slice(0, 4);
+  const rest = posts.filter((p) => p !== featured).slice(0, 6);
   const realCall = callsRes.items[0];
   const calls: Call[] = [
     ...callsRes.items.slice(0, 1).map((c) => ({
@@ -209,8 +209,12 @@ export default async function Home() {
                   </Link>
                 ))}
               </div>
+              {/* mobilni: ispod istaknute tri vijesti sa sličicom (kao na Vijestima), pa do tri samo s tekstom */}
+              <div className="flex flex-col lg:hidden">
+                {three.map((p) => <NewsRow key={p.id} href={`/vijesti/${p.slug}`} img={p.coverImage} tag={<Mark>{tagOf(p)}</Mark>} date={`${dateShort(p.publishedAt)}${p.isDemo ? ' · Demo' : ''}`} title={p.title} />)}
+              </div>
               <ul className="flex flex-col lg:hidden">
-                {three.map((p) => (
+                {rest.slice(3, 6).map((p) => (
                   <li key={p.id} className="border-t border-[var(--br-100)]"><Link href={`/vijesti/${p.slug}`} className="flex items-start gap-3 py-4">
                     <span className="flex min-w-0 flex-1 flex-col gap-1"><span className="text-[12px] leading-[18px] font-semibold text-[var(--br-600)]">{tagOf(p)} · {dateShort(p.publishedAt)}</span><span className="text-[16px] leading-6 font-semibold text-[#171717]">{p.title}</span></span>
                     <ArrowUpRight size={18} className="mt-0.5 shrink-0 text-[var(--br-700)]" />
