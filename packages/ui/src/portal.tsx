@@ -266,45 +266,42 @@ export type HeroStat = { label: string; value: string | number };
 export type Crumb = { label: string; href?: string };
 export function PageHero({ crumbs, eyebrow, title, children, stats, actions }: { crumbs?: Crumb[]; eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; stats?: HeroStat[]; actions?: ReactNode }) {
   const st = (stats ?? []).slice(0, 4);
+  // Figma „Novi dizajn MTTO — finalni“ (zaglavlje podstranice): navy 700, putanja sa žutom trenutnom stranicom, nadnaslov sa zlatnom linijom
   return (
-    <section className="bg-[#0f172a] py-10 text-white md:py-20">
-      <Container className="flex flex-col gap-10 md:gap-8">
+    <section className="relative isolate overflow-hidden bg-[var(--br-700)] py-10 text-white md:py-14">
+      <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute -top-[300px] left-[200px] -z-10 h-[1176px] w-[1440px] max-w-none opacity-60" />
+      <Container className="flex flex-col gap-8">
         {crumbs && crumbs.length > 0 && (
           <nav aria-label="Putanja" className="flex flex-wrap items-center gap-2 text-[14px] leading-5 font-medium">
+            <Link href="/" aria-label="Naslovna" className="text-[var(--br-200)] hover:text-white"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg></Link>
             {crumbs.map((c, i) => (
               <span key={i} className="flex items-center gap-2">
-                {i > 0 && <span aria-hidden className="text-white/30">/</span>}
-                {c.href && i < crumbs.length - 1 ? <Link href={c.href} className="text-[var(--br-200)] hover:text-white">{c.label}</Link> : <span className="font-semibold text-white" aria-current="page">{c.label}</span>}
+                <svg viewBox="0 0 24 24" className="size-4 text-[var(--br-400)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m9 18 6-6-6-6" /></svg>
+                {c.href && i < crumbs.length - 1 ? <Link href={c.href} className="text-[var(--br-200)] hover:text-white">{c.label}</Link> : <span className="font-semibold text-[var(--mtto-institution-herzeg-gold)]" aria-current="page">{c.label}</span>}
               </span>
             ))}
           </nav>
         )}
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
-          <div className="flex min-w-0 flex-1 flex-col gap-8 md:gap-12">
-            <div className="flex max-w-[768px] flex-col gap-4 md:gap-6">
-              <div className="flex flex-col items-start gap-3">
-                {eyebrow && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#3b82f6] py-0.5 pl-1.5 pr-2 text-[12px] leading-[18px] font-medium text-[#93c5fd]">
-                    <span aria-hidden className="size-1.5 rounded-full bg-[#3b82f6] m-[1px]" />{eyebrow}
-                  </span>
-                )}
-                <h1 className="text-[36px] leading-[44px] tracking-[-0.72px] md:text-[48px] md:leading-[60px] md:tracking-[-0.96px] font-semibold text-white text-balance">{title}</h1>
-              </div>
-              {children && <div className="text-[16px] leading-6 md:text-[20px] md:leading-[30px] text-white">{children}</div>}
-            </div>
-            {actions && (
-              <div className="flex flex-col gap-3 md:flex-row md:flex-wrap [&>*]:w-full md:[&>*]:w-auto [&>*:nth-child(n+3)]:hidden [&>.hb-1]:order-first md:[&>.hb-1]:order-last">{actions}</div>
-            )}
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <div className="flex min-w-0 max-w-[760px] flex-1 flex-col gap-4">
+            {eyebrow && <span className="flex items-center gap-2.5 text-[14px] leading-5 font-semibold tracking-[0.04em] text-[var(--br-200)]"><span aria-hidden className="h-0.5 w-7 bg-[var(--mtto-institution-herzeg-gold)]" />{eyebrow}</span>}
+            <h1 className="text-[36px] leading-[44px] tracking-[-0.02em] md:text-[48px] md:leading-[56px] font-semibold text-white text-balance">{title}</h1>
+            {children && <div className="text-[16px] leading-6 md:text-[18px] md:leading-7 text-[var(--br-200)]">{children}</div>}
           </div>
-          {st.length > 0 && (
-            <dl className="grid grid-cols-2 gap-4 lg:shrink-0 lg:grid-cols-[repeat(2,minmax(200px,max-content))]">
-              {st.map((s) => (
-                <div key={s.label} className="flex min-h-[107px] min-w-0 flex-col rounded-[12px] border border-[rgba(0,171,235,0.5)] bg-[rgba(21,112,239,0.1)] p-5 backdrop-blur-[12px]">
-                  <dt className="text-[14px] leading-5 text-[#53b1fd] lg:max-w-[240px]">{s.label}</dt>
-                  <dd className="pt-2 text-[18px] leading-7 md:text-[24px] md:leading-8 font-semibold text-white break-words lg:whitespace-nowrap"><CountUp value={s.value} /></dd>
-                </div>
-              ))}
-            </dl>
+          {(actions || st.length > 0) && (
+            <div className="flex flex-col gap-4 lg:w-[408px] lg:shrink-0">
+              {actions && <div className="flex flex-col gap-3 md:flex-row md:flex-wrap lg:flex-col [&>*]:w-full md:[&>*]:w-auto lg:[&>*]:w-full [&>*:nth-child(n+3)]:hidden">{actions}</div>}
+              {st.length > 0 && (
+                <dl className="grid grid-cols-2 gap-3">
+                  {st.map((s) => (
+                    <div key={s.label} className="flex min-w-0 flex-col rounded-[12px] border border-[var(--br-600)] bg-[var(--br-800)] p-4">
+                      <dt className="text-[13px] leading-5 text-[var(--br-300)]">{s.label}</dt>
+                      <dd className="pt-1 text-[20px] leading-7 md:text-[24px] md:leading-8 font-semibold text-white break-words"><CountUp value={s.value} /></dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
           )}
         </div>
       </Container>
@@ -317,7 +314,7 @@ export function Head({ k, t, s, dark, action }: { k?: string; t: ReactNode; s?: 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        {k && <p className={cx('text-[14px] leading-5 font-semibold', dark ? 'text-[var(--gr-300)]' : 'text-[var(--br-700)]')}>{k}</p>}
+        {k && <p className={cx('text-[13px] leading-5 font-semibold', dark ? 'text-[var(--mtto-institution-herzeg-gold)]' : 'text-[var(--br-600)]')}>{k}</p>}
         <h2 className={cx('mt-2 text-[28px] leading-9 md:text-[36px] md:leading-[44px] font-semibold tracking-[-0.02em]', dark ? 'text-white' : 'text-[#171717]')}>{t}</h2>
         {s && <div className={cx('mt-3 max-w-[720px] text-[16px] leading-6 md:text-[18px] md:leading-7', dark ? 'text-[var(--br-200)]' : 'text-[#525252]')}>{s}</div>}
       </div>
@@ -327,8 +324,10 @@ export function Head({ k, t, s, dark, action }: { k?: string; t: ReactNode; s?: 
 }
 
 /** Gumbi zaglavlja (Figma Headers): primarni plavi i bijeli sekundarni, veličina lg 48 px. */
-export const HB1 = 'hb-1 inline-flex h-12 items-center justify-center gap-1.5 rounded-[8px] border-2 border-white/[0.12] bg-[var(--br-600)] px-[18px] text-[16px] leading-6 font-semibold text-white shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] transition-colors hover:bg-[var(--br-700)]';
-export const HB2 = 'hb-2 inline-flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-[#d4d4d4] bg-white px-[18px] text-[16px] leading-6 font-semibold text-[#404040] shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] transition-colors hover:bg-[#fafafa] hover:text-[#262626]';
+export const HB1 = 'hb-1 inline-flex h-12 items-center justify-center gap-2 rounded-[6px] bg-[var(--mtto-institution-herzeg-gold)] px-[22px] text-[16px] leading-6 font-semibold text-[var(--br-900)] transition hover:brightness-95';
+/** HB2 na svijetloj pozadini (van zaglavlja stranice). */
+export const HB2L = 'inline-flex h-12 items-center justify-center gap-2 rounded-[6px] border border-[#d4d4d4] bg-white px-[22px] text-[16px] leading-6 font-semibold text-[var(--br-700)] transition-colors hover:bg-[var(--br-25)]';
+export const HB2 = 'hb-2 inline-flex h-12 items-center justify-center gap-2 rounded-[6px] border border-[var(--br-300)] bg-transparent px-[22px] text-[16px] leading-6 font-semibold text-white transition-colors hover:bg-white/10';
 
 /* ── Untitled UI: Tag, kategorija i ikona tipa datoteke ───────────── */
 /** Tag (Untitled "Tags"): bijela podloga, sivi obrub, opcionalna tačka i broj. */
@@ -429,28 +428,23 @@ const BLOG_TONE: Record<BlogTone, string> = {
   gray: 'bg-[#fafafa] text-[#404040] ring-[#e5e5e5]',
 };
 export function BlogTag({ tone = 'brand', children }: { tone?: BlogTone; children: ReactNode }) {
-  return <span className={cx('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[14px] leading-5 font-medium ring-1 ring-inset', BLOG_TONE[tone])}>{children}</span>;
+  // Figma Pravac D: oznaka 11 px, verzal, kvadratna tačka
+  return <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2 py-0.5 text-[11px] leading-4 font-semibold uppercase tracking-[0.06em] ring-1 ring-inset', BLOG_TONE[tone])}><span aria-hidden className="size-1.5 bg-current" />{children}</span>;
 }
-/** Kartica objave (Figma „Blog post card“): obrub, slika 3:2, rubrika, naslov sa strelicom, sažetak i oznake ili autor. */
+/** Kartica objave (Figma „Novi dizajn MTTO — finalni“, Vijesti › Sve objave): slika 16:8 zaobljena, oznake, naslov, sažetak; „Pročitaj“ na hover. */
 export function BlogCard({ p, label, tags, author }: { p: PostLike; label?: string; tags?: ReactNode; author?: boolean }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[16px] border border-black/10 bg-white transition-shadow hover:shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)]">
-      <div className="aspect-[3/2] overflow-hidden border-b-[0.5px] border-black/10 bg-[#f5f5f5]">
+    <article className="group relative flex flex-col gap-3">
+      <div className="relative aspect-[16/8] overflow-hidden rounded-[12px] border border-[var(--br-100)] bg-[var(--br-50)]">
         {p.coverImage ? <img src={p.coverImage} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <Cover />}
+        <span aria-hidden className="absolute bottom-3 left-3 hidden items-center gap-1 rounded-[6px] bg-[var(--mtto-institution-herzeg-gold)] px-2.5 py-1 text-[12px] font-semibold text-[var(--br-900)] group-hover:inline-flex">Pročitaj<ArrowUpRight size={14} /></span>
       </div>
-      <div className="flex flex-1 flex-col gap-6 p-6">
-        <div className="flex flex-col gap-2">
-          <p className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{label || p.category}</p>
-          <div className="flex flex-col gap-1">
-            <Link href={`/vijesti/${p.slug}`} className="flex items-start gap-4 after:absolute after:inset-0">
-              <h3 className="min-w-0 flex-1 text-[18px] leading-7 font-semibold text-[#171717] line-clamp-2 group-hover:text-[var(--br-700)]">{p.title}</h3>
-              <ArrowUpRight size={20} className="mt-1 shrink-0 text-[#a3a3a3] group-hover:text-[var(--br-700)]" />
-            </Link>
-            {p.excerpt && <p className="text-[16px] leading-6 text-[#525252] line-clamp-2">{p.excerpt}</p>}
-          </div>
-        </div>
-        {author ? <AuthorRow name={p.authorName} date={p.publishedAt} /> : tags ? <div className="relative mt-auto flex flex-wrap gap-2">{tags}</div> : null}
-      </div>
+      <div className="flex flex-wrap items-center gap-2 text-[12px] leading-[18px] text-[#737373]">{tags ?? <span className="font-semibold text-[var(--br-700)]">{label || p.category}</span>}{p.publishedAt && <span>{new Date(p.publishedAt).toLocaleDateString('bs-BA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Sarajevo' })}</span>}</div>
+      <Link href={`/vijesti/${p.slug}`} className="after:absolute after:inset-0">
+        <h3 className="text-[18px] leading-7 font-semibold text-[#171717] line-clamp-2 group-hover:text-[var(--br-700)] group-hover:underline">{p.title}</h3>
+      </Link>
+      {p.excerpt && <p className="text-[14px] leading-5 text-[#525252] line-clamp-2">{p.excerpt}</p>}
+      {author && <AuthorRow name={p.authorName} date={p.publishedAt} />}
     </article>
   );
 }

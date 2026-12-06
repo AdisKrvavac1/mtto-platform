@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Card, Container, FeaturedIcon, HB1, HB2, Head, PageHero } from '@/components/uui';
+import { Card, Container, FeaturedIcon, HB1, HB2, HB2L, Head, PageHero } from '@/components/uui';
 import { Camera01, Map01 } from '@untitledui/icons';
 import ShareButtons from '@/components/uui/ShareButtons';
 import { FALLBACK, getAlbum, listAlbums, mediaUrl, type AlbumPhoto } from '@/lib/albums';
@@ -60,7 +60,7 @@ export default async function Page({ params }: P) {
       <section className="bg-[#fafafa] py-16 md:py-20">
         <Container className="grid gap-6 lg:grid-cols-[1fr_380px]">
           <div>
-            <Head k="Albumi" t="Ostali albumi" action={<Link href="/foto-albumi" className={HB2}>Svi albumi</Link>} />
+            <Head k="Albumi" t="Ostali albumi" action={<Link href="/foto-albumi" className={HB2L}>Svi albumi</Link>} />
             {others.length ? (
               <ul className="mt-8 grid gap-6 md:grid-cols-3">
                 {others.map((o) => (

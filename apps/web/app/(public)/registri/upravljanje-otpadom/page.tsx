@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero, TableCard, td, th } from '@/components/uui';
+import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, HB2L, Head, PageHero, TableCard, td, th } from '@/components/uui';
 import { AlertTriangle, Database01, Download01, File06, FileCheck02, Mail01, Package, Phone, SearchLg, Trash01, Truck01 } from '@untitledui/icons';
 
 export const metadata = { title: 'Registar dozvola za upravljanje otpadom' };
@@ -64,7 +64,7 @@ export default function Page() {
             <p className="mt-2 text-[20px] font-semibold">dr. sc. Zejnil Trešnjo</p>
             <p className="text-[14px] text-[var(--br-100)]">Pomoćnik ministra</p>
             <div className="mt-5 flex flex-col gap-2">
-              <a href="tel:+38736551324" className={HB2}><Phone size={20} />036 551 324</a>
+              <a href="tel:+38736551324" className={HB2L}><Phone size={20} />036 551 324</a>
               <a href="mailto:info@mtto.gov.ba" className={HB1}><Mail01 size={20} />info@mtto.gov.ba</a>
               <Link href="/propisi" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--gr-300)]"><Download01 size={16} />Obrasci za zahtjev</Link>
             </div>

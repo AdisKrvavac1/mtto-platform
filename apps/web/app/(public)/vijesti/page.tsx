@@ -4,7 +4,7 @@ import { apiSafe, type PostListItem } from '@/lib/api';
 import { POST_TYPE, dateShort, daysUntil } from '@/lib/format';
 import { BlogCard, BlogTag, Container, HB1, HB2, PageHero } from '@/components/uui';
 import SortSelect from '@/components/site/SortSelect';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Mail01, Ticket01 } from '@untitledui/icons';
+import { ArrowLeft, ArrowRight, Check, Mail01, Ticket01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Vijesti i javni pozivi' };
@@ -14,6 +14,7 @@ const EMPTY: List = { items: [], total: 0, page: 1, pages: 1 };
 const FIRST = 10, PER = 9; // prva stranica: istaknuta + 9 kartica, ostale po 9
 const TABS = [['Sve objave', undefined], ['Vijesti', 'VIJEST'], ['Javni pozivi', 'JAVNI_POZIV'], ['Saopćenja', 'SAOPCENJE']] as const;
 const SORTS = ['najstarije', 'najcitanije'];
+const CATS = ['Turizam', 'Trgovina', 'Zaštita okoliša'];
 
 export default async function NewsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -51,6 +52,9 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
       {p.isDemo && <BlogTag tone="pink">Demo</BlogTag>}
     </>
   );
+  const chip = (on: boolean) => `inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-3.5 text-[14px] leading-5 font-semibold transition-colors ${on ? 'bg-[var(--br-700)] text-white' : 'border border-[#d4d4d4] bg-white text-[#404040] hover:border-[var(--br-700)] hover:text-[var(--br-700)]'}`;
+  const pg = (on: boolean) => `inline-flex h-9 items-center justify-center gap-1.5 rounded-[6px] px-3 text-[14px] leading-5 font-semibold ${on ? 'bg-[var(--br-700)] text-white' : 'border border-[#d4d4d4] bg-white text-[#404040] hover:bg-[#fafafa]'}`;
+  const cx2 = (...c: string[]) => c.join(' ');
   const tabCls = (on: boolean) => `flex h-9 shrink-0 items-start whitespace-nowrap border-b-2 px-1 pb-3 text-[16px] leading-6 font-semibold transition-colors ${on ? 'border-[var(--br-600)] text-[var(--br-700)]' : 'border-transparent text-[#737373] hover:text-[#404040]'}`;
   const pgBtn = 'inline-flex items-center gap-2 text-[14px] leading-5 font-semibold text-[#525252] hover:text-[#171717]';
 
@@ -66,55 +70,55 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
         {isCalls ? 'Otvoreni i završeni pozivi za sufinansiranje, s tekstom poziva, obrascima i rokovima prijave.' : 'Aktuelnosti iz rada Ministarstva trgovine, turizma i zaštite okoliša Hercegovačko-neretvanskog kantona.'}
       </PageHero>
 
-      <section className="bg-white pb-16 pt-10 md:py-24">
+      {/* 04 · Filteri (Figma 269:64650): pilule vrste i resora, sortiranje desno */}
+      <div className="border-b border-[#e5e5e5] bg-white">
+        <Container className="flex flex-col gap-3 py-4 md:flex-row md:items-center">
+          <nav aria-label="Vrsta objave" className="-mx-4 flex flex-1 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+            {TABS.map(([l, k]) => {
+              const on = (sp.type === k || (!sp.type && !k)) && !sp.category;
+              return <Link key={l} href={link({ type: k, category: undefined, page: undefined })} aria-current={on ? 'page' : undefined} className={chip(on)}>{on && <Check size={16} />}{l}</Link>;
+            })}
+            {CATS.map((c) => { const on = sp.category === c; return <Link key={c} href={link({ category: on ? undefined : c, page: undefined })} aria-current={on ? 'page' : undefined} className={chip(on)}>{on && <Check size={16} />}{c}</Link>; })}
+          </nav>
+          <Suspense><SortSelect className="w-full md:w-[168px] md:shrink-0" /></Suspense>
+        </Container>
+      </div>
+
+      {featured && (
+        <section className="bg-[var(--br-25)] py-10 md:py-14">
+          <Container><FeaturedRow p={featured} tags={tagsFor(featured)} /></Container>
+        </section>
+      )}
+
+      <section className="bg-white pb-16 pt-10 md:pb-24 md:pt-14">
         <Container>
-          <div className="flex flex-col gap-12 md:gap-16 lg:px-8">
-            {featured && (
-              <>
-                <FeaturedRow p={featured} label={`${featured.category || typeLabel(featured.type)} • ${dateShort(featured.publishedAt)}`} tags={tagsFor(featured)} />
-              </>
-            )}
-
-            <div className="flex flex-col gap-8 md:flex-row md:items-end">
-              <nav aria-label="Vrsta objave" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-1 md:px-0">
-                <div className="flex min-w-max gap-3 border-b border-[#e5e5e5] md:min-w-0">
-                  {TABS.map(([l, k]) => {
-                    const on = sp.type === k || (!sp.type && !k);
-                    return <Link key={l} href={link({ type: k, page: undefined })} aria-current={on ? 'page' : undefined} className={`-mb-px ${tabCls(on)}`}>{l}</Link>;
-                  })}
-                </div>
-              </nav>
-              <Suspense><SortSelect className="w-full md:w-[168px] md:shrink-0" /></Suspense>
+          <div className="flex flex-col gap-10">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] md:text-[36px] md:leading-[44px]">{isCalls ? 'Svi javni pozivi' : 'Sve objave'}</h2>
+              {total > 0 && <p className="text-[14px] leading-5 text-[#737373]">Prikazano {offset + 1}–{offset + items.length} od {total}</p>}
             </div>
-
-            {sp.q && <p className="-mt-8 text-[16px] text-[#525252]">Rezultati za „<b className="text-[#171717]">{sp.q}</b>”: {total}. <Link href={link({ q: undefined, page: undefined })} className="font-semibold text-[var(--br-700)]">Poništi pretragu</Link></p>}
-
+            {sp.q && <p className="-mt-6 text-[16px] text-[#525252]">Rezultati za „<b className="text-[#171717]">{sp.q}</b>”: {total}. <Link href={link({ q: undefined, page: undefined })} className="font-semibold text-[var(--br-700)]">Poništi pretragu</Link></p>}
             {rest.length > 0 && (
-              <div className="grid gap-8 md:grid-cols-2 md:gap-x-8 md:gap-y-12 lg:grid-cols-3">
-                {rest.map((p) => p && <BlogCard key={p.id} p={p} label={p.category || typeLabel(p.type)} tags={tagsFor(p)} />)}
+              <div className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+                {rest.map((p) => p && <BlogCard key={p.id} p={p} tags={tagsFor(p)} />)}
               </div>
             )}
             {items.length === 0 && <p className="text-[16px] text-[#525252]">Nema objava za odabrane filtere.</p>}
-
             {pages > 1 && (
-              <nav aria-label="Stranice" className="flex items-center justify-between gap-2 border-t border-[#e5e5e5] pt-4 md:gap-5 md:pt-5">
-                {page > 1 ? <Link href={link({ page: String(page - 1) })} className={pgBtn}><span className="flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ring-[#d4d4d4] md:size-auto md:ring-0"><ArrowLeft size={20} /></span><span className="hidden md:inline">Prethodna</span></Link> : <span className={`${pgBtn} pointer-events-none opacity-40`} aria-hidden><span className="flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ring-[#d4d4d4] md:size-auto md:ring-0"><ArrowLeft size={20} /></span><span className="hidden md:inline">Prethodna</span></span>}
-                <ul className="hidden items-center gap-0.5 md:flex">
-                  {nums.map((n, i) => (
-                    <li key={n} className="flex items-center">
-                      {i > 0 && n - nums[i - 1] > 1 && <span className="flex size-10 items-center justify-center text-[14px] text-[#737373]">…</span>}
-                      <Link href={link({ page: n === 1 ? undefined : String(n) })} aria-current={n === page ? 'page' : undefined} className={`flex size-10 items-center justify-center rounded-[8px] text-[14px] leading-5 font-medium ${n === page ? 'bg-[#fafafa] text-[#262626]' : 'text-[#737373] hover:bg-[#fafafa]'}`}>{n}</Link>
-                    </li>
-                  ))}
-                </ul>
-                <span className="text-[14px] leading-5 font-medium text-[#404040] md:hidden">Stranica {page} od {pages}</span>
-                {page < pages ? <Link href={link({ page: String(page + 1) })} className={pgBtn}><span className="hidden md:inline">Sljedeća</span><span className="flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ring-[#d4d4d4] md:size-auto md:ring-0"><ArrowRight size={20} /></span></Link> : <span className={`${pgBtn} pointer-events-none opacity-40`} aria-hidden><span className="hidden md:inline">Sljedeća</span><span className="flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ring-[#d4d4d4] md:size-auto md:ring-0"><ArrowRight size={20} /></span></span>}
+              <nav aria-label="Stranice" className="flex items-center justify-center gap-2">
+                {page > 1 && <Link href={link({ page: String(page - 1) })} className={pg(false)}><ArrowLeft size={16} />Prethodna</Link>}
+                {nums.map((n, i) => (
+                  <span key={n} className="flex items-center gap-2">
+                    {i > 0 && n - nums[i - 1] > 1 && <span className={pg(false)}>…</span>}
+                    <Link href={link({ page: n === 1 ? undefined : String(n) })} aria-current={n === page ? 'page' : undefined} className={cx2(pg(n === page), 'w-9 px-0')}>{n}</Link>
+                  </span>
+                ))}
+                {page < pages && <Link href={link({ page: String(page + 1) })} className={pg(false)}>Sljedeća<ArrowRight size={16} /></Link>}
               </nav>
             )}
           </div>
         </Container>
       </section>
-
     </>
   );
 }
@@ -125,26 +129,24 @@ function CallTag({ p }: { p: PostListItem }) {
   return d < 0 ? <BlogTag tone="gray">Zatvoren</BlogTag> : <BlogTag tone={d <= 7 ? 'warning' : 'success'}>{d === 0 ? 'Rok danas' : `Još ${d} dana`}</BlogTag>;
 }
 
-/** Figma „Featured blog post card“ (208:68538): slika lijevo, tekst desno; na mobitelu jedno ispod drugog. */
-function FeaturedRow({ p, label, tags }: { p: PostListItem; label: string; tags: React.ReactNode }) {
+/** 05 · Istaknuto (Figma 269:64704): bijela kartica, fotografija lijevo, oznake, naslov 28, sažetak, meta i dugmad. */
+function FeaturedRow({ p, tags }: { p: PostListItem; tags: React.ReactNode }) {
+  const call = p.type === 'JAVNI_POZIV';
   return (
-    <Link href={`/vijesti/${p.slug}`} className="group grid gap-6 md:grid-cols-2 md:gap-8">
-      <span className="block aspect-[560/320] overflow-hidden rounded-[12px] bg-[#f5f5f5]">
-        {p.coverImage ? <img src={p.coverImage} alt="" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /> : <span className="flex size-full items-center justify-center bg-gradient-to-br from-[var(--br-50)] to-[var(--br-100)]"><img src="/mtto-logo.svg" alt="" className="h-16 opacity-60" /></span>}
-      </span>
-      <span className="flex flex-col gap-6 md:p-6">
-        <span className="flex flex-col gap-2">
-          <span className="text-[14px] leading-5 font-semibold text-[var(--br-700)]">{label}</span>
-          <span className="flex flex-col gap-1">
-            <span className="flex items-start gap-4">
-              <span className="flex-1 text-[20px] leading-[30px] font-semibold text-[#171717] group-hover:text-[var(--br-800)] md:text-[24px] md:leading-8">{p.title}</span>
-              <ArrowUpRight size={20} className="mt-1 shrink-0 text-[#a3a3a3] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--br-600)]" />
-            </span>
-            {p.excerpt && <span className="line-clamp-4 text-[16px] leading-6 text-[#525252]">{p.excerpt}</span>}
-          </span>
-        </span>
-        <span className="flex flex-wrap gap-2">{tags}</span>
-      </span>
-    </Link>
+    <article className="grid gap-6 rounded-[24px] border border-[#e5e5e5] bg-white p-4 md:grid-cols-2 md:gap-10 md:p-4 md:pr-10">
+      <Link href={`/vijesti/${p.slug}`} className="group block aspect-[16/10] overflow-hidden rounded-[16px] bg-[var(--br-50)]">
+        {p.coverImage ? <img src={p.coverImage} alt="" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /> : <img src="/portal/izohipse.svg" alt="" className="size-full object-cover opacity-40" />}
+      </Link>
+      <div className="flex flex-col justify-center gap-5 px-2 pb-4 md:px-0 md:py-6">
+        <div className="flex flex-wrap gap-2">{tags}</div>
+        <Link href={`/vijesti/${p.slug}`} className="text-[24px] leading-8 font-semibold tracking-[-0.01em] text-[#171717] hover:text-[var(--br-700)] md:text-[30px] md:leading-[38px]">{p.title}</Link>
+        {p.excerpt && <p className="line-clamp-4 text-[16px] leading-6 text-[#525252] md:text-[18px] md:leading-7">{p.excerpt}</p>}
+        <p className="text-[14px] leading-5 text-[#737373]">{dateShort(p.publishedAt)}{p.category ? ` · ${p.category}` : ''}</p>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/vijesti/${p.slug}`} className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-[var(--br-700)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--br-600)]">Pročitaj objavu<ArrowRight size={16} /></Link>
+          {call && <Link href={`/vijesti/${p.slug}#prijava`} className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-[#d4d4d4] bg-white px-4 text-[14px] font-semibold text-[var(--br-700)] hover:bg-[var(--br-25)]">Prijavi projekt online</Link>}
+        </div>
+      </div>
+    </article>
   );
 }

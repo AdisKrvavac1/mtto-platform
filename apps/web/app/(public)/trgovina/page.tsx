@@ -4,7 +4,7 @@ import { apiSafe } from '@/lib/api';
 import { dateLong } from '@/lib/format';
 import { EMPTY_PRICES, km, pct, type Prices } from '@/lib/trade';
 import BasketChart from '@/components/trade/BasketChart';
-import { Badge, Card, Container, CountUp, Faq, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero } from '@/components/uui';
+import { Badge, Card, Container, CountUp, Faq, FeaturedIcon, GRAD, HB1, HB2, HB2L, Head, PageHero } from '@/components/uui';
 import {
   AlertTriangle, Bell01, Building07, Calendar, CheckCircle, Clock, File06, FileCheck02, LineChartUp01,
   Mail01, Map01, MarkerPin02, Package, Phone, Receipt, Scales02, ShieldTick, ShoppingBag01, ShoppingCart01, Sun, Tag01, Users01,
@@ -204,7 +204,7 @@ export default async function TrgovinaPage() {
               <Badge tone="gray">Faza 2</Badge>
               <p className="mt-3 text-[18px] font-semibold">Gdje kupiti nedjeljom</p>
               <p className="mt-1 text-[14px] text-[var(--br-100)]">Karta objekata koji po zakonu smiju raditi nedjeljom i za praznike, po općinama.</p>
-              <span className={`mt-5 w-full cursor-not-allowed opacity-70 ${HB2}`}><Map01 size={20} />Karta u pripremi</span>
+              <span className={`mt-5 w-full cursor-not-allowed opacity-70 ${HB2L}`}><Map01 size={20} />Karta u pripremi</span>
             </div>
           </div>
         </Container>
