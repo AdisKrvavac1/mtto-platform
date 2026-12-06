@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { apiSafe, type Doc } from '@/lib/api';
 import { DOC_TYPE, dateShort } from '@/lib/format';
 import { BlogTag, PageHero } from '@/components/uui';
-import { ArrowUpRight, Building07, Check, Clock, InfoCircle, Mail01 } from '@untitledui/icons';
+import { Building07, Check, Mail01 } from '@untitledui/icons';
 import DocRow from '@/components/home/DocRow';
-import { Arrow, DHead, StatusBanner, cx, dbtn, dwrap } from '@/components/home/D';
+import { Note, ServiceCard, StatusBanner, Sub, cx } from '@/components/home/D';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Propisi, zakoni i obrasci' };
@@ -46,63 +46,40 @@ export default async function PropisiPage({ searchParams }: { searchParams: Prom
         Važeći kantonalni zakoni, podzakonski akti, pravilnici, odluke Vlade i službeni obrasci za građane i privredne subjekte, spremni za preuzimanje.
       </PageHero>
 
-      {/* NAJČEŠĆI OBRASCI */}
-      <section id="obrasci" className="scroll-mt-24 bg-[var(--br-25)] py-16 md:py-20">
-        <div className={dwrap}>
-          <DHead eyebrow="Hitni i najčešći postupci" title="Najčešće traženi obrasci" text="Standardizirani obrasci usklađeni s upravnim postupkom. Popunite ih na računaru ili ručno i predajte na protokol." actions={<Link href="/propisi?docType=OBRAZAC#tablica" className={cx(dbtn.sm, dbtn.secondary)}>Kompletna pravna baza<Arrow /></Link>} />
-          {forms.length > 0 ? (
-            <ul className="mt-10 flex flex-col gap-3">{forms.map((d, i) => <DocRow key={d.id} id={d.id} title={d.title} fileName={d.fileName} size={d.size} tag={DOC_TYPE[d.docType] ?? d.docType} card meta={`Obrazac ${String(i + 1).padStart(2, '0')} · ${d.sector}${d.isDemo ? ' · Demo' : ''}`} />)}</ul>
-          ) : <p className="mt-8 text-[16px] text-[#525252]">Obrasci još nisu objavljeni.</p>}
-          <p className="mt-5 flex items-center gap-3 rounded-[10px] border border-[var(--br-100)] bg-white px-4 py-3.5 text-[14px] text-[var(--br-800)]"><InfoCircle size={20} className="shrink-0 text-[var(--br-700)]" /><span>Trebate obrazac ili taksu koja nije navedena? Pogledajte <Link href="#tablica" className="font-semibold underline underline-offset-2">cijelu pravnu bazu</Link> ili kontaktirajte pisarnicu.</span></p>
-        </div>
-      </section>
+      {/* 05 · Najtraženiji obrasci (Figma 335:103768) */}
+      <Sub id="obrasci" bg="bg-[var(--br-25)]" eyebrow="Hitni i najčešći postupci" title="Najčešće traženi obrasci" text="Standardizirani obrasci usklađeni s upravnim postupkom. Popunite ih na računaru ili ručno i predajte na protokol." acts={[{ label: 'Kompletna pravna baza', href: '/propisi?docType=OBRAZAC#tablica', v: 'secondary', arrow: true }]}>
+        {forms.length > 0 ? forms.map((d, i) => <ul key={d.id}><DocRow id={d.id} title={d.title} fileName={d.fileName} size={d.size} tag={DOC_TYPE[d.docType] ?? d.docType} card meta={`Obrazac ${String(i + 1).padStart(2, '0')} · ${d.sector}${d.isDemo ? ' · Demo' : ''}`} /></ul>) : <p className="text-[16px] text-[#525252]">Obrasci još nisu objavljeni.</p>}
+        <Note>Trebate obrazac ili taksu koja nije navedena? Pogledajte <Link href="#tablica" className="font-semibold underline underline-offset-2">cijelu pravnu bazu</Link> ili kontaktirajte pisarnicu.</Note>
+      </Sub>
 
-      {/* PROPISI PO CJELINAMA */}
-      <section id="tablica" className="scroll-mt-24 bg-white py-16 md:py-20">
-        <div className={dwrap}>
-          <DHead eyebrow="Registar važećih akata HNK" title="Službeni propisi po pravnim cjelinama" text={`${label} · ${rows.length} ${rows.length === 1 ? 'dokument' : 'dokumenata'}${sp.q ? ` za „${sp.q}”` : ''}.${rows.some((d) => d.isDemo) ? ' Demo zapisi za prezentaciju; stvarni propisi se unose prilikom migracije sadržaja.' : ''}`} />
-          <nav aria-label="Vrsta akta" className="mt-8 flex gap-2 overflow-x-auto [scrollbar-width:none]">
-            {tabs.map((t) => {
-              const on = tab === t.key;
-              return <Link key={t.key} href={`/propisi?docType=${t.key}#tablica`} scroll={false} aria-current={on ? 'page' : undefined} className={cx('inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[6px] px-3.5 text-[14px] font-semibold', on ? 'bg-[var(--br-700)] text-white' : 'border border-[#d4d4d4] bg-white text-[#404040] hover:border-[var(--br-700)] hover:text-[var(--br-700)]')}>{on && <Check size={16} className="text-[var(--mtto-institution-herzeg-gold)]" />}{t.label}<span className={cx('rounded-[4px] px-1.5 text-[12px] leading-[18px]', on ? 'bg-white/15' : 'bg-[#f5f5f5] text-[#525252]')}>{count(t.key)}</span></Link>;
-            })}
-          </nav>
-          <ul className="mt-6 border-t border-[#e5e5e5]">
-            {rows.map((d) => <DocRow key={d.id} id={d.id} title={d.title} fileName={d.fileName} size={d.size} tag={DOC_TYPE[d.docType] ?? d.docType} meta={[d.number, dateShort(d.issuedAt), d.sector, d.isDemo && 'Demo'].filter(Boolean).join(' · ')} />)}
-            {rows.length === 0 && <li className="py-12 text-center text-[15px] text-[#525252]">Nema dokumenata u ovoj kategoriji{sp.q ? ` za „${sp.q}”` : ''}.</li>}
-          </ul>
-        </div>
-      </section>
+      {/* 06 · Službeni propisi */}
+      <Sub id="tablica" eyebrow="Registar važećih akata HNK" title="Službeni propisi po pravnim cjelinama" text={`${label} · ${rows.length} ${rows.length === 1 ? 'dokument' : rows.length < 5 && rows.length > 1 ? 'dokumenta' : 'dokumenata'}${sp.q ? ` za „${sp.q}”` : ''}.${rows.some((d) => d.isDemo) ? ' Demo zapisi za prezentaciju; stvarni propisi se unose prilikom migracije sadržaja.' : ''}`}>
+        <nav aria-label="Vrsta akta" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0">
+          {tabs.map((t) => {
+            const on = tab === t.key;
+            return <Link key={t.key} href={`/propisi?docType=${t.key}#tablica`} scroll={false} aria-current={on ? 'page' : undefined} className={cx('inline-flex h-10 shrink-0 items-center gap-2 rounded-[6px] border py-[9px] pl-3.5 pr-3 text-[14px] leading-5 font-semibold', on ? 'border-[var(--br-700)] bg-[var(--br-700)] text-white' : 'border-[#d4d4d4] bg-white text-[#404040] hover:border-[var(--br-700)] hover:text-[var(--br-700)]')}>{on && <Check size={16} className="text-[var(--mtto-institution-herzeg-gold)]" />}{t.label}<span className={cx('rounded-[4px] px-1.5 py-px text-[12px] leading-[18px] font-semibold', on ? 'bg-[var(--br-600)] text-[var(--br-100)]' : 'bg-[#f5f5f5] text-[#525252]')}>{count(t.key)}</span></Link>;
+          })}
+        </nav>
+        {rows.map((d) => <ul key={d.id}><DocRow id={d.id} title={d.title} fileName={d.fileName} size={d.size} tag={DOC_TYPE[d.docType] ?? d.docType} meta={[d.number, dateShort(d.issuedAt), d.sector, d.isDemo && 'Demo'].filter(Boolean).join(' · ')} /></ul>)}
+        {rows.length === 0 && <p className="text-[15px] text-[#525252]">Nema dokumenata u ovoj kategoriji{sp.q ? ` za „${sp.q}”` : ''}.</p>}
+      </Sub>
 
-      {/* KAKO PODNIJETI ZAHTJEV */}
-      <section className="bg-[var(--br-50)] py-16 md:py-20">
-        <div className={dwrap}>
-          <DHead eyebrow="Standardizacija predaje" title="Kako ispravno podnijeti zahtjev Ministarstvu?" text="Građani i privredni subjekti zahtjev mogu podnijeti na dva ravnopravna načina, prema Zakonu o upravnom postupku." />
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {([[Mail01, 'Online', '1. Putem e-pisarnice', 'Ispunjeni obrazac s kvalificiranim e-potpisom šalje se na e-protokol.', 'Faza 2', 'Elektronski zahtjevi', '/e-usluge/obrasci'], [Building07, 'Pisarnica', '2. Fizički na protokolu', 'Original s prilozima predaje se u pisarnici u Mostaru, radnim danom.', 'Prijemni štambilj odmah', 'Lokacija pisarnice', '/kontakt']] as const).map(([I, tag, t, x, foot, cta, href]) => (
-              <div key={t} className="flex flex-col rounded-[16px] border border-[#e5e5e5] bg-white p-6">
-                <span className="flex items-start justify-between"><span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><I size={20} /></span><BlogTag tone="success">{tag}</BlogTag></span>
-                <h3 className="mt-5 text-[18px] leading-7 font-semibold text-[#171717]">{t}</h3>
-                <p className="mt-1 text-[14px] leading-5 text-[#525252]">{x}</p>
-                <span className="mt-5 flex items-center justify-between border-t border-[#e5e5e5] pt-4 text-[13px]"><span className="flex items-center gap-1.5 text-[#525252]"><Clock size={16} />{foot}</span><Link href={href} className="inline-flex items-center gap-1 font-semibold text-[var(--br-700)]">{cta}<ArrowUpRight size={16} /></Link></span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-5 flex items-center gap-3 rounded-[10px] border border-[var(--br-100)] bg-white px-4 py-3.5 text-[14px] text-[var(--br-800)]"><InfoCircle size={20} className="shrink-0 text-[var(--br-700)]" />Upravna pristojba (taksa): iznos takse i račun za uplatu navedeni su u obrascu i pravilniku za svaki postupak. U slučaju nedoumice nazovite pisarnicu.</p>
+      {/* 07 · Kako podnijeti zahtjev */}
+      <Sub bg="bg-[var(--br-50)]" eyebrow="Standardizacija predaje" title="Kako ispravno podnijeti zahtjev Ministarstvu?" text="Građani i privredni subjekti zahtjev mogu podnijeti na dva ravnopravna načina, prema Zakonu o upravnom postupku.">
+        <div className="grid gap-6 lg:grid-cols-2">
+          {([[Mail01, 'Online', '1. Putem e-pisarnice', 'Ispunjeni obrazac s kvalificiranim e-potpisom šalje se na e-protokol.', 'Faza 2', 'Elektronski zahtjevi', '/e-usluge/obrasci'], [Building07, 'Pisarnica', '2. Fizički na protokolu', 'Original s prilozima predaje se u pisarnici u Mostaru, radnim danom.', 'Prijemni štambilj odmah', 'Lokacija pisarnice', '/kontakt#lokacija']] as const).map(([I, tag, t, x, foot, cta, href]) => <ServiceCard key={t} icon={<I size={22} />} tag={tag} title={t} text={x} meta={foot} cta={cta} href={href} />)}
         </div>
-      </section>
+        <Note>Upravna pristojba (taksa): iznos takse i račun za uplatu navedeni su u obrascu i pravilniku za svaki postupak. U slučaju nedoumice nazovite pisarnicu.</Note>
+      </Sub>
 
-      {/* PISARNICA */}
-      <section className="bg-[var(--br-700)] py-16 text-white md:py-20">
-        <div className={dwrap}>
-          <DHead dark eyebrow="Izravan kontakt s referentima" title="Centralna pisarnica i služba za odnose sa strankama" text="Ukoliko imate dilemu oko dokumentacije za izdavanje dozvola ili želite provjeriti status predmeta, javite se pisarnici." />
-          <dl className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {([['Braće Fejića bb', '88000 Mostar · adresa pisarnice', null], ['08:00–16:00', 'Ponedjeljak – petak', null], ['+387 36 551 823', 'Telefonski protokol', 'tel:+38736551823'], ['info@mtto.gov.ba', 'E-pošta', 'mailto:info@mtto.gov.ba']] as const).map(([v, l, h]) => (
-              <div key={l} className="flex flex-col-reverse gap-1"><dt className="text-[13px] text-[var(--br-200)]">{l}</dt><dd className="text-[22px] leading-8 font-semibold md:text-[24px]">{h ? <a href={h} className="hover:text-[var(--mtto-institution-herzeg-gold)]">{v}</a> : v}</dd></div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      {/* 08 · Centralna pisarnica */}
+      <Sub bg="bg-[var(--br-800)]" dark eyebrow="Izravan kontakt s referentima" title="Centralna pisarnica i služba za odnose sa strankama" text="Ukoliko imate dilemu oko dokumentacije za izdavanje dozvola ili želite provjeriti status predmeta, javite se pisarnici.">
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+          {([['Braće Fejića bb', '88000 Mostar · adresa pisarnice', null], ['08:00–16:00', 'Ponedjeljak – petak', null], ['+387 36 551 823', 'Telefonski protokol', 'tel:+38736551823'], ['info@mtto.gov.ba', 'E-pošta', 'mailto:info@mtto.gov.ba']] as const).map(([v, l, h]) => (
+            <div key={l} className="flex flex-col-reverse justify-end gap-1 rounded-[16px] px-6 py-5"><dt className="text-[14px] leading-5 font-medium text-[var(--br-200)]">{l}</dt><dd className="break-words text-[30px] leading-[38px] font-semibold text-white lg:whitespace-nowrap">{h ? <a href={h} className="hover:text-[var(--mtto-institution-herzeg-gold)]">{v}</a> : v}</dd></div>
+          ))}
+        </dl>
+      </Sub>
       <StatusBanner />
     </>
   );

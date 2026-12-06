@@ -220,3 +220,15 @@ export function NewsRow({ href, img, tag, date, title }: { href: string; img?: s
     </Link>
   );
 }
+
+/** D / Kartica usluge (Figma 335:103941): p28, razmak 20, r20; značka 46, zelena oznaka, naslov 20/30, opis, podnožje. */
+export function ServiceCard({ icon, tag, tagTone = 'success', title, text, meta, cta, href }: { icon: ReactNode; tag?: string; tagTone?: 'success' | 'gray' | 'warning' | 'brand'; title: string; text: ReactNode; meta?: ReactNode; cta?: string; href?: string }) {
+  const tone = { success: 'border-[#c7e6d3] bg-[#e6f4ec] text-[#0f5533]', gray: 'border-[#e5e5e5] bg-[#fafafa] text-[#404040]', warning: 'border-[#fedf89] bg-[#fffaeb] text-[#93370d]', brand: 'border-[var(--br-100)] bg-[var(--br-50)] text-[var(--br-700)]' }[tagTone];
+  return (
+    <div className="flex flex-col gap-5 rounded-[20px] border border-[#e5e5e5] bg-white p-7">
+      <span className="flex items-start justify-between gap-3"><span className="flex size-[46px] items-center justify-center rounded-[12px] bg-[var(--br-50)] text-[var(--br-700)]">{icon}</span>{tag && <span className={cx('inline-flex items-center gap-1.5 rounded-[4px] border py-1 pl-2 pr-[9px] text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em]', tone)}><span aria-hidden className="size-1.5 bg-current" />{tag}</span>}</span>
+      <span className="flex flex-col gap-2"><h3 className="text-[20px] leading-[30px] font-semibold text-[#171717]">{title}</h3><p className="text-[16px] leading-6 text-[#525252]">{text}</p></span>
+      {(meta || cta) && <span className="mt-auto flex items-center justify-between gap-3 border-t border-[#e5e5e5] pt-4 text-[14px] leading-5"><span className="flex items-center gap-1.5 font-medium text-[#525252]"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>{meta}</span>{cta && href && <Link href={href} className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--br-700)] hover:underline">{cta}<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}</span>}
+    </div>
+  );
+}
