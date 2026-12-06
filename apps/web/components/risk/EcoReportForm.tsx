@@ -9,12 +9,12 @@ import type { FC, SVGProps } from 'react';
 const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker'), { ssr: false, loading: () => <div className="h-[280px] rounded-[8px] bg-[#f5f5f5] animate-pulse" /> });
 
 const MUNICIPALITIES = ['Čapljina', 'Čitluk', 'Jablanica', 'Konjic', 'Mostar', 'Neum', 'Prozor-Rama', 'Ravno', 'Stolac'];
-const label = 'text-[14px] leading-5 font-medium text-[#404040]';
-const field = 'bg-white h-11 px-[14px] rounded-[8px] border border-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[var(--br-300)] focus:ring-4 focus:ring-[var(--br-ring)] w-full';
-const card = 'bg-white rounded-[12px] ring-1 ring-inset ring-[#e5e5e5] shadow-[0_1px_2px_rgba(10,13,18,0.05)]';
+const label = 'text-[14px] leading-5 font-semibold text-[#404040]';
+const field = 'bg-white h-12 px-[14px] rounded-[6px] border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[var(--br-600)] focus:ring-4 focus:ring-[var(--br-ring)] w-full';
+const card = 'bg-white rounded-[20px]';
 const btn = 'inline-flex items-center justify-center gap-1.5 rounded-[8px] font-semibold border-2 border-white/10 shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)]';
 const btnP = `${btn} bg-[var(--br-600)] hover:bg-[var(--br-700)] text-white`;
-const btnS = 'inline-flex items-center justify-center gap-1.5 rounded-[8px] font-semibold bg-white text-[#404040] hover:bg-[#fafafa] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)]';
+const btnS = 'inline-flex items-center justify-center gap-2 rounded-[6px] font-semibold bg-white text-[var(--br-700)] hover:bg-[var(--br-25)] border border-[#d4d4d4]';
 
 const MAX_PHOTOS = 3;
 type Photo = { blob: Blob; url: string; name: string };
@@ -146,15 +146,14 @@ export default function EcoReportForm({ initialKind = '' }: { initialKind?: stri
   );
 
   return (
-    <form onSubmit={submit} className={`${card} p-5 md:p-8 flex flex-col gap-6`} noValidate>
+    <form onSubmit={submit} className={`${card} p-5 lg:p-8 flex flex-col gap-6`} noValidate>
       <fieldset className="flex flex-col gap-[8px]">
-        <legend className={`${label} mb-[8px]`}>Šta prijavljujete? <span className="text-[var(--br-600)]">*</span></legend>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {KINDS.map(([k, l, I]) => (
-            <label key={k} className={`cursor-pointer rounded-[12px] p-4 flex flex-col gap-3 items-start transition-colors ring-inset has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--br-ring)] ${kind === k ? 'ring-2 ring-[var(--br-600)] bg-[var(--br-50)]' : 'ring-1 ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
+        <legend className="mb-4 flex flex-col gap-3"><span className="text-[14px] leading-5 font-semibold text-[var(--br-600)]">Korak 1</span><span className="text-[30px] leading-[38px] font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]">Šta prijavljujete? *</span></legend>
+        <div className="flex flex-wrap gap-2">
+          {KINDS.map(([k, l]) => (
+            <label key={k} className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-[6px] border py-[9px] pl-3.5 pr-3 text-[14px] leading-5 font-semibold has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--br-ring)] ${kind === k ? 'border-[var(--br-700)] bg-[var(--br-700)] text-white' : 'border-[#d4d4d4] bg-white text-[#404040] hover:border-[var(--br-700)]'}`}>
               <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
-              <span className={`flex size-8 items-center justify-center rounded-[8px] ring-1 ring-inset ${kind === k ? 'bg-[var(--br-100)] text-[var(--br-600)] ring-[var(--br-200)]' : 'bg-white text-[#525252] ring-[#d4d4d4]'}`}><I size={16} aria-hidden /></span>
-              <span className={`text-[14px] leading-5 font-medium ${kind === k ? 'text-[var(--br-800)]' : 'text-[#404040]'}`}>{l}</span>
+              {kind === k && <svg viewBox="0 0 14 14" className="size-3.5" fill="none" stroke="var(--mtto-institution-herzeg-gold)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m2.5 7.5 3 3 6-6.5" /></svg>}{l}
             </label>
           ))}
         </div>
@@ -184,8 +183,8 @@ export default function EcoReportForm({ initialKind = '' }: { initialKind?: stri
       <p className="text-[14px] leading-5 text-[#525252]">Prijava može biti anonimna. Lični podaci se koriste samo za povratnu informaciju i ne objavljuju se.</p>
       <HumanCheck />
       {err && <p role="alert" className="flex gap-3 items-start p-4 rounded-[12px] bg-[#fef3f2] ring-1 ring-inset ring-[#fecdca] text-[#b42318] text-[14px]"><AlertCircle size={20} className="shrink-0" />{err}</p>}
-      <button disabled={busy} className={`${btnP} self-start h-12 px-5 text-[16px] disabled:opacity-60`}>
-        <Send01 size={20} />{busy ? 'Šaljem…' : 'Pošalji prijavu'}
+      <button disabled={busy} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-[6px] bg-[var(--br-700)] px-[22px] text-[16px] font-semibold text-white hover:bg-[var(--br-600)] disabled:opacity-60 max-lg:w-full lg:self-start">
+        {busy ? 'Šaljem…' : 'Pošalji prijavu'}<svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
       </button>
     </form>
   );
