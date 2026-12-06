@@ -288,7 +288,7 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
           <div className="flex min-w-0 max-w-[760px] flex-1 flex-col gap-3 lg:gap-4">
             {eyebrow && <span className="flex items-center gap-2.5 overflow-hidden whitespace-nowrap text-[14px] font-semibold text-[var(--br-200)]"><span aria-hidden className="h-0.5 w-5 shrink-0 bg-[var(--mtto-institution-herzeg-gold)] lg:w-7" /><span className="truncate">{eyebrow}</span></span>}
             <h1 className="text-[36px] leading-[44px] tracking-[-0.02em] font-semibold text-white lg:text-[56px] lg:leading-[64px]">{title}</h1>
-            {children && <div className="text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7">{children}</div>}
+            {children && <div className="max-w-[640px] text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7">{children}</div>}
           </div>
           {(actions || search) && (
             <div className="flex flex-col gap-3 lg:w-[420px] lg:shrink-0">

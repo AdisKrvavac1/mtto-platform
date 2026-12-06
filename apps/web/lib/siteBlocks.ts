@@ -105,7 +105,7 @@ export const DEFAULT_NAV: Nav[] = [
     ],
     spot: { title: 'Eko-monitoring uživo', text: 'Kvalitet zraka (Copernicus CAMS), meteo upozorenja (Meteoalarm) i protok rijeka (GloFAS) za područje kantona.', label: 'Karta rizika', href: '/eko-rizik' },
   },
-  { label: 'Kontakt', href: '/kontakt', match: ['/kontakt', '/o-nama'] },
+  { label: 'Kontakt', href: '/kontakt', match: ['/kontakt'] },
 ];
 
 export const DEFAULT_HEADER: HeaderBlock = { topText: 'Službeni portal Ministarstva trgovine, turizma i zaštite okoliša HNK', showAqi: true, showRisk: true, showClock: true, nav: DEFAULT_NAV };
