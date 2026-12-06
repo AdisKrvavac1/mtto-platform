@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { apiSafe, type Permit } from '@/lib/api';
 import { dateShort, daysUntil } from '@/lib/format';
-import { HB1, HB2, Badge, Button, Card, Container, Feature, FilterField, Metric, PageHero, Section, SectionHeader, TableCard, inputCls, td, th } from '@/components/uui';
-import { Code02, Database01, Eye, File06, FilterLines, Map01, MarkerPin04, SearchLg, Table, XClose } from '@untitledui/icons';
+import { BlogTag, PageHero } from '@/components/uui';
+import { Btn, Note, RegTable, SelectField, ServiceCard, Stats, Sub, cx, dbtn } from '@/components/home/D';
+import { Code02, Database01, File06, Table, XClose } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Registar okolišnih dozvola' };
 
 const MUNICIPALITIES = ['Čapljina', 'Čitluk', 'Jablanica', 'Konjic', 'Mostar', 'Neum', 'Prozor-Rama', 'Ravno', 'Stolac'];
 const ACTIVITY = ['Industrija', 'Energetika', 'Otpad', 'Turizam', 'Ostalo'];
-const STATUS: Record<string, { label: string; tone: 'success' | 'warning' | 'error' }> = {
+const STATUS: Record<string, { label: string; tone: string }> = {
   VAZECA: { label: 'Važeća', tone: 'success' },
   U_OBNOVI: { label: 'U obnovi', tone: 'warning' },
   ISTEKLA: { label: 'Istekla', tone: 'error' },
@@ -36,95 +37,64 @@ export default async function PermitsPage({ searchParams }: { searchParams: Prom
   const pills = Object.keys(LABELS).filter((k) => sp[k]);
   const without = (k: string) => { const p = new URLSearchParams(qs); p.delete(k); return `/registri/okolisne-dozvole?${p}#rezultati`; };
 
+  const tone = (st: string) => (st === 'U_OBNOVI' ? 'warning' : st === 'ISTEKLA' ? 'red' : 'success') as 'warning' | 'red' | 'success';
   return (
     <>
       <PageHero
-        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'E-usluge', href: '/e-usluge' }, { label: 'Okolišne dozvole' }]}
+        crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Svi registri', href: '/registri' }, { label: 'Okolišne dozvole' }]}
         eyebrow="Javni registar"
         title="Registar okolišnih dozvola"
-        actions={<><Link href="/registri/okolisne-dozvole/izvoz?format=csv" className={HB2}><Table size={20} />Izvoz CSV</Link><Link href="/mapa" className={HB1}><Map01 size={20} />Prikaži na karti</Link></>}
-        stats={[{ label: 'Ukupno dozvola', value: String(all.length) }, { label: 'Industrija', value: String(by('Industrija')) }, { label: 'Energetika', value: String(by('Energetika')) }, { label: 'Otpad', value: String(by('Otpad')) }]}
+        search={{ action: '/registri/okolisne-dozvole#rezultati', placeholder: 'Broj rješenja, operater ili postrojenje' }}
+        actions={<Link href="/mapa">Prikaži na karti</Link>}
       >
         Dozvole izdane prema Zakonu o zaštiti okoliša HNK, s rokom važenja, operaterom i lokacijom postrojenja.
       </PageHero>
 
-      <section id="rezultati" className="bg-white py-12 md:py-16 scroll-mt-24">
-        <Container>
-          {all.some((p) => p.isDemo) && (
-            <div className="mb-6 flex items-start gap-3 rounded-[12px] bg-[#fffcf5] p-4 text-[14px] leading-5 text-[#b54708] ring-1 ring-inset ring-[#fedf89]">
-              <Badge tone="warning">Demo</Badge><span>Zapisi označeni kao Demo su primjeri za prezentaciju. Stvarne dozvole unosi Sektor za zaštitu okoliša kroz CMS.</span>
-            </div>
-          )}
-          <Card className="p-5 md:p-6">
-            <form action="/registri/okolisne-dozvole#rezultati" className="grid gap-4 md:grid-cols-2 lg:grid-cols-7 lg:items-end">
-              <FilterField label="Pretraga" className="lg:col-span-2">
-                <span className="relative"><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input name="q" defaultValue={sp.q} placeholder="Operater, broj rješenja, postrojenje" className={`${inputCls} pl-10`} /></span>
-              </FilterField>
-              <FilterField label="Općina"><select name="municipality" defaultValue={sp.municipality ?? ''} className={inputCls}><option value="">Sve općine</option>{MUNICIPALITIES.map((m) => <option key={m}>{m}</option>)}</select></FilterField>
-              <FilterField label="Djelatnost"><select name="activity" defaultValue={sp.activity ?? ''} className={inputCls}><option value="">Sve djelatnosti</option>{ACTIVITY.map((m) => <option key={m}>{m}</option>)}</select></FilterField>
-              <FilterField label="Status"><select name="status" defaultValue={sp.status ?? ''} className={inputCls}><option value="">Svi statusi</option><option value="VAZECA">Važeće</option><option value="U_OBNOVI">U obnovi</option><option value="ISTEKLA">Istekle</option></select></FilterField>
-              <FilterField label="Izdavalac"><select name="authority" defaultValue={sp.authority ?? ''} className={inputCls}><option value="">Svi</option><option value="KANTON">Ministarstvo HNK</option><option value="FEDERACIJA">Federalno ministarstvo</option></select></FilterField>
-              <FilterField label="Sortiranje"><select name="sort" defaultValue={sort} className={inputCls}><option value="newest">Najnovije rješenje</option><option value="expiry">Rok važenja</option><option value="operator">Operater (A–Ž)</option><option value="municipality">Općina</option></select></FilterField>
-              <div className="flex gap-3 lg:col-span-7 lg:justify-end">
-                {pills.length > 0 && <Button href="/registri/okolisne-dozvole#rezultati" variant="tertiary">Očisti filtere</Button>}
-                <button className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border-2 border-white/10 bg-[var(--br-600)] px-[14px] text-[14px] font-semibold text-white shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)] hover:bg-[var(--br-700)]"><FilterLines size={20} />Primijeni filtere</button>
-              </div>
-            </form>
-          </Card>
-
-          {pills.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {pills.map((k) => (
-                <Link key={k} href={without(k)} className="inline-flex items-center gap-1 rounded-[6px] bg-white py-0.5 pl-2 pr-1 text-[14px] font-medium text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]" title="Ukloni filter">
-                  {LABELS[k]}: {k === 'status' ? STATUS[sp[k]!]?.label : k === 'authority' ? AUTHORITY[sp[k]!] : sp[k]}<XClose size={14} className="text-[#a3a3a3]" />
-                </Link>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-6">
-            <TableCard title="Izdane okolišne dozvole" badge={<Badge tone="brand">{rows.length} od {all.length}</Badge>}>
-              <table className="w-full min-w-[960px]">
-                <thead><tr><th className={th}>Broj i datum</th><th className={th}>Operater i postrojenje</th><th className={th}>Lokacija</th><th className={th}>Djelatnost</th><th className={th}>Rok važenja</th><th className={th}>Status</th><th className={`${th} text-right`}><span className="sr-only">Radnje</span></th></tr></thead>
-                <tbody>
-                  {rows.length === 0 && <tr><td colSpan={7} className={`${td} py-12 text-center`}>Nema dozvola za odabrane kriterije.</td></tr>}
-                  {rows.map((p) => {
-                    const st = STATUS[p.status] ?? STATUS.VAZECA;
-                    const r = remaining(p.validUntil);
-                    return (
-                      <tr key={p.id} className="hover:bg-[#fafafa]">
-                        <td className={td}><Link href={`/registri/okolisne-dozvole/${p.id}`} className="block font-medium text-[var(--br-700)] hover:underline whitespace-nowrap">{p.registerNumber}</Link><span className="text-[#737373]">{dateShort(p.issuedAt)}</span></td>
-                        <td className={td}><span className="block font-medium text-[#171717]">{p.operator}{p.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}</span><span>{p.facility}</span></td>
-                        <td className={td}><span className="block font-medium text-[#171717]">{p.municipality}</span><span>{p.address}</span></td>
-                        <td className={td}><Badge tone="gray">{p.activity}</Badge>{p.authority === 'FEDERACIJA' && <span className="mt-1 block text-[12px] text-[#737373]">Izdalo Federalno ministarstvo</span>}</td>
-                        <td className={`${td} whitespace-nowrap`}><span className="block font-medium text-[#171717]">{dateShort(p.validUntil)}</span><span className={r.c}>{r.t}</span></td>
-                        <td className={td}><Badge tone={st.tone} dot>{st.label}</Badge></td>
-                        <td className={`${td} text-right`}>
-                          <div className="flex justify-end gap-1">
-                            <Link className="rounded-[8px] p-2 text-[#a3a3a3] hover:bg-[#fafafa] hover:text-[#525252]" title="Rješenje i dokumentacija" href={`/registri/okolisne-dozvole/${p.id}#dokumenti`}><File06 size={20} /></Link>
-                            <Link className="rounded-[8px] p-2 text-[#a3a3a3] hover:bg-[#fafafa] hover:text-[#525252]" title="Lokacija na karti" href="/mapa"><MarkerPin04 size={20} /></Link>
-                            <Link className="rounded-[8px] p-2 text-[#a3a3a3] hover:bg-[#fafafa] hover:text-[#525252]" title="Detalji dozvole" href={`/registri/okolisne-dozvole/${p.id}`}><Eye size={20} /></Link>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </TableCard>
+      {/* 04 · Pregled i filteri (Figma 314:81954) */}
+      <Sub gap="gap-6">
+        <Stats items={[[all.length, 'Ukupno dozvola'], [by('Industrija'), 'Industrija'], [by('Energetika'), 'Energetika'], [by('Otpad'), 'Otpad']]} />
+        {all.some((p) => p.isDemo) && <Note>Zapisi označeni kao Demo su primjeri za prezentaciju. Stvarne dozvole unosi Sektor za zaštitu okoliša kroz CMS.</Note>}
+        <form action="/registri/okolisne-dozvole#rezultati" className="flex flex-col gap-3 lg:flex-row lg:items-end lg:gap-4">
+          {sp.q && <input type="hidden" name="q" value={sp.q} />}
+          <SelectField label="Općina" name="municipality" value={sp.municipality} all="Sve općine" options={MUNICIPALITIES.map((m) => [m, m])} />
+          <SelectField label="Djelatnost" name="activity" value={sp.activity} all="Sve djelatnosti" options={ACTIVITY.map((m) => [m, m])} />
+          <SelectField label="Status" name="status" value={sp.status} all="Svi statusi" options={[['VAZECA', 'Važeće'], ['U_OBNOVI', 'U obnovi'], ['ISTEKLA', 'Istekle']]} />
+          <SelectField label="Izdavalac" name="authority" value={sp.authority} all="Svi" options={[['KANTON', 'Ministarstvo HNK'], ['FEDERACIJA', 'Federalno ministarstvo']]} />
+          <SelectField label="Sortiranje" name="sort" value={sort === 'newest' ? '' : sort} all="Najnovije rješenje" options={[['expiry', 'Rok važenja'], ['operator', 'Operater (A–Ž)'], ['municipality', 'Općina']]} />
+          <button className={cx(dbtn.md, dbtn.primary, 'h-12 shrink-0 max-lg:h-[52px] max-lg:text-[16px]')}>Primijeni filtere</button>
+        </form>
+        {pills.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {pills.map((k) => <Link key={k} href={without(k)} className="inline-flex items-center gap-1 rounded-[6px] border border-[#d4d4d4] bg-white py-1 pl-2.5 pr-1.5 text-[14px] font-medium text-[#404040] hover:border-[var(--br-700)]" title="Ukloni filter">{LABELS[k]}: {k === 'status' ? STATUS[sp[k]!]?.label : k === 'authority' ? AUTHORITY[sp[k]!] : sp[k]}<XClose size={14} className="text-[#a3a3a3]" /></Link>)}
+            <Link href="/registri/okolisne-dozvole#rezultati" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline">Očisti filtere</Link>
           </div>
-        </Container>
-      </section>
+        )}
+      </Sub>
 
-      <Section tone="gray">
-        <SectionHeader eyebrow="Otvoreni podaci" title="Preuzmite registar">Podaci iz registra dostupni su za istraživače, novinare i programske integracije.</SectionHeader>
-        <div className="mt-12 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
-          <Feature icon={Table} title="CSV za Excel" href="/registri/okolisne-dozvole/izvoz?format=csv" cta="Preuzmi CSV">UTF-8, razdvojeno tačka-zarezom, otvara se direktno u Excelu.</Feature>
-          <Feature icon={Code02} title="JSON" href="/registri/okolisne-dozvole/izvoz?format=json" cta="Otvori JSON">Strojno čitljiv izvoz cijelog registra za integracije.</Feature>
-          <Feature icon={Database01} title="WFS / WMS sloj">OGC geoprostorni servis za GIS alate. <Badge tone="gray" className="ml-1">Faza 2</Badge></Feature>
-          <Feature icon={File06} title="Uvid u spis" href="/kontakt#upit" cta="Pošalji zahtjev">Zahtjev po Zakonu o slobodi pristupa informacijama, rok 15 dana.</Feature>
+      {/* 05 · Tabela (tamna) */}
+      <Sub id="rezultati" bg="bg-[var(--br-900)]" dark gap="gap-6" eyebrow={`${rows.length} od ${all.length}`} title="Izdane okolišne dozvole">
+        <RegTable head={['Operater i postrojenje', 'Lokacija · djelatnost', 'Rok važenja', 'Status']} empty="Nema dozvola za odabrane kriterije."
+          rows={rows.map((p) => { const st = STATUS[p.status] ?? STATUS.VAZECA; const r = remaining(p.validUntil); return {
+            key: p.id, href: `/registri/okolisne-dozvole/${p.id}`, title: p.operator,
+            meta: [p.registerNumber, dateShort(p.issuedAt), p.facility, p.authority === 'FEDERACIJA' ? 'izdalo Federalno ministarstvo' : ''].filter(Boolean).join(' · '),
+            c2: `${p.municipality} · ${p.activity}`, c3: <span>{dateShort(p.validUntil)}{/ističe|Istekla/i.test(r.t) && <span className="text-[#b42318]"> · {r.t.toLowerCase()}</span>}</span>,
+            status: <BlogTag tone={tone(p.status)}>{st.label}</BlogTag>,
+          }; })} />
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {all.some((p) => p.isDemo) ? <span className="self-start"><BlogTag tone="gold">Demo podaci</BlogTag></span> : <span />}
+          <div className="flex gap-3"><Btn a={{ label: 'Izvoz CSV', href: '/registri/okolisne-dozvole/izvoz?format=csv', v: 'gold', arrow: true }} /><Btn a={{ label: 'Prikaži na karti', href: '/mapa', v: 'outlineDark' }} /></div>
         </div>
-      </Section>
+      </Sub>
+
+      {/* 06 · Otvoreni podaci */}
+      <Sub bg="bg-[var(--br-25)]" eyebrow="Otvoreni podaci" title="Preuzmite registar" text="Podaci iz registra dostupni su za istraživače, novinare i programske integracije.">
+        <div className="grid gap-4 lg:grid-cols-4 lg:gap-6">
+          <ServiceCard icon={<Table size={22} />} tag="Otvoreni podaci" title="CSV za Excel" text="UTF-8, razdvojeno tačka-zarezom, otvara se direktno u Excelu." meta="Format: CSV" cta="Preuzmi CSV" href="/registri/okolisne-dozvole/izvoz?format=csv" />
+          <ServiceCard icon={<Code02 size={22} />} tag="Otvoreni podaci" title="JSON" text="Strojno čitljiv izvoz cijelog registra za integracije." meta="Format: JSON" cta="Otvori JSON" href="/registri/okolisne-dozvole/izvoz?format=json" />
+          <ServiceCard icon={<Database01 size={22} />} tag="Uskoro" tagTone="gray" title="WFS / WMS sloj" text="OGC geoprostorni servis za GIS alate." meta="Faza 2" />
+          <ServiceCard icon={<File06 size={22} />} tag="Online" title="Uvid u spis" text="Zahtjev po Zakonu o slobodi pristupa informacijama." meta="Rok: 15 dana" cta="Pošalji zahtjev" href="/kontakt#upit" />
+        </div>
+      </Sub>
     </>
   );
 }

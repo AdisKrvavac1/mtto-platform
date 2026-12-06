@@ -121,7 +121,7 @@ const ACT_V = { primary: dbtn.primary, secondary: dbtn.secondary, gold: dbtn.gol
 export function Btn({ a, size = 'md', className }: { a: Act; size?: 'sm' | 'md' | 'lg'; className?: string }) {
   const cls = cx(dbtn[size], ACT_V[a.v ?? 'secondary'], className);
   const body = <>{a.label}{a.arrow && <ArrowRight size={size === 'lg' ? 20 : 16} aria-hidden />}</>;
-  return a.external || /^(https?:|mailto:|tel:|\/api\/)/.test(a.href) ? <a href={a.href} className={cls} {...(a.external ? { target: '_blank', rel: 'noopener' } : {})}>{body}</a> : <Link href={a.href} className={cls}>{body}</Link>;
+  return a.external || /^(https?:|mailto:|tel:|\/api\/)|\/izvoz|\/csv|\.(csv|ics|json)(\?|$)/.test(a.href) ? <a href={a.href} className={cls} {...(a.external ? { target: '_blank', rel: 'noopener' } : {})}>{body}</a> : <Link href={a.href} className={cls}>{body}</Link>;
 }
 const primFirst = (acts: Act[]) => [...acts].sort((x, y) => Number(['primary', 'gold'].includes(y.v ?? '')) - Number(['primary', 'gold'].includes(x.v ?? '')));
 /** Mobilna dugmad sekcije: puna širina, 52 px, primarno prvo. */
@@ -310,5 +310,39 @@ export function GoldCta({ eyebrow, title, text, acts }: { eyebrow: string; title
         <div className="flex shrink-0 flex-col gap-3 lg:flex-row">{acts.map((x) => <Btn key={x.label} a={x} size="lg" className="max-lg:w-full" />)}</div>
       </div>
     </section>
+  );
+}
+/** D / Red registra u tabeli (bijela kartica r20): zaglavlje 11 px verzal; mobilni redovi sa statusom na vrhu. */
+export type RegRow = { key: string; href?: string; title: ReactNode; meta?: ReactNode; c2?: ReactNode; c3?: ReactNode; status?: ReactNode };
+export function RegTable({ head, rows, empty = 'Nema zapisa.', bordered }: { head: [string, string, string, string]; rows: RegRow[]; empty?: string; bordered?: boolean }) {
+  const grid = 'lg:grid-cols-[596px_220px_minmax(0,1fr)_120px_20px]';
+  return (
+    <div className={cx('overflow-hidden rounded-[20px] bg-white px-4 lg:px-0', bordered && 'border border-[#d4d4d4]')}>
+      <div className={cx('hidden gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#737373] lg:grid', grid)}>{head.map((h) => <span key={h}>{h}</span>)}<span /></div>
+      <ul>
+        {rows.map((r) => {
+          const body = (
+            <>
+              {r.status && <span className="lg:hidden">{r.status}</span>}
+              <span className="flex min-w-0 flex-col gap-0.5"><b className="text-[16px] leading-6 font-semibold text-[#171717]">{r.title}</b>{r.meta && <span className="text-[14px] leading-5 text-[#525252]">{r.meta}</span>}</span>
+              <span className="flex flex-wrap gap-x-3 text-[14px] leading-5 text-[#404040] lg:contents"><span>{r.c2}</span><span>{r.c3}</span></span>
+              <span className="hidden lg:block">{r.status}</span>
+              <svg viewBox="0 0 24 24" className="hidden size-5 text-[#a3a3a3] group-hover:text-[var(--br-700)] lg:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m9 18 6-6-6-6" /></svg>
+            </>
+          );
+          const cls = cx('group flex flex-col gap-1.5 py-4 lg:grid lg:items-center lg:gap-6 lg:px-6 lg:py-[18px]', grid, r.href && 'lg:hover:bg-[var(--br-25)]');
+          return <li key={r.key} className="border-b border-[#d4d4d4] last:border-0">{r.href ? <Link href={r.href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
+        })}
+        {rows.length === 0 && <li className="px-6 py-10 text-center text-[15px] text-[#525252]">{empty}</li>}
+      </ul>
+    </div>
+  );
+}
+/** D / Polje (padajući izbornik) za filtere registra. */
+export function SelectField({ label, name, value, options, all }: { label: string; name: string; value?: string; options: [string, string][]; all: string }) {
+  return (
+    <label className="flex min-w-0 flex-1 flex-col gap-1.5"><span className={labelCls}>{label}</span>
+      <span className="relative"><select name={name} defaultValue={value ?? ''} className={cx(fieldCls, 'appearance-none !bg-none pr-10')}><option value="">{all}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><svg viewBox="0 0 24 24" className="pointer-events-none absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-[#737373]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg></span>
+    </label>
   );
 }
