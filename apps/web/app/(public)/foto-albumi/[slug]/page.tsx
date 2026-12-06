@@ -42,7 +42,7 @@ export default async function Page({ params }: P) {
 
       {/* 04 · Galerija (Figma 320:88192) */}
       <section className="bg-white">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-5 py-14 lg:gap-10 lg:px-20 lg:py-24">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-3 py-14 lg:gap-10 lg:px-20 lg:py-24">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex max-w-[840px] flex-col gap-3">
               <p className="text-[14px] leading-5 font-semibold text-[var(--br-600)]">Galerija</p>

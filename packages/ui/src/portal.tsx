@@ -11,7 +11,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /* ── Raspored ─────────────────────────────────────────── */
 export function Container({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={cx('mx-auto w-full max-w-[1344px] px-4 md:px-8', className)}>{children}</div>;
+  return <div className={cx('mx-auto w-full max-w-[1344px] px-3 md:px-8', className)}>{children}</div>;
 }
 /** Gradijent iz MTTO Figme: tamna plava baza, zeleni sjaj gore lijevo, plavi dolje desno (Untitled Blue + Green). */
 export const GRAD = 'bg-[#062343] bg-[radial-gradient(ellipse_at_0%_0%,rgba(9,146,80,0.32)_0%,transparent_45%),radial-gradient(ellipse_at_100%_100%,rgba(21,112,239,0.28)_0%,transparent_55%)]';
@@ -272,7 +272,7 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
     <>
     <section className="relative isolate overflow-hidden bg-[var(--br-700)] text-white">
       <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute -top-[300px] left-[200px] -z-10 h-[1176px] w-[1440px] max-w-none opacity-60" />
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pb-10 pt-8 lg:gap-8 lg:px-20 lg:pb-16 lg:pt-14">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-3 pb-10 pt-8 lg:gap-8 lg:px-20 lg:pb-16 lg:pt-14">
         {crumbs && crumbs.length > 0 && (
           <nav aria-label="Putanja" className="flex items-center gap-2 overflow-hidden whitespace-nowrap text-[14px] leading-5 font-medium lg:flex-wrap">
             <Link href="/" aria-label="Naslovna" className="shrink-0 text-[var(--br-200)] hover:text-white"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 21v-7.4c0-.56 0-.84.109-1.054a1 1 0 0 1 .437-.437C9.76 12 10.04 12 10.6 12h2.8c.56 0 .84 0 1.054.109a1 1 0 0 1 .437.437C15 12.76 15 13.04 15 13.6V21M11.018 2.764 4.235 8.039c-.453.353-.68.529-.843.75a2 2 0 0 0-.318.65C3 9.704 3 9.991 3 10.565V17.8c0 1.12 0 1.68.218 2.108a2 2 0 0 0 .874.874C4.52 21 5.08 21 6.2 21h11.6c1.12 0 1.68 0 2.108-.218a2 2 0 0 0 .874-.874C21 19.48 21 18.92 21 17.8v-7.235c0-.574 0-.861-.074-1.126a2.002 2.002 0 0 0-.318-.65c-.163-.221-.39-.397-.843-.75l-6.783-5.275c-.351-.273-.527-.41-.72-.462a1 1 0 0 0-.523 0c-.194.052-.37.189-.721.462Z" /></svg></Link>
@@ -309,7 +309,7 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
     </section>
     {st.length > 0 && (
       <section className="bg-white">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 lg:px-20 lg:py-24">
+        <div className="mx-auto max-w-[1440px] px-3 py-14 lg:px-20 lg:py-24">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
             {st.map((x) => (
               <div key={x.label} className="flex min-w-0 flex-col-reverse justify-end gap-1 rounded-[16px] border border-[#d4d4d4] bg-white px-6 py-5">

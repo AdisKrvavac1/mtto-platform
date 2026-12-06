@@ -6,7 +6,7 @@ import { ArrowRight } from '@untitledui/icons';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 /** Kontejner 1280 px; na 1440 px margine 80 px kao u Figmi. */
-export const dwrap = 'mx-auto w-full max-w-[1440px] px-5 lg:px-20';
+export const dwrap = 'mx-auto w-full max-w-[1440px] px-3 lg:px-20';
 export const GOLD = 'var(--mtto-institution-herzeg-gold)';
 export const CYAN = 'var(--mtto-institution-neretva-cyan)';
 
@@ -43,7 +43,7 @@ export function Arrow() { return <ArrowRight size={16} aria-hidden />; }
 export function StatusBanner({ title = 'Status predmeta', text = 'Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev — bez poziva i dolaska na šalter.', textShort = 'Unesite broj predmeta i pogledajte u kojoj je fazi vaš zahtjev.', placeholder = 'Broj predmeta', button = 'Provjeri status', icon }: { title?: string; text?: string; textShort?: string; placeholder?: string; button?: string; icon?: ReactNode } = {}) {
   return (
     <section className="bg-[var(--mtto-institution-herzeg-gold)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-20 lg:py-10">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-3 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-20 lg:py-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-5">
           <div className="flex items-center gap-3.5 lg:contents">
             <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[12px] bg-[var(--br-900)] text-[var(--mtto-institution-herzeg-gold)] lg:size-[52px] lg:rounded-[16px]" aria-hidden>
@@ -77,11 +77,11 @@ export function Bars({ values, labels }: { values: (number | null)[]; labels: st
 }
 
 /** Pravac D / Kartica okoliša (Health): r24, p24, razmak 16; vrijednost 48/60. */
-export function EkoCard({ icon, title, when, label, value, unit, pill, pillTone, bars, labels, source, href }: { icon: ReactNode; title: string; when: string; label: string; value: ReactNode; unit?: string; pill: string; pillTone: 'ok' | 'warn' | 'err' | 'gray'; bars: (number | null)[]; labels: string[]; source: string; href: string }) {
+export function EkoCard({ icon, title, when, label, value, unit, pill, pillTone, bars, labels, source, href, active }: { icon: ReactNode; title: string; when: string; label: string; value: ReactNode; unit?: string; pill: string; pillTone: 'ok' | 'warn' | 'err' | 'gray'; bars: (number | null)[]; labels: string[]; source: string; href: string; active?: boolean }) {
   const tone = { ok: 'bg-[#ecfdf3] text-[#067647]', warn: 'bg-[#fffaeb] text-[#b54708]', err: 'bg-[#fef3f2] text-[#b42318]', gray: 'bg-[#f5f5f5] text-[#525252]' }[pillTone];
   const dot = { ok: 'bg-[#17b26a]', warn: 'bg-[#f79009]', err: 'bg-[#f04438]', gray: 'bg-[#a3a3a3]' }[pillTone];
   return (
-    <Link href={href} className="flex w-[300px] shrink-0 snap-start flex-col gap-4 rounded-[24px] bg-white p-6 lg:w-auto">
+    <Link href={href} scroll={!href.startsWith('?')} aria-current={active ? 'true' : undefined} className={cx('flex w-[300px] shrink-0 snap-start flex-col gap-4 rounded-[24px] bg-white p-6 ring-inset transition-shadow hover:ring-1 hover:ring-[var(--br-300)] lg:w-auto', active && '!ring-2 !ring-[var(--br-700)]')}>
       <span className="flex items-center gap-2"><span className="text-[var(--br-600)]">{icon}</span><span className="flex-1 text-[16px] leading-6 font-semibold text-[var(--br-600)]">{title}</span><span className="text-[14px] leading-5 font-medium text-[#737373]">{when}</span></span>
       <span className="flex flex-col gap-0.5"><span className="text-[12px] leading-[18px] font-semibold text-[#737373]">{label}</span><span className="flex items-baseline gap-1.5"><span className="text-[48px] leading-[60px] font-semibold text-[#171717]">{value}</span>{unit && <span className="text-[18px] leading-7 font-semibold text-[#737373]">{unit}</span>}</span></span>
       <span className={cx('inline-flex items-center gap-1.5 self-start rounded-[6px] px-2.5 py-1 text-[12px] leading-[18px] font-semibold', tone)}><span className={cx('size-2 rounded-full', dot)} />{pill}</span>
@@ -134,7 +134,7 @@ export function MobileActs({ acts, className }: { acts?: Act[]; className?: stri
 export function Sec({ id, bg = 'bg-white', dark, eyebrow, title, text, acts, children, className, gap = 'gap-7 lg:gap-12' }: { id?: string; bg?: string; dark?: boolean; eyebrow?: string; title?: ReactNode; text?: ReactNode; acts?: Act[]; children?: ReactNode; className?: string; gap?: string }) {
   return (
     <section id={id} className={cx('scroll-mt-24', bg, className)}>
-      <div className={cx('mx-auto flex w-full max-w-[1440px] flex-col px-5 py-14 lg:px-20 lg:py-[112px]', gap)}>
+      <div className={cx('mx-auto flex w-full max-w-[1440px] flex-col px-3 py-14 lg:px-20 lg:py-[112px]', gap)}>
         {title && <SHead eyebrow={eyebrow} title={title} text={text} acts={acts} dark={dark} />}
         {children}
         <MobileActs acts={acts} />
@@ -165,7 +165,7 @@ export function Photo({ src, alt = '', className, dark }: { src?: string | null;
 export function Scroll({ children, cols = 'lg:grid-cols-4', gap = 'gap-3 lg:gap-4', dots = 0 }: { children: ReactNode; cols?: string; gap?: string; dots?: number }) {
   return (
     <div className="flex flex-col gap-7">
-      <div className={cx('-mx-5 flex snap-x snap-mandatory scroll-px-5 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:overflow-visible lg:px-0', cols, gap)}>{children}</div>
+      <div className={cx('-mx-3 flex snap-x snap-mandatory scroll-px-3 overflow-x-auto px-3 [scrollbar-width:none] lg:mx-0 lg:grid lg:overflow-visible lg:px-0', cols, gap)}>{children}</div>
       {dots > 1 && <div aria-hidden className="flex gap-1.5 lg:hidden">{Array.from({ length: dots }, (_, i) => <span key={i} className={cx('h-1.5 rounded-[3px]', i === 0 ? 'w-5 bg-[var(--br-700)]' : 'w-1.5 bg-[var(--br-200)]')} />)}</div>}
     </div>
   );
@@ -182,7 +182,7 @@ export function Mark({ children, solid }: { children: ReactNode; solid?: boolean
 export function Sub({ id, bg = 'bg-white', dark, eyebrow, title, text, acts, children, className, gap = 'gap-6 lg:gap-10', mobileFull }: { id?: string; bg?: string; dark?: boolean; eyebrow?: string; title?: ReactNode; text?: ReactNode; acts?: Act[]; children?: ReactNode; className?: string; gap?: string; mobileFull?: boolean }) {
   return (
     <section id={id} className={cx('scroll-mt-24', bg, className)}>
-      <div className={cx('mx-auto flex w-full max-w-[1440px] flex-col px-5 py-14 lg:px-20 lg:py-24', gap)}>
+      <div className={cx('mx-auto flex w-full max-w-[1440px] flex-col px-3 py-14 lg:px-20 lg:py-24', gap)}>
         {title && (
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex max-w-[840px] flex-col gap-3">
@@ -306,7 +306,7 @@ export function PlaceCard({ img, kicker, title, text, href }: { img?: string | n
 export function GoldCta({ eyebrow, title, text, acts }: { eyebrow: string; title: ReactNode; text?: ReactNode; acts: Act[] }) {
   return (
     <section className="bg-[var(--mtto-institution-herzeg-gold)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-5 py-14 lg:flex-row lg:items-center lg:justify-between lg:px-20 lg:py-24">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-3 py-14 lg:flex-row lg:items-center lg:justify-between lg:px-20 lg:py-24">
         <div className="flex max-w-[720px] flex-col gap-3"><p className="text-[14px] leading-5 font-semibold text-[var(--br-900)]">{eyebrow}</p><h2 className="text-[30px] leading-[38px] font-semibold text-[#020d1a] lg:text-[36px] lg:leading-[44px]">{title}</h2>{text && <p className="text-[16px] leading-6 text-[var(--br-800)] lg:text-[18px] lg:leading-7">{text}</p>}</div>
         <div className="flex shrink-0 flex-col gap-3 lg:flex-row">{acts.map((x) => <Btn key={x.label} a={x} size="lg" className="max-lg:w-full" />)}</div>
       </div>

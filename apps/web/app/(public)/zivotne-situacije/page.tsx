@@ -40,7 +40,7 @@ export default async function LifeEvents() {
 
       {/* 06 · Niste pronašli situaciju (D / CTA, tamna, centrirana) */}
       <section className="bg-[var(--br-900)]">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-8 px-5 py-14 text-center lg:px-20 lg:py-24">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-8 px-3 py-14 text-center lg:px-20 lg:py-24">
           <div className="flex max-w-[720px] flex-col items-center gap-3">
             <p className="text-[14px] leading-5 font-semibold text-[var(--mtto-institution-herzeg-gold)]">Pomoć</p>
             <h2 className="text-[30px] leading-[38px] font-semibold text-white lg:text-[36px] lg:leading-[44px]">Niste pronašli svoju situaciju?</h2>

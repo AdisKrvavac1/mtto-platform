@@ -5,16 +5,14 @@ import { EMPTY, type RiskSummary } from '@/lib/risk';
 import { POST_TYPE, dateShort } from '@/lib/format';
 import MapSection from '@/components/site/MapSection';
 import { CategoryBadge, FileTypeIcon } from '@/components/uui';
-import EkoLive, { type AirStation } from '@/components/home/EkoLive';
+import EkoTrio, { type AirLoc } from '@/components/home/EkoCards';
 import AreasCarousel from '@/components/home/AreasCarousel';
 import HeroFull from '@/components/home/HeroFull';
 import { getBlock } from '@/lib/siteBlocks.server';
 import { SECTOR_TEXTURES, TEXTURE_BY_ICON, sectionsOf, type HomeBlock, type SectionId } from '@/lib/siteBlocks';
 import { iconOf } from '@/lib/siteIcons';
 import { Pill, type PillTone } from '@/components/home/ui';
-import { Btn, type Act, CYAN, EkoCard, GOLD, Mark, NewsRow, Photo, Scroll, Sec, StatusBanner, cx } from '@/components/home/D';
-import { IcoRijeka, IcoUpozorenje, IcoZrak } from '@/components/home/Icons';
-import { aqiClass } from '@/lib/risk';
+import { Btn, type Act, CYAN, GOLD, Mark, NewsRow, Photo, Scroll, Sec, StatusBanner, cx } from '@/components/home/D';
 import { ArrowUpRight } from '@untitledui/icons';
 import { filterByFeatures, linkAllowed } from '@/lib/features';
 import { getFeatures } from '@/lib/features.server';
@@ -22,10 +20,9 @@ import { getFeatures } from '@/lib/features.server';
 export const dynamic = 'force-dynamic';
 
 type Stats = { posts: number; calls: number; documents: number; permits: number; permitsRenewal: number; facilities: number; locations: number };
-type AirOverview = { points: (AirStation & { lat: number; lng: number })[] };
+type AirOverview = { points: AirLoc[] };
 type Call = { href: string; kind: string; tone: PillTone; title: string; text: string; deadline: string | null; file: { name: string; meta: string; ext: string } | null; demo: boolean };
 
-const sarajevoToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Sarajevo' });
 
 /** Untitled „Blog post card“ (slika 3:2, tekst ispod). */
 function PostCard({ p, big }: { p: PostListItem; big?: boolean }) {
@@ -106,20 +103,8 @@ export default async function Home() {
     ] as Call[] : []),
   ].filter((c) => linkAllowed(c.href, features)).slice(0, 3);
 
-  const today = risk.today || sarajevoToday();
-  const stations = ['mostar', 'capljina', 'konjic', 'neum'].map((k) => air.points.find((p) => p.key === k)).filter((p): p is AirOverview['points'][number] => !!p).map((p) => ({ key: p.key, name: p.name, days: p.days }));
-  const rivers = ['konjic', 'mostar', 'buna'].map((k) => risk.rivers.items.find((r) => r.key === k)).filter((r): r is NonNullable<typeof r> => !!r);
   const fill = (t: string) => t.replace(/\{objekti\}/g, String(stats.facilities)).replace(/\{dozvole\}/g, String(stats.permits)).replace(/\{lokacije\}/g, String(stats.locations)).replace(/\{podrucja\}/g, String(points.filter((x) => x.layer === 'ZASTICENO').length));
 
-  const mostarAir = risk.air?.items.find((x) => x.key === 'mostar') ?? null;
-  const aqi = mostarAir?.aqi ?? null;
-  const aqiL = aqiClass(aqi);
-  const mostarAirDays = air.points.find((p) => p.key === 'mostar')?.days ?? [];
-  const neretva = risk.rivers.items.find((r) => r.key === 'mostar') ?? risk.rivers.items[0];
-  const nToday = neretva ? neretva.discharge[neretva.todayIndex] : null;
-  const warnToday = risk.warnings.items.filter((w) => w.onset.slice(0, 10) <= today && w.expires.slice(0, 10) >= today);
-  const warnBars = Array.from({ length: 14 }, (_, i) => { const d = new Date(Date.parse(today) + (i - 6) * 864e5).toISOString().slice(0, 10); return risk.warnings.items.filter((w) => w.onset.slice(0, 10) <= d && w.expires.slice(0, 10) >= d).length; });
-  const dayLabel = (d: string) => { const [, m, x] = d.split('-'); return `${Number(x)}.${Number(m)}.`; };
   const tagOf = (p: PostListItem) => (p.type === 'JAVNI_POZIV' ? 'Javni poziv' : POST_TYPE[p.type] ?? 'Vijest');
   const photo = (src: string | null | undefined, alt: string, cls = '') => src ? <img src={src} alt={alt} className={cx('size-full object-cover', cls)} /> : <span className="flex size-full items-center justify-center bg-[var(--br-50)] text-[12px] text-[var(--br-400)]"><img src="/portal/izohipse.svg" alt="" className="size-full object-cover opacity-40" /></span>;
 
@@ -249,30 +234,13 @@ export default async function Home() {
 
     // 08 · Okoliš uživo (Figma 241:64943 / 252:64833) + 08b žuti banner
     eko: ({ eko: e }) => {
-      const t = mostarAir?.time ? new Date(mostarAir.time).toLocaleTimeString('bs-BA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sarajevo' }) : null;
       const st = e.status ?? { show: true, title: '', text: '', placeholder: '', button: '' };
-      const DOTS = [['Dobar ≤20', '#17b26a'], ['Prihvatljiv ≤40', '#75e0a7'], ['Umjeren ≤60', '#fdb022'], ['Loš ≤80', '#f97066'], ['Vrlo loš ≤100', '#d92d20'], ['Ekstremno >100', '#7a271a']];
       return (
         <div key="eko">
           <Sec bg="bg-[var(--br-100)]" eyebrow={e.eyebrow} title={e.title} text={e.text} acts={acts(e)}>
-            <div className="flex flex-col gap-5 lg:gap-12">
-              <Scroll cols="lg:grid-cols-3" gap="gap-3 lg:gap-6">
-                <EkoCard href={e.airHref || '/zastita-okolisa/kvalitet-zraka'} icon={<IcoZrak size={20} className="text-[var(--mtto-institution-neretva-cyan)]" />} title={e.airTitle || 'Zrak · Mostar'} when={t ? `Danas, ${t}` : 'Danas'}
-                  label="Prosjek 24 h" value={aqi ?? '–'} unit="EAQI" pill={aqiL.label} pillTone={aqiL.tone === 'success' ? 'ok' : aqiL.tone === 'warning' ? 'warn' : aqiL.tone === 'error' ? 'err' : 'gray'}
-                  bars={mostarAirDays.slice(-24).map((d) => d.pm10Mean)} labels={mostarAirDays.length ? [dayLabel(mostarAirDays.slice(-24)[0].date), '', '', '', 'sada'] : ['00', '06', '12', '18', 'sada']} source={`Izvor: Copernicus CAMS · razred ${aqiL.label}`} />
-                <EkoCard href={e.riverHref || '/eko-rizik'} icon={<IcoRijeka size={20} className="text-[var(--mtto-institution-neretva-cyan)]" />} title={(e.riverTitle || 'Neretva · {rijeka}').replace('{rijeka}', neretva?.name ?? 'Mostar')} when="Danas"
-                  label="Protok, dnevna procjena" value={nToday != null ? Math.round(nToday) : '–'} unit="m³/s" pill={neretva?.status === 'VISOKO' ? 'Visok vodostaj' : neretva?.status === 'POVISENO' ? 'Povišen protok' : neretva ? 'Uobičajeno stanje' : 'Nema podataka'} pillTone={neretva?.status === 'VISOKO' ? 'err' : neretva?.status === 'POVISENO' ? 'warn' : neretva ? 'ok' : 'gray'}
-                  bars={neretva ? neretva.discharge.slice(Math.max(0, neretva.todayIndex - 23), neretva.todayIndex + 1) : []} labels={neretva ? [dayLabel(neretva.days[Math.max(0, neretva.todayIndex - 23)]), '', '', '', 'danas'] : ['', '', '', '', 'danas']} source="Izvor: Copernicus GloFAS — modelska procjena, ne mjerna stanica" />
-                <EkoCard href={e.warnHref || '/eko-rizik'} icon={<IcoUpozorenje size={20} className="text-[var(--mtto-institution-neretva-cyan)]" />} title={e.warnTitle || 'Meteo upozorenja · HNK'} when="Danas"
-                  label="Aktivna upozorenja" value={warnToday.length} unit="aktivnih" pill={warnToday.length ? `${warnToday.length} upozorenja` : 'Bez upozorenja'} pillTone={warnToday.some((w) => w.level >= 3) ? 'err' : warnToday.length ? 'warn' : 'ok'}
-                  bars={warnBars} labels={['−6 dana', '', 'danas', '', '+7 dana']} source="Izvor: Meteoalarm" />
-              </Scroll>
-              {e.showLegend !== false && <div className="flex flex-wrap items-center gap-2.5 lg:gap-5">
-                <span className="text-[12px] leading-[18px] font-semibold text-[#525252] max-lg:hidden">EAQI razredi:</span>
-                {DOTS.map(([l, c]) => <span key={l} className="hidden items-center gap-1.5 text-[12px] leading-[18px] font-medium text-[#525252] lg:flex"><span className="size-2 rounded-full" style={{ background: c }} />{l}</span>)}
-                <span className="text-[12px] leading-[18px] font-medium text-[#525252] lg:hidden">EAQI: Dobar ≤20 · Prihvatljiv ≤40 · Umjeren ≤60 · Loš ≤80</span>
-              </div>}
-            </div>
+            <EkoTrio risk={risk} air={air.points} legend={e.showLegend !== false}
+              titles={{ air: e.airTitle || undefined, river: e.riverTitle || undefined, warn: e.warnTitle || undefined }}
+              hrefs={{ air: e.airHref || undefined, river: e.riverHref || undefined, warn: e.warnHref || undefined }} />
           </Sec>
           {st.show !== false && linkAllowed('/e-usluge/status', features) && <StatusBanner title={st.title || undefined} text={st.text || undefined} textShort={st.textShort || undefined} placeholder={st.placeholder || undefined} button={st.button || undefined} icon={st.icon ? (() => { const SI = iconOf(st.icon); return <SI size={22} className="size-[22px] lg:size-6" />; })() : undefined} />}
         </div>
@@ -304,7 +272,7 @@ export default async function Home() {
       const showMap = g.showMap !== false;
       return (
         <section key="gis" className="bg-[var(--br-200)]">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-7 px-5 py-14 lg:gap-12 lg:px-20 lg:py-[112px]">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-7 px-3 py-14 lg:gap-12 lg:px-20 lg:py-[112px]">
             <div className="flex max-w-[620px] flex-col gap-2.5 lg:gap-3.5">
               <p className={cx(H, 'text-[var(--br-600)]')}>{g.eyebrow || 'Kontakt i lokacija'}</p>
               <h2 className="text-[30px] leading-[38px] font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]"><span className="lg:hidden">{g.cardTitle || n.infoTitle || 'Info-desk Ministarstva'}</span><span className="hidden lg:inline">{g.title}</span></h2>
@@ -346,7 +314,7 @@ export default async function Home() {
       if (!title) return null;
       return (
         <section key="cta" className="bg-[var(--br-700)]">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-16 px-5 py-14 lg:flex-row lg:items-center lg:px-20 lg:py-[112px]">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-16 px-3 py-14 lg:flex-row lg:items-center lg:px-20 lg:py-[112px]">
             <div className="flex flex-col gap-5 lg:w-[607px] lg:shrink-0 lg:gap-6">
               <span className="inline-flex items-center gap-2 self-start rounded-[6px] bg-[var(--br-600)] px-2.5 py-1 text-[12px] leading-[18px] font-semibold text-white lg:px-3 lg:py-[5px]"><span className="size-2 rounded-full" style={{ background: GOLD }} />{c.badge || 'Javni poziv'}{until && ` · ${until}`}</span>
               <h2 className="text-[24px] leading-8 font-semibold text-white lg:text-[36px] lg:leading-[44px]">{title}</h2>

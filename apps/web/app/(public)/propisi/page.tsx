@@ -54,7 +54,7 @@ export default async function PropisiPage({ searchParams }: { searchParams: Prom
 
       {/* 06 · Službeni propisi */}
       <Sub id="tablica" eyebrow="Registar važećih akata HNK" title="Službeni propisi po pravnim cjelinama" text={`${label} · ${rows.length} ${rows.length === 1 ? 'dokument' : rows.length < 5 && rows.length > 1 ? 'dokumenta' : 'dokumenata'}${sp.q ? ` za „${sp.q}”` : ''}.${rows.some((d) => d.isDemo) ? ' Demo zapisi za prezentaciju; stvarni propisi se unose prilikom migracije sadržaja.' : ''}`}>
-        <nav aria-label="Vrsta akta" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0">
+        <nav aria-label="Vrsta akta" className="-mx-3 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] lg:mx-0 lg:px-0">
           {tabs.map((t) => {
             const on = tab === t.key;
             return <Link key={t.key} href={`/propisi?docType=${t.key}#tablica`} scroll={false} aria-current={on ? 'page' : undefined} className={cx('inline-flex h-10 shrink-0 items-center gap-2 rounded-[6px] border py-[9px] pl-3.5 pr-3 text-[14px] leading-5 font-semibold', on ? 'border-[var(--br-700)] bg-[var(--br-700)] text-white' : 'border-[#d4d4d4] bg-white text-[#404040] hover:border-[var(--br-700)] hover:text-[var(--br-700)]')}>{on && <Check size={16} className="text-[var(--mtto-institution-herzeg-gold)]" />}{t.label}<span className={cx('rounded-[4px] px-1.5 py-px text-[12px] leading-[18px] font-semibold', on ? 'bg-[var(--br-600)] text-[var(--br-100)]' : 'bg-[#f5f5f5] text-[#525252]')}>{count(t.key)}</span></Link>;

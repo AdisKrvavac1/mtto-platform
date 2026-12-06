@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { apiSafe } from '@/lib/api';
 import { EMPTY, LEVEL, LS_STATUS, REPORT_STATUS, fireConfidence, fireTime, fmtTime, type RiskSummary, down } from '@/lib/risk';
+import { EkoRow, RiverCard, WarnCard } from '@/components/home/EkoCards';
 import RiskMap from '@/components/risk/RiskMapLazy';
 import { BlogTag, PageHero } from '@/components/uui';
 import { Bullets, Note, RegTable, Stats, Sub, SubHead, cx } from '@/components/home/D';
@@ -30,7 +31,6 @@ export default async function EkoRizikPage() {
   const warn = d.warnings.items;
   const fires = d.fires.items;
 
-  const RIV = { NORMALNO: 'uobičajen protok', POVISENO: 'povišen protok', VISOKO: 'visok protok', NEPOZNATO: 'nema podataka' } as const;
   const lsTone = (st: string) => (st === 'AKTIVNO' ? 'red' : st === 'SANIRANO' ? 'success' : 'warning') as 'red' | 'success' | 'warning';
   const darkStat = (v: string, l: string, href?: string) => {
     const inner = <><dt className="text-[14px] leading-5 font-medium text-[var(--br-200)]">{l}</dt><dd className="whitespace-nowrap text-[30px] leading-[38px] font-semibold text-white">{v}</dd></>;
@@ -50,7 +50,7 @@ export default async function EkoRizikPage() {
       </PageHero>
 
       {/* 04 · Karta rizika (Figma 326:91710) */}
-      <Sub gap="gap-6" eyebrow="Karta rizika" title="Šta se trenutno dešava na terenu" text="Uključite ili isključite slojeve. Satelitska žarišta su toplotne anomalije i ne moraju biti potvrđeni požari.">
+      <Sub id="karta" gap="gap-6" eyebrow="Karta rizika" title="Šta se trenutno dešava na terenu" text="Uključite ili isključite slojeve. Satelitska žarišta su toplotne anomalije i ne moraju biti potvrđeni požari.">
         <div className="overflow-hidden rounded-[24px]"><RiskMap data={d} height={520} /></div>
         <Stats items={[
           [down(d.fires) ? '—' : String(fires.length), 'Satelitskih žarišta (72 h)'],
@@ -61,16 +61,19 @@ export default async function EkoRizikPage() {
       </Sub>
 
       {/* 05 · Meteo upozorenja */}
-      <Sub bg="bg-[var(--br-25)]" eyebrow="Meteoalarm · FHMZ BiH" title="Meteorološka upozorenja" text={d.warnings.updatedAt ? `Osvježeno ${fmtTime(d.warnings.updatedAt)}.${d.warnings.error ? ' Izvor trenutno ne odgovara.' : ''}` : undefined}>
+      <Sub id="upozorenja" bg="bg-[var(--br-25)]" eyebrow="Meteoalarm · FHMZ BiH" title="Meteorološka upozorenja" text={d.warnings.updatedAt ? `Osvježeno ${fmtTime(d.warnings.updatedAt)}.${d.warnings.error ? ' Izvor trenutno ne odgovara.' : ''}` : undefined}>
         {warn.length === 0 ? <Note>{down(d.warnings) ? 'Upozorenja trenutno nije moguće preuzeti. Provjerite meteoalarm.org.' : 'Za regije Mostar, Livno i Trebinje trenutno nema aktivnih upozorenja.'}</Note> : (
           <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">{warn.slice(0, 9).map((w, i) => <Warn key={i} w={w} />)}</div>
         )}
       </Sub>
 
       {/* 06 · Protok rijeka */}
-      <Sub bg="bg-[var(--br-800)]" dark eyebrow="Copernicus GloFAS · Open-Meteo" title="Protok Neretve i Bune" text="Vrijednosti su procjena hidrološkog modela GloFAS (rezolucija ~5 km), a ne mjerenja vodomjernih stanica. Službene informacije o vodostajima daju FHMZ i Agencija za vodno područje Jadranskog mora.">
-        {d.rivers.items.length === 0 ? <p className="text-[14px] text-[var(--br-300)]">Model protoka trenutno nije dostupan.</p> : (
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">{d.rivers.items.map((r) => darkStat(r.discharge[r.todayIndex] != null ? `${Math.round(r.discharge[r.todayIndex]!)} m³/s` : '—', `${r.name} · ${RIV[r.status]}`))}</dl>
+      <Sub bg="bg-[var(--br-100)]" eyebrow="Copernicus GloFAS · Open-Meteo" title="Protok Neretve i Bune" text="Vrijednosti su procjena hidrološkog modela GloFAS (rezolucija ~5 km), a ne mjerenja vodomjernih stanica. Službene informacije o vodostajima daju FHMZ i Agencija za vodno područje Jadranskog mora.">
+        {d.rivers.items.length === 0 ? <Note>Model protoka trenutno nije dostupan.</Note> : (
+          <EkoRow cols={d.rivers.items.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}>
+            {d.rivers.items.map((r) => <RiverCard key={r.key} river={r} href="#karta" />)}
+            {d.rivers.items.length < 4 && <WarnCard risk={d} href="#upozorenja" />}
+          </EkoRow>
         )}
         <span className="self-start"><BlogTag tone="cyan">GloFAS · modelska procjena · osvježeno {fmtTime(d.rivers.updatedAt)}</BlogTag></span>
       </Sub>

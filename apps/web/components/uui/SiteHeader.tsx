@@ -114,7 +114,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
     <>
       {/* D / Gornja traka (Figma 276:66198 desktop, 276:66610 mobilni) */}
       <div className="border-t-[3px] border-[var(--mtto-institution-herzeg-gold)] bg-[var(--br-900)]">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-5 py-[9px] lg:px-20 lg:py-2.5">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-3 py-[9px] lg:px-20 lg:py-2.5">
           <span className="hidden truncate text-[12px] leading-[18px] font-medium text-[var(--br-200)] lg:block">{header?.topText ? tr(header.topText) : tr('Službeni portal Ministarstva trgovine, turizma i zaštite okoliša HNK')}</span>
           <div className="flex w-full items-center justify-between gap-6 lg:w-auto lg:justify-end">
             {eko && header?.showAqi !== false && <Link href="/eko-rizik" className="flex items-center gap-1.5 text-[12px] leading-[18px]" title="Europski indeks kvalitete zraka (Copernicus CAMS)">
@@ -129,7 +129,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
 
       {/* D / Zaglavlje (Figma 276:66216 desktop, 276:66620 mobilni) */}
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#e5e5e5] bg-white" onMouseLeave={() => setMega(null)}>
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 py-3 pl-5 pr-4 lg:px-20 lg:py-4">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 py-3 pl-3 pr-4 lg:px-20 lg:py-4">
           <Link href="/" className="shrink-0" aria-label={`${orgName ?? 'MTTO HNK'} – naslovna`}>{orgName && !logo ? <span className="block max-w-[260px] text-[16px] leading-5 font-semibold text-[var(--br-700)]">{orgName}</span> : <img src={logo ?? '/mtto-logo.svg'} alt={orgName ?? 'Ministarstvo trgovine, turizma i zaštite okoliša HNK'} className="h-[42px] w-auto" />}</Link>
           <div className="flex items-center gap-2 lg:gap-3">
             <button type="button" onClick={() => { setMega(null); setOpen(false); setSearch((v) => !v); }} aria-expanded={search} aria-controls="site-search" aria-label={tr('Pretraga')}
@@ -153,14 +153,14 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
         </div>
         {/* PRETRAGA (panel ispod zaglavlja) */}
         <div id="site-search" className={`absolute inset-x-0 top-full border-b border-[#e5e5e5] bg-white shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)] transition-all duration-200 ${search ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0'}`}>
-          <div className="mx-auto max-w-[1440px] px-5 py-4 lg:px-20 lg:py-6">{search && <SearchBox autoFocus onNavigate={() => setSearch(false)} placeholder={tr('Pretraga vijesti, propisa, registara, usluga')} />}</div>
+          <div className="mx-auto max-w-[1440px] px-3 py-4 lg:px-20 lg:py-6">{search && <SearchBox autoFocus onNavigate={() => setSearch(false)} placeholder={tr('Pretraga vijesti, propisa, registara, usluga')} />}</div>
         </div>
       </header>
 
       {/* D / Mobilni meni (Figma 306:64683) */}
       <div style={{ top: menuTop }} className={`fixed inset-x-0 bottom-0 z-[70] lg:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
         <div className={`absolute inset-0 bg-[#0a0d12]/50 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => setOpen(false)} />
-        <div role="dialog" aria-label="Meni" className={`relative max-h-full overflow-y-auto bg-white px-5 pb-8 pt-2 transition-all duration-300 ${open ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'}`}>
+        <div role="dialog" aria-label="Meni" className={`relative max-h-full overflow-y-auto bg-white px-3 pb-8 pt-2 transition-all duration-300 ${open ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'}`}>
           <ul className="flex flex-col">
             {nav.map((n) => (
               <li key={n.label}>

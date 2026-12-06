@@ -37,7 +37,7 @@ export default function HeroFull({ slides, interval = 6, overlayColor = '#171717
         ))}
         <span className="absolute inset-0" style={{ background: rgba(overlayColor, (overlayOpacity ?? 60) / 100) }} />
       </div>
-      <div className="mx-auto flex min-h-[741px] max-w-[1440px] flex-col justify-between gap-10 px-5 pb-10 pt-12 lg:min-h-[900px] lg:justify-end lg:gap-16 lg:px-20 lg:pb-16 lg:pt-20">
+      <div className="mx-auto flex min-h-[741px] max-w-[1440px] flex-col justify-between gap-10 px-3 pb-10 pt-12 lg:min-h-[900px] lg:justify-end lg:gap-16 lg:px-20 lg:pb-16 lg:pt-20">
         {children}
         <div className="flex items-end justify-between gap-4">
           {cur?.alt ? (

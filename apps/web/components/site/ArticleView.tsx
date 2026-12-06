@@ -151,7 +151,7 @@ export default async function ArticleView({ post, preview = false }: { post: Art
 
       {relatedNews.length > 0 && (
         <section className="bg-[var(--br-25)]">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 py-10 lg:gap-12 lg:px-20 lg:py-20">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-3 py-10 lg:gap-12 lg:px-20 lg:py-20">
             <div className="flex items-end justify-between gap-4 border-b border-[#e5e5e5] pb-4 lg:border-0 lg:pb-0">
               <h2 className="text-[24px] leading-8 font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]">Povezane objave</h2>
               <Link href={related.length ? '/javni-pozivi' : '/vijesti'} className="hidden h-9 items-center rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[14px] font-semibold text-[var(--br-700)] hover:bg-white/60 lg:inline-flex">{related.length ? 'Svi javni pozivi' : 'Sve objave'}</Link>

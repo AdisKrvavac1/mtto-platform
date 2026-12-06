@@ -73,7 +73,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
 
       {/* 04 · Filteri (Figma 269:64650): pilule, sortiranje desno; mobilni horizontalni scroll */}
       <div className="border-b border-[#e5e5e5] bg-white">
-        <div className="mx-auto flex w-full max-w-[1440px] items-center gap-4 py-4 pl-5 lg:px-20 lg:py-5">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center gap-4 py-4 pl-3 lg:px-20 lg:py-5">
           <nav aria-label="Filter objava" className="flex flex-1 gap-2 overflow-x-auto pr-5 [scrollbar-width:none] lg:flex-wrap lg:pr-0">
             {TABS.map(([l, k, ff]) => {
               const on = noCat && sp.type === k && f === ff;
@@ -87,7 +87,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
 
       {featured && (
         <section className="bg-[var(--br-25)]">
-          <div className="mx-auto w-full max-w-[1440px] px-5 py-8 lg:px-20 lg:py-14">
+          <div className="mx-auto w-full max-w-[1440px] px-3 py-8 lg:px-20 lg:py-14">
             <FeaturedRow p={featured} tags={<FeaturedTags p={featured} />} kind={featured.category ? CAT_SHORT[featured.category] ?? featured.category : kind(featured)} date={date(featured)} />
           </div>
         </section>
@@ -95,7 +95,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
 
       {/* 06 · Sve objave (Figma 269:64746): desktop mreža kartica, mobilni redovi */}
       <section className="bg-white">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col px-5 pb-10 pt-8 lg:gap-12 lg:px-20 lg:pb-24 lg:pt-16">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col px-3 pb-10 pt-8 lg:gap-12 lg:px-20 lg:pb-24 lg:pt-16">
           <div className="flex items-center justify-between gap-4 pb-4 lg:items-end lg:pb-0">
             <h2 className="text-[24px] leading-8 font-semibold text-[#171717] lg:text-[30px] lg:leading-[38px]">{isCalls ? 'Svi javni pozivi' : 'Sve objave'}</h2>
             {total > 0 && <p className="text-[12px] leading-[18px] font-medium text-[#737373] lg:text-[14px] lg:leading-5"><span className="max-lg:hidden">Prikazano </span>{offset + 1}–{offset + items.length} od {total}</p>}

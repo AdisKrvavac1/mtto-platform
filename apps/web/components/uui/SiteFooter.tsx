@@ -19,7 +19,7 @@ export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER, logo,
   return (
     <footer className="bg-[var(--br-900)] text-white">
       {/* 12 · Footer (Figma 276:66410 desktop, 276:66784 mobilni) */}
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-9 px-5 pb-8 pt-12 lg:gap-14 lg:px-20 lg:pb-10 lg:pt-20">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-9 px-3 pb-8 pt-12 lg:gap-14 lg:px-20 lg:pb-10 lg:pt-20">
         {f.showNewsletter && (
           <div id="e-bilten" className="flex scroll-mt-24 flex-col gap-3 border-b border-[var(--br-700)] pb-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:pb-14">
             <div className="flex flex-col gap-3 lg:gap-2">

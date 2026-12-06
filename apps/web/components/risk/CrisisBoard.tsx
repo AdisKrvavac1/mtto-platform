@@ -39,13 +39,13 @@ export default function CrisisBoard({ initial }: { initial: RiskSummary }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#020d1a] text-white">
       <div className="border-b-2 border-[var(--mtto-institution-herzeg-gold)] bg-[var(--br-900)]">
-        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-5 py-2.5 text-[12px] leading-[18px] font-medium lg:px-20">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-3 py-2.5 text-[12px] leading-[18px] font-medium lg:px-20">
           <span className="text-[var(--br-200)] max-lg:hidden">Službeni portal Ministarstva trgovine, turizma i zaštite okoliša HNK</span>
           <span className="flex items-center gap-2"><span className="text-[var(--br-300)]">{lv.label}</span><span className="tabular-nums font-semibold text-white" suppressHydrationWarning>{now ? now.toLocaleTimeString('bs-BA', { timeZone: 'Europe/Sarajevo' }) : '--:--:--'}</span></span>
         </div>
       </div>
-      {stale && <p className="bg-[#93000a] px-5 py-1.5 text-[13px] lg:px-20">Osvježavanje nije uspjelo – prikazani su zadnji dostupni podaci ({fmtTime(d.generatedAt)}).</p>}
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-5 py-8 lg:px-20 lg:py-10">
+      {stale && <p className="bg-[#93000a] px-3 py-1.5 text-[13px] lg:px-20">Osvježavanje nije uspjelo – prikazani su zadnji dostupni podaci ({fmtTime(d.generatedAt)}).</p>}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-3 py-8 lg:px-20 lg:py-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-[840px] flex-col gap-3">
             <p className="text-[14px] leading-5 font-semibold text-[var(--mtto-institution-herzeg-gold)]">Eko-rizik HNK · uživo</p>

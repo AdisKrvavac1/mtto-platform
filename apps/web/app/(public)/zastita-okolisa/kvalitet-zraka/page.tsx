@@ -6,6 +6,7 @@ import { fmtTime } from '@/lib/risk';
 import { BlogTag, PageHero } from '@/components/uui';
 import { Bars, Note, RegTable, ServiceCard, Stats, Sub, SubHead, cx } from '@/components/home/D';
 import { Wind01 } from '@untitledui/icons';
+import { AirCard, EkoLegend, EkoRow } from '@/components/home/EkoCards';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Kvalitet zraka', description: 'Indeks kvaliteta zraka, koncentracije čestica i ozona, prognoza i prekoračenja pragova po općinama HNK.' };
@@ -49,7 +50,6 @@ export default async function AirPage({ searchParams }: { searchParams: Promise<
 
   const tone = (b: Band | null) => (!b ? 'gray' : /dobar|prihvatljiv/i.test(b.label) ? 'success' : /umjeren/i.test(b.label) ? 'yellow' : /^loš/i.test(b.label) ? 'warning' : 'red') as 'gray' | 'success' | 'yellow' | 'warning' | 'red';
   const last24 = hours ? [...hours.past].slice(-24) : [];
-  const label = (l: Loc) => [l.name, l.band?.label, `PM10 ${nf(l.now?.pm10)}`, `PM2.5 ${nf(l.now?.pm25)}`, `O₃ ${nf(l.now?.o3)} µg/m³`].filter(Boolean).join(' · ');
   return (
     <>
       <PageHero
@@ -75,14 +75,10 @@ export default async function AirPage({ searchParams }: { searchParams: Promise<
 
       {/* 05 · Stanje po općinama */}
       <Sub bg="bg-[var(--br-25)]" eyebrow="Stanje po općinama" title="Indeks po općinama" text={`Odaberite općinu za satni grafikon i prognozu.${d.alerts.length === 0 && d.points.length ? ' Ni danas ni u prognozi nema prekoračenja propisanih pragova.' : ''}`}>
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-6">
-          {d.points.map((p) => (
-            <Link key={p.key} href={`?lokacija=${p.key}#graf`} scroll={false} aria-current={sel?.key === p.key ? 'true' : undefined} className={cx('flex min-w-0 flex-col gap-1 rounded-[16px] border bg-white px-6 py-5 hover:border-[var(--br-600)]', sel?.key === p.key ? 'border-[var(--br-700)] ring-1 ring-[var(--br-700)]' : 'border-[#d4d4d4]')}>
-              <dd className="flex items-center gap-2 text-[30px] leading-[38px] font-semibold text-[#171717]">{nf(p.now?.aqi)}<Swatch b={p.band} size={12} /></dd>
-              <dt className="text-[14px] leading-5 font-medium text-[#525252]">{label(p)}</dt>
-            </Link>
-          ))}
-        </dl>
+        <EkoRow cols="lg:grid-cols-3">
+          {d.points.map((p) => <AirCard key={p.key} loc={p} name={p.name} href={`?lokacija=${p.key}#graf`} active={sel?.key === p.key} />)}
+        </EkoRow>
+        <EkoLegend />
         {d.alerts.length > 0 && (
           <RegTable bordered head={['Prekoračenje', 'Lokacija', 'Dan', 'Razina']} rows={d.alerts.map((a, i) => ({ key: String(i), title: a.text, c2: a.name, c3: `${day(a.date)}${a.forecast ? ' · prognoza' : ''}`, status: <BlogTag tone={a.level === 'uzbuna' ? 'red' : 'warning'}>{LEVEL[a.level][0]}</BlogTag> }))} />
         )}
@@ -91,7 +87,7 @@ export default async function AirPage({ searchParams }: { searchParams: Promise<
       {/* 06 · Satno za odabranu općinu */}
       {sel && hours && (
         <section id="graf" className="scroll-mt-24 bg-white">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-5 py-14 lg:gap-10 lg:px-20 lg:py-24">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-3 py-14 lg:gap-10 lg:px-20 lg:py-24">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <SubHead eyebrow={`${sel.name} · ${POL[pol].l}, satno`} title={`Dnevni sažetak za ${sel.name}`} text={`Crvena linija: ${POL[pol].note}; prognoza je isprekidana.${sel.pm10Year ? ` Dana s PM10 iznad 50 µg/m³ u ${year}.: ${sel.pm10Year.days} od ${sel.pm10Year.measured} dana s podacima (dozvoljeno 35 godišnje).` : ''}`} />
               <nav aria-label="Zagađujuća materija" className="flex shrink-0 flex-wrap gap-2">{(Object.keys(POL) as PolKey[]).map((k) => <Link key={k} href={`?lokacija=${sel.key}&zagadjivac=${k}#graf`} scroll={false} aria-current={k === pol ? 'true' : undefined} className={cx('inline-flex h-10 items-center rounded-[6px] border px-3.5 text-[14px] font-semibold', k === pol ? 'border-[var(--br-700)] bg-[var(--br-700)] text-white' : 'border-[#d4d4d4] bg-white text-[#404040] hover:border-[var(--br-700)]')}>{POL[k].l}</Link>)}</nav>

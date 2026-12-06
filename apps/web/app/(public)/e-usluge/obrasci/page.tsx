@@ -44,7 +44,7 @@ export default async function FormsIndex() {
 
       {/* 06 · Status predmeta (žuti banner) */}
       <section className="bg-[var(--mtto-institution-herzeg-gold)]">
-        <form action="/e-usluge/status" className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-20 lg:py-10">
+        <form action="/e-usluge/status" className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-3 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-20 lg:py-10">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-5">
             <div className="flex items-center gap-3.5 lg:contents">
               <span aria-hidden className="flex size-[46px] shrink-0 items-center justify-center rounded-[12px] bg-[var(--br-900)] text-[var(--mtto-institution-herzeg-gold)] lg:size-[52px] lg:rounded-[16px]"><File06 size={24} /></span>
