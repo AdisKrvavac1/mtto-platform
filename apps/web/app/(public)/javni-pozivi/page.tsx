@@ -4,8 +4,8 @@ import { apiSafe, type PostListItem } from '@/lib/api';
 import { PHASE, daysLeft, km, type CallListItem } from '@/lib/calls';
 import { dateShort, POST_TYPE } from '@/lib/format';
 import { BlogTag, PageHero } from '@/components/uui';
-import { ArrowUpRight, Calendar, Check, File06, InfoCircle } from '@untitledui/icons';
-import { Arrow, DHead, StatusBanner, cx, dbtn, dwrap } from '@/components/home/D';
+import { ArrowUpRight } from '@untitledui/icons';
+import { Note, NewsRow, StatusBanner, Sub } from '@/components/home/D';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Javni pozivi', description: 'Otvoreni javni pozivi za sufinansiranje u turizmu i zaštiti okoliša, online prijava i liste korisnika s iznosima.' };
@@ -14,7 +14,7 @@ const TABS = [['otvoreni', 'Otvoreni i najavljeni'], ['zatvoreni', 'Zatvoreni i 
 
 const PTONE = { gray: 'gray', blue: 'brand', success: 'success', warning: 'warning', brand: 'brand' } as const;
 
-/** Kartica poziva (Figma 297:72057 „Pozivi i rokovi“): oznake, naslov, ključni podaci, link. */
+/** D / Kartica natječaja (Figma 335:103458): p28, razmak 18, r20; oznake, naslov 20/30, podaci, link. */
 function CallCard({ c }: { c: CallListItem }) {
   const left = daysLeft(c.closesAt);
   const p = PHASE[c.phase];
@@ -24,13 +24,13 @@ function CallCard({ c }: { c: CallListItem }) {
     ['Status', `${p.label}${c.sector ? ` · ${c.sector}` : ''}`],
   ];
   return (
-    <li className="group relative flex flex-col rounded-[16px] border border-[#e5e5e5] bg-white p-6 transition-shadow hover:shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08)]">
-      <div className="flex flex-wrap gap-2"><BlogTag tone="navy">Javni poziv</BlogTag><BlogTag tone={PTONE[p.tone]}>{c.phase === 'OTVOREN' ? 'Otvoren' : p.label}</BlogTag>{c.isDemo && <BlogTag tone="warning">Primjer</BlogTag>}</div>
-      <Link href={`/javni-pozivi/${c.slug}`} className="mt-4 text-[18px] leading-7 font-semibold text-[#171717] after:absolute after:inset-0 group-hover:text-[var(--br-700)]">{c.title}</Link>
-      <dl className="mt-4 flex flex-col gap-1.5 border-t border-[#e5e5e5] pt-4 text-[13px] leading-5">
-        {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="text-[#737373]">{k}</dt><dd className="text-right font-semibold text-[#171717]">{v}</dd></div>)}
+    <li className="group relative flex flex-col gap-[18px] rounded-[20px] border border-[#e5e5e5] bg-white p-7">
+      <div className="flex flex-wrap gap-2"><BlogTag tone="navy">Javni poziv</BlogTag><BlogTag tone={PTONE[p.tone]}>{c.phase === 'OTVOREN' ? 'Otvoren' : p.label}</BlogTag></div>
+      <Link href={`/javni-pozivi/${c.slug}`} className="text-[20px] leading-[30px] font-semibold text-[#171717] after:absolute after:inset-0 group-hover:text-[var(--br-700)]">{c.title}</Link>
+      <dl className="flex flex-col gap-2 border-t border-[#e5e5e5] pt-3.5 text-[14px] leading-5">
+        {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="font-medium text-[#737373]">{k}</dt><dd className="text-right font-semibold text-[#171717]">{v}</dd></div>)}
       </dl>
-      <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-700)]">Detalji i prijava<ArrowUpRight size={16} /></span>
+      <span className="inline-flex items-center gap-1.5 pt-1 text-[14px] leading-5 font-semibold text-[var(--br-700)]">Detalji i prijava<ArrowUpRight size={16} /></span>
     </li>
   );
 }
@@ -65,57 +65,22 @@ export default async function CallsPage({ searchParams }: { searchParams: Promis
         Sufinansiranje projekata u turizmu i zaštiti okoliša. Prijavite se elektronski, pratite status prijave brojem predmeta i pogledajte kome su i koliko sredstva dodijeljena.
       </PageHero>
 
-      <section id="pozivi" className="scroll-mt-24 bg-[var(--br-25)] py-16 md:py-20">
-        <div className={dwrap}>
-          <DHead eyebrow="Pozivi Ministarstva" title="Pozivi i rokovi" text="Prijava se podnosi elektronski dok je poziv otvoren; nakon odluke ovdje se objavljuje lista korisnika s iznosima." />
-          <nav aria-label="Filter poziva" className="mt-8 flex flex-wrap gap-2">
-            {TABS.map(([k, l]) => {
-              const n = k === 'otvoreni' ? open.length : k === 'zatvoreni' ? closed.length : all.length;
-              const on = k === status;
-              return <Link key={k} href={`/javni-pozivi?status=${k}#pozivi`} aria-current={on ? 'page' : undefined} className={cx('inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[14px] font-semibold', on ? 'bg-[var(--br-700)] text-white' : 'border border-[#d4d4d4] bg-white text-[#404040] hover:border-[var(--br-700)] hover:text-[var(--br-700)]')}>{on && <Check size={16} />}{l}<span className={on ? 'text-[var(--br-200)]' : 'text-[#737373]'}>{n}</span></Link>;
-            })}
-          </nav>
-          {shown.length ? (
-            <ul className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{shown.map((c) => <CallCard key={c.slug} c={c} />)}</ul>
-          ) : (
-            <div className="mt-6 rounded-[16px] border border-[#e5e5e5] bg-white p-8 text-center">
-              <Calendar size={24} className="mx-auto text-[#a3a3a3]" />
-              <p className="mt-3 text-[16px] font-semibold text-[#171717]">{status === 'otvoreni' ? 'Trenutno nema otvorenih poziva' : 'Nema poziva u ovoj grupi'}</p>
-              <p className="mt-1 text-[14px] text-[#525252]">Novi pozivi objavljuju se ovdje i među vijestima. {status === 'otvoreni' && <Link href="/javni-pozivi?status=zatvoreni#pozivi" className="font-semibold text-[var(--br-700)]">Pogledajte ranije pozive i rezultate.</Link>}</p>
-            </div>
-          )}
-          {shown.some((c) => c.isDemo) && (
-            <p className="mt-6 flex items-center gap-3 rounded-[10px] border border-[var(--br-100)] bg-white px-4 py-3.5 text-[14px] text-[var(--br-800)]"><InfoCircle size={20} className="shrink-0 text-[var(--br-700)]" />Primjer javnog poziva za prikaz modula. Iznosi, rokovi i uslovi nisu stvarni.</p>
-          )}
-        </div>
-      </section>
+      <Sub id="pozivi" bg="bg-[var(--br-25)]" eyebrow="Pozivi Ministarstva" title="Pozivi i rokovi" text="Prijava se podnosi elektronski dok je poziv otvoren; nakon odluke ovdje se objavljuje lista korisnika s iznosima.">
+        {all.length ? (
+          <ul className="grid gap-6 lg:grid-cols-3">{[...open, ...closed].map((c) => <CallCard key={c.slug} c={c} />)}</ul>
+        ) : <Note>Trenutno nema objavljenih poziva. Novi pozivi objavljuju se ovdje i među vijestima.</Note>}
+        {all.some((c) => c.isDemo) && <Note>Primjer javnog poziva za prikaz modula. Iznosi, rokovi i uslovi nisu stvarni.</Note>}
+      </Sub>
 
       {news.items.length > 0 && (
-        <section className="bg-white py-16 md:py-20">
-          <div className={dwrap}>
-            <DHead eyebrow="Objave" title="Obavještenja o pozivima i nabavkama" text="Tekstovi poziva, odluke i obavještenja objavljeni među vijestima." actions={<Link href="/vijesti?type=JAVNI_POZIV" className={cx(dbtn.sm, dbtn.secondary)}>Sve objave<Arrow /></Link>} />
-            <ul className="mt-10 grid gap-x-8 md:grid-cols-2">
-              {news.items.map((p) => (
-                <li key={p.id} className="border-t border-[#e5e5e5]">
-                  <Link href={`/vijesti/${p.slug}`} className="group flex gap-4 py-4">
-                    <span className="flex h-[72px] w-24 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-[var(--br-50)] text-[var(--br-600)]">{p.coverImage ? <img src={p.coverImage} alt="" className="size-full object-cover" /> : <File06 size={20} />}</span>
-                    <span className="min-w-0">
-                      <span className="flex flex-wrap items-center gap-2 text-[12px] text-[#737373]"><BlogTag tone="brand">{POST_TYPE[p.type]}</BlogTag>{dateShort(p.publishedAt)}{p.deadline && <> · rok {dateShort(p.deadline)}</>}{p.isDemo && <BlogTag tone="warning">Demo</BlogTag>}</span>
-                      <span className="mt-2 line-clamp-3 block text-[16px] leading-6 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{p.title}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        <Sub eyebrow="Objave" title="Obavještenja o pozivima i nabavkama" text="Tekstovi poziva, odluke i obavještenja objavljeni među vijestima." acts={[{ label: 'Sve objave', href: '/vijesti?type=JAVNI_POZIV', v: 'secondary', arrow: true }]}>
+          <div className="grid gap-x-6 lg:grid-cols-2 [&>*:nth-last-child(-n+2)]:lg:border-b">
+            {news.items.map((p) => <NewsRow key={p.id} href={`/vijesti/${p.slug}`} img={p.coverImage} tag={<BlogTag tone="brand">{POST_TYPE[p.type]}</BlogTag>} date={`${dateShort(p.publishedAt)}${p.deadline ? ` · rok ${dateShort(p.deadline)}` : ''}${p.isDemo ? ' · Demo' : ''}`} title={p.title} />)}
           </div>
-        </section>
+        </Sub>
       )}
 
-      <section className="bg-[#f5f5f5] py-14 md:py-16">
-        <div className={dwrap}>
-          <DHead eyebrow="Otvoreni podaci" title="Liste korisnika i pozivi" text="Liste korisnika svakog poziva dostupne su u CSV-u na stranici poziva, a svi pozivi kao JSON." actions={<><a href="/api/calls" className={cx(dbtn.md, dbtn.primary)}>Pozivi (JSON)<Arrow /></a><Link href="/e-usluge/status" className={cx(dbtn.md, dbtn.secondary)}>Status prijave</Link></>} />
-        </div>
-      </section>
+      <Sub bg="bg-[#f5f5f5]" eyebrow="Otvoreni podaci" title="Liste korisnika i pozivi" text="Liste korisnika svakog poziva dostupne su u CSV-u na stranici poziva, a svi pozivi kao JSON." acts={[{ label: 'Pozivi (JSON)', href: '/api/calls', v: 'primary', arrow: true }, { label: 'Status prijave', href: '/e-usluge/status', v: 'secondary' }]} />
       <StatusBanner />
     </>
   );

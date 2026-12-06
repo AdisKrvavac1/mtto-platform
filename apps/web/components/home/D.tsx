@@ -175,3 +175,48 @@ export function Mark({ children, solid }: { children: ReactNode; solid?: boolean
     ? <span className="inline-flex h-6 items-center rounded-[6px] bg-[var(--br-700)] px-2.5 text-[12px] leading-[18px] font-semibold text-white">{children}</span>
     : <span className="inline-flex h-6 items-center gap-1.5 rounded-[4px] border border-[var(--br-100)] bg-[var(--br-50)] pl-2 pr-[9px] text-[11px] leading-4 font-semibold uppercase tracking-[0.06em] text-[var(--br-700)]"><span className="size-1.5 bg-[var(--br-700)]" />{children}</span>;
 }
+
+/* ───────── Podstranice (Figma: sekcije 96/80 desktop, 56/20 mobilni; „D / Naslov sekcije“ 840 px) ───────── */
+/** Sekcija podstranice. `acts` desno od naslova (desktop); na mobilnom ispod naslova: jedno dugme ostaje md, više dugmadi puna širina. */
+export function Sub({ id, bg = 'bg-white', dark, eyebrow, title, text, acts, children, className, gap = 'gap-6 lg:gap-10' }: { id?: string; bg?: string; dark?: boolean; eyebrow?: string; title?: ReactNode; text?: ReactNode; acts?: Act[]; children?: ReactNode; className?: string; gap?: string }) {
+  return (
+    <section id={id} className={cx('scroll-mt-24', bg, className)}>
+      <div className={cx('mx-auto flex w-full max-w-[1440px] flex-col px-5 py-14 lg:px-20 lg:py-24', gap)}>
+        {title && (
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex max-w-[840px] flex-col gap-3">
+              {eyebrow && <p className={cx('text-[14px] leading-5 font-semibold', dark ? 'text-[var(--mtto-institution-herzeg-gold)]' : 'text-[var(--br-600)]')}>{eyebrow}</p>}
+              <h2 className={cx('text-[30px] leading-[38px] font-semibold lg:text-[36px] lg:leading-[44px]', dark ? 'text-white' : 'text-[#171717]')}>{title}</h2>
+              {text && <p className={cx('text-[16px] leading-6 lg:text-[18px] lg:leading-7', dark ? 'text-[var(--br-200)]' : 'text-[#525252]')}>{text}</p>}
+            </div>
+            {acts?.length ? (
+              <>
+                <div className="hidden shrink-0 gap-3 lg:flex">{acts.map((a) => <Btn key={a.label} a={a} />)}</div>
+                {acts.length === 1 ? <div className="lg:hidden"><Btn a={acts[0]} /></div> : <MobileActs acts={acts} className="gap-3" />}
+              </>
+            ) : null}
+          </div>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+}
+/** D / Napomena (info traka). */
+export function Note({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cx('flex items-start gap-3.5 rounded-[12px] border border-[var(--br-100)] bg-[var(--br-25)] px-5 py-4 text-[16px] leading-6 text-[var(--br-700)]', className)}>
+      <svg viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+      <span>{children}</span>
+    </p>
+  );
+}
+/** D / Vijest — red (sličica 96×72, oznaka, datum, naslov). */
+export function NewsRow({ href, img, tag, date, title }: { href: string; img?: string | null; tag: ReactNode; date: string; title: string }) {
+  return (
+    <Link href={href} className="group flex gap-3.5 border-t border-[#e5e5e5] py-4">
+      <Photo src={img} className="h-[72px] w-24 shrink-0 rounded-[10px] !border-0" />
+      <span className="flex min-w-0 flex-col gap-1.5"><span className="flex flex-wrap items-center gap-2">{tag}<span className="text-[12px] leading-[18px] font-medium text-[#737373]">{date}</span></span><span className="text-[16px] leading-6 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{title}</span></span>
+    </Link>
+  );
+}
