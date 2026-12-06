@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import { adminFetch, updateUser } from '@/lib/adminApi';
-import { Badge, Card, CardHeader, PageTitle, btnPrimary, btnSecondary, input, useToast } from '@/components/admin/ui';
+import { adminFetch, refreshUser, updateUser } from '@/lib/adminApi';
+import { Badge, Card, CardHeader, PageTitle, Panel, Switch, btnPrimary, btnSecondary, input, useToast } from '@/components/admin/ui';
 import { AlertTriangle, Copy01, Download01, Lock01, Phone01, RefreshCw01, ShieldTick } from '@untitledui/icons';
 
 type Me = { name: string; email: string; mfaEnabled: boolean; sessionMfa: boolean; mfaRequired: boolean; recoveryLeft: number };
@@ -78,7 +78,7 @@ function SecurityPage() {
 
   return (
     <>
-      <PageTitle kicker="Dvofaktorska prijava štiti CMS i kad neko sazna vašu lozinku." crumbs={['Sigurnost naloga']} title="Sigurnost naloga" />
+      <PageTitle kicker="Dvofaktorska prijava štiti CMS i kad neko sazna vašu lozinku." title="Sigurnost naloga" />
 
       {forced && me && !me.mfaEnabled && (
         <p role="alert" className="mt-6 flex items-start gap-3 rounded-[12px] bg-cm-er-bg p-4 text-[14px] leading-5 text-cm-er ring-1 ring-inset ring-cm-er-ob">
@@ -87,7 +87,8 @@ function SecurityPage() {
         </p>
       )}
 
-      <Card className="mt-6">
+      <div className="grid items-start gap-[var(--cm-razmak-sekcija)] xl:grid-cols-[minmax(0,1fr)_400px]">
+      <Card>
         <CardHeader
           title="Dvofaktorska prijava (MFA)"
           badge={me ? (me.mfaEnabled ? <Badge tone="success" dot>Uključena</Badge> : <Badge tone="warning" dot>Isključena</Badge>) : undefined}
@@ -159,6 +160,8 @@ function SecurityPage() {
           )}
         </div>
       </Card>
+      <LookPanel />
+      </div>
       {toast.node}
     </>
   );
@@ -166,4 +169,23 @@ function SecurityPage() {
 
 export default function Page() {
   return <Suspense fallback={null}><SecurityPage /></Suspense>;
+}
+
+/** Izgled sučelja (Figma „Sigurnost naloga“): brzi prekidači za temu i gustinu; ostalo u Postavke → Izgled. */
+function LookPanel() {
+  const [ui, setUi] = useState<Record<string, any> | null>(null);
+  useEffect(() => { adminFetch<{ ui: Record<string, any> }>('/admin/me').then((m) => setUi(m.ui ?? {})).catch(() => setUi({})); }, []);
+  async function save(patch: Record<string, any>) {
+    const next = { ...(ui ?? {}), ...patch };
+    setUi(next);
+    const el = document.querySelector<HTMLElement>('.cms-theme');
+    if (el) { if (patch.theme) el.dataset.tema = patch.theme === 'tamna' ? 'tamna' : 'svijetla'; if (patch.density) el.dataset.gustina = patch.density === 'compact' ? 'kompaktno' : 'udobno'; }
+    try { await adminFetch('/admin/me', { method: 'PATCH', body: JSON.stringify({ ui: next }) }); await refreshUser(); } catch { /* prikaz ostaje, spremanje se ponavlja u Postavkama */ }
+  }
+  return (
+    <Panel title="Izgled sučelja" sub="Lične postavke prikaza CMS-a.">
+      <Switch label="Tamna tema" hint="Koristi tamnu temu CMS-a. Više opcija u Postavke → Izgled." disabled={!ui} checked={ui?.theme === 'tamna'} onChange={(v) => save({ theme: v ? 'tamna' : 'svijetla' })} />
+      <div className="border-t border-cm-ob pt-3"><Switch label="Kompaktna gustina" hint="Manji razmaci i niži redovi tabela." disabled={!ui} checked={ui?.density === 'compact'} onChange={(v) => save({ density: v ? 'compact' : 'normal' })} /></div>
+    </Panel>
+  );
 }

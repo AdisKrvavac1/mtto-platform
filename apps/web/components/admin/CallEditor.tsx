@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { adminFetch, useCan, useSectors } from '@/lib/adminApi';
 import type { CmsForm } from '@/lib/cases';
 import { PHASE, km, type Award, type CmsCallDetail } from '@/lib/calls';
-import { Badge, Card, CardHeader, EmptyState, Field, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import { dateShort } from '@/lib/format';
+import { Badge, Card, CardHeader, EmptyState, Field, Panel, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
 import { CheckCircle, Download01, Eye, EyeOff, File06, Inbox01, LinkExternal01, Plus, Save01, Trash01, UploadCloud02, Users01 } from '@untitledui/icons';
 
 const MUNICIPALITIES = ['Čapljina', 'Čitluk', 'Jablanica', 'Konjic', 'Mostar', 'Neum', 'Prozor-Rama', 'Ravno', 'Stolac'];
@@ -122,8 +123,18 @@ export function AwardsEditor({ call, onSaved }: { call: CmsCallDetail; onSaved: 
     } catch (e: any) { toast.err(e.message); } finally { setBusy(false); }
   }
 
+  const summary = (
+    <Panel title="Sažetak poziva" className="xl:sticky xl:top-0">
+      <dl className="flex flex-col">
+        {([['Rok za prijave', `${dateShort(call.opensAt)} – ${dateShort(call.closesAt)}`], ['Ukupno sredstava', km(call.budget)], ['Sektor', call.sector ?? 'Bez sektora'], ['Online prijava', call.formTitle ?? 'Nije vezan obrazac']] as [string, string][]).map(([k, v]) => (
+          <div key={k} className="border-b border-cm-ob px-2 py-2.5 last:border-b-0"><dt className="text-[14px] leading-5 text-cm-t2">{k}</dt><dd className="text-[14px] leading-5 font-semibold text-cm-t1">{v}</dd></div>
+        ))}
+      </dl>
+    </Panel>
+  );
   return (
-    <div className="mt-6 space-y-6">
+    <div className="grid items-start gap-[var(--cm-razmak-sekcija)] xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="flex min-w-0 flex-col gap-[var(--cm-razmak-sekcija)]">
       <Card className="overflow-hidden">
         <CardHeader title="Lista korisnika i iznosa" badge={<Badge tone={over ? 'error' : 'brand'}>{rows.length} · {km(total)}</Badge>}
           description={call.resultsPublished ? 'Lista je javna. Izmjene su vidljive na portalu čim ih spremite.' : 'Lista nije javna dok je ne objavite. Fizička lica se na portalu prikazuju bez imena.'}
@@ -182,6 +193,8 @@ export function AwardsEditor({ call, onSaved }: { call: CmsCallDetail; onSaved: 
           </table></div>
         )}
       </Card>
+    </div>
+    {summary}
       {toast.node}
     </div>
   );
@@ -199,14 +212,14 @@ export function PublishBar({ call, onSaved }: { call: CmsCallDetail; onSaved: ()
   }
   const p = PHASE[call.phase];
   return (
-    <Card className="flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:p-6">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="mb-[var(--cm-razmak-sekcija)] flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-wrap items-center gap-2 text-[14px] leading-5 text-cm-t3">
         <Badge tone={p.tone} dot>{p.label}</Badge>
-        {call.isDemo && <Badge tone="warning">Primjer</Badge>}
-        <span className="text-[14px] text-cm-t2">{call.applications.length} prijava · {call.awards.length} korisnika na listi</span>
+        {call.isDemo && <Badge tone="warning" dot>Demo podaci</Badge>}
+        <span>{call.applications.length} prijava · {call.awards.length} korisnika na listi</span>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {call.published && <a href={`/javni-pozivi/${call.slug}`} target="_blank" rel="noopener" className={btnSecondary}><LinkExternal01 />Na portalu</a>}
+      <div className="btn-row flex flex-wrap gap-2.5">
+        {call.published && <a href={`/javni-pozivi/${call.slug}`} target="_blank" rel="noopener" className={btnSecondary}><Eye />Na portalu</a>}
         {call.resultsPublished && <a href={`/api/calls/${call.slug}/korisnici.csv`} className={btnSecondary}><Download01 />CSV</a>}
         {canPublish && (call.published
           ? <button type="button" className={btnSecondary} disabled={busy} onClick={() => patch({ published: false, resultsPublished: false }, 'Poziv uklonjen s portala')}><EyeOff />Ukloni s portala</button>
@@ -216,6 +229,6 @@ export function PublishBar({ call, onSaved }: { call: CmsCallDetail; onSaved: ()
           : <button type="button" className={btnPrimary} disabled={busy || !call.awards.length} onClick={() => patch({ resultsPublished: true }, 'Lista korisnika objavljena')}><File06 />Objavi listu korisnika</button>)}
       </div>
       {toast.node}
-    </Card>
+    </div>
   );
 }

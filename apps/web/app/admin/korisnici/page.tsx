@@ -3,8 +3,8 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { adminFetch, can, getUser, resetSectors, type CmsUser, type Sector } from '@/lib/adminApi';
 import { dateTime } from '@/lib/format';
-import { Avatar, Badge, Card, CardHeader, EmptyState, Field, PageTitle, btnPrimary, btnSecondary, btnTertiary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
-import { AlertTriangle, ChevronDown, Copy01, Download01, Lock01, Mail01, Plus, RefreshCw01, ShieldTick, UserPlus01, Users01, XClose } from '@untitledui/icons';
+import { Avatar, Badge, Card, CardHeader, EmptyState, Field, PageTitle, Panel, RowMenu, Switch, btnPrimary, btnSecondary, btnTertiary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import { BookOpen01, Database01, Edit01, Eye, EyeOff, File06, AlertTriangle, ChevronDown, Copy01, Download01, Lock01, Mail01, Plus, RefreshCw01, ShieldTick, UserPlus01, Users01, XClose } from '@untitledui/icons';
 
 type U = { id: string; email: string; name: string; role: string; active: boolean; mfaEnabled: boolean; lastLoginAt: string | null; createdAt: string; invitePending: boolean; inviteExpires: string | null; sectors: string[]; modules?: string[] };
 type Role = { value: string; label: string };
@@ -13,6 +13,7 @@ type Verify = { ok: boolean; total: number; brokenAt: number[] };
 type Invite = { link: string; expiresInHours: number; email: string; mailed?: boolean; mailConfigured?: boolean };
 
 /** Šta svaka uloga može (isto kao matrica prava na serveru, src/rbac.ts). */
+const ROLE_ICON: Record<string, typeof Eye> = { ADMIN: ShieldTick, UREDNIK: File06, SARADNIK: BookOpen01, REFERENT: Database01, PREGLED: Eye };
 const ROLE_INFO: Record<string, string> = {
   ADMIN: 'Sve, uključujući korisnike, dnevnik, polja registara i obrasce.',
   UREDNIK: 'Objave (i objavljivanje), dokumenti, slike, uvoz vijesti. Registre i predmete samo čita.',
@@ -167,23 +168,23 @@ function SectorsCard({ sectors, reload, toast }: { sectors: Sector[]; reload: ()
     try { await adminFetch(`/admin/sectors/${x.id}`, { method: 'PATCH', body: JSON.stringify(body) }); resetSectors(); reload(); toast.ok(msg); } catch (err: any) { toast.err(err.message); }
   }
   return (
-    <Card className="mt-6">
-      <CardHeader title="Sektori" badge={<Badge tone="gray">{sectors.filter((x) => x.active).length} aktivnih</Badge>}
-        description="Urednik ili saradnik vezan za sektor mijenja i objavljuje samo sadržaj svog sektora; ostalo samo čita. Uskladite s organizacionom šemom Ministarstva." />
-      <ul className="divide-y divide-cm-ob">
+    <Panel title={`Sektori · ${sectors.filter((x) => x.active).length} aktivnih`} sub="Urednik ili saradnik vezan za sektor mijenja i objavljuje samo sadržaj svog sektora.">
+      <ul className="flex flex-col">
         {sectors.map((x) => (
-          <li key={x.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 md:px-6 ${x.active ? '' : 'opacity-60'}`}>
-            <span className="min-w-0 flex-1"><span className="block text-[14px] font-medium text-cm-t1">{x.name}</span><span className="block text-[12px] text-cm-t2">Resor objava: {x.key}</span></span>
-            <button type="button" className={btnTertiary} onClick={() => { const n = prompt('Novi naziv sektora', x.name)?.trim(); if (n && n !== x.name) patch(x, { name: n }, 'Naziv promijenjen'); }}>Preimenuj</button>
-            <button type="button" className={btnTertiary} onClick={() => patch(x, { active: !x.active }, x.active ? 'Sektor deaktiviran' : 'Sektor aktiviran')}>{x.active ? 'Deaktiviraj' : 'Aktiviraj'}</button>
+          <li key={x.id} className={`flex items-center gap-3 rounded-cm-k px-2 py-2 hover:bg-cm-hover ${x.active ? '' : 'opacity-60'}`}>
+            <span className="min-w-0 flex-1"><span className="block text-[14px] leading-5 font-medium text-cm-t1">{x.name}</span><span className="block text-[12px] leading-[18px] text-cm-t3">Resor objava: {x.key}</span></span>
+            <RowMenu label={`Sektor ${x.name}`} items={[
+              { label: 'Preimenuj', icon: Edit01, onClick: () => { const n = prompt('Novi naziv sektora', x.name)?.trim(); if (n && n !== x.name) patch(x, { name: n }, 'Naziv promijenjen'); } },
+              { label: x.active ? 'Deaktiviraj' : 'Aktiviraj', icon: x.active ? EyeOff : Eye, danger: x.active, onClick: () => patch(x, { active: !x.active }, x.active ? 'Sektor deaktiviran' : 'Sektor aktiviran') },
+            ]} />
           </li>
         ))}
       </ul>
-      <form onSubmit={add} className="flex flex-wrap items-end gap-3 border-t border-cm-ob px-4 py-4 md:px-6">
-        <label className="min-w-[240px] flex-1"><span className="mb-1.5 block text-[14px] font-medium text-cm-t2">Novi sektor</span><input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="npr. Sektor za inspekcijski nadzor" /></label>
+      <form onSubmit={add} className="flex flex-wrap items-end gap-3">
+        <label className="min-w-[200px] flex-1"><span className="mb-1.5 block text-[14px] font-medium text-cm-t1">Novi sektor</span><input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="npr. Sektor za inspekcijski nadzor" /></label>
         <button className={btnSecondary} disabled={name.trim().length < 2}><Plus />Dodaj sektor</button>
       </form>
-    </Card>
+    </Panel>
   );
 }
 
@@ -265,15 +266,20 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
         </div>
       </Card>
 
-      <Card className="mt-6">
-        <CardHeader title="Uloge i prava" description="Prava po sektoru (npr. urednik samo za turizam) dodajemo kad Ministarstvo potvrdi organizacionu šemu." />
-        <dl className="grid gap-px overflow-hidden rounded-b-[12px] bg-cm-ob md:grid-cols-2">
-          {roles.map((r) => <div key={r.value} className="bg-cm-pov px-6 py-4"><dt className="text-[14px] font-semibold text-cm-t1">{r.label}</dt><dd className="mt-1 text-[14px] leading-5 text-cm-t2">{ROLE_INFO[r.value]}</dd></div>)}
-        </dl>
-      </Card>
-
-      <SectorsCard sectors={sectors} reload={loadSectors} toast={toast} />
-      <PublishRules toast={toast} onChange={onChange} />
+      <div className="mt-[var(--cm-razmak-sekcija)] grid items-start gap-[var(--cm-razmak-sekcija)] xl:grid-cols-2">
+        <Panel title="Uloge i prava" sub="Prava po sektoru dodajemo kad Ministarstvo potvrdi organizaciju.">
+          <ul className="flex flex-col gap-3.5">
+            {roles.map((r) => { const I = ROLE_ICON[r.value] ?? Eye; return (
+              <li key={r.value} className="flex gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-cm-brb text-cm-tb"><I size={20} /></span>
+                <span><span className="block text-[16px] leading-6 font-semibold text-cm-t1">{r.label}</span><span className="block text-[14px] leading-5 text-cm-t2">{ROLE_INFO[r.value]}</span></span></li>
+            ); })}
+          </ul>
+        </Panel>
+        <div className="flex flex-col gap-[var(--cm-razmak-sekcija)]">
+          <SectorsCard sectors={sectors} reload={loadSectors} toast={toast} />
+          <PublishRules toast={toast} onChange={onChange} />
+        </div>
+      </div>
 
       {(form || invite) && (
         <>
@@ -321,16 +327,9 @@ function PublishRules({ toast, onChange }: { toast: ReturnType<typeof useToast>;
     try { const r = await adminFetch<{ fourEyes: boolean }>('/admin/users/settings/current', { method: 'PATCH', body: JSON.stringify({ fourEyes: next }) }); setOn(r.fourEyes); onChange(); toast.ok(r.fourEyes ? 'Pravilo četiri oka je uključeno' : 'Pravilo četiri oka je isključeno'); } catch (e: any) { toast.err(e.message); }
   }
   return (
-    <Card className="mt-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 px-4 py-5 md:px-6">
-        <div className="max-w-[640px]"><h2 className="text-[18px] font-semibold leading-7 text-cm-t1">Pravilo četiri oka za objave</h2>
-          <p className="mt-1 text-[14px] leading-5 text-cm-t2">Kad je uključeno, objavu koju je urednik napisao ili poslao na odobrenje mora objaviti drugi urednik. Administrator može objaviti i sam; to se posebno bilježi u dnevniku.</p></div>
-        <button type="button" role="switch" aria-checked={!!on} aria-label="Pravilo četiri oka" disabled={on === null} onClick={toggle}
-          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--br-500)]/40 ${on ? 'bg-[var(--br-600)]' : 'bg-cm-ob'}`}>
-          <span className={`absolute top-0.5 size-5 rounded-full bg-cm-pov shadow-sm transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
-        </button>
-      </div>
-    </Card>
+    <Panel>
+      <Switch label="Pravilo četiri oka za objave" hint="Kad je uključeno, objavu koju je urednik napisao ili poslao na odobrenje mora objaviti drugi urednik. Administrator može objaviti i sam; to se posebno bilježi u dnevniku." checked={!!on} disabled={on === null} onChange={() => toggle()} />
+    </Panel>
   );
 }
 
@@ -426,7 +425,8 @@ export default function Page() {
   }
   return (
     <>
-      <PageTitle kicker="Nalozi urednika, uloge i trag svih izmjena u CMS-u." crumbs={['Korisnici i dnevnik']} title="Korisnici i dnevnik" badge={<Badge tone="brand"><Users01 size={12} className="mr-1" />Samo administrator</Badge>} />
+      <PageTitle kicker="Nalozi urednika, uloge i trag svih izmjena u CMS-u." title="Korisnici i dnevnik" />
+      <p className="mb-[var(--cm-razmak-sekcija)] flex items-center gap-2 text-[14px] text-cm-t3"><Badge tone="gray" dot>Interno</Badge>Samo administrator</p>
       {can(me, 'korisnici') && <Users me={me} toast={toast} onChange={bump} />}
       {can(me, 'dnevnik') && <AuditLog users={people} toast={toast} rev={rev} />}
       {toast.node}

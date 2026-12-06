@@ -2,12 +2,14 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/adminApi';
-import { Avatar, Badge, Card, CardHeader, EmptyState, Field, MetricCard, PageTitle, Tabs, btnPrimary, btnSecondary, iconBtn, input, useToast } from '@/components/admin/ui';
-import { Activity, AlertTriangle, Edit01, Eye, EyeOff, Globe01, LayersThree01, MarkerPin02, Plus, ReverseLeft, Save01, Trash01 } from '@untitledui/icons';
+import { Avatar, Badge, Card, CardHeader, EmptyState, Field, MetricCard, MobileCard, PageTitle, Pagination, Panel, RowMenu, TableCard, Tabs, Toolbar, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import type { MapPoint } from '@/lib/api';
+import { ArrowUpRight, InfoCircle, AlertTriangle, Edit01, Eye, EyeOff, Globe01, LayersThree01, MarkerPin02, Plus, ReverseLeft, Save01, Trash01 } from '@untitledui/icons';
 import { LS_STATUS, REPORT_STATUS, fmtTime, type Landslide } from '@/lib/risk';
 import { ReportPhotos, ReportPublish } from '@/components/admin/EcoReportReview';
 import { AirImport, SourcesPanel } from '@/components/admin/SourcesPanel';
 
+const MapSection = dynamic(() => import('@/components/site/MapSection'), { ssr: false });
 const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker'), { ssr: false, loading: () => <div className="h-[320px] rounded-lg bg-cm-hover animate-pulse" /> });
 
 const MUNICIPALITIES = ['Čapljina', 'Čitluk', 'Jablanica', 'Konjic', 'Mostar', 'Neum', 'Prozor-Rama', 'Ravno', 'Stolac'];
@@ -50,56 +52,90 @@ export default function RiskAdmin() {
     } catch (x: any) { toast.err(x.message); }
   }
   const fresh = reports.filter((r) => r.status === 'NOVO').length;
+  const [rf, setRf] = useState('');
+  const [rp, setRp] = useState(1);
+  const [rper, setRper] = useState(10);
+  const rlist = reports.filter((r) => !rf || (rf === 'JAVNO' ? r.isPublic : r.status === rf));
+  const rpages = Math.max(1, Math.ceil(rlist.length / rper));
+  const rshown = rlist.slice((rp - 1) * rper, rp * rper);
+  const cur = reports.find((r) => r.id === open) ?? null;
+  const rpoints: MapPoint[] = reports.filter((r) => r.lat != null && r.lng != null).map((r) => ({ id: r.id, layer: 'PROJEKT', name: KIND[r.kind] ?? r.kind, description: `${r.code} · ${r.municipality}${r.isPublic ? '' : ' · interno'}`, lat: r.lat!, lng: r.lng!, link: null }));
 
-  const RTONE: Record<string, 'error' | 'warning' | 'success' | 'gray'> = { NOVO: 'error', U_OBRADI: 'warning', RIJESENO: 'success', ODBACENO: 'gray' };
+  const RTONE: Record<string, 'error' | 'warning' | 'success' | 'gray' | 'blue'> = { NOVO: 'blue', U_OBRADI: 'warning', RIJESENO: 'success', ODBACENO: 'gray' };
+  const rbadge = (r: Report) => r.isPublic && r.status !== 'NOVO' ? <Badge tone="blue" dot>Javno</Badge> : <Badge tone={RTONE[r.status] ?? 'gray'} dot>{REPORT_STATUS[r.status] ?? r.status}</Badge>;
   const LTONE: Record<string, 'error' | 'warning' | 'success'> = { AKTIVNO: 'error', PRACENJE: 'warning', SANIRANO: 'success' };
 
   return (
     <>
-      <PageTitle kicker="Prijave građana, registar klizišta, izvori podataka i mjerenja kvaliteta zraka." crumbs={['Eko-rizik i prijave']} title="Eko-rizik i prijave">
-        <a href="/eko-rizik/krizni" target="_blank" rel="noopener" className={btnSecondary}><Activity />Krizni prikaz</a>
-        <a href="/eko-rizik" target="_blank" rel="noopener" className={btnPrimary}><Globe01 />Javni prikaz</a>
-      </PageTitle>
+      <PageTitle list title="Eko-rizik i prijave" kicker="Prijave građana, registar klizišta, izvori podataka i mjerenja kvaliteta zraka." />
+      <div className="mb-[var(--cm-razmak-sekcija)] flex justify-end gap-2.5 max-lg:hidden">
+        <a href="/eko-rizik/krizni" target="_blank" rel="noopener" className={btnSecondary}><AlertTriangle />Krizni prikaz</a>
+        <a href="/eko-rizik" target="_blank" rel="noopener" className={btnSecondary}><ArrowUpRight />Javni prikaz</a>
+      </div>
 
-      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
-        <MetricCard title="Nove prijave" value={fresh} footer={fresh ? <Badge tone="error" dot>Čeka obradu</Badge> : 'Sve obrađeno'} />
+      <div className="mb-[var(--cm-razmak-sekcija)] grid grid-cols-2 gap-[var(--cm-razmak-kartica)] xl:grid-cols-4">
+        <MetricCard title="Nove prijave" value={fresh} footer={fresh ? <span className="text-cm-up">Čeka obradu</span> : 'Sve obrađeno'} />
         <MetricCard title="Ukupno prijava" value={reports.length} footer={`${reports.filter((r) => r.isPublic).length} javno na karti`} />
-        <MetricCard title="Aktivna klizišta" value={ls.filter((l) => l.status === 'AKTIVNO').length} footer={`${ls.filter((l) => l.status === 'PRACENJE').length} u praćenju`} />
+        <MetricCard title="Aktivna klizišta" value={ls.filter((l) => l.status === 'AKTIVNO').length} footer={<span className="text-cm-up">{ls.filter((l) => l.status === 'PRACENJE').length} u praćenju</span>} />
         <MetricCard title="Registar klizišta" value={ls.length} footer={`${ls.filter((l) => l.isDemo).length} demo zapisa`} />
       </div>
 
-      <div className="mt-8">
-        <Tabs value={tab} onChange={setTab} items={[{ value: 'prijave', label: 'Prijave građana', count: reports.length }, { value: 'klizista', label: 'Registar klizišta', count: ls.length }, { value: 'izvori', label: 'Izvori podataka' }, { value: 'zrak', label: 'Mjerenja stanica' }]} />
-      </div>
+      <Toolbar tabs={<Tabs value={tab} onChange={setTab} items={[{ value: 'prijave', label: 'Prijave građana', count: reports.length }, { value: 'klizista', label: 'Registar klizišta', count: ls.length }, { value: 'izvori', label: 'Izvori podataka' }, { value: 'zrak', label: 'Mjerenja stanica' }]} />}>
+        {tab === 'prijave' && <select aria-label="Filter prijava" className={input} value={rf} onChange={(e) => { setRf(e.target.value); setRp(1); }}><option value="">Sve prijave</option>{Object.entries(REPORT_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}<option value="JAVNO">Javno na karti</option></select>}
+      </Toolbar>
 
       {tab === 'prijave' && (
-        <Card className="mt-6 overflow-hidden">
-          <CardHeader title="Prijave građana" badge={fresh ? <Badge tone="error">{fresh} novih</Badge> : undefined} description="Javne prijave prikazuju se na karti bez ličnih podataka prijavitelja." />
-          {reports.length === 0 ? <EmptyState icon={AlertTriangle} title="Nema prijava">Prijave s obrasca na portalu pojavit će se ovdje.</EmptyState> : (
-            <ul className="divide-y divide-cm-ob">
-              {reports.map((r) => (
-                <li key={r.id} className="grid gap-4 px-4 py-5 md:px-6 lg:grid-cols-12">
-                  <div className="flex min-w-0 gap-3 lg:col-span-7">
-                    <Avatar name={r.contactName || 'Anonimno'} />
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2"><span className="text-[14px] font-semibold text-cm-t1">{KIND[r.kind] ?? r.kind}</span><Badge tone={RTONE[r.status] ?? 'gray'} dot>{REPORT_STATUS[r.status] ?? r.status}</Badge><span className="text-[12px] text-cm-t3">{r.code} · {fmtTime(r.createdAt)}</span></div>
-                      <p className="mt-0.5 flex items-center gap-1 text-[14px] text-cm-t2"><MarkerPin02 size={14} className="text-cm-i2" />{r.municipality}{r.location ? ` · ${r.location}` : ''}{r.lat == null ? ' · bez koordinata' : ''}</p>
-                      <p className="mt-2 whitespace-pre-line rounded-[8px] bg-cm-pov2 px-3 py-2 text-[14px] leading-5 text-cm-t2 ring-1 ring-inset ring-cm-ob">{r.description}</p>
-                      <ReportPhotos r={r} />
-                      <p className="mt-2 text-[12px] text-cm-t3">{r.contactName || r.contactEmail ? `Prijavitelj: ${r.contactName ?? ''} ${r.contactEmail ? `<${r.contactEmail}>` : ''}` : 'Anonimna prijava'}</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-start gap-2 lg:col-span-5 lg:justify-end">
-                    <select aria-label="Status prijave" className={`${input} !w-auto`} value={r.status} onChange={(e) => patchReport(r, { status: e.target.value })}>{Object.entries(REPORT_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-                    <button type="button" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)} className={r.isPublic ? btnPrimary : btnSecondary} title="Lokacija, obrazloženje i objava na javnoj karti">{r.isPublic ? <Eye /> : <EyeOff />}{r.isPublic ? 'Javno na karti' : 'Pregled i objava'}</button>
-                    {r.contactEmail && <a className={btnSecondary} href={`mailto:${r.contactEmail}?subject=${encodeURIComponent(`Vaša eko-prijava ${r.code}`)}`}><ReverseLeft />Odgovori</a>}
-                  </div>
-                  {open === r.id && <div className="lg:col-span-12"><ReportPublish key={`${r.id}-${r.isPublic}`} r={r} onSave={(b) => patchReport(r, b)} /></div>}
-                </li>
-              ))}
-            </ul>
+        <>
+          {fresh > 0 && (
+            <div className="mb-[var(--cm-razmak-sekcija)] flex gap-2.5 rounded-cm-c border border-cm-in-ob bg-cm-in-bg p-3.5">
+              <InfoCircle size={18} className="mt-px shrink-0 text-cm-in" />
+              <div><p className="text-[14px] leading-5 font-semibold text-cm-t1">{fresh} {fresh === 1 ? 'nova prijava' : 'novih prijava'}</p><p className="mt-0.5 text-[12px] leading-[18px] text-cm-t2">Javne prijave prikazuju se na karti bez ličnih podataka prijavitelja.</p></div>
+            </div>
           )}
-        </Card>
+          <div className="grid items-start gap-[var(--cm-razmak-sekcija)] xl:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="flex min-w-0 flex-col gap-[var(--cm-razmak-sekcija)]">
+              <TableCard footer={rlist.length ? <Pagination page={rp} pages={rpages} onPage={setRp} perPage={rper} onPerPage={(v) => { setRper(v); setRp(1); }} /> : undefined}
+                mobile={<>{rshown.map((r) => <MobileCard key={r.id} top={<>{rbadge(r)}<span>{r.code}</span></>} title={<button type="button" className="text-left" onClick={() => setOpen(r.id)}>{KIND[r.kind] ?? r.kind}</button>} meta={<><span>{r.municipality}</span><span>{fmtTime(r.createdAt)}</span></>} />)}</>}>
+                {rlist.length === 0 ? <EmptyState icon={AlertTriangle} title="Nema prijava">Prijave s obrasca na portalu pojavit će se ovdje.</EmptyState> : (
+                  <table className="w-full min-w-[720px]">
+                    <thead><tr><th className={`${th} w-[240px]`}>Prijava</th><th className={`${th} w-[160px]`}>Lokacija</th><th className={th}>Opis</th><th className={`${th} w-[130px]`}>Status</th><th className={`${th} w-[64px]`}><span className="sr-only">Radnje</span></th></tr></thead>
+                    <tbody>
+                      {rshown.map((r) => (
+                        <tr key={r.id} className={`${tr} ${open === r.id ? 'bg-cm-akt' : ''}`}>
+                          <td className={td}><button type="button" onClick={() => setOpen(open === r.id ? null : r.id)} className="block text-left font-medium text-cm-t1 hover:text-cm-tb">{KIND[r.kind] ?? r.kind}</button><span className="text-[12px] leading-[18px] text-cm-t3">{r.code} · {fmtTime(r.createdAt)}</span></td>
+                          <td className={`${td} max-w-0 truncate`}>{r.municipality}{r.location ? ` · ${r.location}` : ''}{r.lat == null ? ' · bez koordinata' : ''}</td>
+                          <td className={`${td} max-w-0 truncate`}>{r.description}</td>
+                          <td className={td}>{rbadge(r)}</td>
+                          <td className={`${td} text-right`}><RowMenu label={`Radnje: ${r.code}`} items={[
+                            { label: 'Pregled i objava', icon: Eye, onClick: () => setOpen(r.id) },
+                            ...Object.entries(REPORT_STATUS).filter(([k]) => k !== r.status).map(([k, l]) => ({ label: `Status: ${l}`, icon: Edit01, onClick: () => patchReport(r, { status: k }) })),
+                            { label: 'Odgovori prijavitelju', icon: ReverseLeft, href: `mailto:${r.contactEmail}?subject=${encodeURIComponent(`Vaša eko-prijava ${r.code}`)}`, external: true, hidden: !r.contactEmail },
+                            { label: 'Ukloni s karte', icon: EyeOff, danger: true, onClick: () => patchReport(r, { isPublic: false }), hidden: !r.isPublic },
+                          ]} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </TableCard>
+              {cur && (
+                <Panel title={`${KIND[cur.kind] ?? cur.kind} · ${cur.code}`} sub={`${cur.municipality}${cur.location ? ` · ${cur.location}` : ''} · ${fmtTime(cur.createdAt)}`} actions={<button type="button" className={btnSecondary} onClick={() => setOpen(null)}>Zatvori</button>}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select aria-label="Status prijave" className={`${input} !w-auto`} value={cur.status} onChange={(e) => patchReport(cur, { status: e.target.value })}>{Object.entries(REPORT_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                    {cur.contactEmail && <a className={btnSecondary} href={`mailto:${cur.contactEmail}?subject=${encodeURIComponent(`Vaša eko-prijava ${cur.code}`)}`}><ReverseLeft />Odgovori</a>}
+                  </div>
+                  <p className="whitespace-pre-line rounded-cm-k border border-cm-ob bg-cm-pov2 px-3 py-2 text-[14px] leading-5 text-cm-t2">{cur.description}</p>
+                  <ReportPhotos r={cur} />
+                  <p className="text-[12px] text-cm-t3">{cur.contactName || cur.contactEmail ? `Prijavitelj: ${cur.contactName ?? ''} ${cur.contactEmail ? `<${cur.contactEmail}>` : ''}` : 'Anonimna prijava'}</p>
+                  <ReportPublish key={`${cur.id}-${cur.isPublic}`} r={cur} onSave={(b) => patchReport(cur, b)} />
+                </Panel>
+              )}
+            </div>
+            <Panel title="Prijave na karti" sub={`${reports.filter((r) => r.isPublic).length} javno · ${reports.filter((r) => !r.isPublic).length} interno`} className="xl:sticky xl:top-0">
+              <div className="overflow-hidden rounded-cm-k border border-cm-ob"><MapSection points={rpoints} height={260} compact title={false} /></div>
+            </Panel>
+          </div>
+        </>
       )}
 
       {tab === 'klizista' && (

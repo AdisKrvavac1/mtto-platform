@@ -16,10 +16,10 @@ export default function CallAdmin({ params }: { params: Promise<{ id: string }> 
   if (!c) return <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover">{toast.node}</div>;
   return (
     <>
-      <PageTitle kicker={c.summary || 'Javni poziv'} crumbs={['Javni pozivi', c.title]} title={c.title} />
+      <PageTitle kicker={`Javni pozivi › ${c.summary || 'javni poziv'}`} title={c.title} />
       <PublishBar call={c} onSaved={load} />
-      <div className="mt-8"><Tabs value={tab} onChange={setTab} items={[{ value: 'korisnici', label: 'Prijave i korisnici', count: c.applications.length }, { value: 'postavke', label: 'Sadržaj i rok' }]} /></div>
-      {tab === 'korisnici' ? <AwardsEditor key={v} call={c} onSaved={load} /> : <div className="mt-6"><CallSettings key={v} call={c} onSaved={load} /></div>}
+      <div className="mb-[var(--cm-razmak-sekcija)]"><Tabs value={tab} onChange={setTab} items={[{ value: 'korisnici', label: 'Prijave i korisnici', count: c.applications.length }, { value: 'postavke', label: 'Sadržaj i rok' }]} /></div>
+      {tab === 'korisnici' ? <AwardsEditor key={v} call={c} onSaved={load} /> : <CallSettings key={v} call={c} onSaved={load} />}
       {toast.node}
     </>
   );

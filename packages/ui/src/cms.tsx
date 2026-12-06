@@ -73,10 +73,10 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <div className={`bg-cm-pov rounded-cm-c border border-cm-ob ${className}`}>{children}</div>;
 }
 
-/** Zaglavlje kartice: naslov + bedž + opis, akcije desno, donja linija. */
+/** Zaglavlje kartice (Figma: naslov + podnaslov u paddingu kartice, bez razdjelnika), akcije desno. */
 export function CardHeader({ title, badge, description, actions, menu = false }: { title: ReactNode; badge?: ReactNode; description?: ReactNode; actions?: ReactNode; menu?: boolean }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-cm-ob p-[var(--cm-padding-kartica)] md:flex-row md:items-end md:justify-between">
+    <div className="flex flex-col gap-3 p-[var(--cm-padding-kartica)] pb-3 md:flex-row md:items-end md:justify-between [&+table]:border-t [&+table]:border-cm-ob [&+div>table]:border-t [&+div>table]:border-cm-ob">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2"><h2 className="text-[16px] leading-6 font-semibold text-cm-t1">{title}</h2>{badge}</div>
         {description && <p className="mt-0.5 text-[14px] leading-5 text-cm-t3">{description}</p>}
