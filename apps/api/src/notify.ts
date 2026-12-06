@@ -44,7 +44,7 @@ export async function notifyUser(db: Db, userId: string, kind: Kind, n: Note): P
   await db.insert('user_notifications', { id: id(), userId, kind, title: n.title.slice(0, 200), body: (n.body ?? '').slice(0, 1000), url: n.url ?? '' }, `"id"`);
   let mailed = false;
   if (p.email) {
-    const mail = n.mail ?? { subject: n.title, text: [`${u.name},`, '', n.title, ...(n.body ? ['', n.body] : []), ...(n.url ? ['', `${site()}${n.url}`] : []), ...footer()].join('\n') };
+    const mail = n.mail ?? { subject: n.title, text: [`${u.name},`, '', n.title, ...(n.body ? ['', n.body] : []), ...(n.url ? ['', `${site()}${n.url}`] : []), footer()].join('\n') };
     mailed = await queueMail(db, { to: u.email, ref: n.ref ?? `${kind}:${userId}`, ...mail });
   }
   if (p.push && pushEnabled()) {

@@ -134,7 +134,7 @@ export function inviteMail(e: { title: string; startsAt: Date; endsAt: Date; all
       canEdit ? 'Možete i uređivati ovaj događaj.' : '',
       '',
       `Pregled: ${site()}/admin/kalendar`,
-      ...footer(),
+      footer(),
     ].join('\n'),
   };
 }

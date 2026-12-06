@@ -5,7 +5,7 @@ import { SearchBox } from '@/components/site/SearchBox';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGS, stripLang, translator, type Lang } from '@/lib/i18n';
-import { ArrowRight, ChevronDown, ChevronRight, Clock, Menu02, SearchLg, Waves, Wind01, XClose } from '@untitledui/icons';
+import { ArrowRight, ChevronDown, Clock, Menu02, SearchLg, Waves, Wind01, XClose } from '@untitledui/icons';
 import { DEFAULT_NAV, MEGA_MAX, matchOf, type HeaderBlock, type Nav } from '@/lib/siteBlocks';
 import { linkAllowed } from '@/lib/features';
 
@@ -182,7 +182,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
                     )}
                   </>
                 ) : (
-                  <Link href={n.href!} aria-current={isActive(n) ? 'page' : undefined} className={`flex h-14 items-center justify-between gap-3 border-b border-[#d4d4d4] text-[16px] leading-6 font-semibold ${isActive(n) ? 'text-[var(--br-700)]' : 'text-[#171717]'}`}>{n.label}<ChevronRight size={20} className="text-[#404040]" /></Link>
+                  <Link href={n.href!} aria-current={isActive(n) ? 'page' : undefined} className={`flex h-14 items-center justify-between gap-3 border-b border-[#d4d4d4] text-[16px] leading-6 font-semibold ${isActive(n) ? 'text-[var(--br-700)]' : 'text-[#171717]'}`}>{n.label}</Link>
                 )}
               </li>
             ))}

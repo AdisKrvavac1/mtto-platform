@@ -53,3 +53,9 @@ test('kalendar: ponavljanje preko ljetnog računanja vremena', async () => {
   assert.ok(ics.includes('DESCRIPTION:Red 1\\nRed 2'));
   assert.ok(ics.includes('\r\nEND:VCALENDAR\r\n'));
 });
+
+test('e-mail: potpis na dnu ostaje u redovima, ne znak po znak', () => {
+  const m = inviteMail({ title: 'Sastanak', startsAt: new Date('2026-12-08T08:00:00Z'), endsAt: new Date('2026-12-08T09:00:00Z'), allDay: false, location: '', ownerName: 'Test' }, false);
+  assert.match(m.text, /Ministarstvo trgovine, turizma i zaštite okoliša HNK\n/);
+  assert.ok(!/\nM\ni\nn\n/.test(m.text));
+});

@@ -70,7 +70,7 @@ export function rowToEmployee(row: string[], map: (string | null)[], sectors: { 
 export function noticeMail(n: { title: string; body: string; authorName: string }, withAccount: boolean) {
   return {
     subject: `Obavijest: ${n.title}`,
-    text: [`${n.authorName} vam šalje internu obavijest Ministarstva:`, '', n.title, '', n.body, '', ...(withAccount ? [`U CMS-u: ${site()}/admin/postavke?tab=obavijesti`] : []), ...footer()].join('\n'),
+    text: [`${n.authorName} vam šalje internu obavijest Ministarstva:`, '', n.title, '', n.body, '', ...(withAccount ? [`U CMS-u: ${site()}/admin/postavke?tab=obavijesti`] : []), footer()].join('\n'),
   };
 }
 
