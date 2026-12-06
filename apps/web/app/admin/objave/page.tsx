@@ -3,12 +3,11 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { adminFetch, useCan, getUser, useSectors } from '@/lib/adminApi';
 import { dateShort, POST_TYPE } from '@/lib/format';
-import { Announcement01, ArrowLeft, ArrowRight, Download01, Edit01, Eye, LinkExternal01, Plus, SearchLg, Trash01, UploadCloud02, Archive } from '@untitledui/icons';
-import { Badge, Card, CardHeader, EmptyState, MetricCard, PageTitle, StatusChip, Tabs, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, useToast } from '@/components/admin/ui';
+import { Announcement01, Archive, Download01, Edit01, Eye, Plus, Trash01, UploadCloud02, XClose } from '@untitledui/icons';
+import { EmptyState, MobileCard, PageTitle, Pagination, SearchInput, RowMenu, StatusChip, TableCard, Tabs, Toolbar, btnPrimary, btnSecondary, checkbox, input, td, th, tr, useToast } from '@/components/admin/ui';
 
 type Row = { id: string; slug: string; title: string; excerpt: string; status: string; type: string; category: string; publishedAt: string | null; updatedAt: string; views: number; authorName: string; coverImage: string | null; isDemo: boolean };
 
-const PAGE = 10;
 type St = '' | 'OBJAVLJENO' | 'NACRT' | 'NA_ODOBRENJU' | 'VRACENO' | 'ZAKAZANO' | 'POVUCENO';
 
 export default function PostsAdmin() {
@@ -25,6 +24,7 @@ export default function PostsAdmin() {
   const [cat, setCat] = useState('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
+  const [per, setPer] = useState(10);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const toast = useToast();
 
@@ -33,8 +33,8 @@ export default function PostsAdmin() {
   useEffect(() => setPage(1), [status, type, cat, q]);
 
   const rows = useMemo(() => (all ?? []).filter((r) => (!status || r.status === status || (status === 'NACRT' && r.status === 'VRACENO')) && (!type || r.type === type) && (!cat || r.category === cat) && (!mineOnly || !mySectors.length || mySectors.includes(r.category)) && (!q || r.title.toLowerCase().includes(q.toLowerCase()))), [all, status, type, cat, q, mineOnly]);
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
-  const shown = rows.slice((page - 1) * PAGE, page * PAGE);
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  const shown = rows.slice((page - 1) * per, page * per);
   const n = (s: string) => (all ?? []).filter((r) => r.status === s).length;
   const views = (all ?? []).reduce((s, r) => s + r.views, 0);
 
@@ -72,89 +72,75 @@ export default function PostsAdmin() {
   }
   const toggle = (id: string) => setPicked((s) => { const x = new Set(s); x.has(id) ? x.delete(id) : x.add(id); return x; });
   const allPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
-  const check = 'size-4 rounded-[4px] border-cm-obj text-[var(--br-600)] focus:ring-[var(--br-500)] cursor-pointer';
 
   return (
     <>
-      <PageTitle kicker="Vijesti, javni pozivi i saopćenja objavljeni na portalu." crumbs={['Objave i vijesti']} title="Objave i vijesti">
+      <PageTitle list title="Objave i vijesti" kicker={`${(all?.length ?? 0)} zapisa · ${views.toLocaleString('bs-BA')} pregleda ukupno · vijesti, javni pozivi i saopćenja`} />
+
+      <Toolbar search={<SearchInput value={q} onChange={setQ} />} mobileAction={canPost ? <Link href="/admin/objave/nova" className={btnPrimary}><Plus />Nova objava</Link> : undefined} tabs={<Tabs<St> value={status} onChange={setStatus} items={[{ value: '', label: 'Sve', count: all?.length ?? 0 }, { value: 'NA_ODOBRENJU', label: 'Na odobrenju', count: n('NA_ODOBRENJU') }, { value: 'OBJAVLJENO', label: 'Objavljeno', count: n('OBJAVLJENO') }, { value: 'NACRT', label: 'Nacrti', count: n('NACRT') + n('VRACENO') }, { value: 'ZAKAZANO', label: 'Zakazano', count: n('ZAKAZANO') }, { value: 'POVUCENO', label: 'Povučeno', count: n('POVUCENO') }]} />}>
+        <select className={input} value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Resor"><option value="">Svi resori</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
         <button type="button" onClick={exportCsv} className={btnSecondary}><Download01 />Izvoz CSV</button>
         {canPost && <Link href="/admin/objave/nova" className={btnPrimary}><Plus />Nova objava</Link>}
-      </PageTitle>
+      </Toolbar>
 
-      <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
-        <MetricCard title="Objavljeno" value={n('OBJAVLJENO')} footer="Vidljivo na portalu" />
-        <MetricCard title="Nacrti" value={n('NACRT')} footer="Čeka uređivanje" />
-        <MetricCard title="Zakazano" value={n('ZAKAZANO')} footer="Automatsko objavljivanje" />
-        <MetricCard title="Pregledi" value={views.toLocaleString('bs-BA')} footer="Ukupno od pokretanja" />
-      </div>
+      {(q || mySectors.length > 0) && (
+        <div className="-mt-2 mb-[var(--cm-razmak-sekcija)] flex flex-wrap items-center gap-3 text-[14px] text-cm-t2">
+          {q && <span className="inline-flex items-center gap-1.5 rounded-full bg-cm-akt py-1 pl-3 pr-1.5 font-medium text-cm-tb">Pretraga: „{q}“<button type="button" onClick={() => setQ('')} className="rounded-full p-0.5 hover:bg-cm-brb" aria-label="Ukloni pretragu"><XClose size={14} /></button></span>}
+          {mySectors.length > 0 && <label className="flex items-center gap-2 font-medium"><input type="checkbox" className={checkbox} checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />Samo moji resori</label>}
+        </div>
+      )}
 
-      <Card className="mt-8 overflow-hidden">
-        <CardHeader title="Sve objave" badge={<Badge tone="brand">{rows.length} zapisa</Badge>} description="Uredite, objavite ili povucite objave. Svaka izmjena se bilježi u dnevnik." />
-        <div className="flex flex-col gap-4 px-4 pt-4 md:px-6">
-          <Tabs<St> value={status} onChange={setStatus} items={[{ value: '', label: 'Sve', count: all?.length ?? 0 }, { value: 'NA_ODOBRENJU', label: 'Na odobrenju', count: n('NA_ODOBRENJU') }, { value: 'OBJAVLJENO', label: 'Objavljeno', count: n('OBJAVLJENO') }, { value: 'NACRT', label: 'Nacrti', count: n('NACRT') + n('VRACENO') }, { value: 'ZAKAZANO', label: 'Zakazano', count: n('ZAKAZANO') }, { value: 'POVUCENO', label: 'Povučeno', count: n('POVUCENO') }]} />
-          <div className="flex flex-col gap-3 pb-4 lg:flex-row lg:items-center lg:justify-between">
-            <label className="relative w-full lg:max-w-[320px]"><span className="sr-only">Pretraga</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" /><input className={`${input} pl-10`} placeholder="Pretraži naslove" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-            <div className="flex flex-wrap gap-3">
-              <select className={`${input} !w-auto min-w-[160px]`} value={type} onChange={(e) => setType(e.target.value)} aria-label="Vrsta"><option value="">Sve vrste</option>{Object.entries(POST_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-              <select className={`${input} !w-auto min-w-[160px]`} value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Resor"><option value="">Svi resori</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
-              {mySectors.length > 0 && <label className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-cm-t2"><input type="checkbox" className="size-4 rounded border-cm-obj text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />Samo moji sektori</label>}
-            </div>
+      {picked.size > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-cm-c border border-cm-ob bg-cm-akt px-4 py-2.5">
+          <span className="text-[14px] font-semibold text-cm-tb">Odabrano: {picked.size}</span>
+          <div className="flex flex-wrap gap-2">
+            {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'publish')} className={btnPrimary}><UploadCloud02 />Objavi</button>}
+            {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'withdraw')} className={btnSecondary}><Archive />Povuci s portala</button>}
+            <button type="button" onClick={() => removeMany([...picked])} className={`${btnSecondary} !text-cm-er [&_svg]:!text-cm-er`}><Trash01 />Obriši</button>
           </div>
         </div>
+      )}
 
-        {picked.size > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--br-200)] bg-[var(--br-50)] px-4 py-3 md:px-6">
-            <span className="text-[14px] font-semibold text-[var(--br-700)]">Odabrano: {picked.size}</span>
-            <div className="flex flex-wrap gap-2">
-              {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'publish')} className={btnPrimary}><UploadCloud02 />Objavi</button>}
-              {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'withdraw')} className={btnSecondary}><Archive />Povuci s portala</button>}
-              <button type="button" onClick={() => removeMany([...picked])} className={`${btnSecondary} !text-cm-er [&_svg]:!text-cm-er`}><Trash01 />Obriši</button>
-            </div>
-          </div>
-        )}
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px]">
-            <thead><tr>
-              <th className={`${th} w-12 !pr-0`}><input type="checkbox" className={check} checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(shown.map((r) => r.id)))} aria-label="Označi sve" /></th>
-              <th className={th}>Naslov</th><th className={th}>Vrsta</th><th className={th}>Status</th><th className={th}>Objavljeno</th><th className={th}>Pregledi</th><th className={th}><span className="sr-only">Radnje</span></th>
-            </tr></thead>
-            <tbody>
-              {all === null && <tr><td colSpan={7} className={td}><div className="h-24 animate-pulse rounded-[8px] bg-cm-hover" /></td></tr>}
-              {all && rows.length === 0 && <tr><td colSpan={7}><EmptyState icon={Announcement01} title="Nema objava" action={canPost ? <Link href="/admin/objave/nova" className={btnPrimary}><Plus />Nova objava</Link> : undefined}>Nijedna objava ne odgovara filterima.</EmptyState></td></tr>}
-              {shown.map((r) => (
-                <tr key={r.id} className={tr}>
-                  <td className={`${td} !pr-0`}><input type="checkbox" className={check} checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Označi ${r.title}`} /></td>
-                  <td className={td}>
-                    <div className="flex items-center gap-3">
-                      {r.coverImage ? <img src={r.coverImage} alt="" className="hidden h-10 w-14 shrink-0 rounded-[6px] object-cover ring-1 ring-inset ring-black/10 xl:block" /> : <span className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[var(--br-50)] text-[var(--br-600)] xl:flex"><Announcement01 size={20} /></span>}
-                      <div className="min-w-0 max-w-[520px]">
-                        <Link href={`/admin/objave/${r.id}`} className="line-clamp-1 font-medium text-cm-t1 hover:text-[var(--br-700)]">{r.title}</Link>
-                        <span className="flex items-center gap-2 text-cm-t2">{r.category}{r.isDemo && <Badge tone="warning">Demo</Badge>}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className={td}><Badge tone="gray">{POST_TYPE[r.type]}</Badge></td>
-                  <td className={td}><StatusChip status={r.status} /></td>
-                  <td className={`${td} whitespace-nowrap`}>{dateShort(r.publishedAt)}</td>
-                  <td className={td}>{r.views.toLocaleString('bs-BA')}</td>
-                  <td className={`${td} whitespace-nowrap text-right`}>
-                    {r.status === 'OBJAVLJENO' && <a href={`/vijesti/${r.slug}`} target="_blank" rel="noopener" className={iconBtn} title="Otvori na portalu"><LinkExternal01 /></a>}
-                    {canPublish && <button type="button" onClick={() => setStatusOf([r.id], r.status === 'OBJAVLJENO' ? 'withdraw' : 'publish')} className={iconBtn} title={r.status === 'OBJAVLJENO' ? 'Povuci s portala' : 'Objavi'} aria-label={r.status === 'OBJAVLJENO' ? `Povuci s portala: ${r.title}` : `Objavi: ${r.title}`}>{r.status === 'OBJAVLJENO' ? <Archive /> : <Eye />}</button>}
-                    <button type="button" onClick={() => removeMany([r.id])} className={`${iconBtn} hover:!text-cm-er`} title="Obriši"><Trash01 /></button>
-                    <Link href={`/admin/objave/${r.id}`} className={iconBtn} title="Uredi"><Edit01 /></Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex items-center justify-between gap-3 border-t border-cm-ob px-4 pb-4 pt-3 md:px-6">
-          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className={btnSecondary}><ArrowLeft /><span className="hidden sm:inline">Prethodna</span></button>
-          <span className="text-[14px] font-medium text-cm-t2">Stranica {page} od {pages}</span>
-          <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)} className={btnSecondary}><span className="hidden sm:inline">Sljedeća</span><ArrowRight /></button>
-        </div>
-      </Card>
+      <TableCard mobile={<>
+        {all === null && <div className="h-32 animate-pulse rounded-cm-c bg-cm-hover" />}
+        {all && rows.length === 0 && <EmptyState icon={Announcement01} title="Nema objava">Nijedna objava ne odgovara filterima.</EmptyState>}
+        {shown.map((r) => (
+          <MobileCard key={r.id} href={`/admin/objave/${r.id}`} top={<><StatusChip status={r.status} /><span>{POST_TYPE[r.type]} · {r.category}{r.isDemo && ' · Demo'}</span></>} title={r.title}
+            meta={<><span className="tabular-nums">{dateShort(r.publishedAt)}</span><span className="inline-flex items-center gap-1"><Eye size={16} />{r.views.toLocaleString('bs-BA')}</span></>} />
+        ))}
+        {pages > 1 && <Pagination page={page} pages={pages} onPage={setPage} />}
+      </>} footer={<Pagination page={page} pages={pages} onPage={setPage} perPage={per} onPerPage={(v) => { setPer(v); setPage(1); }} />}>
+        <table className="w-full min-w-[900px]">
+          <thead><tr>
+            <th className={`${th} w-[42px]`}><input type="checkbox" className={checkbox} checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(shown.map((r) => r.id)))} aria-label="Označi sve" /></th>
+            <th className={th}>Naslov</th><th className={`${th} w-[140px]`}>Resor</th><th className={`${th} w-[110px]`}>Vrsta</th><th className={`${th} w-[130px]`}>Status</th><th className={`${th} w-[120px]`}>Objavljeno</th><th className={`${th} w-[80px]`}>Pregledi</th><th className={`${th} w-[64px]`}><span className="sr-only">Radnje</span></th>
+          </tr></thead>
+          <tbody>
+            {all === null && <tr><td colSpan={8} className={td}><div className="h-24 animate-pulse rounded-[8px] bg-cm-hover" /></td></tr>}
+            {all && rows.length === 0 && <tr><td colSpan={8}><EmptyState icon={Announcement01} title="Nema objava" action={canPost ? <Link href="/admin/objave/nova" className={btnPrimary}><Plus />Nova objava</Link> : undefined}>Nijedna objava ne odgovara filterima.</EmptyState></td></tr>}
+            {shown.map((r) => (
+              <tr key={r.id} className={`${tr} ${picked.has(r.id) ? 'bg-cm-akt' : ''}`}>
+                <td className={td}><input type="checkbox" className={checkbox} checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Označi ${r.title}`} /></td>
+                <td className={`${td} max-w-0`}><Link href={`/admin/objave/${r.id}`} className="block truncate font-medium text-cm-t1 hover:text-cm-tb">{r.title}</Link></td>
+                <td className={`${td} whitespace-nowrap`}>{r.category}{r.isDemo && ' · Demo'}</td>
+                <td className={`${td} whitespace-nowrap`}>{POST_TYPE[r.type]}</td>
+                <td className={td}><StatusChip status={r.status} /></td>
+                <td className={`${td} whitespace-nowrap tabular-nums`}>{dateShort(r.publishedAt)}</td>
+                <td className={`${td} tabular-nums`}>{r.views.toLocaleString('bs-BA')}</td>
+                <td className={`${td} text-right`}>
+                  <RowMenu label={`Radnje: ${r.title}`} items={[
+                    { label: 'Uredi', icon: Edit01, href: `/admin/objave/${r.id}` },
+                    { label: 'Pregledaj na portalu', icon: Eye, href: `/vijesti/${r.slug}`, external: true, hidden: r.status !== 'OBJAVLJENO' },
+                    { label: 'Objavi', icon: UploadCloud02, onClick: () => setStatusOf([r.id], 'publish'), hidden: !canPublish || r.status === 'OBJAVLJENO' },
+                    { label: 'Povuci s portala', icon: XClose, danger: true, onClick: () => setStatusOf([r.id], 'withdraw'), hidden: !canPublish || !['OBJAVLJENO', 'ZAKAZANO'].includes(r.status) },
+                    { label: 'Obriši', icon: Trash01, danger: true, onClick: () => removeMany([r.id]) },
+                  ]} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableCard>
       {toast.node}
     </>
   );

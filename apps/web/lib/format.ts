@@ -13,14 +13,19 @@ export function dateLong(d?: string | Date | null) {
 
 export function dateShort(d?: string | Date | null) {
   if (!d) return '—';
-  const x = parse(d);
-  return x.toLocaleDateString('bs-BA', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Sarajevo' });
+  const p = sarajevo(parse(d));
+  return `${p.day}. ${p.month}. ${p.year}.`;
+}
+/** Dijelovi datuma u Sarajevu, bez oslanjanja na ICU format za bs-BA (preglednici ga različito ispisuju). */
+function sarajevo(x: Date) {
+  const o = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Sarajevo' }).formatToParts(x).map((p) => [p.type, p.value]));
+  return o as Record<'day' | 'month' | 'year' | 'hour' | 'minute', string>;
 }
 
 export function dateTime(d?: string | Date | null) {
   if (!d) return '';
-  const x = parse(d);
-  return x.toLocaleString('bs-BA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sarajevo' });
+  const p = sarajevo(parse(d));
+  return `${p.day}. ${p.month}. ${p.year}. u ${p.hour}:${p.minute}`;
 }
 
 export function fileSize(b: number) {

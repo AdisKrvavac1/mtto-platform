@@ -8,7 +8,7 @@ import CommandPalette from './CommandPalette';
 import NotificationBell from './NotificationBell';
 import { CmsTopbarContext } from '@mtto/ui/cms';
 import { can, getUser, hasFeature, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
-import { AlertTriangle, Bus, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, Server01, ArrowUpRight } from '@untitledui/icons';
+import { File06, Home02, AlertTriangle, Bus, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, Server01, ArrowUpRight } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 type Item = { href: string; label: string; icon: Icon; perm?: Module; sub?: SubLink[]; keywords?: string; feature?: string; platform?: boolean };
@@ -68,8 +68,17 @@ function useTema(pref?: string) {
 }
 const ls = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} } };
 
+const BOTTOM: { href: string; label: string; icon: Icon; perm?: Module }[] = [
+  { href: '/admin', label: 'Ploča', icon: Home02 },
+  { href: '/admin/objave', label: 'Objave', icon: File06, perm: 'objave' },
+  { href: '/admin/predmeti', label: 'Pisarnica', icon: Mail01, perm: 'predmeti' },
+  { href: '/admin/eko-rizik', label: 'Prijave', icon: AlertTriangle, perm: 'eko' },
+  { href: '/admin/registri', label: 'Registri', icon: Database01, perm: 'registri' },
+];
+
 export default function CmsShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const current = [...ALL_ITEMS].sort((a, b) => b.href.length - a.href.length).find((i) => (i.href === '/admin' ? path === '/admin' : path.startsWith(i.href)));
   const router = useRouter();
   const [user, setUser] = useState<CmsUser | null>(null);
   const [ready, setReady] = useState(false);
@@ -230,15 +239,27 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col lg:overflow-y-auto">
           <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-cm-ob bg-cm-pov px-4 lg:hidden">
             <button type="button" className="-ml-1.5 rounded-cm-k p-2 text-cm-i1 hover:bg-cm-hover" onClick={() => setOpen(true)} aria-label="Otvori meni"><Menu02 size={22} /></button>
-            <Link href="/admin" className="flex min-w-0 items-center gap-2"><span className="flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-cm-br text-[13px] font-semibold text-cm-tnb">{short.slice(0, 1)}</span><span className="truncate text-[16px] font-semibold text-cm-t1">{short} CMS</span></Link>
+            <span className="min-w-0 truncate text-[18px] leading-7 font-semibold text-cm-t1">{current?.label ?? `${short} CMS`}</span>
             <span className="ml-auto flex items-center gap-1">
               <button type="button" className="rounded-cm-k p-2 text-cm-i1 hover:bg-cm-hover" onClick={() => setPalette(true)} aria-label="Pretraga"><SearchLg size={20} /></button>
               <NotificationBell size={20} />
             </span>
           </header>
-          <main className="w-full flex-1"><div className="mx-auto max-w-[1600px] px-4 pb-12 pt-5 md:px-7 md:pt-6">
+          <main className="w-full flex-1"><div className="mx-auto max-w-[1600px] px-4 pb-28 pt-4 md:px-7 md:pt-6 lg:pb-12">
             <CmsTopbarContext.Provider value={controls}>{children}</CmsTopbarContext.Provider>
           </div></main>
+          {/* C / Donja navigacija (mobilni): najčešći moduli + „Više“ otvara bočni meni */}
+          <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-cm-ob bg-cm-pov pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Brza navigacija">
+            {BOTTOM.filter((b) => !b.perm || !user?.permissions || can(user, b.perm)).slice(0, 4).map((b) => {
+              const on = b.href === '/admin' ? path === '/admin' : path.startsWith(b.href);
+              return (
+                <Link key={b.href} href={b.href} aria-current={on ? 'page' : undefined} className={`flex flex-col items-center gap-0.5 pb-2 pt-2 text-[11px] leading-4 font-medium ${on ? 'text-cm-tb font-semibold' : 'text-cm-t2'}`}>
+                  <span className={`flex h-7 w-12 items-center justify-center rounded-full ${on ? 'bg-cm-akt' : ''}`}><b.icon size={20} /></span>{b.label}
+                </Link>
+              );
+            })}
+            <button type="button" onClick={() => setOpen(true)} className="flex flex-col items-center gap-0.5 pb-2 pt-2 text-[11px] leading-4 font-medium text-cm-t2"><span className="flex h-7 w-12 items-center justify-center"><Menu02 size={20} /></span>Više</button>
+          </nav>
         </div>
       </div>
       {palette && <CommandPalette items={ALL_ITEMS.filter(visible)} onClose={() => setPalette(false)} onGo={(h) => { setPalette(false); setOpen(false); router.push(h); }} />}

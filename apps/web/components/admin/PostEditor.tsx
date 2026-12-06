@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { adminFetch, getUser, inMySectors, useCan, useSectors } from '@/lib/adminApi';
 import { dateTime } from '@/lib/format';
-import { Badge, Card, CardHeader, Field, PageTitle, StatusChip, btnPrimary, btnSecondary, btnTertiary, iconBtn, input, useToast } from '@/components/admin/ui';
-import { AlertTriangle, Archive, ClockRewind, FlipBackward, Send01, Bold01, Calendar, CheckCircle, Clock, Download01, Edit01, Eye, Globe01, Heading01, Heading02, Image01, Italic01, LinkExternal01, Link01, Lock01, Paperclip, Dotpoints01, List, MessageTextSquare01, Save01, ShieldTick, Strikethrough01, Table, Trash01, UploadCloud02, XClose, File06 } from '@untitledui/icons';
+import { Avatar, Badge, FormField, PageTitle, Panel, StatusChip, Switch, Tabs, btnPrimary, btnSecondary, btnSm, btnTertiary, iconBtn, input, useToast } from '@/components/admin/ui';
+import { ArrowRight, AlertTriangle, Archive, ClockRewind, FlipBackward, Send01, Bold01, Calendar, CheckCircle, Clock, Download01, Edit01, Eye, Globe01, Heading01, Heading02, Image01, Italic01, LinkExternal01, Link01, Lock01, Paperclip, Dotpoints01, List, MessageTextSquare01, Save01, ShieldTick, Strikethrough01, Table, Trash01, UploadCloud02, XClose, File06 } from '@untitledui/icons';
 import { fileSize } from '@/lib/format';
 const RichEditor = dynamic(() => import('./RichEditor'), { ssr: false, loading: () => <div className="h-[440px] animate-pulse bg-cm-pov2" /> });
 
@@ -79,6 +79,8 @@ export default function PostEditor({ id }: { id?: string }) {
   const set = <K extends keyof Post>(k: K, v: Post[K]) => { setP((s) => ({ ...s, [k]: v })); setDirty(true); };
   // F2-06: izvornik (bs) ili prijevod na engleski
   const [editLang, setEditLang] = useState<'bs' | 'en'>('bs');
+  const [autoOff, setAutoOff] = useState(false);
+  const [pinOn, setPinOn] = useState(false);
   type TF = 'title' | 'excerpt' | 'body';
   const val = (f: TF) => (editLang === 'bs' ? p[f] : p.translations?.en?.[f] ?? '');
   const setVal = (f: TF, v: string) => {
@@ -222,12 +224,20 @@ export default function PostEditor({ id }: { id?: string }) {
   );
   const CATLABEL: Record<string, string> = { Turizam: 'Turizam i ugostiteljstvo', 'Zaštita okoliša': 'Zaštita okoliša', Trgovina: 'Trgovina', 'Opće': 'Opće informacije' };
 
+  const words = (val('body') || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  const STATE: Record<string, string> = { OBJAVLJENO: 'Na portalu', NACRT: 'Nije na portalu', VRACENO: 'Vraćeno autoru na doradu', NA_ODOBRENJU: 'Čeka odobrenje urednika', ZAKAZANO: `Zakazano za ${dateTime(p.publishedAt)}`, POVUCENO: 'Povučeno s portala' };
+  const sectors = sectorList.length ? sectorList.filter((x) => x.active || x.key === p.category).map((x) => [x.key, x.name] as const) : Object.entries(CATLABEL);
+  const primaryWorkflow = (['NACRT', 'VRACENO'].includes(p.status) && !outOfScope) || (publisher && ['NACRT', 'VRACENO', 'NA_ODOBRENJU', 'POVUCENO', 'ZAKAZANO'].includes(p.status));
+
   return (
     <>
-      <PageTitle kicker={p.id ? 'Uređivanje postojeće objave' : 'Nova vijest, javni poziv ili saopćenje'} crumbs={['Objave i vijesti', p.id ? 'Uredi objavu' : 'Nova objava']} title={p.id ? 'Uredi objavu' : 'Nova objava'} badge={<StatusChip status={p.status} />}>
-        {p.id && p.status === 'OBJAVLJENO' && <a className={btnTertiary} href={`/vijesti/${p.slug}`} target="_blank" rel="noopener"><LinkExternal01 />Na portalu</a>}
+      <PageTitle kicker={`Objave i vijesti › ${p.id ? 'Uređivanje postojeće objave' : 'Nova vijest, javni poziv ili saopćenje'}`} title={p.id ? 'Uredi objavu' : 'Nova objava'} />
+
+      <div className="mb-[var(--cm-razmak-sekcija)] flex flex-wrap items-center gap-3">
+        <span className="flex min-w-0 flex-1 items-center gap-2.5 text-[14px] leading-5 text-cm-t3"><StatusChip status={p.status} /><span className="truncate">{STATE[p.status] ?? ''}{p.version ? ` · verzija ${p.version}` : ''}</span></span>
+        <div className="btn-row flex flex-wrap items-center gap-2.5">
         <button className={btnSecondary} type="button" disabled={busy} onClick={openPreview} title="Otvara stranicu kako će izgledati na portalu (link važi 72 sata i može se poslati na provjeru)"><Eye />Pregled</button>
-        {!locked && <button className={btnSecondary} type="button" disabled={busy || (!!p.id && !dirty)} onClick={() => save()}><Save01 />{LIVE.includes(p.status) ? 'Spremi izmjene' : 'Spremi'}</button>}
+        {!locked && <button className={primaryWorkflow ? btnSecondary : `${btnPrimary} order-last`} type="button" disabled={busy || (!!p.id && !dirty)} onClick={() => save()}><Save01 />{LIVE.includes(p.status) ? 'Spremi izmjene' : 'Spremi'}</button>}
         {/* autor (ili urednik kad važi pravilo četiri oka) šalje na odobrenje */}
         {['NACRT', 'VRACENO'].includes(p.status) && !outOfScope && (!publisher || needsSecondPair) && (
           <button className={btnPrimary} type="button" disabled={busy} onClick={() => act('submit')}><Send01 />Pošalji na odobrenje</button>
@@ -242,9 +252,10 @@ export default function PostEditor({ id }: { id?: string }) {
           </div>
         )}
         {publisher && LIVE.includes(p.status) && (
-          <button className={`${btnSecondary} !text-cm-er [&_svg]:!text-cm-er`} type="button" disabled={busy} onClick={() => { setNote(''); setDialog({ action: 'withdraw', title: 'Povuci objavu s portala', label: 'Razlog povlačenja', required: true, placeholder: 'Npr. pogrešan iznos u javnom pozivu; ispravljena verzija slijedi.' }); }}><Archive />Povuci</button>
+          <button className={btnSecondary} type="button" disabled={busy} onClick={() => { setNote(''); setDialog({ action: 'withdraw', title: 'Povuci objavu s portala', label: 'Razlog povlačenja', required: true, placeholder: 'Npr. pogrešan iznos u javnom pozivu; ispravljena verzija slijedi.' }); }}><Archive />Povuci</button>
         )}
-      </PageTitle>
+        </div>
+      </div>
 
       {outOfScope && (
         <div role="status" className="mb-6 flex items-start gap-3 rounded-[12px] bg-cm-pov2 p-4 ring-1 ring-inset ring-cm-ob"><Lock01 size={20} className="mt-0.5 shrink-0 text-cm-t3" /><p className="text-[14px] leading-5 text-cm-t2"><b className="font-semibold">Objava pripada sektoru „{sectorList.find((x) => x.key === p.category)?.name ?? p.category}”.</b> Možete je čitati; mijenjaju je i objavljuju urednici tog sektora.</p></div>
@@ -262,166 +273,123 @@ export default function PostEditor({ id }: { id?: string }) {
         <p className="mb-6 text-[14px] text-cm-t2">Uključeno je pravilo četiri oka: objavu koju napišete objavljuje drugi urednik.</p>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        <fieldset disabled={locked} className="flex min-w-0 flex-col gap-6 lg:col-span-8 disabled:opacity-90">
-          <Card className="p-4 md:p-6">
-            <div className="flex flex-col gap-5">
-              <Field label={editLang === 'en' ? 'Naslov (engleski)' : 'Naslov'} required={editLang === 'bs'} hint={`${val('title').length}/140`}>
-                <textarea id="post-title" className={`${input} resize-none py-2.5 text-[18px] leading-7 font-semibold`} rows={2} maxLength={140} placeholder={editLang === 'en' ? 'Title in English' : 'Naslov vijesti ili javnog poziva'} lang={editLang} value={val('title')} onChange={(e) => setVal('title', e.target.value)} />
-              </Field>
-              <Field label={editLang === 'en' ? 'Sažetak (engleski)' : 'Sažetak'} hint={`${val('excerpt').length}/260`}>
-                <textarea id="post-lead" className={`${input} py-2.5`} rows={3} maxLength={260} placeholder="Kratki sažetak za naslovnu i društvene mreže" lang={editLang} value={val('excerpt')} onChange={(e) => setVal('excerpt', e.target.value)} />
-              </Field>
-              <div className="flex flex-wrap items-center justify-between gap-3 text-[14px] text-cm-t2">
-                <span className="inline-flex rounded-[8px] ring-1 ring-inset ring-cm-obj" role="group" aria-label="Jezik sadržaja">
-                  {([['bs', 'Bosanski / Hrvatski / Srpski'], ['en', 'English']] as const).map(([l, label], i) => (
-                    <button key={l} type="button" aria-pressed={editLang === l} onClick={() => setEditLang(l)} className={`flex items-center gap-2 px-3 py-2 font-semibold ${i ? 'border-l border-cm-obj rounded-r-[8px]' : 'rounded-l-[8px]'} ${editLang === l ? 'bg-cm-pov2 text-cm-t1' : 'text-cm-t3 hover:text-cm-t1'}`}>
-                      {label}{l === 'en' && <Badge tone={p.translations?.en?.title ? 'success' : 'gray'}>{p.translations?.en?.title ? 'preveden' : 'nema'}</Badge>}
-                    </button>
-                  ))}
-                </span>
-                <span className="flex items-center gap-1.5">{savedAt ? <CheckCircle size={16} className="text-cm-ok" /> : <Clock size={16} className="text-cm-i2" />}{savedAt ? `Spremljeno u ${savedAt}` : p.id ? 'Učitano iz baze' : 'Nije spremljeno'}</span>
-              </div>
+      <div className="grid grid-cols-1 items-start gap-[var(--cm-razmak-sekcija)] lg:grid-cols-[minmax(0,1fr)_328px]">
+        <fieldset disabled={locked} className="flex min-w-0 flex-col gap-[var(--cm-razmak-sekcija)] disabled:opacity-90">
+          <Panel title="Sadržaj">
+            <Tabs<'bs' | 'en'> value={editLang} onChange={setEditLang} items={[{ value: 'bs', label: 'Bosanski / Hrvatski / Srpski' }, { value: 'en', label: <>English <Badge tone={p.translations?.en?.title ? 'brand' : 'gray'}>{p.translations?.en?.title ? 'preveden' : 'nema prijevoda'}</Badge></> }]} />
+            <FormField label={editLang === 'en' ? 'Naslov (engleski)' : 'Naslov'} required={editLang === 'bs'} count={`${val('title').length}/140`}>
+              <input id="post-title" className={input} maxLength={140} placeholder={editLang === 'en' ? 'Title in English' : 'Naslov vijesti ili javnog poziva'} lang={editLang} value={val('title')} onChange={(e) => setVal('title', e.target.value)} />
+            </FormField>
+            <FormField label={editLang === 'en' ? 'Sažetak (engleski)' : 'Sažetak'} count={`${val('excerpt').length}/260`}>
+              <input id="post-lead" className={input} maxLength={260} placeholder="Kratki sažetak za naslovnu i društvene mreže" lang={editLang} value={val('excerpt')} onChange={(e) => setVal('excerpt', e.target.value)} />
+            </FormField>
+            <div className="overflow-hidden rounded-cm-k border border-cm-ob">
+              <RichEditor key={editLang} value={val('body')} onChange={(html) => setVal('body', html)} docs={p.documents ?? []} onUpload={uploadImage} onError={(m) => toast.err(m)} disabled={locked} />
+              <div className="flex flex-wrap justify-between gap-2 border-t border-cm-ob bg-cm-pov2 px-3 py-2 text-[12px] leading-[18px] text-cm-t2"><span>{words} {words % 10 === 1 && words % 100 !== 11 ? 'riječ' : 'riječi'} · {Math.max(1, Math.round(words / 200))} min čitanja</span><span>Portal čisti sadržaj pri prikazu; skripte i stilovi se ne prenose.</span></div>
             </div>
-          </Card>
+            <p className="flex items-center gap-1.5 text-[12px] leading-[18px] text-cm-t3">{savedAt ? <CheckCircle size={14} className="text-cm-ok" /> : null}{savedAt ? `Spremljeno u ${savedAt}` : p.id ? 'Učitano iz baze' : 'Nije spremljeno'}</p>
+          </Panel>
 
-          <Card className="overflow-hidden">
-            <RichEditor key={editLang} value={val('body')} onChange={(html) => setVal('body', html)} docs={p.documents ?? []} onUpload={uploadImage} onError={(m) => toast.err(m)} disabled={locked} />
-          </Card>
-
-          <Card>
-            <CardHeader title="Naslovna fotografija" description="Za zaglavlje članka i dijeljenje na društvenim mrežama, omjer 16:9." badge={<Badge tone="gray">Maks. 5 MB</Badge>} />
-            <div className="p-4 md:p-6">
-              {p.coverImage ? (
-                <div className="group relative overflow-hidden rounded-[12px]">
-                  <img src={p.coverImage} alt="" className="h-72 w-full object-cover" />
-                  <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-gradient-to-t from-black/50 to-transparent p-4">
-                    <label className={`${btnSecondary} cursor-pointer`}><Image01 />Zamijeni<input type="file" className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadCover(f); e.target.value = ''; }} /></label>
-                    <button className={btnSecondary} type="button" onClick={() => set('coverImage', null)}><Trash01 />Ukloni</button>
-                  </div>
-                </div>
-              ) : (
-                <label className="flex cursor-pointer flex-col items-center gap-3 rounded-[12px] px-6 py-8 text-center ring-1 ring-inset ring-cm-ob hover:ring-2 hover:ring-[var(--br-600)]">
-                  <span className="flex size-10 items-center justify-center rounded-[8px] text-cm-t2 ring-1 ring-inset ring-cm-obj shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UploadCloud02 size={20} /></span>
-                  <span className="text-[14px] text-cm-t2"><b className="font-semibold text-[var(--br-700)]">Kliknite za učitavanje</b> fotografije</span>
-                  <span className="text-[12px] text-cm-t3">JPG, PNG ili WEBP</span>
+          <Panel title="Naslovna fotografija" sub="Za zaglavlje članka i dijeljenje na društvenim mrežama, omjer 16:9. Maks. 5 MB.">
+            <div className="overflow-hidden rounded-cm-k border border-cm-ob">
+              {p.coverImage ? <img src={p.coverImage} alt="" className="aspect-[16/7] w-full object-cover" /> : (
+                <label className="flex aspect-[16/6] cursor-pointer flex-col items-center justify-center gap-2 bg-cm-pov2 text-center text-[12px] leading-[18px] text-cm-t2 hover:bg-cm-hover">
+                  <Image01 size={24} className="text-cm-i1" /><span><b className="font-semibold text-cm-tb">Kliknite za učitavanje</b> · JPG, PNG ili WEBP</span>
                   <input type="file" className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadCover(f); e.target.value = ''; }} />
                 </label>
               )}
-            </div>
-          </Card>
-
-          <Card>
-            <CardHeader title="Prilozi" badge={<Badge tone="brand">{(p.documents ?? []).length}</Badge>} description="Obrasci i dokumentacija za preuzimanje." actions={
-              <label className={`${btnSecondary} ${p.id ? 'cursor-pointer' : 'pointer-events-none opacity-50'}`}><Paperclip />Dodaj prilog<input type="file" className="hidden" disabled={!p.id} accept=".pdf,.doc,.docx,.xls,.xlsx" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadDoc(f); e.target.value = ''; }} /></label>
-            } />
-            <div className="flex flex-col gap-3 p-4 md:p-6">
-              {!p.id && <p className="text-[14px] text-cm-t2">Prilozi se dodaju nakon prvog spremanja objave.</p>}
-              {p.id && (p.documents ?? []).length === 0 && <p className="text-[14px] text-cm-t2">Nema priloženih dokumenata.</p>}
-              {(p.documents ?? []).map((d) => {
-                const [kind, bg] = fileTone(d.fileName);
-                return (
-                  <div key={d.id} className="flex items-center gap-3 rounded-[12px] p-4 ring-1 ring-inset ring-cm-ob">
-                    <span className="relative flex h-10 w-8 shrink-0 items-end justify-center rounded-[4px] bg-cm-pov ring-1 ring-inset ring-cm-obj"><span className={`mb-1 rounded-[2px] px-0.5 text-[9px] font-bold leading-[12px] text-white ${bg}`}>{kind}</span></span>
-                    <span className="min-w-0 flex-1"><b className="block truncate text-[14px] font-medium text-cm-t2">{d.title}</b><span className="text-[14px] text-cm-t2">{fileSize(d.size)} · {d.fileName}</span></span>
-                    <a className={iconBtn} title="Preuzmi" href={`/api/documents/${d.id}/file`} target="_blank" rel="noopener"><Download01 /></a>
-                    <button className={`${iconBtn} hover:!text-cm-er`} title="Ukloni prilog" type="button" onClick={() => removeDoc(d.id)}><Trash01 /></button>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-        </fieldset>
-
-        <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:col-span-4">
-          <Card>
-            <CardHeader title="Objava" />
-            <div className="flex flex-col gap-5 p-4 md:p-6">
-              <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium text-cm-t2">Status</span><span className="flex items-center gap-2"><StatusChip status={p.status} />{p.version ? <span className="text-[12px] text-cm-t2">verzija {p.version}</span> : null}</span></div>
-              <Field label="Datum i vrijeme objave" hint="Budući datum + dugme sa satom zakazuje">
-                <input type="datetime-local" className={input} disabled={locked} value={toLocal(p.publishedAt)} onChange={(e) => set('publishedAt', e.target.value ? new Date(e.target.value).toISOString() : null)} />
-              </Field>
-              <Field label="Automatski povuci s portala" hint="Npr. nakon isteka javnog poziva">
-                <input type="datetime-local" className={input} disabled={locked} value={toLocal(p.unpublishAt ?? null)} onChange={(e) => set('unpublishAt', e.target.value ? new Date(e.target.value).toISOString() : null)} />
-              </Field>
-              <div className="flex items-center gap-3 rounded-[8px] bg-cm-pov2 p-3">
-                <span className="flex size-8 items-center justify-center rounded-full bg-[var(--br-50)] text-[12px] font-semibold text-[var(--br-600)]">{(p.authorName ?? 'Urednik MTTO').split(' ').map((x) => x[0]).join('').slice(0, 2)}</span>
-                <span className="flex flex-col"><span className="text-[14px] font-semibold text-cm-t1">{p.authorName ?? 'Urednik MTTO'}</span><span className="text-[12px] text-cm-t2">Autor</span></span>
-              </div>
-            </div>
-          </Card>
-
-          <Card>
-            <CardHeader title="Vrsta i resor" badge={<Badge tone="brand">Obavezno</Badge>} />
-            <div className="flex flex-col gap-5 p-4 md:p-6">
-              <Field label="Vrsta objave">
-                <select className={input} value={p.type} onChange={(e) => set('type', e.target.value)}><option value="VIJEST">Vijest</option><option value="JAVNI_POZIV">Javni poziv</option><option value="SAOPCENJE">Saopćenje</option></select>
-              </Field>
-              <div className="space-y-2">
-                <span className="text-[14px] font-medium text-cm-t2">Resor</span>
-                {(sectorList.length ? sectorList.filter((x) => x.active || x.key === p.category).map((x) => [x.key, x.name] as const) : Object.entries(CATLABEL)).map(([c, label]) => {
-                  const allowed = inMySectors(getUser(), c) && !locked;
-                  return (
-                    <label key={c} className={`flex items-center gap-3 rounded-[12px] p-3 ring-inset ${allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'} ${p.category === c ? 'bg-[var(--br-50)] ring-2 ring-[var(--br-600)]' : 'ring-1 ring-cm-ob hover:bg-cm-pov2'}`}>
-                      <input type="radio" name="cat" disabled={!allowed} className="size-4 border-cm-obj text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={p.category === c} onChange={() => set('category', c)} />
-                      <span className={`text-[14px] font-medium ${p.category === c ? 'text-[var(--br-800)]' : 'text-cm-t2'}`}>{label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-              {p.type === 'JAVNI_POZIV' && (
-                <div className="flex flex-col gap-5 border-t border-cm-ob pt-5">
-                  <Field label="Rok za prijave"><input type="datetime-local" className={input} value={toLocal(p.deadline)} onChange={(e) => set('deadline', e.target.value ? new Date(e.target.value).toISOString() : null)} /></Field>
-                  <Field label="Link na online prijavu"><input className={input} value={p.formUrl ?? ''} onChange={(e) => set('formUrl', e.target.value)} placeholder="https://mtto.gov.ba/…" /></Field>
+              {p.coverImage && (
+                <div className="flex justify-end gap-2 border-t border-cm-ob p-2.5">
+                  <label className={`${btnSm} cursor-pointer border border-cm-obj bg-cm-pov text-cm-t1 hover:bg-cm-hover`}><Image01 />Zamijeni<input type="file" className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadCover(f); e.target.value = ''; }} /></label>
+                  <button className={`${btnSm} bg-cm-er text-white hover:opacity-90`} type="button" onClick={() => set('coverImage', null)}><Trash01 />Ukloni</button>
                 </div>
               )}
             </div>
-          </Card>
+          </Panel>
 
-          <Card>
-            <CardHeader title="Istaknuto i obavijesti" />
-            <div className="flex flex-col gap-4 p-4 md:p-6">
-              <Field label="Zakači na vrh do" hint="Objava stoji prva na naslovnici i u vijestima do ovog datuma. Prazno: nije zakačena.">
-                <input type="datetime-local" className={input} disabled={locked} value={toLocal(p.pinnedUntil ?? null)} onChange={(e) => set('pinnedUntil', e.target.value ? new Date(e.target.value).toISOString() : null)} />
-              </Field>
-              <label className="flex items-start gap-3 text-[14px]">
-                <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" disabled={locked} checked={p.notify !== false} onChange={(e) => set('notify', e.target.checked)} />
-                <span><span className="font-medium text-cm-t1">Pošalji pretplatnicima</span><span className="block text-cm-t2">Ulazi u dnevni e-bilten i obavijest u pregledniku za ovu vrstu objave. Isključite za ispravke i manje važne objave.</span></span>
-              </label>
-            </div>
-          </Card>
+          <Panel title={`Prilozi · ${(p.documents ?? []).length}`} sub="Obrasci i dokumentacija za preuzimanje." actions={
+            <label className={`${btnTertiary} !h-auto !px-1 ${p.id ? 'cursor-pointer' : 'pointer-events-none opacity-50'}`}>Dodaj prilog<ArrowRight /><input type="file" className="hidden" disabled={!p.id} accept=".pdf,.doc,.docx,.xls,.xlsx" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadDoc(f); e.target.value = ''; }} /></label>
+          }>
+            {!p.id && <p className="text-[14px] text-cm-t2">Prilozi se dodaju nakon prvog spremanja objave.</p>}
+            {p.id && (p.documents ?? []).length === 0 && <p className="text-[14px] text-cm-t2">Nema priloženih dokumenata.</p>}
+            {(p.documents ?? []).map((d) => {
+              const [kind, bg] = fileTone(d.fileName);
+              return (
+                <div key={d.id} className="flex items-center gap-3 rounded-cm-k border border-cm-ob p-3">
+                  <span className="relative flex h-10 w-8 shrink-0 items-end justify-center rounded-[4px] bg-cm-pov ring-1 ring-inset ring-cm-obj"><span className={`mb-1 rounded-[2px] px-0.5 text-[9px] font-bold leading-[12px] text-white ${bg}`}>{kind}</span></span>
+                  <span className="min-w-0 flex-1"><b className="block truncate text-[14px] font-medium text-cm-t1">{d.title}</b><span className="text-[12px] text-cm-t3">{fileSize(d.size)} · {d.fileName}</span></span>
+                  <a className={iconBtn} title="Preuzmi" href={`/api/documents/${d.id}/file`} target="_blank" rel="noopener"><Download01 /></a>
+                  <button className={`${iconBtn} hover:!text-cm-er`} title="Ukloni prilog" type="button" onClick={() => removeDoc(d.id)}><Trash01 /></button>
+                </div>
+              );
+            })}
+          </Panel>
+        </fieldset>
 
-          <Card>
-            <CardHeader title="Pregled u pretraživaču" badge={p.title && p.excerpt ? <Badge tone="success" dot>Spremno</Badge> : <Badge tone="warning" dot>Nepotpuno</Badge>} />
-            <div className="flex flex-col gap-4 p-4 md:p-6">
-              <div className="flex overflow-hidden rounded-[8px] text-[14px] ring-1 ring-inset ring-cm-obj"><span className="border-r border-cm-obj bg-cm-pov2 px-3 py-2 text-cm-t2">/vijesti/</span><span className="truncate px-3 py-2 text-cm-t1">{p.slug ?? 'generira se pri spremanju'}</span></div>
-              <div className="space-y-0.5 rounded-[8px] bg-cm-pov2 p-3">
-                <p className="truncate text-[15px] leading-snug text-cm-in">{p.title || 'Naslov objave'} | MTTO HNK</p>
-                <p className="truncate text-[12px] text-[#006621]">mtto.gov.ba › vijesti › {p.slug ?? '…'}</p>
-                <p className="line-clamp-2 text-[12px] text-cm-t2">{p.excerpt || 'Sažetak objave prikazuje se kao meta opis u Google rezultatima.'}</p>
-              </div>
+        <div className="flex flex-col gap-[var(--cm-razmak-sekcija)] lg:sticky lg:top-0">
+          <Panel title="Objava" sub={p.version ? `verzija ${p.version}` : 'još nije spremljena'}>
+            <FormField label="Datum i vrijeme objave" hint="Budući datum + dugme sa satom zakazuje">
+              <input type="datetime-local" className={input} disabled={locked} value={toLocal(p.publishedAt)} onChange={(e) => set('publishedAt', e.target.value ? new Date(e.target.value).toISOString() : null)} />
+            </FormField>
+            <Switch label="Automatski povuci s portala" hint="Npr. nakon isteka javnog poziva" disabled={locked} checked={!!p.unpublishAt || autoOff} onChange={(v) => { setAutoOff(v); if (!v) set('unpublishAt', null); }} />
+            {(!!p.unpublishAt || autoOff) && <input type="datetime-local" aria-label="Datum automatskog povlačenja" className={input} disabled={locked} value={toLocal(p.unpublishAt ?? null)} onChange={(e) => set('unpublishAt', e.target.value ? new Date(e.target.value).toISOString() : null)} />}
+            <div className="flex items-center gap-2.5 border-t border-cm-ob pt-3">
+              <Avatar name={p.authorName ?? 'Urednik MTTO'} size={32} />
+              <span className="flex flex-col"><span className="text-[14px] leading-5 font-semibold text-cm-t1">{p.authorName ?? 'Urednik MTTO'}</span><span className="text-[12px] leading-[18px] text-cm-t3">Autor</span></span>
             </div>
-          </Card>
+          </Panel>
+
+          <Panel title="Vrsta i resor" sub="Obavezno">
+            <FormField label="Vrsta objave">
+              <select className={input} disabled={locked} value={p.type} onChange={(e) => set('type', e.target.value)}><option value="VIJEST">Vijest</option><option value="JAVNI_POZIV">Javni poziv</option><option value="SAOPCENJE">Saopćenje</option></select>
+            </FormField>
+            <FormField label="Resor" hint={sectors.map(([, l]) => l).join(' · ')}>
+              <select className={input} disabled={locked} value={p.category} onChange={(e) => set('category', e.target.value)}>
+                {sectors.map(([c, label]) => <option key={c} value={c} disabled={!inMySectors(getUser(), c)}>{label}</option>)}
+              </select>
+            </FormField>
+            {p.type === 'JAVNI_POZIV' && (
+              <>
+                <FormField label="Rok za prijave"><input type="datetime-local" className={input} disabled={locked} value={toLocal(p.deadline)} onChange={(e) => set('deadline', e.target.value ? new Date(e.target.value).toISOString() : null)} /></FormField>
+                <FormField label="Link na online prijavu"><input className={input} disabled={locked} value={p.formUrl ?? ''} onChange={(e) => set('formUrl', e.target.value)} placeholder="https://mtto.gov.ba/…" /></FormField>
+              </>
+            )}
+          </Panel>
+
+          <Panel title="Istaknuto i obavijesti">
+            <Switch label="Zakači na vrh naslovnice" hint="Objava stoji prva na naslovnici i u vijestima do izabranog datuma." disabled={locked} checked={!!p.pinnedUntil || pinOn} onChange={(v) => { setPinOn(v); if (!v) set('pinnedUntil', null); }} />
+            {(!!p.pinnedUntil || pinOn) && <input type="datetime-local" aria-label="Zakačeno do" className={input} disabled={locked} value={toLocal(p.pinnedUntil ?? null)} onChange={(e) => set('pinnedUntil', e.target.value ? new Date(e.target.value).toISOString() : null)} />}
+            <div className="border-t border-cm-ob pt-3"><Switch label="Pošalji e-bilten pretplatnicima" hint="Dnevni e-bilten i obavijest u pregledniku. Isključite za ispravke." disabled={locked} checked={p.notify !== false} onChange={(v) => set('notify', v)} /></div>
+          </Panel>
+
+          <Panel title="Pregled u pretraživaču" actions={p.title && p.excerpt ? <Badge tone="success" dot>Spremno</Badge> : <Badge tone="warning" dot>Nepotpuno</Badge>}>
+            <div className="space-y-1 rounded-cm-k bg-cm-pov2 p-3">
+              <p className="truncate text-[12px] leading-[18px] text-cm-t2">mtto.gov.ba › vijesti › {p.slug ?? 'generira se pri spremanju'}</p>
+              <p className="line-clamp-3 text-[16px] leading-[22px] text-cm-in">{p.title || 'Naslov objave'}</p>
+              <p className="line-clamp-3 text-[12px] leading-[18px] text-cm-t2">{p.excerpt || 'Sažetak objave prikazuje se kao meta opis u Google rezultatima.'}</p>
+            </div>
+          </Panel>
 
           {p.id && (
-            <Card>
-              <CardHeader title="Historija verzija" badge={<Badge tone="gray">{versions.length}</Badge>} description="Svako spremanje i promjena statusa." />
-              <ol className="max-h-[360px] divide-y divide-cm-ob overflow-y-auto">
-                {versions.map((v) => (
-                  <li key={v.version} className="flex items-start gap-3 px-4 py-3 md:px-6">
-                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-cm-hover text-[12px] font-semibold text-cm-t2 ring-1 ring-inset ring-cm-ob">{v.version}</span>
+            <Panel title={`Historija verzija · ${versions.length}`} sub="Svako spremanje i promjena statusa.">
+              <ol className="relative flex max-h-[360px] flex-col gap-4 overflow-y-auto">
+                {versions.map((v, i) => (
+                  <li key={v.version} className="relative flex gap-3 pl-5">
+                    <span aria-hidden className="absolute left-0 top-1.5 size-2.5 rounded-full bg-cm-i2" />
+                    {i < versions.length - 1 && <span aria-hidden className="absolute bottom-[-14px] left-[4.5px] top-5 w-px bg-cm-ob" />}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-medium text-cm-t1">{v.note || 'Izmjena sadržaja'}</span>
-                      <span className="block text-[12px] text-cm-t2">{v.userName} · {dateTime(v.createdAt)}</span>
+                      <span className="flex flex-wrap items-center gap-2 text-[14px] leading-5 font-semibold text-cm-t1">{v.note || 'Izmjena sadržaja'}<Badge tone="gray">Interno</Badge></span>
+                      <span className="block text-[14px] leading-5 text-cm-t2">Verzija {v.version}</span>
+                      <span className="block text-[12px] leading-[18px] text-cm-t3">{v.userName} · {dateTime(v.createdAt)}</span>
                     </span>
                     {v.version !== p.version && <button type="button" className={`${iconBtn} !size-8`} title={`Uporedi verziju ${v.version} s trenutnom`} aria-label={`Uporedi verziju ${v.version}`} onClick={() => openCompare(v)}><ClockRewind /></button>}
                   </li>
                 ))}
               </ol>
-            </Card>
+            </Panel>
           )}
 
-          {p.id && canDelete && <button type="button" onClick={remove} className={`${btnTertiary} !text-cm-er [&_svg]:!text-cm-er`}><Trash01 />Obriši objavu</button>}
+          {p.id && canDelete && <div><button type="button" onClick={remove} className={`${btnSm} bg-cm-er text-white hover:opacity-90`}><Trash01 />Obriši objavu</button></div>}
         </div>
       </div>
       {dialog && (
