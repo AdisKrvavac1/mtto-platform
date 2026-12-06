@@ -264,10 +264,12 @@ export function FeaturedPost({ href, image, title, excerpt, category, date, badg
     najviše dva dugmeta i do četiri statistike (oznaka + vrijednost) u mreži 2 × 2 desno. */
 export type HeroStat = { label: string; value: string | number };
 export type Crumb = { label: string; href?: string };
-export function PageHero({ crumbs, eyebrow, title, children, stats, actions }: { crumbs?: Crumb[]; eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; stats?: HeroStat[]; actions?: ReactNode }) {
+export type HeroSearch = { action: string; placeholder: string; name?: string; hidden?: Record<string, string>; label?: string };
+export function PageHero({ crumbs, eyebrow, title, children, stats, actions, search }: { crumbs?: Crumb[]; eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; stats?: HeroStat[]; actions?: ReactNode; search?: HeroSearch }) {
   const st = (stats ?? []).slice(0, 4);
   // Figma „Novi dizajn MTTO — finalni“ (zaglavlje podstranice): navy 700, putanja sa žutom trenutnom stranicom, nadnaslov sa zlatnom linijom
   return (
+    <>
     <section className="relative isolate overflow-hidden bg-[var(--br-700)] py-10 text-white md:py-14">
       <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute -top-[300px] left-[200px] -z-10 h-[1176px] w-[1440px] max-w-none opacity-60" />
       <Container className="flex flex-col gap-8">
@@ -282,30 +284,44 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions }: {
             ))}
           </nav>
         )}
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
           <div className="flex min-w-0 max-w-[760px] flex-1 flex-col gap-4">
             {eyebrow && <span className="flex items-center gap-2.5 text-[14px] leading-5 font-semibold tracking-[0.04em] text-[var(--br-200)]"><span aria-hidden className="h-0.5 w-7 bg-[var(--mtto-institution-herzeg-gold)]" />{eyebrow}</span>}
             <h1 className="text-[36px] leading-[44px] tracking-[-0.02em] md:text-[48px] md:leading-[56px] font-semibold text-white text-balance">{title}</h1>
             {children && <div className="text-[16px] leading-6 md:text-[18px] md:leading-7 text-[var(--br-200)]">{children}</div>}
           </div>
-          {(actions || st.length > 0) && (
-            <div className="flex flex-col gap-4 lg:w-[408px] lg:shrink-0">
-              {actions && <div className="flex flex-col gap-3 md:flex-row md:flex-wrap lg:flex-col [&>*]:w-full md:[&>*]:w-auto lg:[&>*]:w-full [&>*:nth-child(n+3)]:hidden">{actions}</div>}
-              {st.length > 0 && (
-                <dl className="grid grid-cols-2 gap-3">
-                  {st.map((s) => (
-                    <div key={s.label} className="flex min-w-0 flex-col rounded-[12px] border border-[var(--br-600)] bg-[var(--br-800)] p-4">
-                      <dt className="text-[13px] leading-5 text-[var(--br-300)]">{s.label}</dt>
-                      <dd className="pt-1 text-[20px] leading-7 md:text-[24px] md:leading-8 font-semibold text-white break-words"><CountUp value={s.value} /></dd>
-                    </div>
-                  ))}
-                </dl>
+          {(actions || search) && (
+            <div className="flex flex-col gap-3 lg:w-[408px] lg:shrink-0">
+              {search && (
+                <form action={search.action} method="get" role="search" className="flex h-[52px] items-center gap-2 rounded-[8px] bg-white pl-3.5 pr-1.5 shadow-[0_1px_2px_rgba(10,13,18,0.05)]">
+                  <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-[var(--br-700)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+                  <label className="sr-only" htmlFor="hero-q">{search.label ?? search.placeholder}</label>
+                  {Object.entries(search.hidden ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+                  <input id="hero-q" name={search.name ?? 'q'} type="search" placeholder={search.placeholder} className="h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] text-[#171717] placeholder:text-[#737373] focus:outline-none" />
+                  <button type="submit" className="inline-flex h-10 shrink-0 items-center rounded-[6px] bg-[var(--br-700)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--br-600)]">Traži</button>
+                </form>
               )}
+              {actions && <div className={cx('flex flex-col gap-3 md:flex-row md:flex-wrap lg:flex-col [&>*]:w-full md:[&>*]:w-auto lg:[&>*]:w-full', search ? '[&>*]:inline-flex [&>*]:!h-10 [&>*]:items-center [&>*]:justify-center [&>*]:rounded-[6px] [&>*]:!border [&>*]:!border-solid [&>*]:!border-[var(--br-300)] [&>*]:!bg-transparent [&>*]:px-4 [&>*]:!text-[14px] [&>*]:font-semibold [&>*]:!text-white [&>*:hover]:!bg-white/10 [&>*:nth-child(n+2)]:hidden [&_svg]:hidden' : '[&>*:nth-child(n+3)]:hidden')}>{actions}</div>}
             </div>
           )}
         </div>
       </Container>
     </section>
+    {st.length > 0 && (
+      <section className="bg-white py-10 md:py-14">
+        <Container>
+          <dl className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+            {st.map((s) => (
+              <div key={s.label} className="flex min-w-0 flex-col-reverse rounded-[12px] border border-[#e5e5e5] bg-white px-5 py-4">
+                <dt className="text-[13px] leading-5 text-[#525252]">{s.label}</dt>
+                <dd className="text-[24px] leading-8 md:text-[30px] md:leading-[38px] font-semibold tracking-[-0.01em] text-[#171717] break-words"><CountUp value={s.value} /></dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
+    )}
+    </>
   );
 }
 
