@@ -418,8 +418,11 @@ export function NewsCard({ p, label, badges, rowOnMobile }: { p: PostLike; label
   );
 }
 /* ── Vijesti (Figma „Vijesti — Desktop/Mobilni“ 189:100533) ───────────── */
-export type BlogTone = 'brand' | 'indigo' | 'pink' | 'success' | 'warning' | 'gray';
+export type BlogTone = 'brand' | 'indigo' | 'pink' | 'success' | 'warning' | 'gray' | 'navy' | 'gold' | 'outline';
 const BLOG_TONE: Record<BlogTone, string> = {
+  navy: 'bg-[var(--br-700)] text-white ring-[var(--br-700)] [&>span]:bg-[var(--mtto-institution-herzeg-gold)]',
+  gold: 'bg-[var(--mtto-institution-herzeg-gold)] text-[var(--br-900)] ring-[var(--mtto-institution-herzeg-gold)]',
+  outline: 'bg-white text-[#404040] ring-[#d4d4d4]',
   brand: 'bg-[var(--br-50)] text-[var(--br-600)] ring-[var(--br-200)]',
   indigo: 'bg-[#eef2ff] text-[#4338ca] ring-[#c7d2fe]',
   pink: 'bg-[#fdf2f8] text-[#be185d] ring-[#fbcfe8]',

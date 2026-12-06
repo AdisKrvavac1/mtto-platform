@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Check, Copy01, Mail01, Share07 } from '@untitledui/icons';
+import { Check, Copy01, Link01, Mail01, Printer, Share07 } from '@untitledui/icons';
 
 /* Logotipi društvenih mreža (jednobojni, 20 px) */
 const P = {
@@ -13,7 +13,7 @@ const P = {
 const Logo = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden><path d={d} /></svg>;
 
 /** Untitled "Social share" – kopiraj link + mreže, s izvornim dijeljenjem na mobitelu. */
-export default function ShareButtons({ url, title, compact = false }: { url: string; title: string; compact?: boolean }) {
+export default function ShareButtons({ url, title, compact = false, mini = false }: { url: string; title: string; compact?: boolean; mini?: boolean }) {
   const [copied, setCopied] = useState(false);
   const u = encodeURIComponent(url), t = encodeURIComponent(title);
   const nets: [string, string, string][] = [
@@ -29,6 +29,18 @@ export default function ShareButtons({ url, title, compact = false }: { url: str
   }
   async function native() {
     try { await navigator.share({ title, url }); } catch { /* korisnik odustao */ }
+  }
+  if (mini) {
+    // Figma 272:65621: tri mala dugmeta (kopiraj link, e-mail, štampaj)
+    const m = 'inline-flex size-9 items-center justify-center rounded-[6px] border border-[#d4d4d4] bg-white text-[var(--br-700)] hover:bg-[var(--br-25)]';
+    return (
+      <div className="flex items-center gap-2" aria-label="Podijeli objavu">
+        <button type="button" onClick={copy} className={m} title={copied ? 'Link kopiran' : 'Kopiraj link'} aria-label={copied ? 'Link kopiran' : 'Kopiraj link'}>{copied ? <Check size={16} className="text-[#079455]" /> : <Link01 size={16} />}</button>
+        <a href={`mailto:?subject=${t}&body=${u}`} className={m} title="Pošalji e-mailom" aria-label="Pošalji e-mailom"><Mail01 size={16} /></a>
+        <button type="button" onClick={() => window.print()} className={m} title="Štampaj" aria-label="Štampaj"><Printer size={16} /></button>
+        <button type="button" onClick={native} className={`${m} sm:hidden`} title="Više opcija" aria-label="Više opcija dijeljenja"><Share07 size={16} /></button>
+      </div>
+    );
   }
   return (
     <div className="flex flex-wrap items-center gap-3" aria-label="Podijeli objavu">

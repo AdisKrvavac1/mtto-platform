@@ -93,6 +93,12 @@
 /* Untitled UI "Blog post" tipografija sadržaja */
 .prose-uui { color: #525252; font-size: 18px; line-height: 28px; }
 .prose-uui > * + * { margin-top: 20px; }
+/* Portal (Figma 272:65621): zlatne kvadratne tačke, navy numerisani kvadrati, citat s zlatnim navodnicima */
+.uui-theme .prose-uui ul { list-style: none; padding-left: 0; } .uui-theme .prose-uui ul > li { position: relative; padding-left: 22px; }
+.uui-theme .prose-uui ul > li::before { content: ''; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; background: var(--mtto-institution-herzeg-gold); }
+.uui-theme .prose-uui ol { list-style: none; padding-left: 0; counter-reset: k; } .uui-theme .prose-uui ol > li { position: relative; padding-left: 36px; counter-increment: k; }
+.uui-theme .prose-uui ol > li::before { content: counter(k); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; background: var(--br-700); color: #fff; font-size: 12px; line-height: 1; font-weight: 600; }
+.uui-theme .prose-uui ul ul > li::before { background: var(--br-300); }
 .prose-uui h2 { margin-top: 40px; color: #171717; font-size: 24px; line-height: 32px; font-weight: 600; }
 .prose-uui h3 { margin-top: 32px; color: #171717; font-size: 20px; line-height: 30px; font-weight: 600; }
 .prose-uui a { color: var(--br-700); text-decoration: underline; text-underline-offset: 3px; }
@@ -101,6 +107,8 @@
 .prose-uui li + li { margin-top: 8px; } .prose-uui li::marker { color: #a3a3a3; }
 .prose-uui blockquote { margin: 48px 0; border-left: 2px solid var(--br-600); padding: 8px 0 8px 20px; font-style: italic; font-weight: 500; font-size: 20px; line-height: 30px; color: #171717; }
 @media (min-width: 768px) { .prose-uui blockquote { font-size: 24px; line-height: 32px; } }
+.uui-theme .prose-uui blockquote { border-left: 0; padding: 0; font-style: normal; color: var(--br-700); }
+.uui-theme .prose-uui blockquote::before { content: '\201D'; display: block; height: 28px; margin-bottom: 4px; font-size: 64px; line-height: 56px; font-weight: 700; font-style: italic; color: var(--mtto-institution-herzeg-gold); }
 .prose-uui blockquote + * { margin-top: 0; }
 .prose-uui blockquote > * + * { margin-top: 32px; }
 /* potpis citata (Figma 208:69539): zadnji pasus „— Ime, funkcija“ ili <cite>/<footer> */
