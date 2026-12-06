@@ -45,6 +45,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 - Inventar dizajna iz koda (Sheets): https://claude.ai/artifact/TjHtvUaFr7qmmdSKa2U9ym
 - Glavni nalazi inventara: dvije sive palete, 72 boje van tokena, veličine 13/15/28 px van skale, dvije biblioteke ikona (Untitled UI i Material Symbols), SiteHeader i SiteFooter u po 4 verzije.
 - **CMS tema (ADR 0040):** Figma „CMS — redizajn (Opcija 1)“ (368:64210). Tokeni `cms` u `tokens.json` → varijable `--cm-*` na `.cms-theme`, atributi `data-tema` (svijetla/tamna), `data-gustina` (kompaktno), `data-akcent` (navy, indigo, cijan, eko, zlatna; zadano indigo). U CMS-u koristi Tailwind `cm-*` boje i `rounded-cm-k/c/o`, nikad hex. Kontrole zaglavlja dolaze kroz `PageTitle` (`CmsTopbarContext`).
+- **Portal (Pravac D, Figma 276:64210 „Novi dizajn MTTO — finalni“):** brend portala je navy (`brand.portal = 'navy'`, `--br-*` navy skala), naglasci herzeg-gold i neretva-cyan. Zajednički dijelovi: `components/home/D.tsx` (`dwrap`, `dbtn`, `DHead`, `StatusBanner`, `LinkCard`, `InfoNote`), `EkoStrip.tsx`, `DocRow.tsx`; u `@mtto/ui/portal` `PageHero` (navy, tekstura `public/portal/izohipse.svg`, prop `search`, statistike kao bijele kartice ispod zaglavlja), `BlogTag` (tonovi navy/gold/outline…), `BlogCard`. Prerađeno: naslovna, zaglavlje, footer, Vijesti, članak, Javni pozivi, E-usluge, Propisi, Kontakt (nova ruta `/kontakt`, linkovi `/o-nama#kontakt|#upit` vode tamo), O Ministarstvu, Trgovina, Turizam, Zaštita okoliša, Inspekcija, Transparentnost. Ostale podstranice (03a–g, 06a, 07a–b, 08a–f, prijava) imaju novo zaglavlje i footer, sadržaj još po starom.
 - Obrisani su `components/stitch`, `components/figma`, stari SiteHeader/SiteFooter, `stitch.css`, Material Symbols (ikone: Untitled UI, `lib/msIcon.tsx`) i fontovi osim Inter. Ostaje za brisanje: Material tokeni `--c-*` u `app/tokens.css` (još ih koriste neke portal stranice). Aktivne portal komponente su u `components/uui`.
 
 ## Stanje (6. 12. 2026.)
@@ -63,7 +64,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 
 ## Sljedeće (dogovoreni redoslijed)
 
-0. **U toku:** redizajn CMS-a po Figmi 368:64210. Faza 1 gotova (tokeni, tamna tema, gustina, akcenti, okvir, kontrolna ploča, čišćenje CSS-a). Faza 2: ekrani redom kao u Figmi (Objave, Uredi/Nova objava, Životne situacije, Dokumenti, Multimedija, Lokacije, Javni registri, Okolišne dozvole, E-pisarnica, Obrasci, Javni pozivi, Eko-rizik, Korisnici i dnevnik, Resorni odjeli, Sigurnost naloga) i mobilna donja navigacija.
+0. **U toku:** redizajn portala po Figmi 276:64210 (glavne stranice gotove; ostaju podstranice 03a–g, 06a, 07a–b, 08a–f, 13 i provjera mobilnih verzija). Redizajn CMS-a po Figmi 368:64210 je gotov (Faza 1 i 2, mobilna donja navigacija).
 1. Temelji: CodeQL, SBOM, Dependabot i greške iz preglednika su gotovi (ADR 0021). Sentry radi (EU, projekat mtto-platform, SENTRY_DSN na Renderu). UptimeRobot prati naslovnu i /api/health (API i baza) svakih 5 min, obavijesti idu Adisu. Staging odgođen (trošak).
 2. Zajedničko: gotovo (ADR 0022–0025). Web push radi (VAPID ključevi na Renderu).
 3. Turizam: F4-01 gotovo (ADR 0026). Ostaje F4-02 (čeka P0-14).
