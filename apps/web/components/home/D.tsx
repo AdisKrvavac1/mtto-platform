@@ -273,3 +273,31 @@ export function NewsCard({ href, img, tag, date, title, text }: { href: string; 
 /** D / Polje (oznaka 14/600 + polje 48 px). */
 export const fieldCls = 'h-12 w-full rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:border-[var(--br-600)] focus:outline-none focus:ring-4 focus:ring-[var(--br-ring)]';
 export const labelCls = 'text-[14px] leading-5 font-semibold text-[#404040]';
+/** Dugmad na dnu sadržaja sekcije: desktop 40 px u redu, mobilni puna širina 52 px. */
+export function BottomActs({ acts }: { acts: Act[] }) {
+  return <><div className="hidden flex-wrap gap-3 lg:flex">{acts.map((a) => <Btn key={a.label} a={a} />)}</div><MobileActs acts={acts} className="gap-3" /></>;
+}
+/** D / Stavka liste: kvadratni zlatni marker 8 px, tekst 18/31. */
+export function Bullets({ items }: { items: ReactNode[] }) {
+  return <ul className="flex flex-col gap-4">{items.map((x, i) => <li key={i} className="flex gap-3.5 text-[18px] leading-[31px] text-[#404040]"><span aria-hidden className="mt-[11px] size-2 shrink-0 bg-[var(--mtto-institution-herzeg-gold)]" /><span>{x}</span></li>)}</ul>;
+}
+/** Pravac D / Kartica sektora: opcionalna fotografija 168, značka 50 preko ruba, naslov 20/30, opis, „Detalji“. */
+export function SectorCard({ icon, title, text, href, cta = 'Detalji', photo }: { icon: ReactNode; title: string; text: ReactNode; href?: string; cta?: string; photo?: string | null | false }) {
+  const badge = <span className="flex size-[50px] items-center justify-center rounded-[14px] border border-[#e5e5e5] bg-white text-[var(--br-700)]">{icon}</span>;
+  return (
+    <div className="relative flex flex-col overflow-hidden rounded-[20px] border border-[#e5e5e5] bg-white">
+      {photo !== false && photo !== undefined && <><Photo src={photo} className="h-[168px] !rounded-none !border-0 max-lg:hidden" /><span className="absolute left-6 top-[144px] max-lg:hidden">{badge}</span></>}
+      <div className={cx('flex flex-1 flex-col gap-3 p-6', photo !== false && photo !== undefined ? 'lg:pt-10' : '')}>
+        <span className={cx(photo !== false && photo !== undefined && 'lg:hidden')}>{badge}</span>
+        <h3 className="text-[20px] leading-[30px] font-semibold text-[#171717]">{title}</h3>
+        <p className="text-[14px] leading-5 text-[#525252]">{text}</p>
+        {href && <Link href={href} className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[14px] leading-5 font-semibold text-[var(--br-700)] hover:underline">{cta}<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M7 17 17 7M7 7h10v10" /></svg></Link>}
+      </div>
+    </div>
+  );
+}
+/** Pravac D / Kartica destinacije: fotografija 300, tip, naslov, opis. */
+export function PlaceCard({ img, kicker, title, text, href }: { img?: string | null; kicker?: string; title: string; text?: string; href?: string }) {
+  const body = <><Photo src={img} className="h-[300px] rounded-[16px] border border-[var(--br-200)]" /><span className="flex flex-col gap-1.5">{kicker && <span className="text-[12px] leading-[18px] font-semibold text-[var(--br-600)]">{kicker}</span>}<span className="text-[18px] leading-7 font-semibold text-[#171717]">{title}</span>{text && <span className="text-[14px] leading-5 text-[#525252]">{text}</span>}</span></>;
+  return href ? <Link href={href} className="group flex flex-col gap-3.5">{body}</Link> : <div className="flex flex-col gap-3.5">{body}</div>;
+}
