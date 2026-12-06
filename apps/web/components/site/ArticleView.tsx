@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { api, apiSafe, type Doc, type PostListItem } from '@/lib/api';
 import { renderBody, wordCount } from '@/lib/markdown';
-import { dateLong, dateShort, dateTime, daysUntil, fileExt, fileSize, POST_TYPE, DOC_TYPE } from '@/lib/format';
-import { BlogCard, BlogTag, Container } from '@/components/uui';
+import { dateCard, dateLong, dateShort, dateTime, daysUntil, fileExt, fileSize, POST_TYPE, DOC_TYPE } from '@/lib/format';
+import { BlogTag, Container } from '@/components/uui';
+import { NewsCard, NewsRow } from '@/components/home/D';
 import { ArrowRight, Building07, Calendar, ChevronRight, Clock, Download01, Eye, File06, Home02, InfoCircle, Mail01 } from '@untitledui/icons';
 import ShareButtons from '@/components/uui/ShareButtons';
 import { t } from '@/lib/i18n';
@@ -63,14 +64,14 @@ export default async function ArticleView({ post, preview = false }: { post: Art
             {post.category && <BlogTag tone="brand">{sector.replace(/^Sektor za /, '')}</BlogTag>}
             {post.isDemo && <BlogTag tone="warning">Demo</BlogTag>}
           </div>
-          <h1 lang={post.translated ? post.lang : 'bs'} className={`mt-5 max-w-[1080px] text-[32px] leading-[40px] font-semibold tracking-[-0.02em] text-[#171717] ${post.title.length > 110 ? 'md:text-[44px] md:leading-[52px]' : 'md:text-[56px] md:leading-[64px]'}`}>{post.title}</h1>
+          <h1 lang={post.translated ? post.lang : 'bs'} className={`mt-5 max-w-[1080px] text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] ${post.title.length > 110 ? 'md:text-[44px] md:leading-[52px]' : 'md:text-[56px] md:leading-[64px]'}`}>{post.title}</h1>
           {lang === 'en' && !post.translated && <p className="mt-4 rounded-[8px] bg-[#eff8ff] px-3 py-2 text-[14px] text-[#175cd3] ring-1 ring-inset ring-[#b2ddff]" lang="en">{t('en', 'Ovaj tekst je dostupan samo na bosanskom jeziku.')}</p>}
 
-          <div className="mt-6 flex flex-col gap-4 border-t border-[#e5e5e5] pt-5 sm:flex-row sm:items-center sm:justify-between md:mt-8">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <div className="mt-6 flex items-start justify-between gap-4 border-t border-[#e5e5e5] pt-4 lg:mt-8 lg:items-center lg:pt-5">
+            <ul className="flex flex-col gap-1 lg:flex-row lg:flex-wrap lg:gap-x-6 lg:gap-y-2">
               <li className={`flex items-center gap-2 ${tag}`}><Calendar size={16} className="text-[#737373]" />{post.publishedAt ? dateLong(post.publishedAt) : 'još nije objavljeno'}</li>
               <li className={`flex items-center gap-2 ${tag}`}><Clock size={16} className="text-[#737373]" />{readMin} min čitanja</li>
-              <li className={`flex items-center gap-2 ${tag}`}><Building07 size={16} className="text-[#737373]" />{sector}</li>
+              <li className={`flex items-center gap-2 max-lg:hidden ${tag}`}><Building07 size={16} className="text-[#737373]" />{sector}</li>
             </ul>
             {!preview && <ShareButtons url={url} title={post.title} mini />}
           </div>
@@ -85,8 +86,8 @@ export default async function ArticleView({ post, preview = false }: { post: Art
       </section>
 
       <section className="bg-white pb-16 pt-10 md:pb-24 md:pt-14">
-        <div className={`${WRAP} grid gap-12 lg:grid-cols-[minmax(0,760px)_392px] lg:justify-between`}>
-          <article className="min-w-0">
+        <div className={`${WRAP} grid gap-10 lg:grid-cols-[minmax(0,760px)_392px] lg:grid-rows-[auto_1fr] lg:justify-between lg:gap-x-12 lg:gap-y-6`}>
+          <article className="order-2 min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
             {post.excerpt && <p className="mb-6 text-[20px] leading-[30px] text-[#171717]">{post.excerpt}</p>}
             <div className="prose-uui" lang={post.translated ? post.lang : 'bs'} dangerouslySetInnerHTML={{ __html: html }} />
 
@@ -120,9 +121,8 @@ export default async function ArticleView({ post, preview = false }: { post: Art
             </div>
           </article>
 
-          <aside className="flex flex-col gap-6 lg:sticky lg:top-32 lg:self-start">
-            <div id="prijava" className="scroll-mt-28 rounded-[16px] border border-[#e5e5e5] bg-[var(--br-25)] p-6">
-              <h2 className="text-[20px] leading-[30px] font-semibold text-[#171717]">Ključne informacije</h2>
+          <div id="prijava" className="order-1 scroll-mt-28 self-start rounded-[20px] border border-[#e5e5e5] bg-[var(--br-25)] p-7 lg:col-start-2 lg:row-start-1 lg:p-6">
+              <h2 className="text-[24px] leading-8 font-semibold text-[#171717] lg:text-[20px] lg:leading-[30px]">Ključne informacije</h2>
               <dl className="mt-4 divide-y divide-[#e5e5e5]">
                 {keyRows.map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between gap-4 py-3"><dt className="text-[13px] text-[#525252]">{k}</dt><dd className="text-right text-[14px] font-semibold text-[#171717]">{v}</dd></div>
@@ -136,7 +136,7 @@ export default async function ArticleView({ post, preview = false }: { post: Art
               </div>
             </div>
 
-            <div className="rounded-[16px] bg-[var(--br-700)] p-6 text-white">
+            <div className="order-3 self-start rounded-[20px] bg-[var(--br-700)] p-7 text-white lg:col-start-2 lg:row-start-2 lg:p-6">
               <p className="flex items-center gap-2 text-[13px] font-semibold text-[var(--mtto-institution-herzeg-gold)]"><span aria-hidden className="h-px w-5 bg-current" />E-bilten</p>
               <p className="mt-3 text-[18px] leading-7 font-semibold">Novi javni pozivi i rokovi u vašem sandučiću</p>
               <p className="mt-2 text-[13px] leading-5 text-[var(--br-200)]">Jedan e-mail kad se objavi poziv ili istekne rok.</p>
@@ -146,19 +146,21 @@ export default async function ArticleView({ post, preview = false }: { post: Art
                 <p className="text-[12px] text-[var(--br-200)]">Vrste obavijesti birate u sljedećem koraku. <Link href="/zastita-podataka" className="underline underline-offset-2 hover:text-white">Zaštita podataka</Link></p>
               </form>
             </div>
-          </aside>
         </div>
       </section>
 
       {relatedNews.length > 0 && (
-        <section className="bg-[var(--br-25)] py-14 md:py-20">
-          <div className={WRAP}>
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="text-[30px] leading-[38px] font-semibold tracking-[-0.02em] text-[#171717] md:text-[36px] md:leading-[44px]">Povezane objave</h2>
-              <Link href={related.length ? '/javni-pozivi' : '/vijesti'} className="inline-flex h-9 items-center rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[14px] font-semibold text-[var(--br-700)] hover:bg-white/60">{related.length ? 'Svi javni pozivi' : 'Sve objave'}</Link>
+        <section className="bg-[var(--br-25)]">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 py-10 lg:gap-12 lg:px-20 lg:py-20">
+            <div className="flex items-end justify-between gap-4 border-b border-[#e5e5e5] pb-4 lg:border-0 lg:pb-0">
+              <h2 className="text-[24px] leading-8 font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]">Povezane objave</h2>
+              <Link href={related.length ? '/javni-pozivi' : '/vijesti'} className="hidden h-9 items-center rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[14px] font-semibold text-[var(--br-700)] hover:bg-white/60 lg:inline-flex">{related.length ? 'Svi javni pozivi' : 'Sve objave'}</Link>
             </div>
-            <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-              {relatedNews.map((p) => <BlogCard key={p.id} p={p} tags={<><BlogTag tone="brand">{POST_TYPE[p.type]}</BlogTag>{p.isDemo && <BlogTag tone="pink">Demo</BlogTag>}</>} />)}
+            <div className="hidden grid-cols-3 gap-x-8 gap-y-12 lg:grid">
+              {relatedNews.map((p) => <NewsCard key={p.id} href={`/vijesti/${p.slug}`} img={p.coverImage} tag={<BlogTag tone={p.type === 'JAVNI_POZIV' ? 'navy' : 'brand'}>{POST_TYPE[p.type]}</BlogTag>} date={dateCard(p.publishedAt)} title={p.title} text={p.excerpt} />)}
+            </div>
+            <div className="flex flex-col lg:hidden [&>a:first-child]:border-t-0">
+              {relatedNews.map((p) => <NewsRow key={p.id} href={`/vijesti/${p.slug}`} img={p.coverImage} tag={<BlogTag tone={p.type === 'JAVNI_POZIV' ? 'navy' : 'brand'}>{POST_TYPE[p.type]}</BlogTag>} date={dateCard(p.publishedAt)} title={p.title} />)}
             </div>
           </div>
         </section>

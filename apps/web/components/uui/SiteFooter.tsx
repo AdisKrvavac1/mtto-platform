@@ -30,7 +30,7 @@ export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER, logo,
         )}
         <div className="flex flex-col gap-9 lg:flex-row lg:gap-6">
           <div className="flex flex-col gap-5 lg:w-[260px] lg:shrink-0">
-            {orgName && !logo ? <span className="text-[18px] leading-7 font-semibold text-white">{orgName}</span> : <img src={logo ?? '/mtto-logo-bijeli.svg'} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className={`h-[42px] w-auto self-start${logo ? ' brightness-0 invert' : ''}`} />}
+            {orgName && !logo ? <span className="text-[18px] leading-7 font-semibold text-white">{orgName}</span> : <img src={!logo || logo === '/mtto-logo.svg' ? '/mtto-logo-bijeli.svg' : logo} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className={`h-[42px] w-auto self-start${logo && logo !== '/mtto-logo.svg' ? ' brightness-0 invert' : ''}`} />}
             <p className="text-[14px] leading-5 text-[var(--br-200)]">{tr(f.about)}</p>
             {f.phone && <a href={tel} className="self-start whitespace-pre text-[14px] leading-5 text-[var(--br-200)] hover:text-white">{tr(f.phoneLabel)}  {f.phone}</a>}
           </div>

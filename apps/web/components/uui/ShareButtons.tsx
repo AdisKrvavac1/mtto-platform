@@ -38,7 +38,6 @@ export default function ShareButtons({ url, title, compact = false, mini = false
         <button type="button" onClick={copy} className={m} title={copied ? 'Link kopiran' : 'Kopiraj link'} aria-label={copied ? 'Link kopiran' : 'Kopiraj link'}>{copied ? <Check size={16} className="text-[#079455]" /> : <Link01 size={16} />}</button>
         <a href={`mailto:?subject=${t}&body=${u}`} className={m} title="Pošalji e-mailom" aria-label="Pošalji e-mailom"><Mail01 size={16} /></a>
         <button type="button" onClick={() => window.print()} className={m} title="Štampaj" aria-label="Štampaj"><Printer size={16} /></button>
-        <button type="button" onClick={native} className={`${m} sm:hidden`} title="Više opcija" aria-label="Više opcija dijeljenja"><Share07 size={16} /></button>
       </div>
     );
   }
