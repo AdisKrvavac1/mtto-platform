@@ -27,12 +27,12 @@ export default function ConsultationsAdmin() {
         {canWrite && <button type="button" className={btnPrimary} onClick={create}><Plus />Nove konsultacije</button>}
       </PageTitle>
       <Card className="overflow-hidden">
-        {!rows ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : rows.length === 0 ? <EmptyState icon={MessageChatSquare} title="Još nema konsultacija" /> : (
+        {!rows ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-cm-hover" /> : rows.length === 0 ? <EmptyState icon={MessageChatSquare} title="Još nema konsultacija" /> : (
           <div className="overflow-x-auto"><table className="w-full min-w-[820px]">
             <thead><tr><th className={th}>Konsultacije</th><th className={th}>Rok</th><th className={th}>Primjedbe</th><th className={th}>Stanje</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className={tr}>
-                <td className={td}><Link href={`/admin/konsultacije/${r.id}`} className="font-medium text-[#171717] hover:underline">{r.title}</Link><span className="block text-[12px] text-[#737373]">{KINDS[r.kind]}</span></td>
+                <td className={td}><Link href={`/admin/konsultacije/${r.id}`} className="font-medium text-cm-t1 hover:underline">{r.title}</Link><span className="block text-[12px] text-cm-t3">{KINDS[r.kind]}</span></td>
                 <td className={`${td} whitespace-nowrap`}>{dateShort(r.opensAt)} – {dateShort(r.closesAt)}</td>
                 <td className={`${td} tabular-nums`}>{r.commentCount}{r.openCount > 0 && r.phase === 'ZATVORENA' && <Badge tone="warning" className="ml-2">{r.openCount} bez odgovora</Badge>}</td>
                 <td className={td}><span className="flex flex-wrap gap-1.5">{r.published ? <Badge tone={PHASE[r.phase].tone} dot>{PHASE[r.phase].label}</Badge> : <Badge tone="gray" dot>Skriveno</Badge>}{r.isDemo && <Badge tone="warning">Demo</Badge>}</span></td>

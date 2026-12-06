@@ -13,7 +13,7 @@ export default function CallAdmin({ params }: { params: Promise<{ id: string }> 
   const [v, setV] = useState(0);
   const load = useCallback(() => adminFetch<CmsCallDetail>(`/admin/calls/${id}`).then((x) => { setC(x); setV((n) => n + 1); }).catch((e) => toast.err(e.message)), [id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
-  if (!c) return <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]">{toast.node}</div>;
+  if (!c) return <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover">{toast.node}</div>;
   return (
     <>
       <PageTitle kicker={c.summary || 'Javni poziv'} crumbs={['Javni pozivi', c.title]} title={c.title} />

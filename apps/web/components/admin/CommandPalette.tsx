@@ -42,32 +42,32 @@ export default function CommandPalette({ items, onClose, onGo }: { items: Item[]
     idx++; const i = idx;
     return (
       <li key={`${h.href}-${i}`} data-i={i} role="option" aria-selected={sel === i}>
-        <button type="button" onMouseMove={() => setSel(i)} onClick={() => onGo(h.href)} className={`flex w-full items-center gap-3 rounded-[8px] px-3 py-2 text-left ${sel === i ? 'bg-[#f5f5f5]' : ''}`}>
-          {Icon ? <Icon size={20} className="shrink-0 text-[#737373]" /> : <span className="size-2 shrink-0 rounded-full bg-[var(--br-300)]" />}
-          <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium text-[#171717]">{h.title}</span>{h.sub && h.sub !== 'Stranica' && <span className="block truncate text-[12px] text-[#737373]">{h.sub}</span>}</span>
-          {sel === i && <ArrowRight size={16} className="shrink-0 text-[#a3a3a3]" />}
+        <button type="button" onMouseMove={() => setSel(i)} onClick={() => onGo(h.href)} className={`flex w-full items-center gap-3 rounded-[8px] px-3 py-2 text-left ${sel === i ? 'bg-cm-hover' : ''}`}>
+          {Icon ? <Icon size={20} className="shrink-0 text-cm-t3" /> : <span className="size-2 shrink-0 rounded-full bg-[var(--br-300)]" />}
+          <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium text-cm-t1">{h.title}</span>{h.sub && h.sub !== 'Stranica' && <span className="block truncate text-[12px] text-cm-t3">{h.sub}</span>}</span>
+          {sel === i && <ArrowRight size={16} className="shrink-0 text-cm-i2" />}
         </button>
       </li>
     );
   };
   return (
     <>
-      <div className="fixed inset-0 z-[70] bg-[#0a0d12]/60 backdrop-blur-[2px]" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label="Pretraga CMS-a" className="fixed left-1/2 top-[10vh] z-[71] w-[calc(100%-32px)] max-w-[640px] -translate-x-1/2 overflow-hidden rounded-[12px] bg-white shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)] ring-1 ring-[#e5e5e5]">
-        <div className="flex items-center gap-3 border-b border-[#e5e5e5] px-4">
-          <SearchLg size={20} className="shrink-0 text-[#a3a3a3]" />
+      <div className="fixed inset-0 z-[70] bg-cm-overlay/60 backdrop-blur-[2px]" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label="Pretraga CMS-a" className="fixed left-1/2 top-[10vh] z-[71] w-[calc(100%-32px)] max-w-[640px] -translate-x-1/2 overflow-hidden rounded-[12px] bg-cm-pov shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)] ring-1 ring-cm-ob">
+        <div className="flex items-center gap-3 border-b border-cm-ob px-4">
+          <SearchLg size={20} className="shrink-0 text-cm-i2" />
           <input ref={box} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list"
-            placeholder="Traži stranicu, objavu, dokument, osobu…" style={{ boxShadow: "none", outline: "none" }} className="h-14 min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] text-[#171717] placeholder:text-[#737373] !shadow-none focus:outline-none focus:ring-0" />
-          <kbd className="rounded-[4px] px-1.5 text-[12px] leading-[18px] font-medium text-[#737373] ring-1 ring-inset ring-[#e5e5e5]">Esc</kbd>
+            placeholder="Traži stranicu, objavu, dokument, osobu…" style={{ boxShadow: "none", outline: "none" }} className="h-14 min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] text-cm-t1 placeholder:text-cm-t3 !shadow-none focus:outline-none focus:ring-0" />
+          <kbd className="rounded-[4px] px-1.5 text-[12px] leading-[18px] font-medium text-cm-t3 ring-1 ring-inset ring-cm-ob">Esc</kbd>
         </div>
         <ul ref={list} id="cmdk-list" role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
-          {pages.length > 0 && <li className="px-3 pb-1 pt-2 text-[12px] font-semibold text-[#737373]" role="presentation">Stranice</li>}
+          {pages.length > 0 && <li className="px-3 pb-1 pt-2 text-[12px] font-semibold text-cm-t3" role="presentation">Stranice</li>}
           {pages.map((p) => row({ title: p.label, sub: 'Stranica', href: p.href }, p.icon))}
-          {remote.map((g) => [<li key={g.key} role="presentation" className="px-3 pb-1 pt-3 text-[12px] font-semibold text-[#737373]">{g.label}</li>, ...g.items.map((h) => row(h))])}
-          {q.trim().length >= 2 && !busy && flat.length === 0 && <li className="px-3 py-6 text-center text-[14px] text-[#525252]">Nema rezultata za „{q.trim()}“.</li>}
-          {busy && <li className="px-3 py-2 text-[12px] text-[#737373]">Tražim…</li>}
+          {remote.map((g) => [<li key={g.key} role="presentation" className="px-3 pb-1 pt-3 text-[12px] font-semibold text-cm-t3">{g.label}</li>, ...g.items.map((h) => row(h))])}
+          {q.trim().length >= 2 && !busy && flat.length === 0 && <li className="px-3 py-6 text-center text-[14px] text-cm-t2">Nema rezultata za „{q.trim()}“.</li>}
+          {busy && <li className="px-3 py-2 text-[12px] text-cm-t3">Tražim…</li>}
         </ul>
-        <p className="flex gap-4 border-t border-[#e5e5e5] px-4 py-2 text-[12px] text-[#737373]"><span>↑↓ izbor</span><span>Enter otvara</span><span>Ctrl/⌘ K otvara pretragu</span></p>
+        <p className="flex gap-4 border-t border-cm-ob px-4 py-2 text-[12px] text-cm-t3"><span>↑↓ izbor</span><span>Enter otvara</span><span>Ctrl/⌘ K otvara pretragu</span></p>
       </div>
     </>
   );

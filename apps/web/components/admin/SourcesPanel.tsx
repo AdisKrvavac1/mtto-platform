@@ -37,10 +37,10 @@ export function SourcesPanel({ toast }: { toast: ReturnType<typeof useToast> }) 
           <tbody>
             {(list ?? []).map((s) => (
               <tr key={s.key} className={tr}>
-                <td className={`${td} font-medium text-[#171717]`}>{s.label}{s.error && <span className="mt-1 block max-w-[360px] truncate text-[12px] font-normal text-[#b42318]" title={s.error}>{s.error}</span>}</td>
-                <td className={td}><Badge tone={tone(s)} dot>{label(s)}</Badge>{s.alerted && <span className="mt-1 block text-[12px] text-[#737373]">Upozorenje poslano</span>}</td>
+                <td className={`${td} font-medium text-cm-t1`}>{s.label}{s.error && <span className="mt-1 block max-w-[360px] truncate text-[12px] font-normal text-cm-er" title={s.error}>{s.error}</span>}</td>
+                <td className={td}><Badge tone={tone(s)} dot>{label(s)}</Badge>{s.alerted && <span className="mt-1 block text-[12px] text-cm-t3">Upozorenje poslano</span>}</td>
                 <td className={td}>{s.okAt ? fmtTime(s.okAt) : 'nikad'}</td>
-                <td className={td}>{s.checkedAt ? fmtTime(s.checkedAt) : '—'}{s.failures > 0 && <span className="block text-[12px] text-[#737373]">{s.failures} neuspjelih zaredom</span>}</td>
+                <td className={td}>{s.checkedAt ? fmtTime(s.checkedAt) : '—'}{s.failures > 0 && <span className="block text-[12px] text-cm-t3">{s.failures} neuspjelih zaredom</span>}</td>
                 <td className={td}>{s.items ?? '—'}</td>
                 <td className={`${td} text-right`}>{canRefresh && <button type="button" className={btnSecondary} disabled={busy === s.key} onClick={() => refresh(s.key)}><RefreshCw01 className={busy === s.key ? 'animate-spin' : ''} />Osvježi sada</button>}</td>
               </tr>
@@ -87,7 +87,7 @@ export function AirImport({ toast }: { toast: ReturnType<typeof useToast> }) {
             {canWrite && <button type="button" className={btnPrimary} disabled={!report || report.errorCount > 0 || !report.valid || busy} onClick={() => send(false)}>Uvezi {report?.valid ? `${report.valid} redova` : ''}</button>}
           </div>
           {report && (
-            <div className={`rounded-[8px] p-4 text-[14px] ring-1 ring-inset ${report.errorCount ? 'bg-[#fef3f2] ring-[#fecdca] text-[#b42318]' : 'bg-[#ecfdf3] ring-[#abefc6] text-[#067647]'}`} role="status">
+            <div className={`rounded-[8px] p-4 text-[14px] ring-1 ring-inset ${report.errorCount ? 'bg-cm-er-bg ring-cm-er-ob text-cm-er' : 'bg-cm-ok-bg ring-cm-ok-ob text-cm-ok'}`} role="status">
               <p className="font-semibold">{report.dryRun ? 'Provjera' : 'Uvoz'}: {report.valid} od {report.total} redova ispravno{report.errorCount ? `, ${report.errorCount} s greškom` : ''}.</p>
               {report.errors.length > 0 && <ul className="mt-2 list-disc space-y-0.5 pl-5">{report.errors.map((e) => <li key={e.line}>Red {e.line}: {e.message}</li>)}</ul>}
               {report.errorCount > report.errors.length && <p className="mt-1">… i još {report.errorCount - report.errors.length}.</p>}
@@ -97,11 +97,11 @@ export function AirImport({ toast }: { toast: ReturnType<typeof useToast> }) {
       </Card>
       <Card>
         <CardHeader title="Format" />
-        <div className="space-y-3 p-4 text-[14px] leading-5 text-[#525252] md:p-6">
+        <div className="space-y-3 p-4 text-[14px] leading-5 text-cm-t2 md:p-6">
           <p>Obavezne kolone: <b>stanica</b> (<code>ams-mostar-kampus</code> ili <code>ams-jablanica</code>) i <b>vrijeme</b> (<code>2026-11-28 13:00</code> ili <code>28.11.2026 13:00</code>).</p>
           <p>Vrijednosti u µg/m³: <b>pm10</b>, <b>pm2.5</b>, <b>o3</b>, <b>no2</b>, <b>so2</b>; <b>co</b> u mg/m³. Prazno ili crtica znači da mjerenja nema.</p>
           <p>Indeks kvaliteta zraka računa se automatski iz koncentracija.</p>
-          <pre className="overflow-x-auto rounded-[8px] bg-[#fafafa] p-3 text-[12px] ring-1 ring-inset ring-[#e5e5e5]">{SAMPLE}</pre>
+          <pre className="overflow-x-auto rounded-[8px] bg-cm-pov2 p-3 text-[12px] ring-1 ring-inset ring-cm-ob">{SAMPLE}</pre>
         </div>
       </Card>
     </div>

@@ -18,12 +18,12 @@ export default function RegistriesAdmin() {
   return (
     <>
       <PageTitle kicker="Jedan alat za sve javne registre: polja, unos, uvoz iz Excela, javna pretraga, karta i otvoreni podaci." crumbs={['Javni registri']} title="Javni registri">
-        <a className="inline-flex h-10 items-center gap-1.5 rounded-[8px] px-3.5 text-[14px] font-semibold text-[#525252] hover:bg-[#fafafa]" href="/api/registries" target="_blank" rel="noopener"><Code02 size={20} className="text-[#a3a3a3]" />Javni API</a>
+        <a className="inline-flex h-10 items-center gap-1.5 rounded-[8px] px-3.5 text-[14px] font-semibold text-cm-t2 hover:bg-cm-pov2" href="/api/registries" target="_blank" rel="noopener"><Code02 size={20} className="text-cm-i2" />Javni API</a>
         {canPublish && <Link href="/admin/registri/novi" className={btnPrimary}><Plus />Novi registar</Link>}
       </PageTitle>
 
       <Card className="overflow-hidden">
-        {!rows ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : rows.length === 0 ? (
+        {!rows ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-cm-hover" /> : rows.length === 0 ? (
           <EmptyState icon={Database01} title="Još nema registara" action={canPublish ? <Link href="/admin/registri/novi" className={btnPrimary}><Plus />Novi registar</Link> : undefined}>Registar se pravi bez programiranja: definišete polja, a portal dobija pretragu, filtere, CSV i API.</EmptyState>
         ) : (
           <div className="overflow-x-auto">
@@ -33,9 +33,9 @@ export default function RegistriesAdmin() {
                 {rows.map((r) => (
                   <tr key={r.id} className={tr}>
                     <td className={td}>
-                      <Link href={`/admin/registri/${r.id}`} className="font-medium text-[#171717] hover:underline">{r.name}</Link>
+                      <Link href={`/admin/registri/${r.id}`} className="font-medium text-cm-t1 hover:underline">{r.name}</Link>
                       {r.isDemo && <Badge tone="warning" className="ml-2">Demo podaci</Badge>}
-                      <p className="text-[14px] text-[#737373]">{r.fields.length} polja{r.geo ? ' · s lokacijom' : ''}</p>
+                      <p className="text-[14px] text-cm-t3">{r.fields.length} polja{r.geo ? ' · s lokacijom' : ''}</p>
                     </td>
                     <td className={td}>{sectorName(r.sector)}</td>
                     <td className={`${td} tabular-nums`}>{r.count ?? 0}</td>
@@ -44,7 +44,7 @@ export default function RegistriesAdmin() {
                   </tr>
                 ))}
                 <tr className={tr}>
-                  <td className={td}><Link href="/admin/registri/okolisne-dozvole" className="font-medium text-[#171717] hover:underline"><ClipboardCheck size={16} className="mr-1.5 inline text-[#a3a3a3]" />Okolišne dozvole</Link><p className="text-[14px] text-[#737373]">Namjenski registar s dokumentima i rokovima obnove</p></td>
+                  <td className={td}><Link href="/admin/registri/okolisne-dozvole" className="font-medium text-cm-t1 hover:underline"><ClipboardCheck size={16} className="mr-1.5 inline text-cm-i2" />Okolišne dozvole</Link><p className="text-[14px] text-cm-t3">Namjenski registar s dokumentima i rokovima obnove</p></td>
                   <td className={td}>Zaštita okoliša</td><td className={td}>—</td>
                   <td className={td}><a href="/registri/okolisne-dozvole" target="_blank" rel="noopener"><Badge tone="success" dot>Objavljen</Badge></a></td><td className={td}>—</td>
                 </tr>

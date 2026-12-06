@@ -45,7 +45,7 @@ export default function CasesInbox() {
       <div className="mb-8 grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
         <MetricCard title="Novi (zaprimljeni)" value={c.ZAPRIMLJEN ?? 0} footer="Čekaju referenta" />
         <MetricCard title="U obradi" value={c.U_OBRADI ?? 0} footer={`${c.DOPUNA ?? 0} čeka dopunu`} />
-        <MetricCard title="Rok istekao" value={res?.overdue ?? 0} footer={res?.overdue ? <span className="text-[#b42318]">Potrebna hitna obrada</span> : 'Svi u roku'} />
+        <MetricCard title="Rok istekao" value={res?.overdue ?? 0} footer={res?.overdue ? <span className="text-cm-er">Potrebna hitna obrada</span> : 'Svi u roku'} />
         <MetricCard title="Zatvoreno" value={(c.RIJESEN ?? 0) + (c.ODBIJEN ?? 0) + (c.PROSLIJEDJEN ?? 0)} footer={`${c.ODBIJEN ?? 0} odbijeno · ${c.PROSLIJEDJEN ?? 0} proslijeđeno`} />
       </div>
 
@@ -60,14 +60,14 @@ export default function CasesInbox() {
       </div>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[#e5e5e5] px-4 py-4 md:flex-row md:px-6">
-          <label className="relative flex-1"><span className="sr-only">Pretraga predmeta</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" />
+        <div className="flex flex-col gap-3 border-b border-cm-ob px-4 py-4 md:flex-row md:px-6">
+          <label className="relative flex-1"><span className="sr-only">Pretraga predmeta</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" />
             <input className={`${input} pl-10`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Broj predmeta, podnosilac ili sadržaj" /></label>
           <select aria-label="Obrazac" className={`${input} md:w-[300px]`} value={form} onChange={(e) => setForm(e.target.value)}>
             <option value="">Svi obrasci</option>{forms.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
           </select>
         </div>
-        {!res ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : res.items.length === 0 ? (
+        {!res ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-cm-hover" /> : res.items.length === 0 ? (
           <EmptyState icon={Inbox01} title={tab === 'MOJI' ? 'Nemate dodijeljenih otvorenih predmeta' : tab === 'ROK' ? 'Nema predmeta s isteklim rokom' : 'Nema predmeta'}>
             {tab === 'OTVORENI' && !q ? 'Predmeti nastaju kad građanin podnese obrazac na portalu (E-usluge → Elektronski zahtjevi).' : null}
           </EmptyState>
@@ -79,17 +79,17 @@ export default function CasesInbox() {
                 {res.items.map((i) => (
                   <tr key={i.id} className={tr}>
                     <td className={`${td} min-w-[260px]`}>
-                      <Link href={`/admin/predmeti/${i.id}`} className="font-medium text-[#171717] hover:underline">{i.number}</Link>
+                      <Link href={`/admin/predmeti/${i.id}`} className="font-medium text-cm-t1 hover:underline">{i.number}</Link>
                       {i.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}
-                      <p className="text-[14px] text-[#737373]">{i.formTitle}{i.routedTo ? ` · ${i.routedTo}` : ''}</p>
+                      <p className="text-[14px] text-cm-t3">{i.formTitle}{i.routedTo ? ` · ${i.routedTo}` : ''}</p>
                     </td>
-                    <td className={`${td} ${i.anonymous || i.protectIdentity ? 'italic text-[#737373]' : ''}`}>{i.applicantName}</td>
+                    <td className={`${td} ${i.anonymous || i.protectIdentity ? 'italic text-cm-t3' : ''}`}>{i.applicantName}</td>
                     <td className={`${td} whitespace-nowrap`}>
                       <Badge tone={CASE_STATUS[i.status].tone} dot>{CASE_STATUS[i.status].label}</Badge>
-                      {i.status === 'DOPUNA' && i.lastSupplementAt && <p className="mt-1 text-[12px] font-medium text-[#067647]">Dopuna stigla {dateShort(i.lastSupplementAt)}</p>}
+                      {i.status === 'DOPUNA' && i.lastSupplementAt && <p className="mt-1 text-[12px] font-medium text-cm-ok">Dopuna stigla {dateShort(i.lastSupplementAt)}</p>}
                     </td>
                     <td className={`${td} whitespace-nowrap`}><Due c={i} /></td>
-                    <td className={td}>{i.assigneeName ?? <span className="text-[#a3a3a3]">Nije dodijeljen</span>}</td>
+                    <td className={td}>{i.assigneeName ?? <span className="text-cm-i2">Nije dodijeljen</span>}</td>
                     <td className={`${td} whitespace-nowrap`}>{dateShort(i.receivedAt)}</td>
                   </tr>
                 ))}

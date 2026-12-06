@@ -43,5 +43,5 @@ function Settings() {
 }
 
 export default function PostavkePage() {
-  return <Suspense fallback={<div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" />}><Settings /></Suspense>;
+  return <Suspense fallback={<div className="h-64 animate-pulse rounded-[12px] bg-cm-hover" />}><Settings /></Suspense>;
 }

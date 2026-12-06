@@ -44,3 +44,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0037](0037-katalog-modula-po-instituciji.md) | Katalog modula po instituciji i administrator platforme | Prihvaćena |
 | [0038](0038-pilot-red-voznje.md) | Pilot resornog modula: red vožnje (Ministarstvo prometa i veza) | Prihvaćena (pilot) |
 | [0039](0039-u-izradi.md) | Režim „U izradi“ po instituciji | Prihvaćena |
+| [0040](0040-tema-cms-a.md) | Tema CMS-a: svijetla/tamna, gustina i pet akcenata | Prihvaćena |

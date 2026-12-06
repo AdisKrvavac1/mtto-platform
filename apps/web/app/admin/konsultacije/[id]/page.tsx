@@ -23,13 +23,13 @@ function CommentRow({ m, locked, onSave }: { m: Comment; locked: boolean; onSave
   const [reason, setReason] = useState('');
   const dirty = status !== m.status || response !== m.response;
   return (
-    <li className={`p-4 md:px-6 ${m.hidden ? 'bg-[#fafafa]' : ''}`}>
+    <li className={`p-4 md:px-6 ${m.hidden ? 'bg-cm-pov2' : ''}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[14px] font-medium text-[#171717]">{m.name}{m.organization && <span className="text-[#525252]">, {m.organization}</span>}{m.section && <span className="font-normal text-[#737373]"> · {m.section}</span>}</p>
+        <p className="text-[14px] font-medium text-cm-t1">{m.name}{m.organization && <span className="text-cm-t2">, {m.organization}</span>}{m.section && <span className="font-normal text-cm-t3"> · {m.section}</span>}</p>
         <span className="flex flex-wrap items-center gap-1.5">{m.publishName ? <Badge tone="gray">Ime se objavljuje</Badge> : <Badge tone="gray">Ime skriveno</Badge>}{m.email && <Badge tone="blue"><Mail01 size={12} className="mr-0.5" />e-mail</Badge>}{m.hidden && <Badge tone="error">Skriveno: {m.hiddenReason}</Badge>}</span>
       </div>
-      <p className="mt-2 whitespace-pre-line text-[14px] text-[#404040]">{m.text}</p>
-      <p className="mt-1 text-[12px] text-[#737373]">{dateTime(m.createdAt)}</p>
+      <p className="mt-2 whitespace-pre-line text-[14px] text-cm-t2">{m.text}</p>
+      <p className="mt-1 text-[12px] text-cm-t3">{dateTime(m.createdAt)}</p>
       {!m.hidden && (
         <div className="mt-3 grid gap-3 md:grid-cols-[220px_minmax(0,1fr)]">
           <select aria-label="Status primjedbe" className={input} value={status} disabled={locked} onChange={(e) => setStatus(e.target.value)}>{Object.entries(COMMENT_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
@@ -65,7 +65,7 @@ export default function ConsultationEditor({ params }: { params: Promise<{ id: s
   const [c, setC] = useState<C | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { adminFetch<C>(`/admin/consultations/${id}`).then(setC).catch((x) => toast.err(x.message)); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!c) return <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]">{toast.node}</div>;
+  if (!c) return <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover">{toast.node}</div>;
   const set = <K extends keyof C>(k: K, v: C[K]) => setC({ ...c, [k]: v });
   const ro = !canWrite;
   const locked = !!c.reportPublishedAt || ro;
@@ -124,8 +124,8 @@ export default function ConsultationEditor({ params }: { params: Promise<{ id: s
 
           <Card>
             <CardHeader title="Primjedbe" badge={<Badge tone="gray">{c.comments.length}</Badge>} description={c.phase === 'OTVORENA' ? 'Primjedbe stižu do isteka roka; odgovore možete pisati već sada.' : c.reportPublishedAt ? 'Izvještaj je objavljen; odgovori su zaključani.' : `${unanswered} vidljivih primjedbi još nema odgovor.`} />
-            {c.comments.length === 0 ? <p className="px-6 pb-6 text-[14px] text-[#737373]">Još nema primjedbi.</p> : (
-              <ol className="divide-y divide-[#e5e5e5]">{c.comments.map((m) => <CommentRow key={m.id + m.status + m.response + m.hidden} m={m} locked={locked} onSave={(p) => respond(m.id, p)} />)}</ol>
+            {c.comments.length === 0 ? <p className="px-6 pb-6 text-[14px] text-cm-t3">Još nema primjedbi.</p> : (
+              <ol className="divide-y divide-cm-ob">{c.comments.map((m) => <CommentRow key={m.id + m.status + m.response + m.hidden} m={m} locked={locked} onSave={(p) => respond(m.id, p)} />)}</ol>
             )}
           </Card>
 
@@ -133,10 +133,10 @@ export default function ConsultationEditor({ params }: { params: Promise<{ id: s
             <CardHeader title="Izvještaj" description="Sažetak: šta se u dokumentu mijenja nakon konsultacija. Objavljuje se uz sve odgovore." />
             <div className="space-y-4 p-4 md:p-6">
               <textarea aria-label="Sažetak izvještaja" className={input} rows={5} value={c.reportSummary} disabled={locked} onChange={(x) => set('reportSummary', x.target.value)} />
-              {c.reportPublishedAt ? <p className="text-[14px] text-[#067647]">Objavljen {dateTime(c.reportPublishedAt)}.</p> : canPublish && (
+              {c.reportPublishedAt ? <p className="text-[14px] text-cm-ok">Objavljen {dateTime(c.reportPublishedAt)}.</p> : canPublish && (
                 <div className="flex flex-wrap items-center justify-end gap-3">
-                  {c.phase !== 'ZATVORENA' && <span className="text-[14px] text-[#737373]">Objava je moguća nakon isteka roka.</span>}
-                  {c.phase === 'ZATVORENA' && unanswered > 0 && <span className="text-[14px] text-[#b54708]">Još {unanswered} primjedbi bez odgovora.</span>}
+                  {c.phase !== 'ZATVORENA' && <span className="text-[14px] text-cm-t3">Objava je moguća nakon isteka roka.</span>}
+                  {c.phase === 'ZATVORENA' && unanswered > 0 && <span className="text-[14px] text-cm-up">Još {unanswered} primjedbi bez odgovora.</span>}
                   <button type="button" className={btnPrimary} disabled={busy || c.phase !== 'ZATVORENA' || unanswered > 0} onClick={publishReport}><Send01 />Objavi izvještaj</button>
                 </div>
               )}
@@ -157,10 +157,10 @@ export default function ConsultationEditor({ params }: { params: Promise<{ id: s
           <Card>
             <CardHeader title="Objava" />
             <div className="p-4 text-[14px] md:p-6">
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Na stranici Javne konsultacije. Primjedbe se primaju samo u periodu od početka do roka.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-cm-t1">Prikaži na portalu</span><span className="block text-cm-t2">Na stranici Javne konsultacije. Primjedbe se primaju samo u periodu od početka do roka.</span></span></label>
             </div>
           </Card>
-          {canDelete && c.comments.length === 0 && <button type="button" className={`${btnSecondary} w-full !text-[#b42318]`} onClick={remove}><Trash01 />Obriši</button>}
+          {canDelete && c.comments.length === 0 && <button type="button" className={`${btnSecondary} w-full !text-cm-er`} onClick={remove}><Trash01 />Obriši</button>}
         </div>
       </div>
       {toast.node}

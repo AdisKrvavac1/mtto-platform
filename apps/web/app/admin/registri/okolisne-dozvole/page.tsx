@@ -8,7 +8,7 @@ import type { MapPoint } from '@/lib/api';
 import { PERMIT_STATUS, dateShort, daysUntil } from '@/lib/format';
 
 const MapSection = dynamic(() => import('@/components/site/MapSection'), { ssr: false });
-const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker'), { ssr: false, loading: () => <div className="h-[260px] rounded-lg bg-[#f5f5f5] animate-pulse" /> });
+const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker'), { ssr: false, loading: () => <div className="h-[260px] rounded-lg bg-cm-hover animate-pulse" /> });
 
 type Permit = { id: string; registerNumber: string; operator: string; facility: string; activity: string; municipality: string; address: string; issuedAt: string; validUntil: string; status: string; description: string; lat: number | null; lng: number | null; isDemo: boolean; documentCount: number; authority: 'KANTON' | 'FEDERACIJA' };
 const MUNICIPALITIES = ['Čapljina', 'Čitluk', 'Jablanica', 'Konjic', 'Mostar', 'Neum', 'Prozor-Rama', 'Ravno', 'Stolac'];
@@ -87,7 +87,7 @@ export default function RegistryAdmin() {
       <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
         <MetricCard title="Ukupno dozvola" value={rows.length} footer={`${rows.filter((r) => r.status === 'VAZECA').length} važećih`} />
         <MetricCard title="U obnovi" value={rows.filter((r) => r.status === 'U_OBNOVI').length} footer="Postupak u toku" />
-        <MetricCard title="Ističe za 90 dana" value={expiring.length} footer={expiring.length ? <span className="text-[#d92d20]">Potrebna obnova</span> : 'Nema upozorenja'} />
+        <MetricCard title="Ističe za 90 dana" value={expiring.length} footer={expiring.length ? <span className="text-cm-er">Potrebna obnova</span> : 'Nema upozorenja'} />
         <MetricCard title="Na karti" value={points.length} footer={`${rows.length - points.length} bez lokacije`} />
       </div>
 
@@ -99,16 +99,16 @@ export default function RegistryAdmin() {
         <Card className="flex flex-col">
           <CardHeader title="Po općinama" menu />
           <ul className="flex flex-1 flex-col gap-5 p-4 md:p-6">
-            {byMuni.length === 0 && <li className="text-[14px] text-[#525252]">Registar je prazan.</li>}
-            {byMuni.map(([m, n]) => <li key={m}><span className="flex justify-between text-[14px] font-medium text-[#404040]"><span>{m}</span><span className="text-[#525252]">{n}</span></span><span className="mt-2 block"><ProgressBar value={(n / maxM) * 100} /></span></li>)}
+            {byMuni.length === 0 && <li className="text-[14px] text-cm-t2">Registar je prazan.</li>}
+            {byMuni.map(([m, n]) => <li key={m}><span className="flex justify-between text-[14px] font-medium text-cm-t2"><span>{m}</span><span className="text-cm-t2">{n}</span></span><span className="mt-2 block"><ProgressBar value={(n / maxM) * 100} /></span></li>)}
           </ul>
         </Card>
       </div>
 
       <Card className="mt-6 overflow-hidden">
         <CardHeader title="Sve dozvole" badge={<Badge tone="brand">{shown.length} od {rows.length}</Badge>} />
-        <div className="grid gap-3 border-b border-[#e5e5e5] px-4 py-4 md:grid-cols-2 md:px-6 lg:grid-cols-[1fr_180px_180px_180px]">
-          <label className="relative"><span className="sr-only">Pretraga</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input className={`${input} pl-10`} placeholder="Operater, postrojenje ili broj" value={fq} onChange={(e) => setFq(e.target.value)} /></label>
+        <div className="grid gap-3 border-b border-cm-ob px-4 py-4 md:grid-cols-2 md:px-6 lg:grid-cols-[1fr_180px_180px_180px]">
+          <label className="relative"><span className="sr-only">Pretraga</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" /><input className={`${input} pl-10`} placeholder="Operater, postrojenje ili broj" value={fq} onChange={(e) => setFq(e.target.value)} /></label>
           <select className={input} value={fm} onChange={(e) => setFm(e.target.value)} aria-label="Općina"><option value="">Sve općine</option>{MUNICIPALITIES.map((m) => <option key={m}>{m}</option>)}</select>
           <select className={input} value={fa} onChange={(e) => setFa(e.target.value)} aria-label="Djelatnost"><option value="">Sve djelatnosti</option>{ACTIVITIES.map((m) => <option key={m}>{m}</option>)}</select>
           <select className={input} value={fs} onChange={(e) => setFs(e.target.value)} aria-label="Status"><option value="">Svi statusi</option>{Object.entries(PERMIT_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
@@ -123,15 +123,15 @@ export default function RegistryAdmin() {
                 const soon = d >= 0 && d <= 90;
                 return (
                   <tr key={p.id} className={tr}>
-                    <td className={td}><div className="flex items-center gap-3"><Avatar name={p.operator} /><div className="min-w-0"><span className="block font-medium text-[#171717]">{p.operator}{p.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}</span><span>{p.registerNumber}</span></div></div></td>
-                    <td className={td}><span className="block text-[#171717]">{p.municipality}</span><span>{p.address || '—'}</span></td>
-                    <td className={td}><span className="block text-[#171717]">{p.facility}</span><Badge tone="gray">{p.activity}</Badge></td>
+                    <td className={td}><div className="flex items-center gap-3"><Avatar name={p.operator} /><div className="min-w-0"><span className="block font-medium text-cm-t1">{p.operator}{p.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}</span><span>{p.registerNumber}</span></div></div></td>
+                    <td className={td}><span className="block text-cm-t1">{p.municipality}</span><span>{p.address || '—'}</span></td>
+                    <td className={td}><span className="block text-cm-t1">{p.facility}</span><Badge tone="gray">{p.activity}</Badge></td>
                     <td className={td}><StatusChip status={p.status} /></td>
-                    <td className={`${td} whitespace-nowrap`}><span className={soon ? 'font-medium text-[#d92d20]' : ''}>{dateShort(p.validUntil)}</span>{soon && <span className="block text-[12px] text-[#d92d20]">još {d} dana</span>}</td>
-                    <td className={td}><span className="flex items-center gap-1.5">{p.lat ? <MarkerPin02 size={16} className="text-[var(--br-600)]" /> : <MarkerPin02 size={16} className="text-[#d4d4d4]" />}<File06 size={16} className="text-[#a3a3a3]" />{p.documentCount}</span></td>
+                    <td className={`${td} whitespace-nowrap`}><span className={soon ? 'font-medium text-cm-er' : ''}>{dateShort(p.validUntil)}</span>{soon && <span className="block text-[12px] text-cm-er">još {d} dana</span>}</td>
+                    <td className={td}><span className="flex items-center gap-1.5">{p.lat ? <MarkerPin02 size={16} className="text-[var(--br-600)]" /> : <MarkerPin02 size={16} className="text-cm-i2" />}<File06 size={16} className="text-cm-i2" />{p.documentCount}</span></td>
                     <td className={`${td} whitespace-nowrap text-right`}>
                       <a href={`/registri/okolisne-dozvole/${p.id}`} target="_blank" rel="noopener" className={iconBtn} title="Javni dosje"><LinkExternal01 /></a>
-                      <button type="button" onClick={() => remove(p)} className={`${iconBtn} hover:!text-[#d92d20]`} title="Obriši"><Trash01 /></button>
+                      <button type="button" onClick={() => remove(p)} className={`${iconBtn} hover:!text-cm-er`} title="Obriši"><Trash01 /></button>
                       <button type="button" onClick={() => edit(p)} className={iconBtn} title="Uredi"><Edit01 /></button>
                     </td>
                   </tr>
@@ -144,10 +144,10 @@ export default function RegistryAdmin() {
 
       {form && (
         <>
-          <div className="fixed inset-0 z-[55] bg-[#0a0d12]/70 backdrop-blur-[2px]" onClick={close} />
-          <form onSubmit={save} className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[560px] flex-col bg-white shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
-            <div className="flex items-start justify-between gap-4 border-b border-[#e5e5e5] px-4 py-5 md:px-6">
-              <div className="flex items-start gap-4"><span className="flex size-12 items-center justify-center rounded-[10px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><ClipboardCheck size={24} /></span><div><h2 className="text-[18px] leading-7 font-semibold text-[#171717]">{form.id ? 'Uredi dozvolu' : 'Nova okolišna dozvola'}</h2><p className="text-[14px] text-[#525252]">{form.registerNumber || 'Upis u javni registar i na kartu.'}</p></div></div>
+          <div className="fixed inset-0 z-[55] bg-cm-overlay/70 backdrop-blur-[2px]" onClick={close} />
+          <form onSubmit={save} className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[560px] flex-col bg-cm-pov shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
+            <div className="flex items-start justify-between gap-4 border-b border-cm-ob px-4 py-5 md:px-6">
+              <div className="flex items-start gap-4"><span className="flex size-12 items-center justify-center rounded-[10px] text-cm-t2 ring-1 ring-inset ring-cm-obj shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><ClipboardCheck size={24} /></span><div><h2 className="text-[18px] leading-7 font-semibold text-cm-t1">{form.id ? 'Uredi dozvolu' : 'Nova okolišna dozvola'}</h2><p className="text-[14px] text-cm-t2">{form.registerNumber || 'Upis u javni registar i na kartu.'}</p></div></div>
               <button type="button" onClick={close} className={iconBtn} aria-label="Zatvori"><XClose /></button>
             </div>
             <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6 md:px-6">
@@ -164,12 +164,12 @@ export default function RegistryAdmin() {
               </div>
               <Field label="Adresa"><input className={input} value={form.address} onChange={(e) => set('address', e.target.value)} /></Field>
               <Field label="Opis postrojenja"><textarea className={input} rows={3} value={form.description} onChange={(e) => set('description', e.target.value)} /></Field>
-              <Field label="Dokument uz dozvolu" hint="Opcionalno. Vidljiv u javnom dosjeu dozvole."><select className={`${input} mb-2`} value={docKind} onChange={(e) => setDocKind(e.target.value as keyof typeof DOC_KIND)}>{Object.entries(DOC_KIND).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select><input type="file" accept="application/pdf" className="block w-full text-[14px] text-[#525252] file:mr-3 file:rounded-[8px] file:border-0 file:bg-[var(--br-50)] file:px-3 file:py-2 file:text-[14px] file:font-semibold file:text-[var(--br-700)]" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
-              <div className="space-y-1.5"><span className="flex justify-between text-[14px] font-medium text-[#404040]"><span>Lokacija na karti</span><span className="font-normal text-[#737373]">{form.lat ? `${form.lat.toFixed(5)}, ${form.lng?.toFixed(5)}` : 'Kliknite na kartu'}</span></span>
+              <Field label="Dokument uz dozvolu" hint="Opcionalno. Vidljiv u javnom dosjeu dozvole."><select className={`${input} mb-2`} value={docKind} onChange={(e) => setDocKind(e.target.value as keyof typeof DOC_KIND)}>{Object.entries(DOC_KIND).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select><input type="file" accept="application/pdf" className="block w-full text-[14px] text-cm-t2 file:mr-3 file:rounded-[8px] file:border-0 file:bg-[var(--br-50)] file:px-3 file:py-2 file:text-[14px] file:font-semibold file:text-[var(--br-700)]" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
+              <div className="space-y-1.5"><span className="flex justify-between text-[14px] font-medium text-cm-t2"><span>Lokacija na karti</span><span className="font-normal text-cm-t3">{form.lat ? `${form.lat.toFixed(5)}, ${form.lng?.toFixed(5)}` : 'Kliknite na kartu'}</span></span>
                 <LocationPicker lat={form.lat} lng={form.lng} onChange={(la, lo) => setForm((f) => (f ? { ...f, lat: la, lng: lo } : f))} /></div>
-              {form.id ? <p className="rounded-[8px] bg-[#fafafa] p-3 text-[14px] text-[#525252]">Uz ovu dozvolu: {rows.find((r) => r.id === form.id)?.documentCount ?? 0} dokumenata. Svako spremanje s odabranim dokumentom dodaje novi (rješenje, mjerenje emisija, zapisnik).</p> : null}
+              {form.id ? <p className="rounded-[8px] bg-cm-pov2 p-3 text-[14px] text-cm-t2">Uz ovu dozvolu: {rows.find((r) => r.id === form.id)?.documentCount ?? 0} dokumenata. Svako spremanje s odabranim dokumentom dodaje novi (rješenje, mjerenje emisija, zapisnik).</p> : null}
             </div>
-            <div className="btn-row flex justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
+            <div className="btn-row flex justify-end gap-3 border-t border-cm-ob px-4 py-4 md:px-6">
               <button type="button" className={btnSecondary} onClick={close}>Odustani</button>
               <button className={btnPrimary} disabled={busy}>{busy ? 'Spremanje…' : form.id ? 'Spremi izmjene' : 'Upiši u registar'}</button>
             </div>

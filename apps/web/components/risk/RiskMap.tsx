@@ -1,4 +1,5 @@
 'use client';
+import { MsIcon } from '@/lib/msIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RiskSummary } from '@/lib/risk';
 import { LS_STATUS, fireConfidence, fireTime, fmtTime, peakForecast } from '@/lib/risk';
@@ -84,7 +85,7 @@ export default function RiskMap({ data, height = 560, dark = false }: { data: Ri
       div.type = 'button';
       div.setAttribute('aria-label', `Klizište: ${l.name}`);
       div.style.cssText = `width:26px;height:26px;border-radius:6px;background:${st.color};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer`;
-      div.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px;color:#fff">landslide</span>';
+      div.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L14 6l-3 5-2-3z"/></svg>';
       const mk = new lib.Marker({ element: div }).setLngLat([l.lng, l.lat]).setPopup(new lib.Popup({ offset: 16, maxWidth: '280px' }).setHTML(pop(`Klizište · ${st.label}`, st.color, l.name, `${esc(l.municipality)} · rizik ${l.risk}/3<br/>${esc(l.description)}${l.isDemo ? '<br/><b style="color:#786000">DEMO zapis</b>' : ''}`)));
       if (onRef.current.landslides) mk.addTo(m);
       return mk;
@@ -115,8 +116,8 @@ export default function RiskMap({ data, height = 560, dark = false }: { data: Ri
       <div className={`flex flex-wrap gap-[8px] p-[12px] md:p-[16px] ${dark ? 'border-b border-white/10' : 'border-b border-[#eff4ff]'}`} role="group" aria-label="Slojevi karte">
         {LAYERS.map((l) => (
           <button key={l.key} type="button" aria-pressed={on[l.key]} onClick={() => setOn((o) => ({ ...o, [l.key]: !o[l.key] }))}
-            className={`inline-flex items-center gap-[6px] px-[10px] py-[6px] rounded-[4px] border font-pub font-semibold text-[13px] leading-[18px] transition-colors ${on[l.key] ? (dark ? 'bg-white/10 border-white/20 text-white' : 'bg-[#eff4ff] border-transparent text-[#002042]') : `${chip} opacity-60 line-through`}`}>
-            <span aria-hidden className="material-symbols-outlined text-[16px]" style={{ color: l.color }}>{l.icon}</span>
+            className={`inline-flex items-center gap-[6px] px-[10px] py-[6px] rounded-[4px] border font-semibold text-[13px] leading-[18px] transition-colors ${on[l.key] ? (dark ? 'bg-white/10 border-white/20 text-white' : 'bg-[#eff4ff] border-transparent text-[#002042]') : `${chip} opacity-60 line-through`}`}>
+            <MsIcon name={l.icon} size={16} style={{ color: l.color }} />
             {l.label}
             {count[l.key] != null && <span className={`font-rmono text-[11px] ${dark ? 'text-white/60' : 'text-[#737780]'}`}>{count[l.key]}</span>}
           </button>
@@ -140,7 +141,7 @@ export default function RiskMap({ data, height = 560, dark = false }: { data: Ri
         <div ref={el} style={{ height }} className="relative w-full" data-engine={engine ?? ''} />
         {on.fwi && legendOk && (
           <div className="absolute left-[12px] bottom-[12px] z-[2] bg-white/95 rounded-[4px] shadow p-[8px] max-w-[220px]">
-            <p className="font-pub font-bold text-[#002042] text-[11px] tracking-[0.44px] uppercase leading-[14px] mb-[4px]">Indeks opasnosti od požara (FWI)</p>
+            <p className="font-bold text-[#002042] text-[11px] tracking-[0.44px] uppercase leading-[14px] mb-[4px]">Indeks opasnosti od požara (FWI)</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt="Legenda EFFIS FWI" className="max-w-full h-auto" onError={() => setLegendOk(false)}
               src={`${EFFIS_WMS}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetLegendGraphic&LAYER=${FWI_LAYER}&FORMAT=image/png`} />

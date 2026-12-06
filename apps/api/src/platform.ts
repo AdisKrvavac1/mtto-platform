@@ -14,7 +14,7 @@ import { sendInvite } from './users.controller';
 import { randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
 
-const ACCENTS = ['tamnoplava', 'plava', 'zelena', 'ljubicasta'];
+const ACCENTS = ['navy', 'indigo', 'cijan', 'eko', 'zlatna', 'tamnoplava', 'plava', 'zelena', 'ljubicasta'];
 const ID_RE = /^[a-z0-9-]{2,40}$/;
 const HOST_RE = /^(localhost|(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/;
 

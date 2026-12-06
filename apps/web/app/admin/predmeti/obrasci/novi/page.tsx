@@ -8,7 +8,7 @@ export default function NewForm() {
   return (
     <>
       <PageTitle kicker="Obrazac postaje dostupan na portalu kad ga označite kao aktivan." crumbs={['E-pisarnica', 'Obrasci', 'Novi obrazac']} title="Novi obrazac" />
-      {canPublish ? <FormSettings canPublish /> : <p className="text-[16px] text-[#525252]">Obrasce kreira administrator.</p>}
+      {canPublish ? <FormSettings canPublish /> : <p className="text-[16px] text-cm-t2">Obrasce kreira administrator.</p>}
     </>
   );
 }

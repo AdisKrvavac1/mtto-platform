@@ -74,6 +74,8 @@ export function noticeMail(n: { title: string; body: string; authorName: string 
   };
 }
 
+/** Akcenti CMS-a (D · Brend akcent) i prevod starih vrijednosti. */
+export const CMS_ACCENTS: Record<string, string> = { navy: 'navy', indigo: 'indigo', cijan: 'cijan', eko: 'eko', zlatna: 'zlatna', tamnoplava: 'navy', plava: 'cijan', zelena: 'eko', ljubicasta: 'indigo' };
 /** Izgled CMS-a po korisniku: gustina tabela, početna stranica, zadani prikaz kalendara. */
 export const START_PAGES = ['/admin', '/admin/kalendar', '/admin/objave', '/admin/dokumenti', '/admin/predmeti', '/admin/registri', '/admin/postavke?tab=obavijesti'];
 export function cleanUi(b: any) {
@@ -81,8 +83,9 @@ export function cleanUi(b: any) {
     density: b?.density === 'compact' ? 'compact' : 'normal',
     startPage: START_PAGES.includes(b?.startPage) ? b.startPage : '/admin',
     calendarView: ['mjesec', 'sedmica', 'dan', 'lista'].includes(b?.calendarView) ? b.calendarView : 'mjesec',
-    // bez izbora vrijedi boja institucije (tenants.theme.cmsAccent), pa tamnoplava (ADR 0036, 0037)
-    ...(['tamnoplava', 'plava', 'zelena', 'ljubicasta'].includes(b?.accent) ? { accent: b.accent as string } : {}),
+    theme: ['svijetla', 'tamna', 'sistem'].includes(b?.theme) ? b.theme : 'svijetla',
+    // bez izbora vrijedi boja institucije (tenants.theme.cmsAccent), pa indigo (Figma „CMS — redizajn“); stare vrijednosti se prevode
+    ...(CMS_ACCENTS[b?.accent] ? { accent: CMS_ACCENTS[b.accent] } : {}),
   };
 }
 

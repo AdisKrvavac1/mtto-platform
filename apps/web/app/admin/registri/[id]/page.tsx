@@ -32,7 +32,7 @@ export default function RegistryPage() {
     try { await adminFetch(`/admin/registries/${reg.id}`, { method: 'DELETE' }); toast.ok('Registar obrisan'); router.push('/admin/registri'); } catch (e: any) { toast.err(e.message); }
   }
 
-  if (!reg) return <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" />;
+  if (!reg) return <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover" />;
   const editable = canWrite && inScope;
   return (
     <>
@@ -44,7 +44,7 @@ export default function RegistryPage() {
         {reg.public && <a className={btnPrimary} href={`/registri/${reg.slug}`} target="_blank" rel="noopener"><LinkExternal01 />Na portalu</a>}
         {canPublish && count === 0 && <button type="button" className={btnDanger} onClick={remove}><Trash01 />Obriši</button>}
       </PageTitle>
-      {!inScope && canWrite && <p className="mb-6 rounded-[8px] bg-[#fafafa] p-3 text-[14px] text-[#404040] ring-1 ring-inset ring-[#e5e5e5]">Registar pripada sektoru „{reg.sector}“. Zapise možete pregledati, a mijenjaju ih korisnici tog sektora.</p>}
+      {!inScope && canWrite && <p className="mb-6 rounded-[8px] bg-cm-pov2 p-3 text-[14px] text-cm-t2 ring-1 ring-inset ring-cm-ob">Registar pripada sektoru „{reg.sector}“. Zapise možete pregledati, a mijenjaju ih korisnici tog sektora.</p>}
       <div className="mb-6">
         <Tabs<Tab> value={tab} onChange={setTab} items={[
           { value: 'zapisi', label: 'Zapisi', count },

@@ -58,8 +58,8 @@ export default function RegistrySettings({ registry, canPublish, onSaved }: { re
           <div className="md:col-span-8"><Field label="Pravni osnov" hint="Zakon ili pravilnik po kojem se registar vodi"><input className={input} value={s.legalBasis} disabled={locked} onChange={(e) => set('legalBasis', e.target.value)} /></Field></div>
           <div className="md:col-span-4">
             <Field label="Adresa na portalu" hint={registry ? 'Ne mijenja se nakon kreiranja' : 'Prazno = iz naziva'}>
-              <div className="flex items-center rounded-[8px] ring-1 ring-inset ring-[#d4d4d4] bg-[#fafafa] text-[14px]"><span className="pl-3 text-[#737373]">/registri/</span>
-                <input className="h-10 min-w-0 flex-1 rounded-r-[8px] bg-white px-2 text-[16px] outline-none disabled:bg-[#fafafa]" value={s.slug} disabled={!!registry || locked} onChange={(e) => set('slug', e.target.value)} /></div>
+              <div className="flex items-center rounded-[8px] ring-1 ring-inset ring-cm-obj bg-cm-pov2 text-[14px]"><span className="pl-3 text-cm-t3">/registri/</span>
+                <input className="h-10 min-w-0 flex-1 rounded-r-[8px] bg-cm-pov px-2 text-[16px] outline-none disabled:bg-cm-pov2" value={s.slug} disabled={!!registry || locked} onChange={(e) => set('slug', e.target.value)} /></div>
             </Field>
           </div>
           <div className="md:col-span-12 grid gap-3 sm:grid-cols-2">
@@ -78,15 +78,15 @@ export default function RegistrySettings({ registry, canPublish, onSaved }: { re
         <CardHeader title="Prikaz" description="Naslov zapisa u tabeli, dosjeu i na karti." />
         <div className="grid gap-4 p-6 md:grid-cols-2">
           <Field label="Naslovno polje"><select className={input} value={s.titleField} disabled={locked} onChange={(e) => set('titleField', e.target.value)}><option value="">Prvo tekstualno polje</option>{textFields.map((f) => <option key={f._id} value={f.key}>{f.label}</option>)}</select></Field>
-          <div className="text-[14px] text-[#525252]">
-            <p><span className="font-medium text-[#404040]">{fields.filter((f) => f.public).length}</span> javnih i <span className="font-medium text-[#404040]">{fields.filter((f) => !f.public).length}</span> internih polja. Interna polja (napomene, kontakt podnosioca) vidi samo CMS.</p>
-            {removed.length > 0 && <p className="mt-2 text-[#b54708]">Uklanjate: {removed.map((f) => `${f.label} (${typeLabel(f.type)})`).join(', ')}. Postojeće vrijednosti ostaju u bazi i internom izvozu, ali se više ne prikazuju.</p>}
+          <div className="text-[14px] text-cm-t2">
+            <p><span className="font-medium text-cm-t2">{fields.filter((f) => f.public).length}</span> javnih i <span className="font-medium text-cm-t2">{fields.filter((f) => !f.public).length}</span> internih polja. Interna polja (napomene, kontakt podnosioca) vidi samo CMS.</p>
+            {removed.length > 0 && <p className="mt-2 text-cm-up">Uklanjate: {removed.map((f) => `${f.label} (${typeLabel(f.type)})`).join(', ')}. Postojeće vrijednosti ostaju u bazi i internom izvozu, ali se više ne prikazuju.</p>}
           </div>
         </div>
       </Card>
 
       {!locked && (
-        <div className="btn-row sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-[#e5e5e5] bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
+        <div className="btn-row sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-cm-ob bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
           {!registry && <button type="button" className={btnTertiary} onClick={() => router.push('/admin/registri')}>Odustani</button>}
           <button className={btnPrimary} disabled={busy}>{registry ? 'Spremi postavke' : 'Kreiraj registar'}</button>
         </div>
@@ -98,10 +98,10 @@ export default function RegistrySettings({ registry, canPublish, onSaved }: { re
 
 function Toggle({ checked, onChange, title, text, disabled }: { checked: boolean; onChange: (v: boolean) => void; title: string; text: string; disabled?: boolean }) {
   return (
-    <label className={`flex cursor-pointer items-start gap-3 rounded-[12px] p-4 ring-1 ring-inset ${checked ? 'bg-[var(--br-50)] ring-[var(--br-300)]' : 'ring-[#e5e5e5]'} ${disabled ? 'cursor-default opacity-70' : ''}`}>
+    <label className={`flex cursor-pointer items-start gap-3 rounded-[12px] p-4 ring-1 ring-inset ${checked ? 'bg-[var(--br-50)] ring-[var(--br-300)]' : 'ring-cm-ob'} ${disabled ? 'cursor-default opacity-70' : ''}`}>
       <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
-      <span aria-hidden className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--br-500)] ${checked ? 'bg-[var(--br-600)]' : 'bg-[#e5e5e5]'}`}><span className={`size-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : ''}`} /></span>
-      <span><span className="block text-[14px] font-medium text-[#404040]">{title}</span><span className="block text-[14px] text-[#525252]">{text}</span></span>
+      <span aria-hidden className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--br-500)] ${checked ? 'bg-[var(--br-600)]' : 'bg-cm-ob'}`}><span className={`size-4 rounded-full bg-cm-pov shadow transition-transform ${checked ? 'translate-x-4' : ''}`} /></span>
+      <span><span className="block text-[14px] font-medium text-cm-t2">{title}</span><span className="block text-[14px] text-cm-t2">{text}</span></span>
     </label>
   );
 }

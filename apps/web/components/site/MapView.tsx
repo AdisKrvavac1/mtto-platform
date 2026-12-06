@@ -1,4 +1,5 @@
 'use client';
+import { ArrowRight } from '@untitledui/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MapPoint } from '@/lib/api';
 import { esc, mountMap, type Engine } from '@/lib/map';
@@ -133,7 +134,7 @@ export default function MapView({ points, height = 520, compact = false, fill = 
                 <p className="font-label-badge text-label-badge text-on-surface-variant">{selected.lat.toFixed(4)}° N, {selected.lng.toFixed(4)}° E</p>
                 {selected.link && (
                   <a href={selected.link} className="inline-flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-button text-button">
-                    Otvori detalje<span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    Otvori detalje<ArrowRight size={18} />
                   </a>
                 )}
                 <button type="button" onClick={() => setSelected(null)} className="block font-button text-button text-on-surface-variant hover:text-primary">← Sve lokacije</button>

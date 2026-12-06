@@ -18,7 +18,7 @@ export default function MyDetails({ toast }: { toast: { ok: (m: string) => void;
   const file = useRef<HTMLInputElement>(null);
   const fill = (m: Me) => { setMe(m); setF({ name: m.name, phone: m.phone || m.employee?.phone || '', jobTitle: m.jobTitle || m.employee?.jobTitle || '' }); };
   useEffect(() => { adminFetch<Me>('/admin/me').then(fill).catch((e) => toast.err(e.message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!me) return <div className="h-96 animate-pulse rounded-[12px] bg-[#f5f5f5]" />;
+  if (!me) return <div className="h-96 animate-pulse rounded-[12px] bg-cm-hover" />;
   const dirty = f.name !== me.name || f.phone !== (me.phone || me.employee?.phone || '') || f.jobTitle !== (me.jobTitle || me.employee?.jobTitle || '');
   async function save(e?: React.FormEvent) {
     e?.preventDefault(); setBusy(true);
@@ -37,17 +37,17 @@ export default function MyDetails({ toast }: { toast: { ok: (m: string) => void;
       <SectionHead title="Lični podaci" sub="Vaše ime, fotografija i kontakt u CMS-u.">{actions}</SectionHead>
       <Row label="Ime i prezime" required><input required className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Row>
       <Row label="E-mail adresa" hint="Služi za prijavu; mijenja je administrator.">
-        <div className="relative"><Mail01 size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input className={`${input} pl-10`} value={me.email} disabled readOnly /></div>
+        <div className="relative"><Mail01 size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" /><input className={`${input} pl-10`} value={me.email} disabled readOnly /></div>
       </Row>
       <Row label="Fotografija" hint="Prikazuje se uz vaše ime u CMS-u.">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           {me.avatarId ? <img src={`/api/media/${me.avatarId}`} alt="" className="size-16 shrink-0 rounded-full object-cover ring-1 ring-black/10" /> : <Avatar name={me.name} size={64} />}
           <div className="flex-1">
             <button type="button" onClick={() => file.current?.click()} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); photo(e.dataTransfer.files?.[0]); }}
-              className={`flex w-full flex-col items-center gap-3 rounded-[12px] px-6 py-4 text-center ring-inset ${drag ? 'ring-2 ring-[var(--br-600)]' : 'ring-1 ring-[#e5e5e5]'}`}>
-              <span className="flex size-10 items-center justify-center rounded-[8px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UploadCloud02 size={20} /></span>
-              <span className="text-[14px] text-[#525252]"><b className="font-semibold text-[var(--br-700)]">Kliknite za učitavanje</b> ili prevucite fotografiju</span>
-              <span className="text-[12px] text-[#737373]">JPG, PNG ili WEBP, do 2 MB</span>
+              className={`flex w-full flex-col items-center gap-3 rounded-[12px] px-6 py-4 text-center ring-inset ${drag ? 'ring-2 ring-[var(--br-600)]' : 'ring-1 ring-cm-ob'}`}>
+              <span className="flex size-10 items-center justify-center rounded-[8px] text-cm-t2 ring-1 ring-inset ring-cm-obj shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UploadCloud02 size={20} /></span>
+              <span className="text-[14px] text-cm-t2"><b className="font-semibold text-[var(--br-700)]">Kliknite za učitavanje</b> ili prevucite fotografiju</span>
+              <span className="text-[12px] text-cm-t3">JPG, PNG ili WEBP, do 2 MB</span>
             </button>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { photo(e.target.files?.[0]); e.target.value = ''; }} />
             {me.avatarId && <button type="button" className={`${btnTertiary} mt-2`} onClick={async () => { try { fill(await adminFetch<Me>('/admin/me/avatar', { method: 'DELETE' })); } catch (x: any) { toast.err(x.message); } }}>Ukloni fotografiju</button>}
@@ -62,11 +62,11 @@ export default function MyDetails({ toast }: { toast: { ok: (m: string) => void;
           {me.employee?.sector && <Badge tone="gray">Sektor: {me.employee.sector}</Badge>}
           {me.headOf.map((k) => <Badge key={k} tone="success">Rukovodilac: {k}</Badge>)}
           {me.sectors.length > 0 && <Badge tone="gray">Uređuje: {me.sectors.join(', ')}</Badge>}
-          {!me.employee && <span className="text-[14px] text-[#737373]">Niste u evidenciji zaposlenih (veza je po e-mailu).</span>}
+          {!me.employee && <span className="text-[14px] text-cm-t3">Niste u evidenciji zaposlenih (veza je po e-mailu).</span>}
         </div>
       </Row>
       <Row label="Radne grupe">
-        {me.groups.length ? <div className="flex flex-wrap gap-2">{me.groups.map((g) => <Badge key={g.id} tone={g.coordinator ? 'brand' : 'gray'}>{g.name}{g.coordinator ? ' · koordinator' : ''}</Badge>)}</div> : <span className="text-[14px] text-[#737373]">Niste član nijedne radne grupe.</span>}
+        {me.groups.length ? <div className="flex flex-wrap gap-2">{me.groups.map((g) => <Badge key={g.id} tone={g.coordinator ? 'brand' : 'gray'}>{g.name}{g.coordinator ? ' · koordinator' : ''}</Badge>)}</div> : <span className="text-[14px] text-cm-t3">Niste član nijedne radne grupe.</span>}
       </Row>
       <div className="flex justify-end gap-3 pt-5">{actions}</div>
     </form>

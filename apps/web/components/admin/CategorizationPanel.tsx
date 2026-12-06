@@ -37,7 +37,7 @@ export default function CategorizationPanel({ caseId, data, open, editable, onCh
     catch (e: any) { toast.err(e.message); return false; } finally { setBusy(false); }
   }
 
-  if (!s) return <div className="h-40 animate-pulse rounded-[12px] bg-[#f5f5f5]" />;
+  if (!s) return <div className="h-40 animate-pulse rounded-[12px] bg-cm-hover" />;
   const planned = s.inspections.find((i) => i.status === 'PLANIRAN');
   const lastRec = [...s.inspections].reverse().find((i) => i.status === 'OBAVLJEN')?.recommended;
   const can = editable && open;
@@ -48,19 +48,19 @@ export default function CategorizationPanel({ caseId, data, open, editable, onCh
       <CardHeader title="Kategorizacija" description="Komisijski pregled, rješenje i upis u javni registar smještajnih objekata." />
       <div className="space-y-6 px-6 pb-6">
         <section>
-          <h3 className="text-[14px] font-semibold text-[#171717]">Komisijski pregled</h3>
-          {s.inspections.length === 0 && <p className="mt-1 text-[14px] text-[#737373]">Pregled još nije zakazan.</p>}
+          <h3 className="text-[14px] font-semibold text-cm-t1">Komisijski pregled</h3>
+          {s.inspections.length === 0 && <p className="mt-1 text-[14px] text-cm-t3">Pregled još nije zakazan.</p>}
           <ul className="mt-3 space-y-3">
             {s.inspections.map((i) => (
-              <li key={i.id} className="rounded-[8px] p-4 ring-1 ring-inset ring-[#e5e5e5]">
+              <li key={i.id} className="rounded-[8px] p-4 ring-1 ring-inset ring-cm-ob">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[14px] font-medium text-[#171717]">{dateTime(i.scheduledAt)}</p>
+                  <p className="text-[14px] font-medium text-cm-t1">{dateTime(i.scheduledAt)}</p>
                   <Badge tone={INS[i.status].tone} dot>{INS[i.status].label}</Badge>
                   {i.recommended && <Badge tone={i.recommended === 'NE_ISPUNJAVA' ? 'error' : 'brand'}>Preporuka: {REC[i.recommended]}</Badge>}
                 </div>
-                <p className="mt-1 text-[14px] text-[#404040]">{i.location}</p>
-                <p className="mt-1 text-[12px] text-[#737373]">Komisija: {i.members.join(', ')}</p>
-                {i.findings && <p className="mt-2 whitespace-pre-wrap text-[14px] text-[#404040]">{i.findings}</p>}
+                <p className="mt-1 text-[14px] text-cm-t2">{i.location}</p>
+                <p className="mt-1 text-[12px] text-cm-t3">Komisija: {i.members.join(', ')}</p>
+                {i.findings && <p className="mt-2 whitespace-pre-wrap text-[14px] text-cm-t2">{i.findings}</p>}
                 {can && i.status === 'PLANIRAN' && !rec && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button type="button" className={btnPrimary} onClick={() => setRec({ id: i.id, status: 'OBAVLJEN', recommended: '', findings: '' })}><CheckCircle />Upiši nalaz</button>
@@ -93,23 +93,23 @@ export default function CategorizationPanel({ caseId, data, open, editable, onCh
               <Field label="Članovi komisije" required hint="Jedno ime po redu. Podnosilac ne vidi imena.">
                 <textarea className={input} rows={3} value={form.members} onChange={(e) => setForm({ ...form, members: e.target.value })} />
               </Field>
-              <p className="text-[12px] text-[#737373]">Podnosilac dobija termin e-mailom i vidi ga pri praćenju statusa.</p>
+              <p className="text-[12px] text-cm-t3">Podnosilac dobija termin e-mailom i vidi ga pri praćenju statusa.</p>
               <div className="flex justify-end gap-2"><button type="button" className={btnSecondary} onClick={() => setPlan(false)}>Odustani</button><button className={btnPrimary} disabled={busy}>Zakaži</button></div>
             </form>
           ) : <button type="button" className={`${btnSecondary} mt-3`} onClick={() => setPlan(true)}><CalendarPlus01 />{s.inspections.length ? 'Zakaži novi termin' : 'Zakaži pregled'}</button>)}
         </section>
 
-        <section className="border-t border-[#e5e5e5] pt-5">
-          <h3 className="text-[14px] font-semibold text-[#171717]">Rješenje i registar</h3>
+        <section className="border-t border-cm-ob pt-5">
+          <h3 className="text-[14px] font-semibold text-cm-t1">Rješenje i registar</h3>
           {s.entry ? (
-            <div className="mt-3 rounded-[8px] bg-[#fafafa] p-4 ring-1 ring-inset ring-[#e5e5e5]">
-              <p className="flex items-center gap-2 text-[14px] font-medium text-[#171717]"><Star01 size={16} className="text-[var(--br-600)]" />{REC[s.entry.data.kategorija] ?? s.entry.data.kategorija} · {s.entry.data.status}</p>
-              <p className="mt-1 text-[14px] text-[#404040]">Rješenje {s.entry.data.rjesenje} od {dateShort(s.entry.data.datumRjesenja)}, vrijedi do {dateShort(s.entry.data.vrijediDo)}</p>
+            <div className="mt-3 rounded-[8px] bg-cm-pov2 p-4 ring-1 ring-inset ring-cm-ob">
+              <p className="flex items-center gap-2 text-[14px] font-medium text-cm-t1"><Star01 size={16} className="text-[var(--br-600)]" />{REC[s.entry.data.kategorija] ?? s.entry.data.kategorija} · {s.entry.data.status}</p>
+              <p className="mt-1 text-[14px] text-cm-t2">Rješenje {s.entry.data.rjesenje} od {dateShort(s.entry.data.datumRjesenja)}, vrijedi do {dateShort(s.entry.data.vrijediDo)}</p>
               {s.registry && <Link className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--br-700)] hover:underline" href={`/admin/registri/${s.registry.id}`}><Building07 size={16} />{s.registry.name}</Link>}
-              {open && <p className="mt-3 text-[12px] text-[#737373]">Sljedeći korak: označite predmet kao riješen i pošaljite podnosiocu obavještenje o rješenju.</p>}
+              {open && <p className="mt-3 text-[12px] text-cm-t3">Sljedeći korak: označite predmet kao riješen i pošaljite podnosiocu obavještenje o rješenju.</p>}
             </div>
           ) : !s.done ? (
-            <p className="mt-1 text-[14px] text-[#737373]">Rješenje se donosi nakon obavljenog pregleda.</p>
+            <p className="mt-1 text-[14px] text-cm-t3">Rješenje se donosi nakon obavljenog pregleda.</p>
           ) : can ? (
             <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); post('/decision', { ...dec, kategorija: dec.kategorija || suggested }, 'Kategorija upisana u registar'); }}>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -131,10 +131,10 @@ export default function CategorizationPanel({ caseId, data, open, editable, onCh
                   </select>
                 </Field>
               )}
-              {lastRec === 'NE_ISPUNJAVA' && <p className="text-[12px] text-[#b54708]">Komisija je preporučila da objekt ne ispunjava uslove. Ako se zahtjev odbija, umjesto rješenja odaberite „Odbij“ u obradi predmeta.</p>}
+              {lastRec === 'NE_ISPUNJAVA' && <p className="text-[12px] text-cm-up">Komisija je preporučila da objekt ne ispunjava uslove. Ako se zahtjev odbija, umjesto rješenja odaberite „Odbij“ u obradi predmeta.</p>}
               <div className="flex justify-end"><button className={btnPrimary} disabled={busy}>Upiši u registar</button></div>
             </form>
-          ) : <p className="mt-1 text-[14px] text-[#737373]">Pregled je obavljen; rješenje još nije upisano.</p>}
+          ) : <p className="mt-1 text-[14px] text-cm-t3">Pregled je obavljen; rješenje još nije upisano.</p>}
         </section>
       </div>
     </Card>

@@ -50,14 +50,14 @@ function InviteLink({ inv, onClose }: { inv: Invite; onClose: () => void }) {
   return (
     <div className="space-y-4">
       {inv.mailed && inv.mailConfigured
-        ? <p className="flex items-start gap-2 rounded-[8px] bg-[#ecfdf3] p-3 text-[14px] leading-5 text-[#067647] ring-1 ring-inset ring-[#abefc6]"><Mail01 size={20} className="shrink-0" />Link je poslan na <strong>{inv.email}</strong>. Ako poruka ne stigne za nekoliko minuta (provjeriti i neželjenu poštu), pošaljite link ispod.</p>
-        : <p className="flex items-start gap-2 rounded-[8px] bg-[#fffaeb] p-3 text-[14px] leading-5 text-[#b54708] ring-1 ring-inset ring-[#fedf89]"><AlertTriangle size={20} className="shrink-0" />Slanje e-maila nije podešeno, pa poruka čeka u redu. Pošaljite link ispod korisniku sami.</p>}
-      <p className="text-[14px] leading-5 text-[#525252]">Korisnik: <strong className="text-[#171717]">{inv.email}</strong>. Link važi {inv.expiresInHours} sata i može se iskoristiti samo jednom. Nakon aktivacije korisnik će morati uključiti dvofaktorsku prijavu.</p>
-      <div className="flex items-center gap-2 rounded-[8px] bg-[#fafafa] p-3 ring-1 ring-inset ring-[#e5e5e5]">
-        <code className="min-w-0 flex-1 break-all text-[13px] leading-5 text-[#171717]">{inv.link}</code>
+        ? <p className="flex items-start gap-2 rounded-[8px] bg-cm-ok-bg p-3 text-[14px] leading-5 text-cm-ok ring-1 ring-inset ring-cm-ok-ob"><Mail01 size={20} className="shrink-0" />Link je poslan na <strong>{inv.email}</strong>. Ako poruka ne stigne za nekoliko minuta (provjeriti i neželjenu poštu), pošaljite link ispod.</p>
+        : <p className="flex items-start gap-2 rounded-[8px] bg-cm-up-bg p-3 text-[14px] leading-5 text-cm-up ring-1 ring-inset ring-cm-up-ob"><AlertTriangle size={20} className="shrink-0" />Slanje e-maila nije podešeno, pa poruka čeka u redu. Pošaljite link ispod korisniku sami.</p>}
+      <p className="text-[14px] leading-5 text-cm-t2">Korisnik: <strong className="text-cm-t1">{inv.email}</strong>. Link važi {inv.expiresInHours} sata i može se iskoristiti samo jednom. Nakon aktivacije korisnik će morati uključiti dvofaktorsku prijavu.</p>
+      <div className="flex items-center gap-2 rounded-[8px] bg-cm-pov2 p-3 ring-1 ring-inset ring-cm-ob">
+        <code className="min-w-0 flex-1 break-all text-[13px] leading-5 text-cm-t1">{inv.link}</code>
         <button type="button" className={btnSecondary} onClick={() => { navigator.clipboard?.writeText(inv.link); setCopied(true); }}><Copy01 />{copied ? 'Kopirano' : 'Kopiraj'}</button>
       </div>
-      <p className="flex items-start gap-2 rounded-[8px] bg-[#fffaeb] p-3 text-[14px] leading-5 text-[#b54708] ring-1 ring-inset ring-[#fedf89]"><AlertTriangle size={20} className="shrink-0" />Link se prikazuje samo sada. Ako se izgubi, napravite novi.</p>
+      <p className="flex items-start gap-2 rounded-[8px] bg-cm-up-bg p-3 text-[14px] leading-5 text-cm-up ring-1 ring-inset ring-cm-up-ob"><AlertTriangle size={20} className="shrink-0" />Link se prikazuje samo sada. Ako se izgubi, napravite novi.</p>
       <div className="flex justify-end"><button type="button" className={btnPrimary} onClick={onClose}>Gotovo</button></div>
     </div>
   );
@@ -87,19 +87,19 @@ function SectorPicker({ u, sectors, disabled, onSave }: { u: U; sectors: Sector[
   const [sel, setSel] = useState<string[]>(u.sectors ?? []);
   useEffect(() => setSel(u.sectors ?? []), [u.sectors]);
   const label = !u.sectors?.length ? 'Svi sektori' : u.sectors.map((k) => sectors.find((x) => x.key === k)?.name ?? k).join(', ');
-  if (u.role === 'ADMIN') return <span className="text-[14px] text-[#525252]">Svi (administrator)</span>;
+  if (u.role === 'ADMIN') return <span className="text-[14px] text-cm-t2">Svi (administrator)</span>;
   return (
     <div className="relative">
       <button ref={btn} type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="flex h-9 w-[200px] items-center justify-between gap-2 rounded-[8px] bg-white px-3 text-left text-[14px] text-[#404040] ring-1 ring-inset ring-[#d4d4d4] disabled:opacity-60">
-        <span className="truncate">{label}</span><ChevronDown size={16} className="shrink-0 text-[#a3a3a3]" />
+        className="flex h-9 w-[200px] items-center justify-between gap-2 rounded-[8px] bg-cm-pov px-3 text-left text-[14px] text-cm-t2 ring-1 ring-inset ring-cm-obj disabled:opacity-60">
+        <span className="truncate">{label}</span><ChevronDown size={16} className="shrink-0 text-cm-i2" />
       </button>
       {open && (
-        <div ref={pop} style={pos} role="dialog" aria-label={`Sektori: ${u.name}`} className="fixed z-50 w-64 rounded-[8px] bg-white p-3 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-[#e5e5e5]">
-          <p className="mb-2 text-[12px] leading-[18px] text-[#525252]">Bez označenog sektora korisnik radi nad svim sektorima.</p>
+        <div ref={pop} style={pos} role="dialog" aria-label={`Sektori: ${u.name}`} className="fixed z-50 w-64 rounded-[8px] bg-cm-pov p-3 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-cm-ob">
+          <p className="mb-2 text-[12px] leading-[18px] text-cm-t2">Bez označenog sektora korisnik radi nad svim sektorima.</p>
           {sectors.filter((x) => x.active).map((x) => (
-            <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1 py-1.5 text-[14px] text-[#404040] hover:bg-[#fafafa]">
-              <input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
+            <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1 py-1.5 text-[14px] text-cm-t2 hover:bg-cm-pov2">
+              <input type="checkbox" className="size-4 rounded border-cm-obj text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
             </label>
           ))}
           <div className="mt-3 flex justify-end gap-2"><button type="button" className={btnTertiary} onClick={() => { setSel(u.sectors ?? []); setOpen(false); }}>Odustani</button><button type="button" className={btnPrimary} onClick={() => { onSave(sel); setOpen(false); }}>Spremi</button></div>
@@ -135,19 +135,19 @@ function ModulePicker({ u, disabled, onSave }: { u: U; disabled?: boolean; onSav
   const [sel, setSel] = useState<string[]>(u.modules ?? []);
   useEffect(() => setSel(u.modules ?? []), [u.modules]);
   const label = !u.modules?.length ? 'Svi po ulozi' : u.modules.map((k) => MODULE_LABELS[k] ?? k).join(', ');
-  if (u.role === 'ADMIN') return <span className="text-[14px] text-[#525252]">Svi (administrator)</span>;
+  if (u.role === 'ADMIN') return <span className="text-[14px] text-cm-t2">Svi (administrator)</span>;
   return (
     <div className="relative">
       <button ref={btn} type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="flex h-9 w-[200px] items-center justify-between gap-2 rounded-[8px] bg-white px-3 text-left text-[14px] text-[#404040] ring-1 ring-inset ring-[#d4d4d4] disabled:opacity-60">
-        <span className="truncate">{label}</span><ChevronDown size={16} className="shrink-0 text-[#a3a3a3]" />
+        className="flex h-9 w-[200px] items-center justify-between gap-2 rounded-[8px] bg-cm-pov px-3 text-left text-[14px] text-cm-t2 ring-1 ring-inset ring-cm-obj disabled:opacity-60">
+        <span className="truncate">{label}</span><ChevronDown size={16} className="shrink-0 text-cm-i2" />
       </button>
       {open && (
-        <div ref={pop} style={pos} role="dialog" aria-label={`Moduli: ${u.name}`} className="fixed z-50 w-64 rounded-[8px] bg-white p-3 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-[#e5e5e5]">
-          <p className="mb-2 text-[12px] leading-[18px] text-[#525252]">Bez označenog modula korisnik vidi sve što mu uloga dozvoljava. Uloga i dalje određuje da li čita ili uređuje.</p>
+        <div ref={pop} style={pos} role="dialog" aria-label={`Moduli: ${u.name}`} className="fixed z-50 w-64 rounded-[8px] bg-cm-pov p-3 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-cm-ob">
+          <p className="mb-2 text-[12px] leading-[18px] text-cm-t2">Bez označenog modula korisnik vidi sve što mu uloga dozvoljava. Uloga i dalje određuje da li čita ili uređuje.</p>
           {Object.entries(MODULE_LABELS).map(([key, name]) => ({ key, name })).map((x) => (
-            <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1 py-1.5 text-[14px] text-[#404040] hover:bg-[#fafafa]">
-              <input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
+            <label key={x.key} className="flex cursor-pointer items-center gap-2 rounded-[6px] px-1 py-1.5 text-[14px] text-cm-t2 hover:bg-cm-pov2">
+              <input type="checkbox" className="size-4 rounded border-cm-obj text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={sel.includes(x.key)} onChange={(e) => setSel(e.target.checked ? [...sel, x.key] : sel.filter((k) => k !== x.key))} />{x.name}
             </label>
           ))}
           <div className="mt-3 flex justify-end gap-2"><button type="button" className={btnTertiary} onClick={() => { setSel(u.modules ?? []); setOpen(false); }}>Odustani</button><button type="button" className={btnPrimary} onClick={() => { onSave(sel); setOpen(false); }}>Spremi</button></div>
@@ -170,17 +170,17 @@ function SectorsCard({ sectors, reload, toast }: { sectors: Sector[]; reload: ()
     <Card className="mt-6">
       <CardHeader title="Sektori" badge={<Badge tone="gray">{sectors.filter((x) => x.active).length} aktivnih</Badge>}
         description="Urednik ili saradnik vezan za sektor mijenja i objavljuje samo sadržaj svog sektora; ostalo samo čita. Uskladite s organizacionom šemom Ministarstva." />
-      <ul className="divide-y divide-[#e5e5e5]">
+      <ul className="divide-y divide-cm-ob">
         {sectors.map((x) => (
           <li key={x.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 md:px-6 ${x.active ? '' : 'opacity-60'}`}>
-            <span className="min-w-0 flex-1"><span className="block text-[14px] font-medium text-[#171717]">{x.name}</span><span className="block text-[12px] text-[#525252]">Resor objava: {x.key}</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-[14px] font-medium text-cm-t1">{x.name}</span><span className="block text-[12px] text-cm-t2">Resor objava: {x.key}</span></span>
             <button type="button" className={btnTertiary} onClick={() => { const n = prompt('Novi naziv sektora', x.name)?.trim(); if (n && n !== x.name) patch(x, { name: n }, 'Naziv promijenjen'); }}>Preimenuj</button>
             <button type="button" className={btnTertiary} onClick={() => patch(x, { active: !x.active }, x.active ? 'Sektor deaktiviran' : 'Sektor aktiviran')}>{x.active ? 'Deaktiviraj' : 'Aktiviraj'}</button>
           </li>
         ))}
       </ul>
-      <form onSubmit={add} className="flex flex-wrap items-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
-        <label className="min-w-[240px] flex-1"><span className="mb-1.5 block text-[14px] font-medium text-[#404040]">Novi sektor</span><input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="npr. Sektor za inspekcijski nadzor" /></label>
+      <form onSubmit={add} className="flex flex-wrap items-end gap-3 border-t border-cm-ob px-4 py-4 md:px-6">
+        <label className="min-w-[240px] flex-1"><span className="mb-1.5 block text-[14px] font-medium text-cm-t2">Novi sektor</span><input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="npr. Sektor za inspekcijski nadzor" /></label>
         <button className={btnSecondary} disabled={name.trim().length < 2}><Plus />Dodaj sektor</button>
       </form>
     </Card>
@@ -232,12 +232,12 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
           <table className="w-full min-w-[1020px]">
             <thead><tr><th className={th}>Korisnik</th><th className={th}>Uloga</th><th className={th}>Sektori</th><th className={th}>Moduli</th><th className={th}>Status</th><th className={th}>Dvofaktorska</th><th className={th}>Zadnja prijava</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
             <tbody>
-              {users === null && <tr><td colSpan={8} className={td}><div className="h-12 animate-pulse rounded-[8px] bg-[#f5f5f5]" /></td></tr>}
+              {users === null && <tr><td colSpan={8} className={td}><div className="h-12 animate-pulse rounded-[8px] bg-cm-hover" /></td></tr>}
               {users?.map((u) => {
                 const self = u.id === me?.id;
                 return (
                   <tr key={u.id} className={`${tr} ${u.active ? '' : 'opacity-60'}`}>
-                    <td className={td}><span className="flex items-center gap-3"><Avatar name={u.name} size={40} /><span className="min-w-0"><span className="block font-medium text-[#171717]">{u.name}{self && <span className="ml-2 text-[12px] font-normal text-[#737373]">(vi)</span>}</span><span className="block truncate">{u.email}</span></span></span></td>
+                    <td className={td}><span className="flex items-center gap-3"><Avatar name={u.name} size={40} /><span className="min-w-0"><span className="block font-medium text-cm-t1">{u.name}{self && <span className="ml-2 text-[12px] font-normal text-cm-t3">(vi)</span>}</span><span className="block truncate">{u.email}</span></span></span></td>
                     <td className={td}>
                       <select aria-label={`Uloga: ${u.name}`} className={`${input} !h-9 !w-[190px] !py-1 !text-[14px]`} value={u.role} disabled={self || !u.active}
                         onChange={(e) => { const r = roles.find((x) => x.value === e.target.value); if (confirm(`Promijeniti ulogu za ${u.name} u „${r?.label}”? Korisnik će biti odjavljen.`)) patch(u, { role: e.target.value }, 'Uloga je promijenjena'); else load(); }}>
@@ -267,8 +267,8 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
 
       <Card className="mt-6">
         <CardHeader title="Uloge i prava" description="Prava po sektoru (npr. urednik samo za turizam) dodajemo kad Ministarstvo potvrdi organizacionu šemu." />
-        <dl className="grid gap-px overflow-hidden rounded-b-[12px] bg-[#e5e5e5] md:grid-cols-2">
-          {roles.map((r) => <div key={r.value} className="bg-white px-6 py-4"><dt className="text-[14px] font-semibold text-[#171717]">{r.label}</dt><dd className="mt-1 text-[14px] leading-5 text-[#525252]">{ROLE_INFO[r.value]}</dd></div>)}
+        <dl className="grid gap-px overflow-hidden rounded-b-[12px] bg-cm-ob md:grid-cols-2">
+          {roles.map((r) => <div key={r.value} className="bg-cm-pov px-6 py-4"><dt className="text-[14px] font-semibold text-cm-t1">{r.label}</dt><dd className="mt-1 text-[14px] leading-5 text-cm-t2">{ROLE_INFO[r.value]}</dd></div>)}
         </dl>
       </Card>
 
@@ -277,11 +277,11 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
 
       {(form || invite) && (
         <>
-          <div className="fixed inset-0 z-[55] bg-[#0a0d12]/70 backdrop-blur-[2px]" onClick={close} />
-          <div role="dialog" aria-modal="true" aria-labelledby="user-dlg" className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[520px] flex-col bg-white shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
-            <div className="flex items-start justify-between gap-4 border-b border-[#e5e5e5] px-4 py-5 md:px-6">
-              <div className="flex items-start gap-4"><span className="flex size-12 items-center justify-center rounded-[10px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UserPlus01 size={24} /></span>
-                <div><h2 id="user-dlg" className="text-[18px] leading-7 font-semibold text-[#171717]">{invite ? 'Link za aktivaciju' : 'Novi korisnik'}</h2><p className="text-[14px] text-[#525252]">{invite ? 'Korisnik sam postavlja lozinku.' : 'Korisnik dobija link na e-mail i sam postavlja lozinku.'}</p></div></div>
+          <div className="fixed inset-0 z-[55] bg-cm-overlay/70 backdrop-blur-[2px]" onClick={close} />
+          <div role="dialog" aria-modal="true" aria-labelledby="user-dlg" className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[520px] flex-col bg-cm-pov shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
+            <div className="flex items-start justify-between gap-4 border-b border-cm-ob px-4 py-5 md:px-6">
+              <div className="flex items-start gap-4"><span className="flex size-12 items-center justify-center rounded-[10px] text-cm-t2 ring-1 ring-inset ring-cm-obj shadow-[0_1px_2px_rgba(10,13,18,0.05)]"><UserPlus01 size={24} /></span>
+                <div><h2 id="user-dlg" className="text-[18px] leading-7 font-semibold text-cm-t1">{invite ? 'Link za aktivaciju' : 'Novi korisnik'}</h2><p className="text-[14px] text-cm-t2">{invite ? 'Korisnik sam postavlja lozinku.' : 'Korisnik dobija link na e-mail i sam postavlja lozinku.'}</p></div></div>
               <button type="button" onClick={close} className={iconBtn} aria-label="Zatvori"><XClose /></button>
             </div>
             <div className="flex-1 overflow-y-auto px-4 py-6 md:px-6">
@@ -290,18 +290,18 @@ function Users({ me, toast, onChange }: { me: CmsUser | null; toast: ReturnType<
                   <Field label="Ime i prezime" required><input className={input} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required autoFocus /></Field>
                   <Field label="Službeni e-mail" required><input type="email" className={input} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="ime.prezime@mtto.gov.ba" required /></Field>
                   <fieldset className="space-y-2">
-                    <legend className="mb-1.5 text-[14px] font-medium text-[#404040]">Uloga</legend>
+                    <legend className="mb-1.5 text-[14px] font-medium text-cm-t2">Uloga</legend>
                     {roles.map((r) => (
-                      <label key={r.value} className={`flex cursor-pointer gap-3 rounded-[12px] p-4 ring-1 ring-inset ${form.role === r.value ? 'bg-[var(--br-50)] ring-2 ring-[var(--br-600)]' : 'ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
+                      <label key={r.value} className={`flex cursor-pointer gap-3 rounded-[12px] p-4 ring-1 ring-inset ${form.role === r.value ? 'bg-[var(--br-50)] ring-2 ring-[var(--br-600)]' : 'ring-cm-ob hover:bg-cm-pov2'}`}>
                         <input type="radio" name="role" className="mt-0.5 accent-[var(--br-600)]" checked={form.role === r.value} onChange={() => setForm({ ...form, role: r.value })} />
-                        <span><span className="block text-[14px] font-semibold text-[#171717]">{r.label}</span><span className="block text-[14px] leading-5 text-[#525252]">{ROLE_INFO[r.value]}</span></span>
+                        <span><span className="block text-[14px] font-semibold text-cm-t1">{r.label}</span><span className="block text-[14px] leading-5 text-cm-t2">{ROLE_INFO[r.value]}</span></span>
                       </label>
                     ))}
                   </fieldset>
                 </form>
               )}
             </div>
-            {!invite && <div className="btn-row flex justify-end gap-3 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
+            {!invite && <div className="btn-row flex justify-end gap-3 border-t border-cm-ob px-4 py-4 md:px-6">
               <button type="button" className={btnSecondary} onClick={close}>Odustani</button>
               <button form="user-form" className={btnPrimary} disabled={busy}>{busy ? 'Kreiranje…' : 'Kreiraj i pošalji link'}</button>
             </div>}
@@ -323,11 +323,11 @@ function PublishRules({ toast, onChange }: { toast: ReturnType<typeof useToast>;
   return (
     <Card className="mt-6">
       <div className="flex flex-wrap items-start justify-between gap-4 px-4 py-5 md:px-6">
-        <div className="max-w-[640px]"><h2 className="text-[18px] font-semibold leading-7 text-[#171717]">Pravilo četiri oka za objave</h2>
-          <p className="mt-1 text-[14px] leading-5 text-[#525252]">Kad je uključeno, objavu koju je urednik napisao ili poslao na odobrenje mora objaviti drugi urednik. Administrator može objaviti i sam; to se posebno bilježi u dnevniku.</p></div>
+        <div className="max-w-[640px]"><h2 className="text-[18px] font-semibold leading-7 text-cm-t1">Pravilo četiri oka za objave</h2>
+          <p className="mt-1 text-[14px] leading-5 text-cm-t2">Kad je uključeno, objavu koju je urednik napisao ili poslao na odobrenje mora objaviti drugi urednik. Administrator može objaviti i sam; to se posebno bilježi u dnevniku.</p></div>
         <button type="button" role="switch" aria-checked={!!on} aria-label="Pravilo četiri oka" disabled={on === null} onClick={toggle}
-          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--br-500)]/40 ${on ? 'bg-[var(--br-600)]' : 'bg-[#e5e5e5]'}`}>
-          <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
+          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--br-500)]/40 ${on ? 'bg-[var(--br-600)]' : 'bg-cm-ob'}`}>
+          <span className={`absolute top-0.5 size-5 rounded-full bg-cm-pov shadow-sm transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
         </button>
       </div>
     </Card>
@@ -363,7 +363,7 @@ function AuditLog({ users, toast, rev }: { users: { id: string; name: string }[]
         <CardHeader title="Dnevnik aktivnosti" badge={chain}
           description="Svaka prijava i izmjena, s vrijednostima prije i poslije. Zapisi se ne mogu mijenjati ni brisati; svaki nosi otisak prethodnog, pa se naknadna izmjena u bazi otkriva."
           actions={<a className={btnSecondary} href={`/api/admin/audit/export.csv?${qs()}`}><Download01 />Izvoz CSV</a>} />
-        <div className="grid gap-3 border-b border-[#e5e5e5] px-4 py-4 md:grid-cols-2 md:px-6 xl:grid-cols-6">
+        <div className="grid gap-3 border-b border-cm-ob px-4 py-4 md:grid-cols-2 md:px-6 xl:grid-cols-6">
           <input className={`${input} md:col-span-2 xl:col-span-2`} placeholder="Pretraga radnje, zapisa ili korisnika" aria-label="Pretraga dnevnika" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
           <select className={input} aria-label="Vrsta zapisa" value={f.entity} onChange={(e) => setF({ ...f, entity: e.target.value })}><option value="">Sve vrste zapisa</option>{Object.entries(ENTITIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           <select className={input} aria-label="Korisnik" value={f.user} onChange={(e) => setF({ ...f, user: e.target.value })}><option value="">Svi korisnici</option>{users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select>
@@ -374,7 +374,7 @@ function AuditLog({ users, toast, rev }: { users: { id: string; name: string }[]
           <table className="w-full min-w-[820px]">
             <thead><tr><th className={th}>#</th><th className={th}>Korisnik</th><th className={th}>Radnja</th><th className={th}>Zapis</th><th className={th}>Vrijeme</th><th className={th}><span className="sr-only">Detalji</span></th></tr></thead>
             <tbody>
-              {items === null && <tr><td colSpan={6} className={td}><div className="h-12 animate-pulse rounded-[8px] bg-[#f5f5f5]" /></td></tr>}
+              {items === null && <tr><td colSpan={6} className={td}><div className="h-12 animate-pulse rounded-[8px] bg-cm-hover" /></td></tr>}
               {items?.length === 0 && <tr><td colSpan={6} className={`${td} text-center`}>Nema zapisa za odabrane filtere.</td></tr>}
               {items?.map((a) => {
                 const has = !!a.changes && Object.keys(a.changes).length > 0;
@@ -382,17 +382,17 @@ function AuditLog({ users, toast, rev }: { users: { id: string; name: string }[]
                 return (
                   <Fragment key={a.id}>
                     <tr className={tr}>
-                      <td className={`${td} tabular-nums text-[#737373]`}>{a.seq}</td>
-                      <td className={td}><span className="flex items-center gap-3 whitespace-nowrap"><Avatar name={a.userName} size={32} /><span className="font-medium text-[#171717]">{a.userName}</span></span></td>
+                      <td className={`${td} tabular-nums text-cm-t3`}>{a.seq}</td>
+                      <td className={td}><span className="flex items-center gap-3 whitespace-nowrap"><Avatar name={a.userName} size={32} /><span className="font-medium text-cm-t1">{a.userName}</span></span></td>
                       <td className={td}>{a.action}{a.entity && <span className="ml-2"><Badge tone="gray">{ENTITIES[a.entity] ?? a.entity}</Badge></span>}</td>
                       <td className={td}><span className="line-clamp-1 max-w-[280px]" title={a.target}>{a.target || '—'}</span></td>
                       <td className={`${td} whitespace-nowrap`} title={a.ip ? `Mreža ${a.ip}` : undefined}>{dateTime(a.createdAt)}</td>
                       <td className={`${td} text-right`}>{has && <button type="button" className={btnTertiary} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : a.seq)}>Izmjene<ChevronDown className={isOpen ? 'rotate-180' : ''} /></button>}</td>
                     </tr>
                     {isOpen && a.changes && (
-                      <tr><td colSpan={6} className="border-b border-[#e5e5e5] bg-[#fafafa] px-6 py-4">
-                        <table className="w-full text-[14px] leading-5"><thead><tr className="text-left text-[12px] font-semibold text-[#525252]"><th className="w-[180px] pb-2">Polje</th><th className="pb-2">Prije</th><th className="pb-2">Poslije</th></tr></thead>
-                          <tbody>{Object.entries(a.changes).map(([k, [b, c]]) => <tr key={k} className="align-top"><td className="py-1 pr-4 font-medium text-[#404040]">{FIELDS[k] ?? k}</td><td className="py-1 pr-4 text-[#b42318] [overflow-wrap:anywhere]">{show(b, k)}</td><td className="py-1 text-[#067647] [overflow-wrap:anywhere]">{show(c, k)}</td></tr>)}</tbody></table>
+                      <tr><td colSpan={6} className="border-b border-cm-ob bg-cm-pov2 px-6 py-4">
+                        <table className="w-full text-[14px] leading-5"><thead><tr className="text-left text-[12px] font-semibold text-cm-t2"><th className="w-[180px] pb-2">Polje</th><th className="pb-2">Prije</th><th className="pb-2">Poslije</th></tr></thead>
+                          <tbody>{Object.entries(a.changes).map(([k, [b, c]]) => <tr key={k} className="align-top"><td className="py-1 pr-4 font-medium text-cm-t2">{FIELDS[k] ?? k}</td><td className="py-1 pr-4 text-cm-er [overflow-wrap:anywhere]">{show(b, k)}</td><td className="py-1 text-cm-ok [overflow-wrap:anywhere]">{show(c, k)}</td></tr>)}</tbody></table>
                       </td></tr>
                     )}
                   </Fragment>
@@ -401,7 +401,7 @@ function AuditLog({ users, toast, rev }: { users: { id: string; name: string }[]
             </tbody>
           </table>
         </div>
-        {cursor && <div className="flex justify-center border-t border-[#e5e5e5] px-6 py-4"><button type="button" className={btnSecondary} onClick={() => load(true)}>Učitaj starije zapise</button></div>}
+        {cursor && <div className="flex justify-center border-t border-cm-ob px-6 py-4"><button type="button" className={btnSecondary} onClick={() => load(true)}>Učitaj starije zapise</button></div>}
       </div>
     </Card>
   );

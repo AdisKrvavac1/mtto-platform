@@ -7,6 +7,7 @@ import { AUDIENCE } from '@/lib/lifeEvents';
 import { dateShort } from '@/lib/format';
 import { Badge, Card, EmptyState, PageTitle, btnPrimary, td, th, tr, useToast } from '@/components/admin/ui';
 import { Compass03, Plus } from '@untitledui/icons';
+import { MsIcon } from '@/lib/msIcon';
 
 type Row = { id: string; slug: string; audience: 'GRADJANI' | 'PRIVREDA'; title: string; icon: string; sector: string | null; published: boolean; verified: boolean; position: number; updatedAt: string; stepCount: number };
 
@@ -26,12 +27,12 @@ export default function LifeEventsAdmin() {
         {canWrite && <button type="button" className={btnPrimary} onClick={create}><Plus />Nova situacija</button>}
       </PageTitle>
       <Card className="overflow-hidden">
-        {!rows ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : rows.length === 0 ? <EmptyState icon={Compass03} title="Još nema situacija" /> : (
+        {!rows ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-cm-hover" /> : rows.length === 0 ? <EmptyState icon={Compass03} title="Još nema situacija" /> : (
           <div className="overflow-x-auto"><table className="w-full min-w-[760px]">
             <thead><tr><th className={th}>Situacija</th><th className={th}>Za</th><th className={th}>Koraka</th><th className={th}>Stanje</th><th className={th}>Izmijenjeno</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className={tr}>
-                <td className={td}><Link href={`/admin/zivotne-situacije/${r.id}`} className="flex items-center gap-3 font-medium text-[#171717] hover:underline"><span aria-hidden className="material-symbols-outlined text-[22px] text-[var(--br-600)]">{r.icon}</span>{r.title}</Link></td>
+                <td className={td}><Link href={`/admin/zivotne-situacije/${r.id}`} className="flex items-center gap-3 font-medium text-cm-t1 hover:underline"><MsIcon name={r.icon} size={22} className="text-[var(--br-600)]" />{r.title}</Link></td>
                 <td className={td}>{AUDIENCE[r.audience]}</td>
                 <td className={`${td} tabular-nums`}>{r.stepCount}</td>
                 <td className={td}><span className="flex flex-wrap gap-1.5">{r.published ? <Badge tone="success" dot>Na portalu</Badge> : <Badge tone="gray" dot>Skriveno</Badge>}{r.verified ? <Badge tone="brand">Provjereno</Badge> : <Badge tone="warning">U pripremi</Badge>}</span></td>

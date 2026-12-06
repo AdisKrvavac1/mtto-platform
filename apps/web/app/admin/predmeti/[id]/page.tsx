@@ -61,7 +61,7 @@ export default function CasePage() {
     try { const r = await adminFetch<CaseFull>(`/admin/cases/${id}/${path}`, { method: 'POST', body: body instanceof FormData ? body : JSON.stringify(body) }); setK(r); toast.ok(ok); return true; } catch (e: any) { toast.err(e.message); return false; } finally { setBusy(false); }
   }
 
-  if (!k) return <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" />;
+  if (!k) return <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover" />;
   const editable = canWrite && inMySectors(getUser(), k.sector);
   const st = CASE_STATUS[k.status];
   const fields = k.form?.fields ?? [];
@@ -77,14 +77,14 @@ export default function CasePage() {
         <div className="space-y-6">
           <Card>
             <CardHeader title="Podaci iz zahtjeva" description={`Zaprimljeno ${dateTime(k.receivedAt)} putem portala`} />
-            <dl className="divide-y divide-[#e5e5e5] px-6">
+            <dl className="divide-y divide-cm-ob px-6">
               {fields.map((f) => (
                 <div key={f.key} className="grid gap-1 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
-                  <dt className="text-[14px] font-medium text-[#525252]">{f.label}</dt>
-                  <dd className="whitespace-pre-wrap break-words text-[14px] text-[#171717]">{show(f, k.data[f.key])}</dd>
+                  <dt className="text-[14px] font-medium text-cm-t2">{f.label}</dt>
+                  <dd className="whitespace-pre-wrap break-words text-[14px] text-cm-t1">{show(f, k.data[f.key])}</dd>
                 </div>
               ))}
-              {extra.map((key) => <div key={key} className="grid gap-1 py-3 sm:grid-cols-[2fr_3fr]"><dt className="text-[14px] text-[#737373]">{key} (uklonjeno polje)</dt><dd className="text-[14px]">{String(k.data[key])}</dd></div>)}
+              {extra.map((key) => <div key={key} className="grid gap-1 py-3 sm:grid-cols-[2fr_3fr]"><dt className="text-[14px] text-cm-t3">{key} (uklonjeno polje)</dt><dd className="text-[14px]">{String(k.data[key])}</dd></div>)}
             </dl>
           </Card>
 
@@ -100,15 +100,15 @@ export default function CasePage() {
                   const fl = [...(e.target.files ?? [])]; e.target.value = ''; if (!fl.length) return;
                   const fd = new FormData(); fl.forEach((x) => fd.append('files', x)); call('files', fd, 'Prilog dodan u spis');
                 }} /></> : undefined} />
-            {k.files.length === 0 ? <p className="px-6 pb-6 text-[14px] text-[#737373]">Nema priloga.</p> : (
-              <ul className="divide-y divide-[#e5e5e5]">
+            {k.files.length === 0 ? <p className="px-6 pb-6 text-[14px] text-cm-t3">Nema priloga.</p> : (
+              <ul className="divide-y divide-cm-ob">
                 {k.files.map((f) => (
                   <li key={f.id} className="flex items-center gap-3 px-6 py-3">
-                    <File06 size={20} className="shrink-0 text-[#a3a3a3]" />
-                    <a className="min-w-0 flex-1 truncate text-[14px] font-medium text-[#171717] hover:underline" href={`/api/admin/cases/${k.id}/files/${f.id}`} target="_blank" rel="noopener">{f.fileName}</a>
+                    <File06 size={20} className="shrink-0 text-cm-i2" />
+                    <a className="min-w-0 flex-1 truncate text-[14px] font-medium text-cm-t1 hover:underline" href={`/api/admin/cases/${k.id}/files/${f.id}`} target="_blank" rel="noopener">{f.fileName}</a>
                     <Badge tone={f.source === 'PODNOSILAC' ? 'blue' : 'gray'}>{f.source === 'PODNOSILAC' ? 'Podnosilac' : 'Službenik'}</Badge>
                     {f.scanStatus === 'NIJE_SKENIRANO' && <Badge tone="warning">Nije skenirano</Badge>}
-                    <span className="whitespace-nowrap text-[12px] text-[#737373]">{fileSize(f.size)} · {dateTime(f.createdAt)}</span>
+                    <span className="whitespace-nowrap text-[12px] text-cm-t3">{fileSize(f.size)} · {dateTime(f.createdAt)}</span>
                   </li>
                 ))}
               </ul>
@@ -119,19 +119,19 @@ export default function CasePage() {
             <CardHeader title="Historija" description="Koraci označeni „Javno“ vidi podnosilac pri praćenju statusa." />
             <ol className="space-y-0 px-6 pb-2">
               {[...k.events].reverse().map((e) => (
-                <li key={e.id} className="relative border-l border-[#e5e5e5] py-3 pl-5">
-                  <span className={`absolute -left-[5px] top-[18px] size-[9px] rounded-full ${e.public ? 'bg-[var(--br-600)]' : 'bg-[#d4d4d4]'}`} />
-                  <p className="flex flex-wrap items-center gap-2 text-[14px] text-[#171717]">
+                <li key={e.id} className="relative border-l border-cm-ob py-3 pl-5">
+                  <span className={`absolute -left-[5px] top-[18px] size-[9px] rounded-full ${e.public ? 'bg-[var(--br-600)]' : 'bg-cm-obj'}`} />
+                  <p className="flex flex-wrap items-center gap-2 text-[14px] text-cm-t1">
                     <span className="font-medium">{e.toStatus ? `${e.fromStatus ? `${CASE_STATUS[e.fromStatus].label} → ` : ''}${CASE_STATUS[e.toStatus].label}` : KIND[e.kind] ?? e.kind}</span>
                     {e.public ? <Badge tone="brand">Javno</Badge> : <Badge tone="gray">Interno</Badge>}
                   </p>
-                  {e.note && <p className="mt-1 whitespace-pre-wrap text-[14px] text-[#404040]">{e.note}</p>}
-                  <p className="mt-1 text-[12px] text-[#737373]">{e.actorName} · {dateTime(e.createdAt)}</p>
+                  {e.note && <p className="mt-1 whitespace-pre-wrap text-[14px] text-cm-t2">{e.note}</p>}
+                  <p className="mt-1 text-[12px] text-cm-t3">{e.actorName} · {dateTime(e.createdAt)}</p>
                 </li>
               ))}
             </ol>
             {editable && (
-              <form className="flex flex-col gap-3 border-t border-[#e5e5e5] px-6 py-4" onSubmit={async (ev) => { ev.preventDefault(); if (await call('note', { note }, 'Bilješka dodana')) setNote(''); }}>
+              <form className="flex flex-col gap-3 border-t border-cm-ob px-6 py-4" onSubmit={async (ev) => { ev.preventDefault(); if (await call('note', { note }, 'Bilješka dodana')) setNote(''); }}>
                 <label className="sr-only" htmlFor="note">Interna bilješka</label>
                 <textarea id="note" className={input} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Interna bilješka (vidi samo e-pisarnica)" />
                 <div className="flex justify-end"><button className={btnSecondary} disabled={busy || !note.trim()}><MessageChatSquare />Dodaj bilješku</button></div>
@@ -145,8 +145,8 @@ export default function CasePage() {
             <CardHeader title="Obrada" />
             <div className="space-y-5 px-6 pb-6">
               <div className="grid grid-cols-2 gap-4 text-[14px]">
-                <div><p className="text-[#737373]">Status</p><p className="mt-1"><Badge tone={st.tone} dot>{st.label}</Badge></p></div>
-                <div><p className="text-[#737373]">Rok ({k.form?.slaDays ?? '—'} dana)</p><p className="mt-1"><Due c={k} /></p></div>
+                <div><p className="text-cm-t3">Status</p><p className="mt-1"><Badge tone={st.tone} dot>{st.label}</Badge></p></div>
+                <div><p className="text-cm-t3">Rok ({k.form?.slaDays ?? '—'} dana)</p><p className="mt-1"><Due c={k} /></p></div>
               </div>
               <Field label="Referent">
                 <select className={input} value={k.assigneeId ?? ''} disabled={!editable || busy} onChange={(e) => call('assign', { assigneeId: e.target.value || null }, e.target.value ? 'Predmet dodijeljen' : 'Dodjela uklonjena')}>
@@ -156,7 +156,7 @@ export default function CasePage() {
               </Field>
               {editable && (
                 <div>
-                  <p className="mb-2 text-[14px] font-medium text-[#404040]">{OPEN.includes(k.status) ? 'Sljedeći korak' : 'Predmet je zatvoren'}</p>
+                  <p className="mb-2 text-[14px] font-medium text-cm-t2">{OPEN.includes(k.status) ? 'Sljedeći korak' : 'Predmet je zatvoren'}</p>
                   <div className="flex flex-wrap gap-2">
                     {NEXT[k.status].map((s) => (
                       <button key={s} type="button" className={action === s ? btnPrimary : btnSecondary} onClick={() => { setAction(action === s ? null : s); setMessage(''); }}>
@@ -169,25 +169,25 @@ export default function CasePage() {
                       <Field label={action === 'U_OBRADI' && OPEN.includes(k.status) ? 'Poruka podnosiocu' : !OPEN.includes(k.status) ? 'Razlog ponovnog otvaranja' : 'Obavještenje podnosiocu'} required={action !== 'U_OBRADI' || !OPEN.includes(k.status)}>
                         <textarea className={input} rows={4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={PLACEHOLDER[action]} />
                       </Field>
-                      {action === 'DOPUNA' && <p className="text-[12px] text-[#737373]">Dok se čeka dopuna, rok miruje.</p>}
+                      {action === 'DOPUNA' && <p className="text-[12px] text-cm-t3">Dok se čeka dopuna, rok miruje.</p>}
                       <div className="flex justify-end gap-2"><button type="button" className={btnSecondary} onClick={() => setAction(null)}>Odustani</button><button className={btnPrimary} disabled={busy}>Potvrdi</button></div>
                     </form>
                   )}
                 </div>
               )}
-              {!editable && canWrite && <p className="text-[14px] text-[#525252]">Predmet pripada sektoru „{k.sector}“. Obrađuju ga referenti tog sektora.</p>}
+              {!editable && canWrite && <p className="text-[14px] text-cm-t2">Predmet pripada sektoru „{k.sector}“. Obrađuju ga referenti tog sektora.</p>}
             </div>
           </Card>
 
           <Card>
             <CardHeader title="Podnosilac" />
-            <div className="space-y-2 px-6 pb-6 text-[14px] text-[#404040]">
+            <div className="space-y-2 px-6 pb-6 text-[14px] text-cm-t2">
               {k.anonymous ? (
                 <p>Anonimna prijava: ime i kontakt nisu sačuvani. Podnosilac prati predmet brojem i kodom i tamo vidi javne poruke.</p>
               ) : k.identityMasked && !who ? (
                 <>
                   <p>Identitet podnosioca je zaštićen. Otkriva se samo kad je nužno za postupak; razlog se upisuje u historiju predmeta i dnevnik.</p>
-                  <p className="text-[#737373]">Kontakt: {[k.hasEmail && 'e-mail', k.hasPhone && 'telefon'].filter(Boolean).join(' i ') || 'nema'} · obavještenja o statusu idu automatski</p>
+                  <p className="text-cm-t3">Kontakt: {[k.hasEmail && 'e-mail', k.hasPhone && 'telefon'].filter(Boolean).join(' i ') || 'nema'} · obavještenja o statusu idu automatski</p>
                   {editable && !revealing && <button type="button" className={btnSecondary} onClick={() => setRevealing(true)}>Prikaži identitet</button>}
                   {revealing && (
                     <form onSubmit={reveal} className="space-y-3 pt-1">
@@ -199,17 +199,17 @@ export default function CasePage() {
               ) : (
                 <>
                   {(() => { const p = who ?? k; return (<>
-                    <p className="font-medium text-[#171717]">{p.applicantName}</p>
-                    {p.applicantEmail && <p className="flex items-center gap-2"><Mail01 size={16} className="text-[#a3a3a3]" /><a className="hover:underline" href={`mailto:${p.applicantEmail}?subject=${encodeURIComponent(`Predmet ${k.number}`)}`}>{p.applicantEmail}</a></p>}
-                    {p.applicantPhone && <p className="flex items-center gap-2"><Phone01 size={16} className="text-[#a3a3a3]" /><a className="hover:underline" href={`tel:${p.applicantPhone.replace(/\s/g, '')}`}>{p.applicantPhone}</a></p>}
+                    <p className="font-medium text-cm-t1">{p.applicantName}</p>
+                    {p.applicantEmail && <p className="flex items-center gap-2"><Mail01 size={16} className="text-cm-i2" /><a className="hover:underline" href={`mailto:${p.applicantEmail}?subject=${encodeURIComponent(`Predmet ${k.number}`)}`}>{p.applicantEmail}</a></p>}
+                    {p.applicantPhone && <p className="flex items-center gap-2"><Phone01 size={16} className="text-cm-i2" /><a className="hover:underline" href={`tel:${p.applicantPhone.replace(/\s/g, '')}`}>{p.applicantPhone}</a></p>}
                   </>); })()}
-                  {who && <p className="text-[12px] text-[#b54708]">Otkriveno uz razlog; ne dijelite podatke izvan postupka.</p>}
+                  {who && <p className="text-[12px] text-cm-up">Otkriveno uz razlog; ne dijelite podatke izvan postupka.</p>}
                 </>
               )}
-              <p className="flex items-center gap-2 text-[#737373]"><Attachment01 size={16} className="text-[#a3a3a3]" />{k.files.filter((f) => f.source === 'PODNOSILAC').length} priloga podnosioca</p>
+              <p className="flex items-center gap-2 text-cm-t3"><Attachment01 size={16} className="text-cm-i2" />{k.files.filter((f) => f.source === 'PODNOSILAC').length} priloga podnosioca</p>
             </div>
           </Card>
-          {k.form?.legalBasis && <p className="px-1 text-[12px] text-[#737373]">Pravni osnov: {k.form.legalBasis}</p>}
+          {k.form?.legalBasis && <p className="px-1 text-[12px] text-cm-t3">Pravni osnov: {k.form.legalBasis}</p>}
         </div>
       </div>
       {toast.node}

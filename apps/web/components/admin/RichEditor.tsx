@@ -63,8 +63,8 @@ function safeUrl(u: string) {
   return null;
 }
 
-const btn = 'inline-flex size-8 items-center justify-center rounded-[6px] text-[#525252] hover:bg-[#f5f5f5] hover:text-[#171717] disabled:opacity-40 aria-pressed:bg-[var(--br-100)] aria-pressed:text-[var(--br-700)] [&_svg]:size-[18px]';
-const sep = <span aria-hidden className="mx-1 h-5 w-px bg-[#e5e5e5]" />;
+const btn = 'inline-flex size-8 items-center justify-center rounded-[6px] text-cm-t2 hover:bg-cm-hover hover:text-cm-t1 disabled:opacity-40 aria-pressed:bg-[var(--br-100)] aria-pressed:text-[var(--br-700)] [&_svg]:size-[18px]';
+const sep = <span aria-hidden className="mx-1 h-5 w-px bg-cm-ob" />;
 
 function Toolbar({ editor, docs, onUpload, onError }: { editor: Editor; docs: EditorDoc[]; onUpload: (f: File) => Promise<string | null>; onError: (m: string) => void }) {
   const [menu, setMenu] = useState(false);
@@ -106,7 +106,7 @@ function Toolbar({ editor, docs, onUpload, onError }: { editor: Editor; docs: Ed
   ];
 
   return (
-    <div role="toolbar" aria-label="Oblikovanje teksta" className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-[#e5e5e5] bg-white px-2 py-1.5">
+    <div role="toolbar" aria-label="Oblikovanje teksta" className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-cm-ob bg-cm-pov px-2 py-1.5">
       <T label="Poništi" on={() => c().undo().run()} disabled={!s.undo}><FlipBackward /></T>
       <T label="Ponovi" on={() => c().redo().run()} disabled={!s.redo}><FlipForward /></T>
       {sep}
@@ -124,19 +124,19 @@ function Toolbar({ editor, docs, onUpload, onError }: { editor: Editor; docs: Ed
       <T label="Citat" pressed={s.quote} on={() => c().toggleBlockquote().run()}><MessageTextSquare01 /></T>
       {sep}
       <div className="relative">
-        <button type="button" className="inline-flex h-8 items-center gap-1 rounded-[6px] px-2 text-[14px] font-semibold text-[#404040] hover:bg-[#f5f5f5]" aria-haspopup="menu" aria-expanded={menu} onMouseDown={(e) => e.preventDefault()} onClick={() => setMenu(!menu)}>
+        <button type="button" className="inline-flex h-8 items-center gap-1 rounded-[6px] px-2 text-[14px] font-semibold text-cm-t2 hover:bg-cm-hover" aria-haspopup="menu" aria-expanded={menu} onMouseDown={(e) => e.preventDefault()} onClick={() => setMenu(!menu)}>
           <Plus size={18} />Blok<ChevronDown size={16} />
         </button>
         {menu && (
-          <div role="menu" className="absolute left-0 top-9 z-20 w-64 rounded-[8px] bg-white py-1 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-[#e5e5e5]" onMouseLeave={() => setMenu(false)}>
+          <div role="menu" className="absolute left-0 top-9 z-20 w-64 rounded-[8px] bg-cm-pov py-1 shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08),0_4px_6px_-2px_rgba(10,13,18,0.03)] ring-1 ring-cm-ob" onMouseLeave={() => setMenu(false)}>
             {blocks.map(([label, I, run]) => (
-              <button key={label} type="button" role="menuitem" className="flex w-full items-center gap-3 px-3 py-2 text-left text-[14px] text-[#404040] hover:bg-[#fafafa]" onMouseDown={(e) => e.preventDefault()} onClick={() => { setMenu(false); run(); }}><I size={18} className="text-[#737373]" />{label}</button>
+              <button key={label} type="button" role="menuitem" className="flex w-full items-center gap-3 px-3 py-2 text-left text-[14px] text-cm-t2 hover:bg-cm-pov2" onMouseDown={(e) => e.preventDefault()} onClick={() => { setMenu(false); run(); }}><I size={18} className="text-cm-t3" />{label}</button>
             ))}
-            <div className="my-1 border-t border-[#e5e5e5]" />
-            <p className="px-3 pb-1 pt-1.5 text-[12px] font-semibold text-[#525252]">Dokument iz priloga</p>
-            {docs.length === 0 && <p className="px-3 pb-2 text-[13px] text-[#525252]">Prvo dodajte prilog u kartici Prilozi.</p>}
+            <div className="my-1 border-t border-cm-ob" />
+            <p className="px-3 pb-1 pt-1.5 text-[12px] font-semibold text-cm-t2">Dokument iz priloga</p>
+            {docs.length === 0 && <p className="px-3 pb-2 text-[13px] text-cm-t2">Prvo dodajte prilog u kartici Prilozi.</p>}
             {docs.map((d) => (
-              <button key={d.id} type="button" role="menuitem" className="flex w-full items-center gap-3 px-3 py-2 text-left text-[14px] text-[#404040] hover:bg-[#fafafa]" onMouseDown={(e) => e.preventDefault()} onClick={() => { setMenu(false); c().insertContent({ type: 'docLink', attrs: { id: d.id, title: d.title } }).run(); }}><File06 size={18} className="shrink-0 text-[#737373]" /><span className="truncate">{d.title}</span></button>
+              <button key={d.id} type="button" role="menuitem" className="flex w-full items-center gap-3 px-3 py-2 text-left text-[14px] text-cm-t2 hover:bg-cm-pov2" onMouseDown={(e) => e.preventDefault()} onClick={() => { setMenu(false); c().insertContent({ type: 'docLink', attrs: { id: d.id, title: d.title } }).run(); }}><File06 size={18} className="shrink-0 text-cm-t3" /><span className="truncate">{d.title}</span></button>
             ))}
           </div>
         )}
@@ -144,7 +144,7 @@ function Toolbar({ editor, docs, onUpload, onError }: { editor: Editor; docs: Ed
       {s.table && (
         <>
           {sep}
-          <span className="text-[12px] font-semibold text-[#525252]">Tabela:</span>
+          <span className="text-[12px] font-semibold text-cm-t2">Tabela:</span>
           <button type="button" className={`${btn} !w-auto px-2 text-[13px]`} onMouseDown={(e) => e.preventDefault()} onClick={() => c().addRowAfter().run()}>+ red</button>
           <button type="button" className={`${btn} !w-auto px-2 text-[13px]`} onMouseDown={(e) => e.preventDefault()} onClick={() => c().addColumnAfter().run()}>+ kolona</button>
           <button type="button" className={`${btn} !w-auto px-2 text-[13px]`} onMouseDown={(e) => e.preventDefault()} onClick={() => c().deleteRow().run()}>− red</button>
@@ -190,7 +190,7 @@ export default function RichEditor({ value, onChange, docs, onUpload, onError, d
     <div className="rich-editor">
       {editor && !disabled && <Toolbar editor={editor} docs={docs} onUpload={onUpload} onError={onError} />}
       <EditorContent editor={editor} />
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e5e5] bg-[#fafafa] px-6 py-3 text-[14px] text-[#525252]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-cm-ob bg-cm-pov2 px-6 py-3 text-[14px] text-cm-t2">
         <span>{words} riječi · {Math.max(1, Math.round(words / 200))} min čitanja</span>
         <span>Portal čisti sadržaj pri prikazu; skripte i stilovi se ne prenose.</span>
       </div>

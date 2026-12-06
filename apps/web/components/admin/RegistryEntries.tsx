@@ -7,7 +7,7 @@ import { dateShort, dateTime } from '@/lib/format';
 import { Badge, Card, EmptyState, Field, btnDanger, btnPrimary, btnSecondary, iconBtn, input, td, th, tr, type useToast } from '@/components/admin/ui';
 import { Archive, Database01, Edit01, LinkExternal01, MarkerPin02, Plus, SearchLg, Trash01, XClose } from '@untitledui/icons';
 
-const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker'), { ssr: false, loading: () => <div className="h-[260px] rounded-lg bg-[#f5f5f5] animate-pulse" /> });
+const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker'), { ssr: false, loading: () => <div className="h-[260px] rounded-lg bg-cm-hover animate-pulse" /> });
 
 type Page = { items: RegEntry[]; total: number; page: number; limit: number };
 
@@ -31,15 +31,15 @@ export default function RegistryEntries({ reg, canEdit, canDelete, toast, onChan
   return (
     <>
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[#e5e5e5] px-4 py-4 md:flex-row md:items-center md:px-6">
-          <label className="relative flex-1"><span className="sr-only">Pretraga zapisa</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" />
+        <div className="flex flex-col gap-3 border-b border-cm-ob px-4 py-4 md:flex-row md:items-center md:px-6">
+          <label className="relative flex-1"><span className="sr-only">Pretraga zapisa</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" />
             <input className={`${input} pl-10`} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={`Pretraga: ${reg.fields.filter((f) => f.search || f.unique || f.key === reg.titleField).map((f) => f.label.toLowerCase()).slice(0, 3).join(', ')}`} /></label>
           <select aria-label="Status zapisa" className={`${input} md:w-[180px]`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
             <option value="AKTIVAN">Aktivni</option><option value="ARHIVIRAN">Arhivirani</option><option value="">Svi</option>
           </select>
           {canEdit && <button type="button" className={btnPrimary} onClick={() => setOpen('new')}><Plus />Novi zapis</button>}
         </div>
-        {!res ? <div className="m-6 h-48 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : res.items.length === 0 ? (
+        {!res ? <div className="m-6 h-48 animate-pulse rounded-[12px] bg-cm-hover" /> : res.items.length === 0 ? (
           <EmptyState icon={Database01} title={q ? 'Nema zapisa za ovu pretragu' : 'Registar još nema zapisa'}>{canEdit && !q ? 'Dodajte prvi zapis ili uvezite postojeću evidenciju iz Excela (kartica Uvoz CSV).' : null}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
@@ -49,9 +49,9 @@ export default function RegistryEntries({ reg, canEdit, canDelete, toast, onChan
                 {res.items.map((e) => (
                   <tr key={e.id} className={tr}>
                     {cols.map((f, i) => (
-                      <td key={f.key} className={`${td} ${i === 0 ? 'min-w-[260px] font-medium text-[#171717]' : 'whitespace-nowrap'} ${['number', 'integer'].includes(f.type) ? 'text-right tabular-nums' : ''}`}>
+                      <td key={f.key} className={`${td} ${i === 0 ? 'min-w-[260px] font-medium text-cm-t1' : 'whitespace-nowrap'} ${['number', 'integer'].includes(f.type) ? 'text-right tabular-nums' : ''}`}>
                         {i === 0 ? <button type="button" className="text-left hover:underline" onClick={() => setOpen(e)}>{show(f, e.data[f.key])}</button> : show(f, e.data[f.key])}
-                        {i === 0 && reg.geo && e.lat != null && <MarkerPin02 size={14} aria-label="Na karti" className="ml-1.5 inline text-[#a3a3a3]" />}
+                        {i === 0 && reg.geo && e.lat != null && <MarkerPin02 size={14} aria-label="Na karti" className="ml-1.5 inline text-cm-i2" />}
                         {i === 0 && e.isDemo && <Badge tone="warning" className="ml-2">Demo</Badge>}
                         {i === 0 && e.status === 'ARHIVIRAN' && <Badge tone="gray" className="ml-2">Arhiviran</Badge>}
                       </td>
@@ -69,7 +69,7 @@ export default function RegistryEntries({ reg, canEdit, canDelete, toast, onChan
           </div>
         )}
         {res && res.total > res.limit && (
-          <div className="flex items-center justify-between border-t border-[#e5e5e5] px-6 py-3 text-[14px] text-[#525252]">
+          <div className="flex items-center justify-between border-t border-cm-ob px-6 py-3 text-[14px] text-cm-t2">
             <span>Stranica {page} od {pages} · {res.total} zapisa</span>
             <span className="flex gap-2"><button type="button" className={btnSecondary} disabled={page <= 1} onClick={() => setPage(page - 1)}>Prethodna</button><button type="button" className={btnSecondary} disabled={page >= pages} onClick={() => setPage(page + 1)}>Sljedeća</button></span>
           </div>
@@ -113,7 +113,7 @@ function EntryDrawer({ reg, entry, canEdit, canDelete, toast, onClose, onSaved }
   }
 
   const control = (f: RegField) => {
-    const p = { id: `f-${f.key}`, className: `${input} ${errs[f.key] ? 'border-[#fda29b] ring-1 ring-[#fda29b]' : ''}`, value: data[f.key] ?? '', disabled: locked, required: f.required, 'aria-invalid': !!errs[f.key] || undefined, onChange: (e: any) => setData((d) => ({ ...d, [f.key]: e.target.value })) };
+    const p = { id: `f-${f.key}`, className: `${input} ${errs[f.key] ? 'border-cm-er-ob ring-1 ring-cm-er-ob' : ''}`, value: data[f.key] ?? '', disabled: locked, required: f.required, 'aria-invalid': !!errs[f.key] || undefined, onChange: (e: any) => setData((d) => ({ ...d, [f.key]: e.target.value })) };
     switch (f.type) {
       case 'longtext': return <textarea {...p} rows={3} />;
       case 'select': return <select {...p}><option value="">—</option>{f.options?.map((o) => <option key={o}>{o}</option>)}</select>;
@@ -129,34 +129,34 @@ function EntryDrawer({ reg, entry, canEdit, canDelete, toast, onClose, onSaved }
 
   return (
     <>
-      <div className="fixed inset-0 z-[55] bg-[#0a0d12]/70 backdrop-blur-[2px]" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-labelledby="entry-dlg" className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[640px] flex-col bg-white shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
-        <div className="flex items-start justify-between gap-4 border-b border-[#e5e5e5] px-6 py-5">
-          <div className="min-w-0"><h2 id="entry-dlg" className="truncate text-[18px] font-semibold leading-7 text-[#171717]">{entry ? titleOf(reg, entry) : 'Novi zapis'}</h2>
-            <p className="text-[14px] text-[#525252]">{reg.name}{entry ? ` · izmijenjeno ${dateTime(entry.updatedAt)}` : ''}</p></div>
+      <div className="fixed inset-0 z-[55] bg-cm-overlay/70 backdrop-blur-[2px]" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-labelledby="entry-dlg" className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[640px] flex-col bg-cm-pov shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
+        <div className="flex items-start justify-between gap-4 border-b border-cm-ob px-6 py-5">
+          <div className="min-w-0"><h2 id="entry-dlg" className="truncate text-[18px] font-semibold leading-7 text-cm-t1">{entry ? titleOf(reg, entry) : 'Novi zapis'}</h2>
+            <p className="text-[14px] text-cm-t2">{reg.name}{entry ? ` · izmijenjeno ${dateTime(entry.updatedAt)}` : ''}</p></div>
           <button type="button" className={iconBtn} aria-label="Zatvori" onClick={onClose}><XClose /></button>
         </div>
         <form id="entry-form" onSubmit={save} className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
-          {entry?.status === 'ARHIVIRAN' && <p className="rounded-[8px] bg-[#fafafa] p-3 text-[14px] text-[#404040] ring-1 ring-inset ring-[#e5e5e5]">Zapis je arhiviran i ne prikazuje se na portalu.</p>}
+          {entry?.status === 'ARHIVIRAN' && <p className="rounded-[8px] bg-cm-pov2 p-3 text-[14px] text-cm-t2 ring-1 ring-inset ring-cm-ob">Zapis je arhiviran i ne prikazuje se na portalu.</p>}
           <div className="grid gap-4 md:grid-cols-2">
             {reg.fields.map((f) => (
               <div key={f.key} className={f.type === 'longtext' || f.type === 'text' && f.key === reg.titleField ? 'md:col-span-2' : ''}>
                 <Field label={f.public ? f.label : `${f.label} (interno)`} required={f.required} hint={f.help}>
                   {control(f)}
                 </Field>
-                {errs[f.key] && <p className="mt-1.5 text-[14px] text-[#d92d20]" role="alert">{errs[f.key]}</p>}
+                {errs[f.key] && <p className="mt-1.5 text-[14px] text-cm-er" role="alert">{errs[f.key]}</p>}
               </div>
             ))}
           </div>
           {reg.geo && (
             <div>
-              <p className="mb-1.5 text-[14px] font-medium text-[#404040]">Lokacija {lat != null && <button type="button" className="ml-2 text-[12px] font-semibold text-[var(--br-700)] hover:underline" disabled={locked} onClick={() => { setLat(null); setLng(null); }}>Ukloni</button>}</p>
-              {locked ? <p className="text-[14px] text-[#525252]">{lat != null ? `${lat.toFixed(5)}, ${lng?.toFixed(5)}` : 'Nije unesena'}</p> : <LocationPicker lat={lat} lng={lng} onChange={(a, b) => { setLat(a); setLng(b); }} />}
+              <p className="mb-1.5 text-[14px] font-medium text-cm-t2">Lokacija {lat != null && <button type="button" className="ml-2 text-[12px] font-semibold text-[var(--br-700)] hover:underline" disabled={locked} onClick={() => { setLat(null); setLng(null); }}>Ukloni</button>}</p>
+              {locked ? <p className="text-[14px] text-cm-t2">{lat != null ? `${lat.toFixed(5)}, ${lng?.toFixed(5)}` : 'Nije unesena'}</p> : <LocationPicker lat={lat} lng={lng} onChange={(a, b) => { setLat(a); setLng(b); }} />}
             </div>
           )}
         </form>
         {canEdit && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cm-ob px-6 py-4">
             <span className="flex gap-2">
               {entry && <button type="button" className={btnSecondary} disabled={busy} onClick={() => call({ status: entry.status === 'ARHIVIRAN' ? 'AKTIVAN' : 'ARHIVIRAN' }, entry.status === 'ARHIVIRAN' ? 'Zapis vraćen' : 'Zapis arhiviran')}><Archive />{entry.status === 'ARHIVIRAN' ? 'Vrati iz arhive' : 'Arhiviraj'}</button>}
               {entry && canDelete && <button type="button" className={btnDanger} disabled={busy} onClick={del}><Trash01 />Obriši</button>}

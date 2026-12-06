@@ -20,12 +20,12 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
   const text = `MTTO CMS – rezervni kodovi za dvofaktorsku prijavu\nSvaki kod se može iskoristiti samo jednom.\n\n${codes.join('\n')}\n`;
   return (
     <div className="space-y-4">
-      <p className="flex items-start gap-2 rounded-[8px] bg-[#fffaeb] p-3 text-[14px] leading-5 text-[#b54708] ring-1 ring-inset ring-[#fedf89]">
+      <p className="flex items-start gap-2 rounded-[8px] bg-cm-up-bg p-3 text-[14px] leading-5 text-cm-up ring-1 ring-inset ring-cm-up-ob">
         <AlertTriangle size={20} className="shrink-0" />
         Sačuvajte ove kodove na sigurnom mjestu. Prikazuju se samo sada, a trebaju vam ako izgubite telefon.
       </p>
-      <ul className="grid max-w-[360px] grid-cols-2 gap-2 font-mono text-[15px] text-[#171717]">
-        {codes.map((c) => <li key={c} className="rounded-[6px] bg-[#fafafa] px-3 py-2 text-center ring-1 ring-inset ring-[#e5e5e5]">{c}</li>)}
+      <ul className="grid max-w-[360px] grid-cols-2 gap-2 font-mono text-[15px] text-cm-t1">
+        {codes.map((c) => <li key={c} className="rounded-[6px] bg-cm-pov2 px-3 py-2 text-center ring-1 ring-inset ring-cm-ob">{c}</li>)}
       </ul>
       <div className="flex flex-wrap gap-3">
         <button type="button" className={btnSecondary} onClick={() => navigator.clipboard?.writeText(text)}><Copy01 />Kopiraj</button>
@@ -81,7 +81,7 @@ function SecurityPage() {
       <PageTitle kicker="Dvofaktorska prijava štiti CMS i kad neko sazna vašu lozinku." crumbs={['Sigurnost naloga']} title="Sigurnost naloga" />
 
       {forced && me && !me.mfaEnabled && (
-        <p role="alert" className="mt-6 flex items-start gap-3 rounded-[12px] bg-[#fef3f2] p-4 text-[14px] leading-5 text-[#b42318] ring-1 ring-inset ring-[#fecdca]">
+        <p role="alert" className="mt-6 flex items-start gap-3 rounded-[12px] bg-cm-er-bg p-4 text-[14px] leading-5 text-cm-er ring-1 ring-inset ring-cm-er-ob">
           <Lock01 size={20} className="shrink-0" />
           Dvofaktorska prijava je obavezna za sve korisnike CMS-a. Uključite je da biste nastavili s radom.
         </p>
@@ -94,14 +94,14 @@ function SecurityPage() {
           description="Pri svakoj prijavi, pored lozinke, unosite kod iz aplikacije na telefonu: Google Authenticator, Microsoft Authenticator, Authy ili sličnu."
         />
         <div className="space-y-6 p-4 md:p-6">
-          {!me && <p className="text-[14px] text-[#525252]">Učitavanje…</p>}
+          {!me && <p className="text-[14px] text-cm-t2">Učitavanje…</p>}
 
           {codes && <RecoveryCodes codes={codes} onDone={() => { setCodes(null); if (forced) location.href = '/admin'; }} />}
 
           {me && !me.mfaEnabled && !setup && !codes && (
             <div className="flex flex-wrap items-center gap-4">
-              <span className="flex size-12 items-center justify-center rounded-[10px] ring-1 ring-inset ring-[#e5e5e5]"><Phone01 size={24} className="text-[#525252]" /></span>
-              <p className="max-w-[520px] flex-1 text-[14px] leading-5 text-[#525252]">Postavljanje traje oko minutu. Trebat će vam telefon s instaliranom aplikacijom za autentifikaciju.</p>
+              <span className="flex size-12 items-center justify-center rounded-[10px] ring-1 ring-inset ring-cm-ob"><Phone01 size={24} className="text-cm-t2" /></span>
+              <p className="max-w-[520px] flex-1 text-[14px] leading-5 text-cm-t2">Postavljanje traje oko minutu. Trebat će vam telefon s instaliranom aplikacijom za autentifikaciju.</p>
               <button type="button" className={btnPrimary} disabled={busy} onClick={start}><ShieldTick />Uključi dvofaktorsku prijavu</button>
             </div>
           )}
@@ -109,17 +109,17 @@ function SecurityPage() {
           {setup && (
             <ol className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
               <li className="flex flex-col items-start gap-3">
-                <span className="text-[14px] font-semibold text-[#171717]">1. Skenirajte QR kod aplikacijom</span>
-                <img src={setup.qr} alt="QR kod za aplikaciju za autentifikaciju" width={220} height={220} className="rounded-[8px] ring-1 ring-inset ring-[#e5e5e5]" />
+                <span className="text-[14px] font-semibold text-cm-t1">1. Skenirajte QR kod aplikacijom</span>
+                <img src={setup.qr} alt="QR kod za aplikaciju za autentifikaciju" width={220} height={220} className="rounded-[8px] ring-1 ring-inset ring-cm-ob" />
               </li>
               <li className="flex flex-col gap-4">
                 <div>
-                  <span className="text-[14px] font-semibold text-[#171717]">Ne možete skenirati?</span>
-                  <p className="mt-1 text-[14px] leading-5 text-[#525252]">U aplikaciji odaberite ručni unos i upišite ključ:</p>
-                  <code className="mt-2 inline-block rounded-[6px] bg-[#fafafa] px-3 py-2 font-mono text-[14px] tracking-wider text-[#171717] ring-1 ring-inset ring-[#e5e5e5]">{setup.secret}</code>
+                  <span className="text-[14px] font-semibold text-cm-t1">Ne možete skenirati?</span>
+                  <p className="mt-1 text-[14px] leading-5 text-cm-t2">U aplikaciji odaberite ručni unos i upišite ključ:</p>
+                  <code className="mt-2 inline-block rounded-[6px] bg-cm-pov2 px-3 py-2 font-mono text-[14px] tracking-wider text-cm-t1 ring-1 ring-inset ring-cm-ob">{setup.secret}</code>
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="mfa-enable" className="block text-[14px] font-semibold text-[#171717]">2. Upišite šestocifreni kod iz aplikacije</label>
+                  <label htmlFor="mfa-enable" className="block text-[14px] font-semibold text-cm-t1">2. Upišite šestocifreni kod iz aplikacije</label>
                   <div className="flex flex-wrap items-center gap-3">
                     <CodeInput id="mfa-enable" value={code} onChange={setCode} />
                     <button type="button" className={btnPrimary} disabled={busy || code.length !== 6} onClick={enable}>Potvrdi i uključi</button>
@@ -132,21 +132,21 @@ function SecurityPage() {
 
           {me?.mfaEnabled && !codes && (
             <div className="grid gap-6 lg:grid-cols-2">
-              <section className="space-y-3 rounded-[12px] p-4 ring-1 ring-inset ring-[#e5e5e5]">
-                <h3 className="text-[16px] font-semibold text-[#171717]">Rezervni kodovi</h3>
-                <p className="text-[14px] leading-5 text-[#525252]">Preostalo neiskorištenih kodova: <b className="text-[#171717]">{me.recoveryLeft}</b>. Novi kodovi poništavaju stare.</p>
+              <section className="space-y-3 rounded-[12px] p-4 ring-1 ring-inset ring-cm-ob">
+                <h3 className="text-[16px] font-semibold text-cm-t1">Rezervni kodovi</h3>
+                <p className="text-[14px] leading-5 text-cm-t2">Preostalo neiskorištenih kodova: <b className="text-cm-t1">{me.recoveryLeft}</b>. Novi kodovi poništavaju stare.</p>
                 <div className="flex flex-wrap items-center gap-3">
                   <CodeInput id="mfa-regen" value={regen} onChange={setRegen} />
                   <button type="button" className={btnSecondary} disabled={busy || regen.length !== 6} onClick={newCodes}><RefreshCw01 />Novi kodovi</button>
                 </div>
               </section>
-              <section className="space-y-3 rounded-[12px] p-4 ring-1 ring-inset ring-[#e5e5e5]">
-                <h3 className="text-[16px] font-semibold text-[#171717]">Isključivanje</h3>
+              <section className="space-y-3 rounded-[12px] p-4 ring-1 ring-inset ring-cm-ob">
+                <h3 className="text-[16px] font-semibold text-cm-t1">Isključivanje</h3>
                 {me.mfaRequired ? (
-                  <p className="text-[14px] leading-5 text-[#525252]">Dvofaktorska prijava je obavezna za sve korisnike CMS-a i ne može se isključiti.</p>
+                  <p className="text-[14px] leading-5 text-cm-t2">Dvofaktorska prijava je obavezna za sve korisnike CMS-a i ne može se isključiti.</p>
                 ) : (
                   <>
-                    <p className="text-[14px] leading-5 text-[#525252]">Potvrdite lozinkom i kodom iz aplikacije.</p>
+                    <p className="text-[14px] leading-5 text-cm-t2">Potvrdite lozinkom i kodom iz aplikacije.</p>
                     <div className="flex flex-wrap items-center gap-3">
                       <input type="password" aria-label="Lozinka" autoComplete="current-password" placeholder="Lozinka" className={`${input} !w-[200px]`} value={disable.password} onChange={(e) => setDisable((d) => ({ ...d, password: e.target.value }))} />
                       <CodeInput id="mfa-off" value={disable.code} onChange={(v) => setDisable((d) => ({ ...d, code: v }))} />

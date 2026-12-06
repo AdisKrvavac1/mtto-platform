@@ -28,17 +28,17 @@ function Import({ onClose, onDone, toast }: { onClose: () => void; onDone: () =>
     <Drawer title="Uvoz zaposlenih" sub="CSV ili Excel (.xlsx, prvi list). Postojeći zaposleni s istim e-mailom se ažuriraju." onClose={onClose}
       footer={<><button type="button" className={btnSecondary} onClick={onClose}>Odustani</button><button type="button" className={btnPrimary} disabled={busy || !rep?.ok} onClick={() => run(true)}>{busy ? 'Uvoz…' : `Uvezi ${rep?.ok ?? ''}`}</button></>}>
       <a href="/api/admin/staff/template.csv" className={`${btnSecondary} w-fit`}><Download01 />Predložak (CSV)</a>
-      <p className="text-[14px] leading-5 text-[#525252]">Kolone: Ime, Prezime (ili „Ime i prezime“), E-mail, Telefon, Funkcija, Sektor (naziv ili ključ), Kancelarija. Redoslijed nije bitan.</p>
-      <button type="button" onClick={() => inp.current?.click()} className="flex w-full flex-col items-center gap-3 rounded-[12px] px-6 py-5 text-center ring-1 ring-inset ring-[#e5e5e5] hover:bg-[#fafafa]">
-        <span className="flex size-10 items-center justify-center rounded-[8px] text-[#525252] ring-1 ring-inset ring-[#d4d4d4]"><UploadCloud02 size={20} /></span>
-        <span className="text-[14px] text-[#525252]">{file ? <b className="font-semibold text-[#171717]">{file.name}</b> : <><b className="font-semibold text-[var(--br-700)]">Odaberite datoteku</b> (CSV ili XLSX, do 5 MB)</>}</span>
+      <p className="text-[14px] leading-5 text-cm-t2">Kolone: Ime, Prezime (ili „Ime i prezime“), E-mail, Telefon, Funkcija, Sektor (naziv ili ključ), Kancelarija. Redoslijed nije bitan.</p>
+      <button type="button" onClick={() => inp.current?.click()} className="flex w-full flex-col items-center gap-3 rounded-[12px] px-6 py-5 text-center ring-1 ring-inset ring-cm-ob hover:bg-cm-pov2">
+        <span className="flex size-10 items-center justify-center rounded-[8px] text-cm-t2 ring-1 ring-inset ring-cm-obj"><UploadCloud02 size={20} /></span>
+        <span className="text-[14px] text-cm-t2">{file ? <b className="font-semibold text-cm-t1">{file.name}</b> : <><b className="font-semibold text-[var(--br-700)]">Odaberite datoteku</b> (CSV ili XLSX, do 5 MB)</>}</span>
       </button>
       <input ref={inp} type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={(e) => { const f = e.target.files?.[0] ?? null; e.target.value = ''; setFile(f); setRep(null); if (f) run(false, f); }} />
       {rep && (
         <div className="space-y-3">
           <p className="flex flex-wrap gap-2"><Badge tone="success"><CheckCircle size={12} className="mr-1" />{rep.ok} ispravnih</Badge><Badge tone="brand">{rep.created} novih</Badge><Badge tone="gray">{rep.updated} izmjena</Badge>{rep.errors.length > 0 && <Badge tone="error">{rep.errors.length} s greškom</Badge>}</p>
-          {rep.errors.length > 0 && <ul className="max-h-40 overflow-y-auto rounded-[8px] bg-[#fef3f2] p-3 text-[14px] text-[#b42318]">{rep.errors.slice(0, 50).map((e) => <li key={e.row}>Red {e.row}: {e.error}</li>)}</ul>}
-          {rep.preview.length > 0 && <ul className="divide-y divide-[#e5e5e5] rounded-[8px] ring-1 ring-inset ring-[#e5e5e5]">{rep.preview.map((p) => <li key={p.row} className="flex items-center gap-3 px-3 py-2 text-[14px]"><span className="min-w-0 flex-1 truncate"><b className="font-medium text-[#171717]">{p.firstName} {p.lastName}</b> <span className="text-[#737373]">{p.email}</span></span><span className="text-[12px] text-[#737373]">{p.sector ?? '—'}</span><Badge tone={p.action === 'novi' ? 'brand' : 'gray'}>{p.action}</Badge></li>)}</ul>}
+          {rep.errors.length > 0 && <ul className="max-h-40 overflow-y-auto rounded-[8px] bg-cm-er-bg p-3 text-[14px] text-cm-er">{rep.errors.slice(0, 50).map((e) => <li key={e.row}>Red {e.row}: {e.error}</li>)}</ul>}
+          {rep.preview.length > 0 && <ul className="divide-y divide-cm-ob rounded-[8px] ring-1 ring-inset ring-cm-ob">{rep.preview.map((p) => <li key={p.row} className="flex items-center gap-3 px-3 py-2 text-[14px]"><span className="min-w-0 flex-1 truncate"><b className="font-medium text-cm-t1">{p.firstName} {p.lastName}</b> <span className="text-cm-t3">{p.email}</span></span><span className="text-[12px] text-cm-t3">{p.sector ?? '—'}</span><Badge tone={p.action === 'novi' ? 'brand' : 'gray'}>{p.action}</Badge></li>)}</ul>}
         </div>
       )}
     </Drawer>
@@ -54,10 +54,10 @@ function Heads({ sectors, toast }: { sectors: Sector[]; toast: Toast }) {
   if (!users) return null;
   return (
     <Card className="mt-8 overflow-hidden">
-      <div className="border-b border-[#e5e5e5] px-4 py-5 md:px-6"><h3 className="text-[18px] font-semibold text-[#171717]">Rukovodioci sektora</h3><p className="text-[14px] text-[#525252]">Rukovodilac vodi evidenciju zaposlenih svog sektora, kreira radne grupe i šalje obavijesti. Uloga u CMS-u mu ostaje ista.</p></div>
+      <div className="border-b border-cm-ob px-4 py-5 md:px-6"><h3 className="text-[18px] font-semibold text-cm-t1">Rukovodioci sektora</h3><p className="text-[14px] text-cm-t2">Rukovodilac vodi evidenciju zaposlenih svog sektora, kreira radne grupe i šalje obavijesti. Uloga u CMS-u mu ostaje ista.</p></div>
       <div className="overflow-x-auto"><table className="w-full min-w-[720px]"><thead><tr><th className={th}>Korisnik</th>{sectors.map((s) => <th key={s.key} className={`${th} text-center`}>{s.name}</th>)}</tr></thead>
         <tbody>{users.map((u) => (
-          <tr key={u.id} className={tr}><td className={td}><span className="flex items-center gap-3"><Avatar name={u.name} size={32} /><span><span className="block font-medium text-[#171717]">{u.name}</span><span className="text-[12px]">{u.email}</span></span></span></td>
+          <tr key={u.id} className={tr}><td className={td}><span className="flex items-center gap-3"><Avatar name={u.name} size={32} /><span><span className="block font-medium text-cm-t1">{u.name}</span><span className="text-[12px]">{u.email}</span></span></span></td>
             {sectors.map((s) => <td key={s.key} className={`${td} text-center`}><input type="checkbox" aria-label={`${u.name}: rukovodilac sektora ${s.name}`} className="size-4 accent-[var(--br-600)]" checked={u.headOf.includes(s.key)} onChange={(e) => set(u.id, e.target.checked ? [...u.headOf, s.key] : u.headOf.filter((k) => k !== s.key))} /></td>)}
           </tr>))}</tbody></table></div>
     </Card>
@@ -90,7 +90,7 @@ export default function Staff({ toast }: { toast: Toast }) {
     if (!confirm(`Otvoriti nalog u CMS-u za ${e.firstName} ${e.lastName} (${e.email}) s ulogom „Samo pregled“? Link za aktivaciju ide na e-mail; ulogu mijenjate u Korisnici i dnevnik.`)) return;
     try { await adminFetch('/admin/users', { method: 'POST', body: JSON.stringify({ name: `${e.firstName} ${e.lastName}`.trim(), email: e.email, role: 'PREGLED' }) }); toast.ok('Nalog je otvoren, link za aktivaciju je poslan'); load(); } catch (x: any) { toast.err(x.message); }
   }
-  if (!d) return <div className="h-96 animate-pulse rounded-[12px] bg-[#f5f5f5]" />;
+  if (!d) return <div className="h-96 animate-pulse rounded-[12px] bg-cm-hover" />;
   const counts = d.sectors.map((s) => ({ ...s, n: d.employees.filter((e) => e.sector === s.key).length }));
   return (
     <div>
@@ -99,27 +99,27 @@ export default function Staff({ toast }: { toast: Toast }) {
         <button type="button" className={btnPrimary} onClick={() => setEdit({ ...EMPTY, sector: d.manage?.[0] ?? '' })}><Plus />Dodaj zaposlenog</button>
       </SectionHead>
       <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setSector('')} className={`rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${!sector ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-[#404040] ring-[#d4d4d4]'}`}>Svi ({d.employees.length})</button>
-        {counts.map((s) => <button key={s.key} type="button" onClick={() => setSector(s.key)} className={`rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${sector === s.key ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-[#404040] ring-[#d4d4d4]'}`}>{s.name} ({s.n})</button>)}
+        <button type="button" onClick={() => setSector('')} className={`rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${!sector ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-cm-t2 ring-cm-obj'}`}>Svi ({d.employees.length})</button>
+        {counts.map((s) => <button key={s.key} type="button" onClick={() => setSector(s.key)} className={`rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${sector === s.key ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-cm-t2 ring-cm-obj'}`}>{s.name} ({s.n})</button>)}
       </div>
       <Card className="mt-5 overflow-hidden">
-        <div className="flex flex-wrap items-center gap-4 border-b border-[#e5e5e5] px-4 py-4 md:px-6">
-          <label className="relative w-full md:w-[320px]"><span className="sr-only">Pretraga zaposlenih</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input className={`${input} pl-10`} placeholder="Ime, e-mail ili funkcija" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-          <label className="ml-auto flex items-center gap-2 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={all} onChange={(e) => setAll(e.target.checked)} />Prikaži i neaktivne</label>
+        <div className="flex flex-wrap items-center gap-4 border-b border-cm-ob px-4 py-4 md:px-6">
+          <label className="relative w-full md:w-[320px]"><span className="sr-only">Pretraga zaposlenih</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" /><input className={`${input} pl-10`} placeholder="Ime, e-mail ili funkcija" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+          <label className="ml-auto flex items-center gap-2 text-[14px] text-cm-t2"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={all} onChange={(e) => setAll(e.target.checked)} />Prikaži i neaktivne</label>
         </div>
         {rows.length === 0 ? <EmptyState icon={Users01} title="Nema zaposlenih">Dodajte zaposlene ručno ili uvezite tabelu iz Excela.</EmptyState> : (
           <div className="overflow-x-auto"><table className="w-full min-w-[900px]">
             <thead><tr><th className={th}>Ime i prezime</th><th className={th}>Funkcija</th><th className={th}>Sektor</th><th className={th}>Telefon</th><th className={th}>Nalog u CMS-u</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
             <tbody>{rows.map((e) => (
               <tr key={e.id} className={tr}>
-                <td className={td}><span className="flex items-center gap-3"><Avatar name={`${e.firstName} ${e.lastName}`} size={40} /><span className="min-w-0"><span className="block font-medium text-[#171717]">{e.firstName} {e.lastName}{!e.active && <Badge tone="gray" className="ml-2">Neaktivan</Badge>}</span><span className="block truncate">{e.email || '—'}</span></span></span></td>
+                <td className={td}><span className="flex items-center gap-3"><Avatar name={`${e.firstName} ${e.lastName}`} size={40} /><span className="min-w-0"><span className="block font-medium text-cm-t1">{e.firstName} {e.lastName}{!e.active && <Badge tone="gray" className="ml-2">Neaktivan</Badge>}</span><span className="block truncate">{e.email || '—'}</span></span></span></td>
                 <td className={td}>{e.jobTitle || '—'}</td>
                 <td className={td}>{sName(e.sector)}</td>
                 <td className={`${td} whitespace-nowrap`}>{e.phone || '—'}</td>
-                <td className={td}>{e.userId ? <Badge tone="success" dot>Ima nalog</Badge> : isAdmin && e.email ? <button type="button" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline" onClick={() => account(e)}><UserPlus01 size={16} className="mr-1 inline" />Otvori nalog</button> : <span className="text-[#737373]">Nema</span>}</td>
+                <td className={td}>{e.userId ? <Badge tone="success" dot>Ima nalog</Badge> : isAdmin && e.email ? <button type="button" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline" onClick={() => account(e)}><UserPlus01 size={16} className="mr-1 inline" />Otvori nalog</button> : <span className="text-cm-t3">Nema</span>}</td>
                 <td className={`${td} whitespace-nowrap text-right`}>{can(e.sector) && <>
                   <button type="button" className={iconBtn} aria-label={`Uredi: ${e.firstName} ${e.lastName}`} onClick={() => setEdit({ id: e.id, firstName: e.firstName, lastName: e.lastName, email: e.email, phone: e.phone, jobTitle: e.jobTitle, sector: e.sector ?? '', office: e.office, active: e.active })}><Edit01 /></button>
-                  <button type="button" className={`${iconBtn} hover:!text-[#d92d20]`} aria-label={`Obriši: ${e.firstName} ${e.lastName}`} onClick={async () => { if (!confirm(`Obrisati ${e.firstName} ${e.lastName} iz evidencije? Uklanja se i iz radnih grupa. Nalog u CMS-u (ako postoji) ostaje.`)) return; try { await adminFetch(`/admin/staff/${e.id}`, { method: 'DELETE' }); toast.ok('Obrisano'); load(); } catch (x: any) { toast.err(x.message); } }}><Trash01 /></button>
+                  <button type="button" className={`${iconBtn} hover:!text-cm-er`} aria-label={`Obriši: ${e.firstName} ${e.lastName}`} onClick={async () => { if (!confirm(`Obrisati ${e.firstName} ${e.lastName} iz evidencije? Uklanja se i iz radnih grupa. Nalog u CMS-u (ako postoji) ostaje.`)) return; try { await adminFetch(`/admin/staff/${e.id}`, { method: 'DELETE' }); toast.ok('Obrisano'); load(); } catch (x: any) { toast.err(x.message); } }}><Trash01 /></button>
                 </>}</td>
               </tr>))}</tbody>
           </table></div>
@@ -140,7 +140,7 @@ export default function Staff({ toast }: { toast: Toast }) {
             <Field label="Telefon"><input className={input} value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} /></Field>
           </div>
           <Field label="Kancelarija"><input className={input} value={edit.office} onChange={(e) => setEdit({ ...edit, office: e.target.value })} /></Field>
-          <label className="flex items-center gap-3 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />Aktivan (prima obavijesti)</label>
+          <label className="flex items-center gap-3 text-[14px] text-cm-t2"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} />Aktivan (prima obavijesti)</label>
         </Drawer>
       )}
       {imp && <Import toast={toast} onClose={() => setImp(false)} onDone={load} />}

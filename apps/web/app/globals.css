@@ -3,11 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --font-sans: 'Public Sans';
-  --font-kicker: 'Space Grotesk';
-  --font-display: 'Roboto Flex Variable', 'Roboto Flex', 'Roboto', sans-serif;
-  --font-condensed: 'Roboto Condensed', sans-serif;
-  --font-mono-cond: 'Roboto Condensed', 'Roboto Mono', monospace;
+  --font-sans: 'Inter Variable';
+  --font-kicker: 'Inter Variable';
 }
 
 @layer base {
@@ -15,57 +12,10 @@
   body { overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
 }
 
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-feature-settings: 'liga';
-  font-feature-settings: 'liga';
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  user-select: none;
-}
-.icon-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-
-/* Tekst objava (markdown) */
-.prose-mtto { color: #334155; font-size: 16px; line-height: 1.75; }
-.prose-mtto h2 { font-size: 24px; line-height: 32px; font-weight: 700; color: #062343; margin: 2rem 0 0.75rem; display: flex; align-items: center; gap: .5rem; }
-.prose-mtto h2::before { content: ''; display: inline-block; width: 10px; height: 24px; border-radius: 9999px; background: #006c4a; flex-shrink: 0; }
-.prose-mtto h3 { font-size: 18px; font-weight: 700; color: #0F172A; margin: 1.5rem 0 0.5rem; }
-.prose-mtto p { margin: 0 0 1rem; }
-.prose-mtto ul, .prose-mtto ol { margin: 0 0 1rem 1.25rem; }
-.prose-mtto ul { list-style: disc; }
-.prose-mtto ol { list-style: decimal; }
-.prose-mtto li { margin: 0.25rem 0; }
-.prose-mtto a { color: #234696; text-decoration: underline; text-underline-offset: 2px; }
-.prose-mtto strong { color: #0F172A; }
-.prose-mtto blockquote { border-left: 3px solid #234696; padding-left: 1rem; color: #444b5d; }
+/* Tekst objava: .prose-uui u cms-theme.css (stari .prose-mtto, .prose-figma i Material Symbols uklonjeni) */
 
 .maplibregl-map { font-family: var(--font-sans), system-ui, sans-serif; }
 .maplibregl-popup-content { border-radius: 8px; padding: 12px 14px; box-shadow: 0 8px 24px -6px rgba(10,13,18,0.25); }
-
-/* Figma tipografija članka (9:15067) */
-.prose-figma { font-family: 'Public Sans', system-ui, sans-serif; color: #43474f; font-size: 15px; line-height: 24px; }
-.prose-figma > * + * { margin-top: 12px; }
-.prose-figma h2 { font-size: 24px; line-height: 32px; letter-spacing: -0.24px; font-weight: 700; color: #062343; margin-top: 32px; }
-.prose-figma h2::before { width: 10px; height: 10px; border-radius: 12px; }
-.prose-figma h3 { font-size: 18px; line-height: 26px; font-weight: 600; color: #062343; margin-top: 24px; }
-.prose-figma a { color: #006c4a; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.prose-figma strong, .prose-figma b { color: #062343; }
-.prose-figma ul { list-style: disc; padding-left: 1.25rem; }
-.prose-figma ol { list-style: decimal; padding-left: 1.25rem; }
-.prose-figma li + li { margin-top: 4px; }
-.prose-figma img { border-radius: 8px; max-width: 100%; height: auto; }
-.prose-figma blockquote { border-left: 4px solid #006c4a; background: #eff4ff; padding: 12px 16px; border-radius: 4px; }
-.prose-figma table { width: 100%; font-size: 14px; border-collapse: collapse; display: block; overflow-x: auto; }
-.prose-figma th, .prose-figma td { border-bottom: 1px solid #e5eeff; padding: 8px; text-align: left; }
-@media (max-width: 767px) { .prose-figma h2 { font-size: 20px; line-height: 26px; } }
 
 /* Karta u vlastitom sloju, da kontrole i oblačići ne prelaze preko menija i headera. */
 .maplibregl-map { isolation: isolate; z-index: 0; }

@@ -20,8 +20,8 @@ export default function Sessions({ toast }: { toast: { ok: (m: string) => void; 
     <div className="space-y-6">
       <Card className="max-w-[720px] p-6">
         <ShieldTick size={24} className="text-[var(--br-600)]" />
-        <h2 className="mt-4 text-[18px] font-semibold text-[#171717]">Lozinka i dvofaktorska prijava</h2>
-        <p className="mt-1 text-[14px] text-[#525252]">Promjena lozinke, aplikacija za autentifikaciju i rezervni kodovi.</p>
+        <h2 className="mt-4 text-[18px] font-semibold text-cm-t1">Lozinka i dvofaktorska prijava</h2>
+        <p className="mt-1 text-[14px] text-cm-t2">Promjena lozinke, aplikacija za autentifikaciju i rezervni kodovi.</p>
         <Link href="/admin/sigurnost" className={`${btnPrimary} mt-5 w-fit`}>Otvori sigurnost naloga</Link>
       </Card>
       <Card className="overflow-hidden">
@@ -29,9 +29,9 @@ export default function Sessions({ toast }: { toast: { ok: (m: string) => void; 
         <div className="overflow-x-auto"><table className="w-full min-w-[520px]">
           <thead><tr><th className={th}>Događaj</th><th className={th}>Mreža (skraćena IP adresa)</th><th className={th}>Vrijeme</th></tr></thead>
           <tbody>
-            {rows === null && <tr><td colSpan={3} className={td}><div className="h-10 animate-pulse rounded bg-[#f5f5f5]" /></td></tr>}
+            {rows === null && <tr><td colSpan={3} className={td}><div className="h-10 animate-pulse rounded bg-cm-hover" /></td></tr>}
             {rows?.length === 0 && <tr><td colSpan={3} className={td}>Nema zabilježenih prijava.</td></tr>}
-            {rows?.map((r, i) => <tr key={i} className={tr}><td className={`${td} font-medium text-[#171717]`}>{r.action}</td><td className={td}>{r.ip ?? '—'}</td><td className={`${td} whitespace-nowrap`}>{dateTime(r.createdAt)}</td></tr>)}
+            {rows?.map((r, i) => <tr key={i} className={tr}><td className={`${td} font-medium text-cm-t1`}>{r.action}</td><td className={td}>{r.ip ?? '—'}</td><td className={`${td} whitespace-nowrap`}>{dateTime(r.createdAt)}</td></tr>)}
           </tbody>
         </table></div>
       </Card>

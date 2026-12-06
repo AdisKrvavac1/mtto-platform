@@ -8,7 +8,7 @@ export default function NewRegistry() {
   return (
     <>
       <PageTitle kicker="Definišite polja; zapise dodajete ručno ili uvozom CSV-a nakon kreiranja." crumbs={['Javni registri', 'Novi registar']} title="Novi registar" />
-      {canPublish ? <RegistrySettings canPublish /> : <p className="text-[16px] text-[#525252]">Registre kreira administrator.</p>}
+      {canPublish ? <RegistrySettings canPublish /> : <p className="text-[16px] text-cm-t2">Registre kreira administrator.</p>}
     </>
   );
 }

@@ -61,15 +61,15 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
   const t = e ? TONE[e.kind] : TONE[edit?.kind ?? 'DOGADJAJ'];
   return (
     <>
-      <div className="fixed inset-0 z-[55] bg-[#0a0d12]/70 backdrop-blur-[2px]" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-labelledby="cal-dlg" className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[520px] flex-col bg-white shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
-        <div className="flex items-start justify-between gap-4 border-b border-[#e5e5e5] px-4 py-5 md:px-6">
+      <div className="fixed inset-0 z-[55] bg-cm-overlay/70 backdrop-blur-[2px]" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-labelledby="cal-dlg" className="fixed inset-y-0 right-0 z-[56] flex w-full max-w-[520px] flex-col bg-cm-pov shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
+        <div className="flex items-start justify-between gap-4 border-b border-cm-ob px-4 py-5 md:px-6">
           <div className="flex min-w-0 items-start gap-4">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] ring-1 ring-inset" style={{ background: t.bg, color: t.title, boxShadow: `inset 0 0 0 1px ${t.border}` }}><Calendar size={24} /></span>
             <div className="min-w-0">
-              <h2 id="cal-dlg" className="text-[18px] leading-7 font-semibold text-[#171717]">{edit ? (e ? 'Uredi stavku' : 'Nova stavka u kalendaru') : e?.title}</h2>
-              {!edit && e && <p className="text-[14px] text-[#525252]">{when(e)}</p>}
-              {edit && <p className="text-[14px] text-[#525252]">Vidljivo samo u CMS-u, ne na javnom portalu.</p>}
+              <h2 id="cal-dlg" className="text-[18px] leading-7 font-semibold text-cm-t1">{edit ? (e ? 'Uredi stavku' : 'Nova stavka u kalendaru') : e?.title}</h2>
+              {!edit && e && <p className="text-[14px] text-cm-t2">{when(e)}</p>}
+              {edit && <p className="text-[14px] text-cm-t2">Vidljivo samo u CMS-u, ne na javnom portalu.</p>}
             </div>
           </div>
           <button type="button" className={iconBtn} onClick={onClose} aria-label="Zatvori"><XClose /></button>
@@ -83,17 +83,17 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
               {e.archived && <Badge tone="warning">Arhivirano</Badge>}
               {e.repeat && e.repeat !== 'NE' && <Badge tone="gray">{REPEAT[e.repeat]}{e.repeatUntil ? ` do ${longDate(new Date(e.repeatUntil))}` : ''}</Badge>}
             </div>
-            {e.location && <p className="flex items-start gap-2 text-[14px] text-[#404040]"><MarkerPin01 size={20} className="shrink-0 text-[#a3a3a3]" />{e.location}</p>}
-            {e.description && <p className="whitespace-pre-wrap text-[14px] leading-5 text-[#404040]">{e.description}</p>}
+            {e.location && <p className="flex items-start gap-2 text-[14px] text-cm-t2"><MarkerPin01 size={20} className="shrink-0 text-cm-i2" />{e.location}</p>}
+            {e.description && <p className="whitespace-pre-wrap text-[14px] leading-5 text-cm-t2">{e.description}</p>}
             {e.link && <Link href={e.link} className={`${btnSecondary} w-fit`} target={e.link.startsWith('http') ? '_blank' : undefined}><LinkExternal01 />{sys ? 'Otvori izvor' : 'Otvori link'}</Link>}
             {!sys && <a href={`/api/admin/calendar/events/${e.id}.ics`} className={`${btnSecondary} w-fit`}><Download01 />Dodaj u Outlook / Google (.ics)</a>}
-            {sys && <p className="rounded-[8px] bg-[#fafafa] p-3 text-[14px] leading-5 text-[#525252]">Ova stavka dolazi iz {e.source?.toLowerCase().includes('poziv') ? 'javnih poziva' : e.source?.toLowerCase().includes('konsult') ? 'javnih konsultacija' : 'objava'} i mijenja se tamo.</p>}
+            {sys && <p className="rounded-[8px] bg-cm-pov2 p-3 text-[14px] leading-5 text-cm-t2">Ova stavka dolazi iz {e.source?.toLowerCase().includes('poziv') ? 'javnih poziva' : e.source?.toLowerCase().includes('konsult') ? 'javnih konsultacija' : 'objava'} i mijenja se tamo.</p>}
             {!sys && (
               <div>
-                <p className="text-[14px] font-semibold text-[#171717]">Učesnici</p>
+                <p className="text-[14px] font-semibold text-cm-t1">Učesnici</p>
                 <ul className="mt-3 space-y-3">
-                  <li className="flex items-center gap-3"><Avatar name={e.ownerName || '?'} size={32} /><span className="min-w-0 flex-1 text-[14px]"><span className="block font-medium text-[#171717]">{e.ownerName}</span><span className="text-[#525252]">Organizator</span></span></li>
-                  {(e.participants ?? []).map((p) => <li key={p.userId} className="flex items-center gap-3"><Avatar name={p.name || '?'} size={32} /><span className="min-w-0 flex-1 text-[14px]"><span className="block truncate font-medium text-[#171717]">{p.name}</span><span className="block truncate text-[#525252]">{p.email}</span></span><Badge tone={p.canEdit ? 'brand' : 'gray'}>{p.canEdit ? 'Uređuje' : 'Pregled'}</Badge></li>)}
+                  <li className="flex items-center gap-3"><Avatar name={e.ownerName || '?'} size={32} /><span className="min-w-0 flex-1 text-[14px]"><span className="block font-medium text-cm-t1">{e.ownerName}</span><span className="text-cm-t2">Organizator</span></span></li>
+                  {(e.participants ?? []).map((p) => <li key={p.userId} className="flex items-center gap-3"><Avatar name={p.name || '?'} size={32} /><span className="min-w-0 flex-1 text-[14px]"><span className="block truncate font-medium text-cm-t1">{p.name}</span><span className="block truncate text-cm-t2">{p.email}</span></span><Badge tone={p.canEdit ? 'brand' : 'gray'}>{p.canEdit ? 'Uređuje' : 'Pregled'}</Badge></li>)}
                 </ul>
               </div>
             )}
@@ -107,14 +107,14 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(KINDS) as Kind[]).map((k) => (
                   <button key={k} type="button" onClick={() => set('kind', k)} aria-pressed={edit.kind === k}
-                    className={`flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${edit.kind === k ? 'ring-2' : 'ring-[#d4d4d4] text-[#404040] hover:bg-[#fafafa]'}`}
+                    className={`flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${edit.kind === k ? 'ring-2' : 'ring-cm-obj text-cm-t2 hover:bg-cm-pov2'}`}
                     style={edit.kind === k ? { background: TONE[k].bg, color: TONE[k].title, boxShadow: `inset 0 0 0 2px ${TONE[k].border}` } : undefined}>
                     <span className="size-2 rounded-full" style={{ background: TONE[k].dot }} />{KINDS[k]}
                   </button>
                 ))}
               </div>
             </Field>
-            <label className="flex items-center gap-3 text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.allDay} onChange={(x) => set('allDay', x.target.checked)} />Cijeli dan</label>
+            <label className="flex items-center gap-3 text-[14px] font-medium text-cm-t2"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.allDay} onChange={(x) => set('allDay', x.target.checked)} />Cijeli dan</label>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Početak"><input type="date" required className={input} value={edit.date} onChange={(x) => { const v = x.target.value; setEdit((d) => d && ({ ...d, date: v, endDate: d.endDate < v ? v : d.endDate })); }} /></Field>
               {!edit.allDay ? <Field label="Vrijeme"><input type="time" required className={input} value={edit.start} onChange={(x) => set('start', x.target.value)} /></Field> : <span />}
@@ -134,37 +134,37 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
                 <Field label="Ko vidi">
                   <div className="grid gap-2 sm:grid-cols-2">
                     {([['PRIVATNO', 'Ja i pozvani', Lock01], ['JAVNO', 'Svi korisnici CMS-a', Users01]] as const).map(([v, l, I]) => (
-                      <label key={v} className={`flex cursor-pointer items-center gap-2 rounded-[8px] p-3 text-[14px] ring-1 ring-inset ${edit.visibility === v ? 'bg-[var(--br-50)] ring-2 ring-[var(--br-600)]' : 'ring-[#e5e5e5] hover:bg-[#fafafa]'}`}>
-                        <input type="radio" name="vis" className="accent-[var(--br-600)]" checked={edit.visibility === v} onChange={() => set('visibility', v)} /><I size={16} className="text-[#737373]" />{l}
+                      <label key={v} className={`flex cursor-pointer items-center gap-2 rounded-[8px] p-3 text-[14px] ring-1 ring-inset ${edit.visibility === v ? 'bg-[var(--br-50)] ring-2 ring-[var(--br-600)]' : 'ring-cm-ob hover:bg-cm-pov2'}`}>
+                        <input type="radio" name="vis" className="accent-[var(--br-600)]" checked={edit.visibility === v} onChange={() => set('visibility', v)} /><I size={16} className="text-cm-t3" />{l}
                       </label>
                     ))}
                   </div>
                 </Field>
                 <div>
-                  <p className="text-[14px] font-medium text-[#404040]">Pozvani korisnici</p>
+                  <p className="text-[14px] font-medium text-cm-t2">Pozvani korisnici</p>
                   <ul className="mt-2 space-y-2">
                     {edit.participants.map((p) => { const u = person(p.userId); return (
-                      <li key={p.userId} className="flex items-center gap-3 rounded-[8px] p-2 ring-1 ring-inset ring-[#e5e5e5]">
+                      <li key={p.userId} className="flex items-center gap-3 rounded-[8px] p-2 ring-1 ring-inset ring-cm-ob">
                         <Avatar name={u?.name ?? '?'} size={32} />
-                        <span className="min-w-0 flex-1 text-[14px]"><span className="block truncate font-medium text-[#171717]">{u?.name ?? 'Korisnik'}</span><span className="block truncate text-[#525252]">{u?.email}</span></span>
-                        <select aria-label={`Pravo: ${u?.name}`} className="h-9 rounded-[8px] border border-[#d4d4d4] bg-white px-2 text-[14px]" value={p.canEdit ? '1' : '0'} onChange={(x) => set('participants', edit.participants.map((q) => (q.userId === p.userId ? { ...q, canEdit: x.target.value === '1' } : q)))}><option value="0">Pregled</option><option value="1">Uređuje</option></select>
+                        <span className="min-w-0 flex-1 text-[14px]"><span className="block truncate font-medium text-cm-t1">{u?.name ?? 'Korisnik'}</span><span className="block truncate text-cm-t2">{u?.email}</span></span>
+                        <select aria-label={`Pravo: ${u?.name}`} className="h-9 rounded-[8px] border border-cm-obj bg-cm-pov px-2 text-[14px]" value={p.canEdit ? '1' : '0'} onChange={(x) => set('participants', edit.participants.map((q) => (q.userId === p.userId ? { ...q, canEdit: x.target.value === '1' } : q)))}><option value="0">Pregled</option><option value="1">Uređuje</option></select>
                         <button type="button" className={iconBtn} aria-label={`Ukloni: ${u?.name}`} onClick={() => set('participants', edit.participants.filter((q) => q.userId !== p.userId))}><XClose /></button>
                       </li>); })}
                   </ul>
                   <input className={`${input} mt-2`} value={who} onChange={(x) => setWho(x.target.value)} placeholder="Dodaj korisnika: ime ili e-mail" aria-label="Pretraga korisnika" />
                   {(who || edit.participants.length === 0) && candidates.length > 0 && (
-                    <ul className="mt-1 rounded-[8px] ring-1 ring-inset ring-[#e5e5e5]">
-                      {candidates.map((p) => <li key={p.id}><button type="button" onClick={() => { set('participants', [...edit.participants, { userId: p.id, canEdit: false }]); setWho(''); }} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-[#fafafa]"><Avatar name={p.name} size={24} /><span className="min-w-0 flex-1 truncate text-[14px] text-[#171717]">{p.name}</span><span className="truncate text-[12px] text-[#737373]">{p.email}</span></button></li>)}
+                    <ul className="mt-1 rounded-[8px] ring-1 ring-inset ring-cm-ob">
+                      {candidates.map((p) => <li key={p.id}><button type="button" onClick={() => { set('participants', [...edit.participants, { userId: p.id, canEdit: false }]); setWho(''); }} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-cm-pov2"><Avatar name={p.name} size={24} /><span className="min-w-0 flex-1 truncate text-[14px] text-cm-t1">{p.name}</span><span className="truncate text-[12px] text-cm-t3">{p.email}</span></button></li>)}
                     </ul>
                   )}
-                  {edit.participants.length > 0 && <label className="mt-3 flex items-center gap-3 text-[14px] text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.notify} onChange={(x) => set('notify', x.target.checked)} />Pošalji novim pozvanima e-mail</label>}
+                  {edit.participants.length > 0 && <label className="mt-3 flex items-center gap-3 text-[14px] text-cm-t2"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={edit.notify} onChange={(x) => set('notify', x.target.checked)} />Pošalji novim pozvanima e-mail</label>}
                 </div>
               </>
             )}
           </form>
         )}
 
-        <div className="btn-row flex flex-wrap items-center justify-end gap-2 border-t border-[#e5e5e5] px-4 py-4 md:px-6">
+        <div className="btn-row flex flex-wrap items-center justify-end gap-2 border-t border-cm-ob px-4 py-4 md:px-6">
           {edit ? (
             <>
               <button type="button" className={btnSecondary} onClick={() => (e ? setEdit(null) : onClose())}>Odustani</button>
@@ -172,7 +172,7 @@ export default function EventPanel({ event, draft: initial, people, canWrite, on
             </>
           ) : e && !sys ? (
             <>
-              {e.my?.canDelete && <button type="button" className={`${btnTertiary} mr-auto !text-[#b42318]`} disabled={busy} onClick={() => { if (confirm(`Obrisati „${e.title}“? Pozvani ga više neće vidjeti.`)) act(() => adminFetch(`/admin/calendar/events/${e.id}`, { method: 'DELETE' }), 'Obrisano', true); }}><Trash01 />Obriši</button>}
+              {e.my?.canDelete && <button type="button" className={`${btnTertiary} mr-auto !text-cm-er`} disabled={busy} onClick={() => { if (confirm(`Obrisati „${e.title}“? Pozvani ga više neće vidjeti.`)) act(() => adminFetch(`/admin/calendar/events/${e.id}`, { method: 'DELETE' }), 'Obrisano', true); }}><Trash01 />Obriši</button>}
               {e.my?.guest && !e.my.owner && <button type="button" className={`${btnTertiary} mr-auto`} disabled={busy} onClick={() => act(() => adminFetch(`/admin/calendar/events/${e.id}/leave`, { method: 'POST' }), 'Uklonjeni ste sa stavke', true)}><LogOut01 />Napusti</button>}
               {canWrite && <button type="button" className={btnSecondary} disabled={busy} onClick={() => act(() => adminFetch(`/admin/calendar/events/${e.id}/duplicate`, { method: 'POST', body: JSON.stringify({}) }), 'Kopirano na isti dan sljedeće sedmice')}><Copy01 />Kopiraj +7 dana</button>}
               {e.my?.canEdit && <button type="button" className={btnSecondary} disabled={busy} onClick={() => act(() => adminFetch(`/admin/calendar/events/${e.id}/archive`, { method: 'POST', body: JSON.stringify({ archived: !e.archived }) }), e.archived ? 'Vraćeno iz arhive' : 'Arhivirano')}><Archive />{e.archived ? 'Vrati' : 'Arhiviraj'}</button>}

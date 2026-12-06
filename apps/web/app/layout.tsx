@@ -1,20 +1,4 @@
 import type { Metadata } from 'next';
-import '@fontsource/public-sans/400.css';
-import '@fontsource/public-sans/500.css';
-import '@fontsource/public-sans/600.css';
-import '@fontsource/public-sans/700.css';
-import '@fontsource/public-sans/800.css';
-import '@fontsource/space-grotesk/500.css';
-import '@fontsource/space-grotesk/700.css';
-import '@fontsource/roboto/400.css';
-import '@fontsource/roboto/500.css';
-import '@fontsource/roboto/700.css';
-import '@fontsource/roboto-condensed/400.css';
-import '@fontsource/roboto-condensed/600.css';
-import '@fontsource/roboto-condensed/700.css';
-import '@fontsource-variable/roboto-flex/index.css';
-import '@fontsource/roboto-mono/500.css';
-import 'material-symbols/outlined.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@mtto/ui/tokens.css';
 import '@mtto/ui/styles.css';
@@ -24,7 +8,6 @@ import { htmlLang } from '@/lib/i18n';
 import { getLang } from '@/lib/lang.server';
 import './cms-theme.css';
 import '@fontsource-variable/inter';
-import './stitch.css';
 
 export const metadata: Metadata = {
   title: { default: 'MTTO HNK – Ministarstvo trgovine, turizma i zaštite okoliša', template: '%s · MTTO HNK' },

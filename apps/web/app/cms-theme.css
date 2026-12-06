@@ -1,4 +1,5 @@
-/* CMS tema prema Untitled UI PRO (v8) – neutralna siva skala, Inter, radijusi 6/8/12, brand skala var(--br-*) (zadano tamnoplava portala, korisnik može izabrati drugu).
+/* Zajednička osnova za CMS i portal (Inter, tipografija). Boje CMS-a dolaze iz tokena teme (--cm-*, @mtto/ui/tokens.css); --c-* ostaju za stare portal klase.
+   Prije: CMS tema prema Untitled UI PRO (v8) – neutralna siva skala, Inter, radijusi 6/8/12, brand skala var(--br-*) (zadano tamnoplava portala, korisnik može izabrati drugu).
    Primjenjuje se samo unutar .cms-theme (CmsShell), javni portal ostaje na svojim tokenima. */
 .cms-theme, .uui-theme {
   --c-background: 255 255 255;
@@ -66,6 +67,7 @@
   font-feature-settings: 'cv11', 'ss01';
   color: #525252;
 }
+.cms-theme { color: var(--cm-tekst-sekundarni); }
 /* Tipografija (Untitled UI skala) */
 .cms-theme .text-headline-lg, .uui-theme .text-headline-lg { font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: 0; }
 .cms-theme .text-headline-md, .uui-theme .text-headline-md { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: 0; }
@@ -82,9 +84,12 @@
 .cms-theme .shadow-lg, .cms-theme .shadow-xl, .uui-theme .shadow-lg, .cms-theme .shadow-xl { box-shadow: var(--uui-shadow-lg); }
 /* Fokus */
 .cms-theme :focus-visible, .uui-theme :focus-visible { outline: 2px solid var(--br-600); outline-offset: 2px; }
-.cms-theme input:focus, .cms-theme select:focus, .cms-theme textarea:focus, .uui-theme input:focus, .cms-theme select:focus, .cms-theme textarea:focus { border-color: var(--br-300) !important; box-shadow: 0 0 0 4px var(--br-ring) !important; outline: none; }
-/* Javni portal: stari fontovi (Public Sans, Space Grotesk, Roboto) → Inter, da sve stranice dijele istu tipografiju */
-.uui-theme .font-pub, .uui-theme .font-space, .uui-theme .font-rob, .uui-theme .font-robflex, .uui-theme .font-cond { font-family: 'Inter Variable', system-ui, sans-serif; }
+.uui-theme input:focus, .uui-theme select:focus, .uui-theme textarea:focus { border-color: var(--br-300) !important; box-shadow: 0 0 0 4px var(--br-ring) !important; outline: none; }
+.cms-theme input:focus, .cms-theme select:focus, .cms-theme textarea:focus { border-color: var(--cm-obrub-fokus) !important; box-shadow: 0 0 0 3px var(--br-ring) !important; outline: none; }
+.cms-theme :focus-visible { outline-color: var(--cm-obrub-fokus); }
+/* Tamna tema: kontrole preglednika (select, date, scrollbar) i placeholder uz temu */
+.cms-theme select, .cms-theme input, .cms-theme textarea { color-scheme: inherit; }
+.cms-theme[data-tema="tamna"] img[src$=".svg"][data-logo] { filter: brightness(0) invert(1); }
 /* Untitled UI "Blog post" tipografija sadržaja */
 .prose-uui { color: #525252; font-size: 18px; line-height: 28px; }
 .prose-uui > * + * { margin-top: 20px; }
@@ -164,15 +169,14 @@
 .prose-uui img { max-width: 100%; height: auto; border-radius: 12px; }
 .prose-uui hr { margin: 2em 0; border-color: #e5e5e5; }
 /* editor */
-.rich-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: #737373; pointer-events: none; }
+.rich-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--cm-tekst-tercijarni, #737373); pointer-events: none; }
 .rich-editor .ProseMirror .selectedCell { background: var(--br-100); }
 .rich-editor .ProseMirror-selectednode { outline: 2px solid var(--br-500); outline-offset: 2px; border-radius: 8px; }
 .rich-editor .ProseMirror table td, .rich-editor .ProseMirror table th { position: relative; min-width: 80px; }
 .rich-editor .ProseMirror td > p, .rich-editor .ProseMirror th > p { margin: 0; }
 
-/* Postavke → Izgled → Zbijeno: manji razmaci u tabelama CMS-a */
-.cms-compact table td { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
-.cms-compact table th { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
+/* Postavke → Izgled → Kompaktno: manji razmaci u tabelama CMS-a */
+.cms-theme[data-gustina="kompaktno"] table td, .cms-theme[data-gustina="kompaktno"] table th { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
 
 /* Mobilni: dugmad u redu radnji dijele širinu (50/50 ili puna širina); dugo dugme samo prelazi u novi red */
 @media (max-width: 767px) {
@@ -180,3 +184,11 @@
   .cms-theme .btn-row > a, .cms-theme .btn-row > button, .cms-theme .btn-row > label { flex: 1 1 140px; justify-content: center; margin-left: 0 !important; margin-right: 0 !important; }
 }
 
+
+/* Tekst objave u uređivaču CMS-a prati temu (svijetla/tamna) */
+.cms-theme .prose-uui { color: var(--cm-tekst-sekundarni); }
+.cms-theme .prose-uui h2, .cms-theme .prose-uui h3, .cms-theme .prose-uui strong, .cms-theme .prose-uui b, .cms-theme .prose-uui blockquote { color: var(--cm-tekst-primarni); }
+.cms-theme .prose-uui a { color: var(--cm-tekst-brend); }
+.cms-theme .prose-uui th, .cms-theme .prose-uui td, .cms-theme .prose-uui hr { border-color: var(--cm-obrub-primarni); }
+.cms-theme .prose-uui a.doc-card, .cms-theme .prose-uui a[data-doc-id] { background: var(--cm-pozadina-povrsina); border-color: var(--cm-obrub-primarni); color: var(--cm-tekst-primarni); }
+.cms-theme .rich-editor .ProseMirror .selectedCell { background: var(--cm-pozadina-aktivno); }

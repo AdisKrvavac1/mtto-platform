@@ -36,8 +36,8 @@ function SectorCard({ s, ro, isAdmin, onSaved, toast }: { s: S; ro: boolean; isA
         <Field label="Telefon"><input className={input} value={f.phone} disabled={ro} onChange={(e) => set('phone', e.target.value)} placeholder="+387 36 …" /></Field>
         <Field label="E-mail"><input type="email" className={input} value={f.email} disabled={ro} onChange={(e) => set('email', e.target.value)} placeholder="sektor@mtto.gov.ba" /></Field>
         <div className="flex flex-col gap-3 text-[14px] md:col-span-2">
-          <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={f.showOnPortal} disabled={ro} onChange={(e) => set('showOnPortal', e.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na stranici O nama</span><span className="block text-[#525252]">Ime i kontakt osobe objavljuju se javno: upisujte samo službene podatke.</span></span></label>
-          <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={f.verified} disabled={!isAdmin} onChange={(e) => set('verified', e.target.checked)} /><span><span className="font-medium text-[#171717]">Podaci provjereni</span><span className="block text-[#525252]">Potvrđuje administrator nakon provjere s organizacionom šemom Ministarstva.</span></span></label>
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={f.showOnPortal} disabled={ro} onChange={(e) => set('showOnPortal', e.target.checked)} /><span><span className="font-medium text-cm-t1">Prikaži na stranici O nama</span><span className="block text-cm-t2">Ime i kontakt osobe objavljuju se javno: upisujte samo službene podatke.</span></span></label>
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={f.verified} disabled={!isAdmin} onChange={(e) => set('verified', e.target.checked)} /><span><span className="font-medium text-cm-t1">Podaci provjereni</span><span className="block text-cm-t2">Potvrđuje administrator nakon provjere s organizacionom šemom Ministarstva.</span></span></label>
         </div>
         {!ro && <div className="flex justify-end md:col-span-2"><button className={btnPrimary} disabled={busy}><Save01 />Spremi</button></div>}
       </form>
@@ -57,8 +57,8 @@ export default function ResorniOdjeli() {
         <Link href="/admin/korisnici" className={btnSecondary}><Users01 />Korisnici i sektori</Link>
         <a href="/o-nama#sektori" target="_blank" className={btnPrimary}><LinkExternal01 />O nama</a>
       </PageTitle>
-      {!rows ? <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : rows.length === 0 ? (
-        <Card className="p-8 text-center"><Building07 className="mx-auto size-7 text-[#a3a3a3]" /><p className="mt-3 text-[14px] text-[#525252]">Nema sektora. Dodaje ih administrator u Korisnici i dnevnik.</p></Card>
+      {!rows ? <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover" /> : rows.length === 0 ? (
+        <Card className="p-8 text-center"><Building07 className="mx-auto size-7 text-cm-i2" /><p className="mt-3 text-[14px] text-cm-t2">Nema sektora. Dodaje ih administrator u Korisnici i dnevnik.</p></Card>
       ) : <div className="space-y-6">{rows.map((s) => <SectorCard key={s.id} s={s} ro={!canWrite} isAdmin={isAdmin} toast={toast} onSaved={(x) => setRows(rows.map((r) => (r.id === x.id ? x : r)))} />)}</div>}
       {toast.node}
     </>

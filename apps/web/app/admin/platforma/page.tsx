@@ -18,13 +18,13 @@ const KINDS: [Kind, string, string][] = [
   ['resorni', 'Resorni moduli', 'Napravljeni za jedno ministarstvo; drugo ih uključuje kad mu trebaju.'],
   ['konektor', 'Konektori', 'Veza s vanjskim sistemom; ključevi su u Render env.'],
 ];
-const ACCENTS: [string, string][] = [['', 'Zadana (tamnoplava portala)'], ['tamnoplava', 'Tamnoplava portala'], ['plava', 'Plava portala'], ['zelena', 'Zelena'], ['ljubicasta', 'Ljubičasta']];
+const ACCENTS: [string, string][] = [['', 'Zadana (indigo)'], ['navy', 'Navy'], ['indigo', 'Indigo'], ['cijan', 'Cijan'], ['eko', 'Eko'], ['zlatna', 'Zlatna']];
 
 function Switch({ on, disabled, label, onChange }: { on: boolean; disabled?: boolean; label: string; onChange: () => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onChange}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--br-600)] disabled:cursor-not-allowed disabled:opacity-60 ${on ? 'bg-[var(--cms-accent)]' : 'bg-[#e5e5e5]'}`}>
-      <span className={`inline-block size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(10,13,18,0.1)] transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--br-600)] disabled:cursor-not-allowed disabled:opacity-60 ${on ? 'bg-[var(--cms-accent)]' : 'bg-cm-ob'}`}>
+      <span className={`inline-block size-5 rounded-full bg-cm-pov shadow-[0_1px_3px_rgba(10,13,18,0.1)] transition-transform ${on ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
     </button>
   );
 }
@@ -117,9 +117,9 @@ export default function PlatformPage() {
       <PageTitle kicker="Administracija" title="Institucije i moduli">
         <button type="button" className={btnPrimary} onClick={() => open()}><Plus />Nova institucija</button>
       </PageTitle>
-      <p className="mb-6 max-w-[720px] text-[14px] leading-5 text-[#525252]">Svaka institucija ima svoje podatke, domenu i izgled, a module bira iz zajedničkog kataloga. Isključen modul nestaje iz menija i portala, ali podaci ostaju sačuvani.</p>
+      <p className="mb-6 max-w-[720px] text-[14px] leading-5 text-cm-t2">Svaka institucija ima svoje podatke, domenu i izgled, a module bira iz zajedničkog kataloga. Isključen modul nestaje iz menija i portala, ali podaci ostaju sačuvani.</p>
 
-      {!list ? <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : (
+      {!list ? <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover" /> : (
         <div className="space-y-6">
           {list.map((t) => (
             <Card key={t.id}>
@@ -132,10 +132,10 @@ export default function PlatformPage() {
                   <button type="button" className={btnSecondary} onClick={() => open(t)}><Edit05 />Uredi</button>
                 </span>}
               />
-              <div className={`flex items-start gap-3 border-b border-[#e5e5e5] px-4 py-3 md:px-6 ${t.maintenance ? 'bg-[#fffaeb]' : ''}`}>
+              <div className={`flex items-start gap-3 border-b border-cm-ob px-4 py-3 md:px-6 ${t.maintenance ? 'bg-cm-up-bg' : ''}`}>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] leading-5 font-semibold text-[#404040]">U izradi {t.maintenance && <Badge tone="warning" dot>Uključeno</Badge>}</p>
-                  <p className="text-[12px] leading-[18px] text-[#525252]">{t.maintenance ? 'Posjetioci vide stranicu „U izradi“; portal i CMS vidi samo administrator platforme.' : 'Portal i CMS su otvoreni svima. Uključite dok institucija priprema sadržaj.'}</p>
+                  <p className="text-[14px] leading-5 font-semibold text-cm-t2">U izradi {t.maintenance && <Badge tone="warning" dot>Uključeno</Badge>}</p>
+                  <p className="text-[12px] leading-[18px] text-cm-t2">{t.maintenance ? 'Posjetioci vide stranicu „U izradi“; portal i CMS vidi samo administrator platforme.' : 'Portal i CMS su otvoreni svima. Uključite dok institucija priprema sadržaj.'}</p>
                 </div>
                 <Switch on={!!t.maintenance} disabled={busy === `${t.id}:izrada`} label={`U izradi: ${t.shortName}`} onChange={() => setMaintenance(t)} />
               </div>
@@ -145,17 +145,17 @@ export default function PlatformPage() {
                   if (!defs.length) return null;
                   return (
                     <section key={kind}>
-                      <h3 className="text-[14px] leading-5 font-semibold text-[#171717]">{title}</h3>
-                      <p className="mb-2 text-[12px] leading-[18px] text-[#737373]">{sub}</p>
-                      <ul className="divide-y divide-[#e5e5e5] rounded-[12px] ring-1 ring-[#e5e5e5]">
+                      <h3 className="text-[14px] leading-5 font-semibold text-cm-t1">{title}</h3>
+                      <p className="mb-2 text-[12px] leading-[18px] text-cm-t3">{sub}</p>
+                      <ul className="divide-y divide-cm-ob rounded-[12px] ring-1 ring-cm-ob">
                         {defs.map((d) => {
                           const on = t.features.includes(d.key);
                           return (
                             <li key={d.key} className="flex items-start gap-3 px-4 py-3">
                               <div className="min-w-0 flex-1">
-                                <p className="text-[14px] leading-5 font-semibold text-[#404040]">{d.label}{d.owner && <span className="ml-2 font-normal text-[#737373]">({d.owner})</span>}</p>
-                                <p className="text-[12px] leading-[18px] text-[#525252]">{d.description}</p>
-                                {d.requires.length > 0 && <p className="text-[12px] leading-[18px] text-[#737373]">Traži: {d.requires.map((r) => labels[r] ?? r).join(', ')}</p>}
+                                <p className="text-[14px] leading-5 font-semibold text-cm-t2">{d.label}{d.owner && <span className="ml-2 font-normal text-cm-t3">({d.owner})</span>}</p>
+                                <p className="text-[12px] leading-[18px] text-cm-t2">{d.description}</p>
+                                {d.requires.length > 0 && <p className="text-[12px] leading-[18px] text-cm-t3">Traži: {d.requires.map((r) => labels[r] ?? r).join(', ')}</p>}
                               </div>
                               <Switch on={on} disabled={kind === 'jezgro' || busy === `${t.id}:${d.key}`} label={`${d.label} za ${t.shortName}`} onChange={() => toggle(t, d)} />
                             </li>
@@ -175,10 +175,10 @@ export default function PlatformPage() {
       {del && (
         <Drawer title={`Obriši: ${del.t.name}`} sub="Brisanje se ne može vratiti." onClose={() => setDel(null)}
           footer={<><button type="button" className={btnSecondary} onClick={() => setDel(null)}>Odustani</button><button type="button" className={btnDanger} disabled={busy === 'delete' || del.typed.trim() !== del.t.id} onClick={remove}><Trash01 />{busy === 'delete' ? 'Brisanje…' : 'Obriši instituciju'}</button></>}>
-          <div className="rounded-[12px] bg-[#fef3f2] p-4 text-[14px] leading-5 text-[#912018] ring-1 ring-[#fecdca]">
+          <div className="rounded-[12px] bg-cm-er-bg p-4 text-[14px] leading-5 text-cm-er ring-1 ring-cm-er-ob">
             Brišu se svi podaci ove demo institucije: korisnici, objave, dokumenti, registri, predmeti, linije i ostalo ({del.t.counts.users} korisnika, {del.t.counts.posts} objava). Domene se oslobađaju.
           </div>
-          <p className="text-[14px] leading-5 text-[#525252]">Dnevnik radnji ostaje sačuvan radi revizije, pa oznaka <strong>{del.t.id}</strong> ostaje zauzeta. Stvarne institucije se ne brišu nego deaktiviraju.</p>
+          <p className="text-[14px] leading-5 text-cm-t2">Dnevnik radnji ostaje sačuvan radi revizije, pa oznaka <strong>{del.t.id}</strong> ostaje zauzeta. Stvarne institucije se ne brišu nego deaktiviraju.</p>
           <Field label={`Za potvrdu upišite oznaku: ${del.t.id}`} required><input className={input} value={del.typed} onChange={(e) => setDel({ ...del, typed: e.target.value })} autoComplete="off" /></Field>
         </Drawer>
       )}
@@ -194,8 +194,8 @@ export default function PlatformPage() {
           <Field label="Boja CMS-a" hint="Zadana boja za korisnike institucije; korisnik je može promijeniti za sebe.">
             <select className={input} value={edit.f.cmsAccent} onChange={(e) => setF('cmsAccent', e.target.value)}>{ACCENTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           </Field>
-          <label className="flex items-start gap-3 text-[14px] leading-5 text-[#404040]"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={edit.f.demo} onChange={(e) => setF('demo', e.target.checked)} /><span><span className="font-semibold">Demo institucija</span><br /><span className="text-[#525252]">Označena kao DEMO u CMS-u; za prezentacije, bez stvarnih podataka.</span></span></label>
-          {edit.mode === 'edit' && <label className="flex items-start gap-3 text-[14px] leading-5 text-[#404040]"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={edit.f.active} onChange={(e) => setF('active', e.target.checked)} /><span><span className="font-semibold">Aktivna</span><br /><span className="text-[#525252]">Neaktivna institucija nema portal ni prijavu; podaci ostaju.</span></span></label>}
+          <label className="flex items-start gap-3 text-[14px] leading-5 text-cm-t2"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={edit.f.demo} onChange={(e) => setF('demo', e.target.checked)} /><span><span className="font-semibold">Demo institucija</span><br /><span className="text-cm-t2">Označena kao DEMO u CMS-u; za prezentacije, bez stvarnih podataka.</span></span></label>
+          {edit.mode === 'edit' && <label className="flex items-start gap-3 text-[14px] leading-5 text-cm-t2"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={edit.f.active} onChange={(e) => setF('active', e.target.checked)} /><span><span className="font-semibold">Aktivna</span><br /><span className="text-cm-t2">Neaktivna institucija nema portal ni prijavu; podaci ostaju.</span></span></label>}
         </Drawer>
       )}
     </div>

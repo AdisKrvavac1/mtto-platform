@@ -13,7 +13,7 @@ export default function FormPage() {
   const toast = useToast();
   const [f, setF] = useState<CmsForm | null>(null);
   useEffect(() => { adminFetch<CmsForm>(`/admin/forms/${id}`).then(setF).catch((e) => toast.err(e.message)); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!f) return <><div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]" />{toast.node}</>;
+  if (!f) return <><div className="h-64 animate-pulse rounded-[12px] bg-cm-hover" />{toast.node}</>;
   return (
     <>
       <PageTitle kicker={`Rok ${f.slaDays} dana · adresa /e-usluge/obrasci/${f.slug}`} crumbs={['E-pisarnica', 'Obrasci', f.title]} title={f.title}

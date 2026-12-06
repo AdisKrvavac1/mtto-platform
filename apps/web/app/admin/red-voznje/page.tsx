@@ -73,7 +73,7 @@ export default function TimetableAdmin() {
         <a href="/red-voznje" target="_blank" rel="noopener" className={btnSecondary}><LinkExternal01 />Na portalu</a>
         {canWrite && <button type="button" className={btnPrimary} onClick={() => open()}><Plus />Nova linija</button>}
       </PageTitle>
-      <p className="mb-6 max-w-[720px] text-[14px] leading-5 text-[#525252]">Linija ima stanice s minutama od polaska i polaske s prve stanice. Građani na portalu traže polaske od stanice do stanice za izabrani dan. Praznici se zasad računaju kao radni dan.</p>
+      <p className="mb-6 max-w-[720px] text-[14px] leading-5 text-cm-t2">Linija ima stanice s minutama od polaska i polaske s prve stanice. Građani na portalu traže polaske od stanice do stanice za izabrani dan. Praznici se zasad računaju kao radni dan.</p>
       <Card>
         {!rows ? <div className="h-48 animate-pulse" /> : rows.length === 0 ? (
           <EmptyState icon={Bus} title="Još nema linija" action={canWrite ? <button type="button" className={btnPrimary} onClick={() => open()}><Plus />Nova linija</button> : undefined}>Dodajte prvu liniju sa stanicama i polascima.</EmptyState>
@@ -84,7 +84,7 @@ export default function TimetableAdmin() {
               <tbody>
                 {rows.map((l) => (
                   <tr key={l.id} className={tr}>
-                    <td className={td}><span className="font-semibold text-[#171717]">{l.code}</span> {l.name}<span className="block text-[12px] text-[#737373]">{KIND[l.kind] ?? l.kind}</span></td>
+                    <td className={td}><span className="font-semibold text-cm-t1">{l.code}</span> {l.name}<span className="block text-[12px] text-cm-t3">{KIND[l.kind] ?? l.kind}</span></td>
                     <td className={td}>{l.carrier || '—'}</td>
                     <td className={td}>{l.stops.length}</td>
                     <td className={td}>{l.departures.length}</td>
@@ -126,8 +126,8 @@ export default function TimetableAdmin() {
             <Field label="Važi do"><input type="date" className={input} value={f.validTo} onChange={(e) => set('validTo', e.target.value)} /></Field>
           </div>
           <Field label="Napomena"><textarea className={input} rows={2} value={f.note} onChange={(e) => set('note', e.target.value)} /></Field>
-          <label className="flex items-start gap-3 text-[14px] leading-5 text-[#404040]"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={f.published} onChange={(e) => set('published', e.target.checked)} /><span><span className="font-semibold">Objavljena na portalu</span></span></label>
-          <label className="flex items-start gap-3 text-[14px] leading-5 text-[#404040]"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={f.demo} onChange={(e) => set('demo', e.target.checked)} /><span><span className="font-semibold">Demo podaci</span><br /><span className="text-[#525252]">Na portalu se označava kao DEMO.</span></span></label>
+          <label className="flex items-start gap-3 text-[14px] leading-5 text-cm-t2"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={f.published} onChange={(e) => set('published', e.target.checked)} /><span><span className="font-semibold">Objavljena na portalu</span></span></label>
+          <label className="flex items-start gap-3 text-[14px] leading-5 text-cm-t2"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={f.demo} onChange={(e) => set('demo', e.target.checked)} /><span><span className="font-semibold">Demo podaci</span><br /><span className="text-cm-t2">Na portalu se označava kao DEMO.</span></span></label>
         </Drawer>
       )}
     </div>

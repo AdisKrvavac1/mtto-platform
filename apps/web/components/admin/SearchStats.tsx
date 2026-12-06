@@ -13,23 +13,23 @@ export function SearchStats() {
   useEffect(() => { adminFetch<Stats>('/admin/search/stats?days=30').then(setS).catch(() => {}); }, []);
   if (!s) return null;
   const List = ({ rows, empty, zero }: { rows: Row[]; empty: string; zero?: boolean }) => rows.length ? (
-    <ol className="divide-y divide-[#f0f0f0]">
+    <ol className="divide-y divide-cm-ob">
       {rows.slice(0, 10).map((r) => (
         <li key={r.query} className="flex items-center gap-3 px-4 py-2.5 text-[14px] md:px-6">
-          <Link href={`/pretraga?q=${encodeURIComponent(r.query)}`} target="_blank" className="min-w-0 flex-1 truncate font-medium text-[#171717] hover:underline">{r.query}</Link>
+          <Link href={`/pretraga?q=${encodeURIComponent(r.query)}`} target="_blank" className="min-w-0 flex-1 truncate font-medium text-cm-t1 hover:underline">{r.query}</Link>
           {!zero && r.hits === 0 && <Badge tone="warning">bez rezultata</Badge>}
-          <span className="tabular-nums text-[#525252]">{r.count}×</span>
+          <span className="tabular-nums text-cm-t2">{r.count}×</span>
         </li>
       ))}
     </ol>
-  ) : <p className="px-4 py-6 text-[14px] text-[#525252] md:px-6">{empty}</p>;
+  ) : <p className="px-4 py-6 text-[14px] text-cm-t2 md:px-6">{empty}</p>;
   return (
     <Card className="mt-6 overflow-hidden">
       <CardHeader title="Pretraga portala" description={`Zadnjih ${s.days} dana: ${s.total.searches} pretraga, ${s.total.zero} bez rezultata. Upiti bez rezultata pokazuju sadržaj koji građanima nedostaje.`}
         badge={s.index ? <Badge tone="gray">{s.index.docs} stavki u indeksu</Badge> : undefined} />
-      <div className="grid divide-y divide-[#e5e5e5] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-        <div><p className="px-4 pt-4 text-[14px] font-semibold text-[#404040] md:px-6">Najčešće traženo</p><List rows={s.top} empty="Još nema pretraga." /></div>
-        <div><p className="px-4 pt-4 text-[14px] font-semibold text-[#404040] md:px-6">Traženo, a nije pronađeno</p><List rows={s.zero} empty="Sve pretrage su imale rezultate." zero /></div>
+      <div className="grid divide-y divide-cm-ob lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        <div><p className="px-4 pt-4 text-[14px] font-semibold text-cm-t2 md:px-6">Najčešće traženo</p><List rows={s.top} empty="Još nema pretraga." /></div>
+        <div><p className="px-4 pt-4 text-[14px] font-semibold text-cm-t2 md:px-6">Traženo, a nije pronađeno</p><List rows={s.zero} empty="Sve pretrage su imale rezultate." zero /></div>
       </div>
     </Card>
   );

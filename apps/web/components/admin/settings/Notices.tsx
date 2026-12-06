@@ -37,7 +37,7 @@ function Compose({ aud, onClose, onSent, toast }: { aud: Aud; onClose: () => voi
       toast.ok(`Poslano: ${r.recipients} primalaca, ${r.emailed} e-mailom`); onSent(); onClose();
     } catch (x: any) { toast.err(x.message); } finally { setBusy(false); }
   }
-  const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${on ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-[#404040] ring-[#d4d4d4] hover:bg-[#fafafa]'}`;
+  const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${on ? 'bg-[var(--br-50)] text-[var(--br-700)] ring-[var(--br-300)]' : 'text-cm-t2 ring-cm-obj hover:bg-cm-pov2'}`;
   return (
     <Drawer title="Nova obavijest" sub="Ide e-mailom zaposlenima s adresom i u CMS zaposlenima s nalogom." onClose={onClose}
       footer={<><button type="button" className={btnSecondary} onClick={onClose}>Odustani</button><button type="button" className={btnPrimary} disabled={busy} onClick={send}><Send01 />{busy ? 'Slanje…' : 'Pošalji'}</button></>}>
@@ -45,8 +45,8 @@ function Compose({ aud, onClose, onSent, toast }: { aud: Aud; onClose: () => voi
       <Field label="Tekst"><textarea rows={6} className={input} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>
       {aud.sectors.length > 0 && <Field label="Sektori"><div className="flex flex-wrap gap-2">{aud.sectors.map((s) => <button key={s.key} type="button" aria-pressed={f.sectors.includes(s.key)} className={chip(f.sectors.includes(s.key))} onClick={() => toggle('sectors', s.key)}>{s.name}</button>)}</div></Field>}
       {aud.groups.length > 0 && <Field label="Radne grupe"><div className="flex flex-wrap gap-2">{aud.groups.map((g) => <button key={g.id} type="button" aria-pressed={f.groups.includes(g.id)} className={chip(f.groups.includes(g.id))} onClick={() => toggle('groups', g.id)}>{g.name} ({g.memberCount})</button>)}</div></Field>}
-      <div className="rounded-[12px] p-4 ring-1 ring-inset ring-[#e5e5e5]">
-        <label className="flex items-center gap-3 text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={f.withEvent} onChange={(e) => setF({ ...f, withEvent: e.target.checked })} /><Calendar size={16} className="text-[#737373]" />Dodaj sastanak ili rok u kalendar primalaca</label>
+      <div className="rounded-[12px] p-4 ring-1 ring-inset ring-cm-ob">
+        <label className="flex items-center gap-3 text-[14px] font-medium text-cm-t2"><input type="checkbox" className="size-4 accent-[var(--br-600)]" checked={f.withEvent} onChange={(e) => setF({ ...f, withEvent: e.target.checked })} /><Calendar size={16} className="text-cm-t3" />Dodaj sastanak ili rok u kalendar primalaca</label>
         {f.withEvent && <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="col-span-2"><Field label="Datum"><input type="date" className={input} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field></div>
           <Field label="Od"><input type="time" className={input} value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></Field>
@@ -54,9 +54,9 @@ function Compose({ aud, onClose, onSent, toast }: { aud: Aud; onClose: () => voi
           <div className="col-span-2 sm:col-span-4"><Field label="Mjesto"><input className={input} value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })} /></Field></div>
         </div>}
       </div>
-      <div className="rounded-[12px] p-4 ring-1 ring-inset ring-[#e5e5e5]">
-        <p className="flex items-center gap-2 text-[14px] font-medium text-[#404040]"><File06 size={16} className="text-[#737373]" />Dokument samo za primaoce</p>
-        <p className="mt-1 text-[12px] text-[#737373]">Ide u Dokumente i propise kao interni; vide ga samo primaoci, vi i administrator. PDF, DOC, DOCX, XLS, XLSX do 10 MB.</p>
+      <div className="rounded-[12px] p-4 ring-1 ring-inset ring-cm-ob">
+        <p className="flex items-center gap-2 text-[14px] font-medium text-cm-t2"><File06 size={16} className="text-cm-t3" />Dokument samo za primaoce</p>
+        <p className="mt-1 text-[12px] text-cm-t3">Ide u Dokumente i propise kao interni; vide ga samo primaoci, vi i administrator. PDF, DOC, DOCX, XLS, XLSX do 10 MB.</p>
         <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" className="mt-3 block w-full text-[14px]" onChange={(e) => setDoc(e.target.files?.[0] ?? null)} />
       </div>
     </Drawer>
@@ -84,23 +84,23 @@ export default function Notices({ toast }: { toast: Toast }) {
       </SectionHead>
       <div className="mt-5"><Tabs items={[{ value: 'primljene', label: 'Primljene', count: d?.unread || undefined }, { value: 'poslane', label: 'Poslane', count: d?.sent.length || undefined }]} value={tab} onChange={setTab} /></div>
       <Card className="mt-5 overflow-hidden">
-        {!d ? <div className="m-6 h-40 animate-pulse rounded-[8px] bg-[#f5f5f5]" /> : list.length === 0 ? (
+        {!d ? <div className="m-6 h-40 animate-pulse rounded-[8px] bg-cm-hover" /> : list.length === 0 ? (
           <EmptyState icon={Inbox01} title={tab === 'primljene' ? 'Nema obavijesti' : 'Niste slali obavijesti'}>{tab === 'primljene' && !d.hasEmployee ? 'Vaš e-mail nije u evidenciji zaposlenih, pa obavijesti sektora ne stižu u CMS. Javite administratoru.' : tab === 'poslane' && !canSend ? 'Obavijesti šalju administrator, rukovodioci sektora i koordinatori radnih grupa.' : 'Ovdje će se pojaviti obavijesti.'}</EmptyState>
         ) : (
-          <ul className="divide-y divide-[#e5e5e5]">
+          <ul className="divide-y divide-cm-ob">
             {list.map((n) => (
               <li key={n.id}>
-                <button type="button" onClick={() => expand(n)} aria-expanded={open === n.id} className="flex w-full items-start gap-3 px-4 py-4 text-left hover:bg-[#fafafa] md:px-6">
+                <button type="button" onClick={() => expand(n)} aria-expanded={open === n.id} className="flex w-full items-start gap-3 px-4 py-4 text-left hover:bg-cm-pov2 md:px-6">
                   <span className={`mt-1.5 size-2 shrink-0 rounded-full ${tab === 'primljene' && !n.readAt ? 'bg-[var(--br-600)]' : 'bg-transparent'}`} />
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-[14px] ${tab === 'primljene' && !n.readAt ? 'font-semibold text-[#171717]' : 'font-medium text-[#404040]'}`}>{n.title}</span>
-                    <span className="block truncate text-[12px] text-[#737373]">{tab === 'primljene' ? n.authorName : `${n.recipients} primalaca · pročitalo ${n.read}`}</span>
+                    <span className={`block truncate text-[14px] ${tab === 'primljene' && !n.readAt ? 'font-semibold text-cm-t1' : 'font-medium text-cm-t2'}`}>{n.title}</span>
+                    <span className="block truncate text-[12px] text-cm-t3">{tab === 'primljene' ? n.authorName : `${n.recipients} primalaca · pročitalo ${n.read}`}</span>
                   </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1"><span className="text-[12px] text-[#737373]">{dateTime(n.createdAt)}</span><span className="flex gap-1">{n.eventId && <Badge tone="gray"><Calendar size={12} /></Badge>}{n.documentId && <Badge tone="gray"><File06 size={12} /></Badge>}</span></span>
+                  <span className="flex shrink-0 flex-col items-end gap-1"><span className="text-[12px] text-cm-t3">{dateTime(n.createdAt)}</span><span className="flex gap-1">{n.eventId && <Badge tone="gray"><Calendar size={12} /></Badge>}{n.documentId && <Badge tone="gray"><File06 size={12} /></Badge>}</span></span>
                 </button>
                 {open === n.id && (
                   <div className="space-y-3 px-4 pb-5 pl-9 md:px-6 md:pl-11">
-                    {n.body && <p className="whitespace-pre-wrap text-[14px] leading-5 text-[#404040]">{n.body}</p>}
+                    {n.body && <p className="whitespace-pre-wrap text-[14px] leading-5 text-cm-t2">{n.body}</p>}
                     <div className="flex flex-wrap gap-2">
                       {n.eventId && <Link href="/admin/kalendar" className={btnSecondary}><Calendar />U kalendaru</Link>}
                       {n.documentId && <a href={`/api/admin/documents/${n.documentId}/file`} className={btnSecondary}><File06 />{n.documentTitle ?? 'Dokument'}</a>}

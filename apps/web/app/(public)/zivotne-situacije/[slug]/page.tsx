@@ -5,6 +5,7 @@ import { AUDIENCE, type LifeEventDetail } from '@/lib/lifeEvents';
 import { dateLong } from '@/lib/format';
 import { Container, PageHero } from '@/components/uui';
 import { AlertCircle, ArrowRight, Building07, LinkExternal01 } from '@untitledui/icons';
+import { MsIcon } from '@/lib/msIcon';
 
 export const dynamic = 'force-dynamic';
 async function load(slug: string) {
@@ -65,7 +66,7 @@ export default async function LifeEventPage({ params }: { params: Promise<{ slug
             {e.related.length > 0 && (
               <div className="rounded-[12px] bg-white p-5 ring-1 ring-inset ring-[#e5e5e5]">
                 <p className="text-[14px] font-semibold text-[#171717]">Slične situacije</p>
-                <ul className="mt-3 space-y-2 text-[14px]">{e.related.map((r) => <li key={r.slug}><Link href={`/zivotne-situacije/${r.slug}`} className="flex items-center gap-2 font-medium text-[#404040] hover:text-[var(--br-700)]"><span aria-hidden className="material-symbols-outlined shrink-0 !text-[18px] !leading-none text-[#a3a3a3]">{r.icon}</span>{r.title}</Link></li>)}</ul>
+                <ul className="mt-3 space-y-2 text-[14px]">{e.related.map((r) => <li key={r.slug}><Link href={`/zivotne-situacije/${r.slug}`} className="flex items-center gap-2 font-medium text-[#404040] hover:text-[var(--br-700)]"><MsIcon name={r.icon} size={18} className="text-[#a3a3a3]" />{r.title}</Link></li>)}</ul>
               </div>
             )}
             <p className="text-[12px] text-[#737373]">Ažurirano {dateLong(e.updatedAt)}</p>

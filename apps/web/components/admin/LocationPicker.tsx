@@ -42,8 +42,8 @@ export default function LocationPicker({ lat, lng, onChange, height = 260 }: { l
 
   return (
     <div className="space-y-1">
-      <div ref={ref} style={{ height }} className="relative rounded-[8px] ring-1 ring-inset ring-[#e5e5e5] overflow-hidden" />
-      <p className="flex items-center gap-1.5 text-[14px] text-[#525252]"><MarkerPin02 size={16} className="text-[#a3a3a3]" />Kliknite na kartu da postavite lokaciju; tačku možete i povući.</p>
+      <div ref={ref} style={{ height }} className="relative rounded-[8px] ring-1 ring-inset ring-cm-ob overflow-hidden" />
+      <p className="flex items-center gap-1.5 text-[14px] text-cm-t2"><MarkerPin02 size={16} className="text-cm-i2" />Kliknite na kartu da postavite lokaciju; tačku možete i povući.</p>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { EMPTY, type RiskSummary } from '@/lib/risk';
 import { dateLong, dateShort, daysUntil } from '@/lib/format';
 import EkoMonitoring from '@/components/uui/EkoMonitoring';
 import ProtectedAreas from '@/components/uui/ProtectedAreas';
-import InquiryForm from '@/components/figma/InquiryForm';
+import InquiryForm from '@/components/uui/InquiryForm';
 import { Badge, Button, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero, TableCard, td, th } from '@/components/uui';
 import { AlertTriangle, MessageChatSquare, ArrowRight, Clock, Download01, Edit05, File06, FileSearch02, Map01, MessageTextSquare01, SearchLg, ShieldTick, Ticket01, Waves } from '@untitledui/icons';
 

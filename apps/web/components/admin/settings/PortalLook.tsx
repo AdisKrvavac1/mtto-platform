@@ -78,11 +78,11 @@ export default function PortalLook() {
         {actions}
       </div>
 
-      <div className="flex flex-col gap-2 rounded-[12px] bg-[#fafafa] px-4 py-3 text-[14px] text-[#525252] ring-1 ring-inset ring-[#e5e5e5] md:flex-row md:items-center md:justify-between">
-        <span>{m?.updatedAt ? <>Zadnja izmjena: <b className="font-semibold text-[#404040]">{fmt(m.updatedAt)}</b>{m.updatedBy ? `, ${m.updatedBy}` : ''}</> : 'Prikazuje se zadani izgled iz dizajna. Prvo čuvanje ga preuzima kao polaznu verziju.'}{dirty[tab] && <span className="ml-2"><Badge tone="warning">Nesačuvane promjene</Badge></span>}</span>
+      <div className="flex flex-col gap-2 rounded-[12px] bg-cm-pov2 px-4 py-3 text-[14px] text-cm-t2 ring-1 ring-inset ring-cm-ob md:flex-row md:items-center md:justify-between">
+        <span>{m?.updatedAt ? <>Zadnja izmjena: <b className="font-semibold text-cm-t2">{fmt(m.updatedAt)}</b>{m.updatedBy ? `, ${m.updatedBy}` : ''}</> : 'Prikazuje se zadani izgled iz dizajna. Prvo čuvanje ga preuzima kao polaznu verziju.'}{dirty[tab] && <span className="ml-2"><Badge tone="warning">Nesačuvane promjene</Badge></span>}</span>
         <span className="flex flex-wrap items-center gap-2">
           {m?.history?.length ? (
-            <label className="flex items-center gap-2"><ClockRewind className="size-4 text-[#a3a3a3]" /><select className="h-9 rounded-[8px] bg-white px-2 text-[14px] ring-1 ring-inset ring-[#d4d4d4]" disabled={!canWrite || busy} value="" onChange={(e) => e.target.value && restore(tab, e.target.value)} aria-label="Vrati raniju verziju">
+            <label className="flex items-center gap-2"><ClockRewind className="size-4 text-cm-i2" /><select className="h-9 rounded-[8px] bg-cm-pov px-2 text-[14px] ring-1 ring-inset ring-cm-obj" disabled={!canWrite || busy} value="" onChange={(e) => e.target.value && restore(tab, e.target.value)} aria-label="Vrati raniju verziju">
               <option value="">Ranije verzije ({m.history.length})</option>
               {m.history.map((h) => <option key={h.id} value={h.id}>{fmt(h.savedAt)}{h.savedBy ? ` · ${h.savedBy}` : ''}</option>)}
             </select></label>
@@ -95,11 +95,11 @@ export default function PortalLook() {
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
           <Card className="self-start">
             <CardHeader title="Sekcije naslovne" description="Redoslijed, prikaz i odabir za uređivanje." />
-            <ul className="divide-y divide-[#f5f5f5] p-2">
+            <ul className="divide-y divide-cm-ob p-2">
               {sections.map((s, i) => (
                 <li key={s.id} className={`flex items-center gap-1 rounded-[8px] ${section === s.id ? 'bg-[var(--br-50)]' : ''}`}>
-                  <button type="button" onClick={() => setSection(s.id)} aria-current={section === s.id ? 'true' : undefined} className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left text-[14px] font-semibold ${s.enabled ? 'text-[#171717]' : 'text-[#a3a3a3] line-through'} ${section === s.id ? '!text-[var(--br-700)]' : ''}`}>
-                    <span className="w-5 shrink-0 text-[12px] font-medium text-[#a3a3a3]">{i + 1}.</span><span className="truncate">{SECTION_LABEL[s.id]}</span>
+                  <button type="button" onClick={() => setSection(s.id)} aria-current={section === s.id ? 'true' : undefined} className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left text-[14px] font-semibold ${s.enabled ? 'text-cm-t1' : 'text-cm-i2 line-through'} ${section === s.id ? '!text-[var(--br-700)]' : ''}`}>
+                    <span className="w-5 shrink-0 text-[12px] font-medium text-cm-i2">{i + 1}.</span><span className="truncate">{SECTION_LABEL[s.id]}</span>
                   </button>
                   {canWrite && <>
                     <button type="button" className={iconBtn} title={s.enabled ? 'Sakrij sekciju' : 'Prikaži sekciju'} aria-label={s.enabled ? 'Sakrij sekciju' : 'Prikaži sekciju'} onClick={() => setSections(sections.map((x) => (x.id === s.id ? { ...x, enabled: !x.enabled } : x)))}>{s.enabled ? <Eye /> : <EyeOff />}</button>

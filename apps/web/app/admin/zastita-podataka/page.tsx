@@ -43,7 +43,7 @@ export default function PrivacyAdmin() {
           <thead><tr><th className={th}>Podaci</th><th className={th}>Rok</th><th className={th}>Radnja</th><th className={th}>Zadnji prolaz</th><th className={th}>Zadnjih 12 mjeseci</th></tr></thead>
           <tbody>{(rules ?? []).map((r) => (
             <tr key={r.key} className={tr}>
-              <td className={td}><span className="block font-medium text-[#171717]">{r.data}</span><span className="block text-[#737373]">{r.purpose}</span></td>
+              <td className={td}><span className="block font-medium text-cm-t1">{r.data}</span><span className="block text-cm-t3">{r.purpose}</span></td>
               <td className={td}>{r.keep}</td>
               <td className={td}><Badge tone={TONE[r.action] ?? 'gray'}>{r.action}</Badge></td>
               <td className={`${td} whitespace-nowrap`}>{r.last ? (r.last.error ? <Badge tone="error" dot>Greška</Badge> : `${dateShort(r.last.ranAt)} · ${r.last.affected}`) : r.action === 'Ručno' || r.action === 'Trajno' ? '—' : 'Još nije'}</td>
@@ -51,7 +51,7 @@ export default function PrivacyAdmin() {
             </tr>
           ))}</tbody>
         </table></div>
-        {!rules && <div className="m-6 h-32 animate-pulse rounded-[12px] bg-[#f5f5f5]" />}
+        {!rules && <div className="m-6 h-32 animate-pulse rounded-[12px] bg-cm-hover" />}
       </Card>
 
       <Card>
@@ -61,12 +61,12 @@ export default function PrivacyAdmin() {
             <input className={input} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Tačna e-mail adresa podnosioca" aria-label="E-mail adresa podnosioca zahtjeva" />
             <button type="submit" className={btnSecondary}><SearchLg />Traži</button>
           </form>
-          {found && (none ? <p className="text-[14px] text-[#525252]">Za {found.email} nema podataka u predmetima, prijavama, pretplatama ni poslanoj pošti.</p> : (
-            <div className="grid gap-4 text-[14px] leading-5 text-[#525252] md:grid-cols-2">
-              <div><p className="font-semibold text-[#171717]">Predmeti ({found.cases.length})</p><ul className="mt-1.5 flex flex-col gap-1">{found.cases.map((c) => <li key={c.id}><Link href={`/admin/predmeti/${c.id}`} className="text-[var(--br-700)] hover:underline">{c.number}</Link> · {c.status} · {dateShort(c.createdAt)}</li>)}</ul></div>
-              <div><p className="font-semibold text-[#171717]">Prijave incidenata ({found.ecoReports.length})</p><ul className="mt-1.5 flex flex-col gap-1">{found.ecoReports.map((r) => <li key={r.id}>{r.code} · {r.status} · {dateShort(r.createdAt)}</li>)}</ul></div>
-              <div><p className="font-semibold text-[#171717]">Pretplata</p><p className="mt-1.5">{found.subscriptions.length ? found.subscriptions.map((s) => `${s.status} (${s.topics.join(', ')})`).join('; ') : 'Nema'}{found.subscriptions.length > 0 && <> · <Link href="/admin/pretplatnici" className="text-[var(--br-700)] hover:underline">Pretplatnici</Link></>}</p></div>
-              <div><p className="font-semibold text-[#171717]">Poslana pošta</p><p className="mt-1.5">{found.mails} poruka u redu ili poslano (briše se nakon 90 dana)</p></div>
+          {found && (none ? <p className="text-[14px] text-cm-t2">Za {found.email} nema podataka u predmetima, prijavama, pretplatama ni poslanoj pošti.</p> : (
+            <div className="grid gap-4 text-[14px] leading-5 text-cm-t2 md:grid-cols-2">
+              <div><p className="font-semibold text-cm-t1">Predmeti ({found.cases.length})</p><ul className="mt-1.5 flex flex-col gap-1">{found.cases.map((c) => <li key={c.id}><Link href={`/admin/predmeti/${c.id}`} className="text-[var(--br-700)] hover:underline">{c.number}</Link> · {c.status} · {dateShort(c.createdAt)}</li>)}</ul></div>
+              <div><p className="font-semibold text-cm-t1">Prijave incidenata ({found.ecoReports.length})</p><ul className="mt-1.5 flex flex-col gap-1">{found.ecoReports.map((r) => <li key={r.id}>{r.code} · {r.status} · {dateShort(r.createdAt)}</li>)}</ul></div>
+              <div><p className="font-semibold text-cm-t1">Pretplata</p><p className="mt-1.5">{found.subscriptions.length ? found.subscriptions.map((s) => `${s.status} (${s.topics.join(', ')})`).join('; ') : 'Nema'}{found.subscriptions.length > 0 && <> · <Link href="/admin/pretplatnici" className="text-[var(--br-700)] hover:underline">Pretplatnici</Link></>}</p></div>
+              <div><p className="font-semibold text-cm-t1">Poslana pošta</p><p className="mt-1.5">{found.mails} poruka u redu ili poslano (briše se nakon 90 dana)</p></div>
             </div>
           ))}
         </div>

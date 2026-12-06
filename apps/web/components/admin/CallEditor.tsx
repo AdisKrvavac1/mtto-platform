@@ -49,8 +49,8 @@ export function CallSettings({ call, onSaved }: { call?: CmsCallDetail; onSaved?
           <Field label="Tekst poziva" hint="Prazan red odvaja pasuse."><textarea className={input} rows={9} value={d.body} onChange={(e) => set('body', e.target.value)} /></Field>
           <Field label="Ko se može prijaviti"><textarea className={input} rows={4} value={d.eligibility} onChange={(e) => set('eligibility', e.target.value)} /></Field>
           <div>
-            <p className="text-[14px] font-medium text-[#404040]">Dokumenti</p>
-            <p className="text-[14px] text-[#737373]">Tekst poziva, obrasci, odluke. Link na dokument iz Dokumenata i propisa ili s https:// adrese.</p>
+            <p className="text-[14px] font-medium text-cm-t2">Dokumenti</p>
+            <p className="text-[14px] text-cm-t3">Tekst poziva, obrasci, odluke. Link na dokument iz Dokumenata i propisa ili s https:// adrese.</p>
             <ul className="mt-3 space-y-2">
               {d.documents.map((x, i) => (
                 <li key={i} className="flex flex-wrap gap-2">
@@ -129,7 +129,7 @@ export function AwardsEditor({ call, onSaved }: { call: CmsCallDetail; onSaved: 
           description={call.resultsPublished ? 'Lista je javna. Izmjene su vidljive na portalu čim ih spremite.' : 'Lista nije javna dok je ne objavite. Fizička lica se na portalu prikazuju bez imena.'}
           actions={canWrite ? <div className="flex flex-wrap gap-2"><button type="button" className={btnSecondary} onClick={() => setCsv(csv == null ? '' : null)}><UploadCloud02 />CSV</button><button type="button" className={btnPrimary} onClick={() => setRows([...rows, { beneficiary: '', beneficiaryType: 'PRAVNO', municipality: null, project: '', amount: null }])}><Plus />Red</button></div> : undefined} />
         {csv != null && (
-          <div className="space-y-3 border-b border-[#e5e5e5] bg-[#fafafa] p-4 md:p-6">
+          <div className="space-y-3 border-b border-cm-ob bg-cm-pov2 p-4 md:p-6">
             <Field label="Zalijepite CSV" hint="Kolone: korisnik; općina; projekat; iznos; vrsta (pravno ili fizičko lice). Zamjenjuje listu u tabeli dok je ne spremite.">
               <textarea className={`${input} font-mono text-[13px]`} rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={'korisnik;općina;projekat;iznos;vrsta\nUdruženje X;Mostar;Edukacija o otpadu;8.500,00;pravno lice'} />
             </Field>
@@ -149,7 +149,7 @@ export function AwardsEditor({ call, onSaved }: { call: CmsCallDetail; onSaved: 
                     <td className={td}><select aria-label="Općina" className={`${input} !w-[150px]`} value={r.municipality ?? ''} disabled={!canWrite} onChange={(e) => setRow(i, { municipality: e.target.value || null })}><option value="">—</option>{MUNICIPALITIES.map((m) => <option key={m}>{m}</option>)}</select></td>
                     <td className={`${td} min-w-[260px]`}><input aria-label="Projekat" className={input} value={r.project} disabled={!canWrite} onChange={(e) => setRow(i, { project: e.target.value })} /></td>
                     <td className={`${td} w-[150px]`}><input aria-label="Iznos" className={`${input} text-right tabular-nums`} inputMode="decimal" value={r.amount ?? ''} disabled={!canWrite} onChange={(e) => setRow(i, { amount: e.target.value === '' ? null : Number(e.target.value.replace(',', '.')) })} /></td>
-                    <td className={td}>{canWrite && <button type="button" className={`${iconBtn} hover:!text-[#d92d20]`} title="Ukloni red" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash01 /></button>}</td>
+                    <td className={td}>{canWrite && <button type="button" className={`${iconBtn} hover:!text-cm-er`} title="Ukloni red" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash01 /></button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -157,8 +157,8 @@ export function AwardsEditor({ call, onSaved }: { call: CmsCallDetail; onSaved: 
           </div>
         )}
         {(dirty || over) && (
-          <div className="flex flex-col gap-3 border-t border-[#e5e5e5] p-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
-            <p className={`text-[14px] ${over ? 'font-medium text-[#b42318]' : 'text-[#525252]'}`}>{over ? `Ukupno ${km(total)} je više od sredstava poziva (${km(call.budget)}).` : 'Imate nespremljene izmjene.'}</p>
+          <div className="flex flex-col gap-3 border-t border-cm-ob p-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
+            <p className={`text-[14px] ${over ? 'font-medium text-cm-er' : 'text-cm-t2'}`}>{over ? `Ukupno ${km(total)} je više od sredstava poziva (${km(call.budget)}).` : 'Imate nespremljene izmjene.'}</p>
             {canWrite && dirty && <span className="flex gap-2"><button type="button" className={btnSecondary} onClick={() => setRows(call.awards)}>Poništi</button><button type="button" className={btnPrimary} disabled={busy} onClick={save}><Save01 />Spremi listu</button></span>}
           </div>
         )}
@@ -171,8 +171,8 @@ export function AwardsEditor({ call, onSaved }: { call: CmsCallDetail; onSaved: 
             <thead><tr><th className={th}>Predmet</th><th className={th}>Podnosilac</th><th className={th}>Projekat</th><th className={`${th} text-right`}>Traženo</th><th className={th}>Status</th><th className={th}><span className="sr-only">Radnje</span></th></tr></thead>
             <tbody>{call.applications.map((a) => (
               <tr key={a.id} className={tr}>
-                <td className={`${td} whitespace-nowrap`}><Link href={`/admin/predmeti/${a.id}`} className="font-medium text-[#171717] hover:underline">{a.number}</Link></td>
-                <td className={td}>{a.applicantName ?? <span className="text-[#a3a3a3]">zaštićeno</span>}{a.municipality && <span className="block text-[12px] text-[#737373]">{a.municipality}</span>}</td>
+                <td className={`${td} whitespace-nowrap`}><Link href={`/admin/predmeti/${a.id}`} className="font-medium text-cm-t1 hover:underline">{a.number}</Link></td>
+                <td className={td}>{a.applicantName ?? <span className="text-cm-i2">zaštićeno</span>}{a.municipality && <span className="block text-[12px] text-cm-t3">{a.municipality}</span>}</td>
                 <td className={td}>{a.project ?? '—'}</td>
                 <td className={`${td} text-right tabular-nums`}>{a.requested != null ? km(Number(a.requested)) : '—'}</td>
                 <td className={td}><Badge tone={a.status === 'RIJESEN' ? 'success' : a.status === 'ODBIJEN' ? 'gray' : 'warning'}>{STATUS[a.status] ?? a.status}</Badge></td>
@@ -203,7 +203,7 @@ export function PublishBar({ call, onSaved }: { call: CmsCallDetail; onSaved: ()
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone={p.tone} dot>{p.label}</Badge>
         {call.isDemo && <Badge tone="warning">Primjer</Badge>}
-        <span className="text-[14px] text-[#525252]">{call.applications.length} prijava · {call.awards.length} korisnika na listi</span>
+        <span className="text-[14px] text-cm-t2">{call.applications.length} prijava · {call.awards.length} korisnika na listi</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {call.published && <a href={`/javni-pozivi/${call.slug}`} target="_blank" rel="noopener" className={btnSecondary}><LinkExternal01 />Na portalu</a>}

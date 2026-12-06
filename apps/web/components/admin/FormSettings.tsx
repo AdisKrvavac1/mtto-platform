@@ -48,9 +48,9 @@ export default function FormSettings({ form, canPublish, onSaved }: { form?: Cms
           <div className="md:col-span-4"><Field label="Rok za rješavanje (dana)" hint="Od prijema; miruje dok se čeka dopuna"><input type="number" min={1} max={365} className={input} value={s.slaDays} disabled={locked} onChange={(e) => set('slaDays', Number(e.target.value))} /></Field></div>
           <div className="md:col-span-4"><Field label="Prilozi"><select className={input} value={s.attachments} disabled={locked} onChange={(e) => set('attachments', e.target.value)}><option value="NE">Bez priloga</option><option value="OPCIONO">Neobavezni</option><option value="OBAVEZNO">Obavezni</option></select></Field></div>
           <div className="md:col-span-8"><Field label="Koji prilozi" hint="PDF ili fotografija, do 5 datoteka po 5 MB"><input className={input} value={s.attachmentHint} disabled={locked || s.attachments === 'NE'} onChange={(e) => set('attachmentHint', e.target.value)} placeholder="npr. Kopija lične karte i uvjerenje o položenom ispitu" /></Field></div>
-          <label className="md:col-span-12 flex items-start gap-3 text-[14px] text-[#404040]">
+          <label className="md:col-span-12 flex items-start gap-3 text-[14px] text-cm-t2">
             <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={s.active} disabled={locked} onChange={(e) => set('active', e.target.checked)} />
-            <span><span className="font-medium">Aktivan na portalu</span><span className="block text-[#525252]">Građani mogu podnositi zahtjev. Isključite kad se obrazac mijenja ili postupak više ne vodi elektronski.</span></span>
+            <span><span className="font-medium">Aktivan na portalu</span><span className="block text-cm-t2">Građani mogu podnositi zahtjev. Isključite kad se obrazac mijenja ili postupak više ne vodi elektronski.</span></span>
           </label>
         </div>
       </Card>
@@ -58,28 +58,28 @@ export default function FormSettings({ form, canPublish, onSaved }: { form?: Cms
         <CardHeader title="Prijave i usmjeravanje" description="Za prijave inspekciji i slične obrasce: anonimnost, zaštita identiteta i kome predmet ide." />
         <div className="space-y-5 p-6">
           <div className="grid gap-3 md:grid-cols-2">
-            <label className="flex items-start gap-3 text-[14px] text-[#404040]">
+            <label className="flex items-start gap-3 text-[14px] text-cm-t2">
               <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={s.allowAnonymous} disabled={locked} onChange={(e) => set('allowAnonymous', e.target.checked)} />
-              <span><span className="font-medium">Dozvoli anonimnu prijavu</span><span className="block text-[#525252]">Bez imena i kontakta; praćenje samo brojem i kodom.</span></span>
+              <span><span className="font-medium">Dozvoli anonimnu prijavu</span><span className="block text-cm-t2">Bez imena i kontakta; praćenje samo brojem i kodom.</span></span>
             </label>
-            <label className="flex items-start gap-3 text-[14px] text-[#404040]">
+            <label className="flex items-start gap-3 text-[14px] text-cm-t2">
               <input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={s.protectIdentity} disabled={locked} onChange={(e) => set('protectIdentity', e.target.checked)} />
-              <span><span className="font-medium">Zaštiti identitet podnosioca</span><span className="block text-[#525252]">Ime i kontakt skriveni u e-pisarnici; otkrivaju se uz razlog, upisano u dnevnik.</span></span>
+              <span><span className="font-medium">Zaštiti identitet podnosioca</span><span className="block text-cm-t2">Ime i kontakt skriveni u e-pisarnici; otkrivaju se uz razlog, upisano u dnevnik.</span></span>
             </label>
           </div>
           <div>
-            <p className="text-[14px] font-medium text-[#404040]">Usmjeravanje</p>
-            <p className="mt-1 text-[14px] text-[#525252]">Prvo pravilo koje odgovara određuje sektor predmeta i oznaku nadležnosti. Vrijednost <code>*</code> važi za sve ostale prijave.</p>
+            <p className="text-[14px] font-medium text-cm-t2">Usmjeravanje</p>
+            <p className="mt-1 text-[14px] text-cm-t2">Prvo pravilo koje odgovara određuje sektor predmeta i oznaku nadležnosti. Vrijednost <code>*</code> važi za sve ostale prijave.</p>
             <div className="mt-3 space-y-2">
               {routing.map((r, i) => (
-                <div key={i} className="grid gap-2 rounded-[12px] bg-[#fafafa] p-3 md:grid-cols-[1fr_1fr_1fr_1.2fr_auto] md:items-center">
+                <div key={i} className="grid gap-2 rounded-[12px] bg-cm-pov2 p-3 md:grid-cols-[1fr_1fr_1fr_1.2fr_auto] md:items-center">
                   <select aria-label="Polje" className={input} value={r.field} disabled={locked} onChange={(e) => updRoute(i, { field: e.target.value })}><option value="">—</option>{toFields(fields).filter((f) => f.type === 'select').map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</select>
                   <select aria-label="Vrijednost" className={input} value={r.equals} disabled={locked} onChange={(e) => updRoute(i, { equals: e.target.value })}>
                     <option value="*">Bilo koja (*)</option>{(toFields(fields).find((f) => f.key === r.field)?.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                   <select aria-label="Sektor" className={input} value={r.sector ?? ''} disabled={locked} onChange={(e) => updRoute(i, { sector: e.target.value || null })}><option value="">Sektor obrasca</option>{sectors.filter((x) => x.active).map((x) => <option key={x.id} value={x.key}>{x.name}</option>)}</select>
                   <input aria-label="Nadležnost" className={input} value={r.label} disabled={locked} onChange={(e) => updRoute(i, { label: e.target.value })} placeholder="npr. Tržišna inspekcija" />
-                  <button type="button" className="h-10 rounded-[8px] px-3 text-[14px] font-semibold text-[#b42318] hover:bg-[#fef3f2] disabled:opacity-50" disabled={locked} onClick={() => setRouting((rs) => rs.filter((_, j) => j !== i))}>Ukloni</button>
+                  <button type="button" className="h-10 rounded-[8px] px-3 text-[14px] font-semibold text-cm-er hover:bg-cm-er-bg disabled:opacity-50" disabled={locked} onClick={() => setRouting((rs) => rs.filter((_, j) => j !== i))}>Ukloni</button>
                 </div>
               ))}
               {!locked && <button type="button" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline" onClick={() => setRouting((rs) => [...rs, { field: '', equals: '*', sector: null, label: '' }])}>+ Dodaj pravilo</button>}
@@ -92,7 +92,7 @@ export default function FormSettings({ form, canPublish, onSaved }: { form?: Cms
         <FieldsEditor fields={fields} setFields={setFields} locked={locked} flags={FLAGS} />
       </Card>
       {!locked && (
-        <div className="btn-row sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-[#e5e5e5] bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
+        <div className="btn-row sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-cm-ob bg-white/95 px-4 py-4 backdrop-blur md:mx-0 md:rounded-[12px] md:border md:px-6">
           {!form && <button type="button" className={btnTertiary} onClick={() => router.push('/admin/predmeti/obrasci')}>Odustani</button>}
           <button className={btnPrimary} disabled={busy}>{form ? 'Spremi obrazac' : 'Kreiraj obrazac'}</button>
         </div>

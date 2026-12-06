@@ -72,7 +72,7 @@ export default function PostsAdmin() {
   }
   const toggle = (id: string) => setPicked((s) => { const x = new Set(s); x.has(id) ? x.delete(id) : x.add(id); return x; });
   const allPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
-  const check = 'size-4 rounded-[4px] border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)] cursor-pointer';
+  const check = 'size-4 rounded-[4px] border-cm-obj text-[var(--br-600)] focus:ring-[var(--br-500)] cursor-pointer';
 
   return (
     <>
@@ -93,11 +93,11 @@ export default function PostsAdmin() {
         <div className="flex flex-col gap-4 px-4 pt-4 md:px-6">
           <Tabs<St> value={status} onChange={setStatus} items={[{ value: '', label: 'Sve', count: all?.length ?? 0 }, { value: 'NA_ODOBRENJU', label: 'Na odobrenju', count: n('NA_ODOBRENJU') }, { value: 'OBJAVLJENO', label: 'Objavljeno', count: n('OBJAVLJENO') }, { value: 'NACRT', label: 'Nacrti', count: n('NACRT') + n('VRACENO') }, { value: 'ZAKAZANO', label: 'Zakazano', count: n('ZAKAZANO') }, { value: 'POVUCENO', label: 'Povučeno', count: n('POVUCENO') }]} />
           <div className="flex flex-col gap-3 pb-4 lg:flex-row lg:items-center lg:justify-between">
-            <label className="relative w-full lg:max-w-[320px]"><span className="sr-only">Pretraga</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-[#a3a3a3]" /><input className={`${input} pl-10`} placeholder="Pretraži naslove" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+            <label className="relative w-full lg:max-w-[320px]"><span className="sr-only">Pretraga</span><SearchLg size={20} className="pointer-events-none absolute left-3 top-2.5 text-cm-i2" /><input className={`${input} pl-10`} placeholder="Pretraži naslove" value={q} onChange={(e) => setQ(e.target.value)} /></label>
             <div className="flex flex-wrap gap-3">
               <select className={`${input} !w-auto min-w-[160px]`} value={type} onChange={(e) => setType(e.target.value)} aria-label="Vrsta"><option value="">Sve vrste</option>{Object.entries(POST_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
               <select className={`${input} !w-auto min-w-[160px]`} value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Resor"><option value="">Svi resori</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
-              {mySectors.length > 0 && <label className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-[#404040]"><input type="checkbox" className="size-4 rounded border-[#d4d4d4] text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />Samo moji sektori</label>}
+              {mySectors.length > 0 && <label className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-cm-t2"><input type="checkbox" className="size-4 rounded border-cm-obj text-[var(--br-600)] focus:ring-[var(--br-500)]" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />Samo moji sektori</label>}
             </div>
           </div>
         </div>
@@ -108,7 +108,7 @@ export default function PostsAdmin() {
             <div className="flex flex-wrap gap-2">
               {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'publish')} className={btnPrimary}><UploadCloud02 />Objavi</button>}
               {canPublish && <button type="button" onClick={() => setStatusOf([...picked], 'withdraw')} className={btnSecondary}><Archive />Povuci s portala</button>}
-              <button type="button" onClick={() => removeMany([...picked])} className={`${btnSecondary} !text-[#b42318] [&_svg]:!text-[#d92d20]`}><Trash01 />Obriši</button>
+              <button type="button" onClick={() => removeMany([...picked])} className={`${btnSecondary} !text-cm-er [&_svg]:!text-cm-er`}><Trash01 />Obriši</button>
             </div>
           </div>
         )}
@@ -120,7 +120,7 @@ export default function PostsAdmin() {
               <th className={th}>Naslov</th><th className={th}>Vrsta</th><th className={th}>Status</th><th className={th}>Objavljeno</th><th className={th}>Pregledi</th><th className={th}><span className="sr-only">Radnje</span></th>
             </tr></thead>
             <tbody>
-              {all === null && <tr><td colSpan={7} className={td}><div className="h-24 animate-pulse rounded-[8px] bg-[#f5f5f5]" /></td></tr>}
+              {all === null && <tr><td colSpan={7} className={td}><div className="h-24 animate-pulse rounded-[8px] bg-cm-hover" /></td></tr>}
               {all && rows.length === 0 && <tr><td colSpan={7}><EmptyState icon={Announcement01} title="Nema objava" action={canPost ? <Link href="/admin/objave/nova" className={btnPrimary}><Plus />Nova objava</Link> : undefined}>Nijedna objava ne odgovara filterima.</EmptyState></td></tr>}
               {shown.map((r) => (
                 <tr key={r.id} className={tr}>
@@ -129,8 +129,8 @@ export default function PostsAdmin() {
                     <div className="flex items-center gap-3">
                       {r.coverImage ? <img src={r.coverImage} alt="" className="hidden h-10 w-14 shrink-0 rounded-[6px] object-cover ring-1 ring-inset ring-black/10 xl:block" /> : <span className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[var(--br-50)] text-[var(--br-600)] xl:flex"><Announcement01 size={20} /></span>}
                       <div className="min-w-0 max-w-[520px]">
-                        <Link href={`/admin/objave/${r.id}`} className="line-clamp-1 font-medium text-[#171717] hover:text-[var(--br-700)]">{r.title}</Link>
-                        <span className="flex items-center gap-2 text-[#525252]">{r.category}{r.isDemo && <Badge tone="warning">Demo</Badge>}</span>
+                        <Link href={`/admin/objave/${r.id}`} className="line-clamp-1 font-medium text-cm-t1 hover:text-[var(--br-700)]">{r.title}</Link>
+                        <span className="flex items-center gap-2 text-cm-t2">{r.category}{r.isDemo && <Badge tone="warning">Demo</Badge>}</span>
                       </div>
                     </div>
                   </td>
@@ -141,7 +141,7 @@ export default function PostsAdmin() {
                   <td className={`${td} whitespace-nowrap text-right`}>
                     {r.status === 'OBJAVLJENO' && <a href={`/vijesti/${r.slug}`} target="_blank" rel="noopener" className={iconBtn} title="Otvori na portalu"><LinkExternal01 /></a>}
                     {canPublish && <button type="button" onClick={() => setStatusOf([r.id], r.status === 'OBJAVLJENO' ? 'withdraw' : 'publish')} className={iconBtn} title={r.status === 'OBJAVLJENO' ? 'Povuci s portala' : 'Objavi'} aria-label={r.status === 'OBJAVLJENO' ? `Povuci s portala: ${r.title}` : `Objavi: ${r.title}`}>{r.status === 'OBJAVLJENO' ? <Archive /> : <Eye />}</button>}
-                    <button type="button" onClick={() => removeMany([r.id])} className={`${iconBtn} hover:!text-[#d92d20]`} title="Obriši"><Trash01 /></button>
+                    <button type="button" onClick={() => removeMany([r.id])} className={`${iconBtn} hover:!text-cm-er`} title="Obriši"><Trash01 /></button>
                     <Link href={`/admin/objave/${r.id}`} className={iconBtn} title="Uredi"><Edit01 /></Link>
                   </td>
                 </tr>
@@ -149,9 +149,9 @@ export default function PostsAdmin() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-[#e5e5e5] px-4 pb-4 pt-3 md:px-6">
+        <div className="flex items-center justify-between gap-3 border-t border-cm-ob px-4 pb-4 pt-3 md:px-6">
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className={btnSecondary}><ArrowLeft /><span className="hidden sm:inline">Prethodna</span></button>
-          <span className="text-[14px] font-medium text-[#404040]">Stranica {page} od {pages}</span>
+          <span className="text-[14px] font-medium text-cm-t2">Stranica {page} od {pages}</span>
           <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)} className={btnSecondary}><span className="hidden sm:inline">Sljedeća</span><ArrowRight /></button>
         </div>
       </Card>

@@ -6,7 +6,7 @@ const USER = 'mtto_cms_user';
 
 export type Module = 'kontrolna' | 'objave' | 'dokumenti' | 'mediji' | 'registri' | 'eko' | 'uvoz' | 'korisnici' | 'dnevnik' | 'predmeti' | 'pozivi' | 'portal' | 'pretplate' | 'zastita' | 'kalendar' | 'zaposleni';
 export type Action = 'read' | 'write' | 'delete' | 'publish';
-export type CmsUser = { id: string; name: string; email: string; role: string; roleLabel?: string; permissions?: Partial<Record<Module, Action[]>>; sectors?: string[]; headOf?: string[]; modules?: string[]; mfaEnabled?: boolean; avatarId?: string | null; ui?: { density?: 'normal' | 'compact'; startPage?: string; calendarView?: string; accent?: string };
+export type CmsUser = { id: string; name: string; email: string; role: string; roleLabel?: string; permissions?: Partial<Record<Module, Action[]>>; sectors?: string[]; headOf?: string[]; modules?: string[]; mfaEnabled?: boolean; avatarId?: string | null; ui?: { density?: 'normal' | 'compact'; startPage?: string; calendarView?: string; accent?: string; theme?: 'svijetla' | 'tamna' | 'sistem' };
   /** Katalog modula (ADR 0037): uključeni moduli institucije, administrator platforme, institucija. */
   features?: string[]; platformAdmin?: boolean; tenant?: { id: string; name?: string; shortName: string; demo?: boolean; theme?: { logo?: string; cmsAccent?: string } } };
 export type Sector = { id: string; key: string; name: string; active: boolean; sort: number };

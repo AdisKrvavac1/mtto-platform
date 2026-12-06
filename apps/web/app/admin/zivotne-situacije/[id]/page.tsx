@@ -6,6 +6,7 @@ import { adminFetch, useCan, useSectors } from '@/lib/adminApi';
 import type { CmsLifeEvent, LELink, LEStep } from '@/lib/lifeEvents';
 import { Card, CardHeader, Field, PageTitle, btnPrimary, btnSecondary, iconBtn, input, useToast } from '@/components/admin/ui';
 import { ArrowDown, ArrowUp, LinkExternal01, Plus, Save01, Trash01 } from '@untitledui/icons';
+import { MsIcon } from '@/lib/msIcon';
 
 const ICONS = ['help', 'restaurant', 'bed', 'storefront', 'payments', 'tour', 'factory', 'report', 'gavel', 'warning', 'eco', 'water_drop', 'forest', 'description', 'badge', 'local_shipping'];
 
@@ -35,7 +36,7 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
   const [e, setE] = useState<CmsLifeEvent | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { adminFetch<CmsLifeEvent>(`/admin/life-events/${id}`).then(setE).catch((x) => toast.err(x.message)); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!e) return <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]">{toast.node}</div>;
+  if (!e) return <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover">{toast.node}</div>;
   const set = <K extends keyof CmsLifeEvent>(k: K, v: CmsLifeEvent[K]) => setE({ ...e, [k]: v });
   const setStep = (i: number, p: Partial<LEStep>) => set('steps', e.steps.map((s, k) => (k === i ? { ...s, ...p } : s)));
   const move = (i: number, d: number) => { const s = [...e.steps]; [s[i], s[i + d]] = [s[i + d], s[i]]; set('steps', s); };
@@ -65,7 +66,7 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
         <div className="space-y-6 xl:col-span-8">
           <Card>
             <CardHeader title="Koraci" description="Redoslijed kojim građanin ili firma rješava situaciju. Uz korak dodajte linkove na obrasce, registre ili propise." />
-            <ol className="divide-y divide-[#e5e5e5]">
+            <ol className="divide-y divide-cm-ob">
               {e.steps.map((s, i) => (
                 <li key={i} className="flex gap-4 p-4 md:p-6">
                   <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--br-100)] text-[14px] font-semibold text-[var(--br-700)]">{i + 1}</span>
@@ -77,12 +78,12 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
                   {!ro && <div className="flex shrink-0 flex-col gap-1">
                     <button type="button" className={iconBtn} aria-label="Pomjeri gore" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></button>
                     <button type="button" className={iconBtn} aria-label="Pomjeri dolje" disabled={i === e.steps.length - 1} onClick={() => move(i, 1)}><ArrowDown /></button>
-                    <button type="button" className={`${iconBtn} hover:!text-[#d92d20]`} aria-label="Ukloni korak" onClick={() => set('steps', e.steps.filter((_, k) => k !== i))}><Trash01 /></button>
+                    <button type="button" className={`${iconBtn} hover:!text-cm-er`} aria-label="Ukloni korak" onClick={() => set('steps', e.steps.filter((_, k) => k !== i))}><Trash01 /></button>
                   </div>}
                 </li>
               ))}
             </ol>
-            {!ro && <div className="border-t border-[#e5e5e5] p-4 md:px-6"><button type="button" className={btnSecondary} onClick={() => set('steps', [...e.steps, { title: '', text: '', links: [] }])}><Plus />Dodaj korak</button></div>}
+            {!ro && <div className="border-t border-cm-ob p-4 md:px-6"><button type="button" className={btnSecondary} onClick={() => set('steps', [...e.steps, { title: '', text: '', links: [] }])}><Plus />Dodaj korak</button></div>}
           </Card>
           <Card>
             <CardHeader title="Povezano" description="Dodatni linkovi uz situaciju (propisi, registri, druge stranice)." />
@@ -100,7 +101,7 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
               <Field label="Nadležni (kontakt)"><input className={input} value={e.contact} disabled={ro} onChange={(x) => set('contact', x.target.value)} /></Field>
               <Field label="Ikona" hint="Naziv ikone Material Symbols.">
                 <div className="flex flex-wrap gap-1.5">{ICONS.map((ic) => (
-                  <button key={ic} type="button" disabled={ro} title={ic} aria-pressed={e.icon === ic} onClick={() => set('icon', ic)} className={`flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ${e.icon === ic ? 'bg-[var(--br-100)] ring-[var(--br-600)] text-[var(--br-700)]' : 'ring-[#e5e5e5] text-[#525252] hover:bg-[#fafafa]'}`}><span aria-hidden className="material-symbols-outlined text-[20px]">{ic}</span></button>
+                  <button key={ic} type="button" disabled={ro} title={ic} aria-pressed={e.icon === ic} onClick={() => set('icon', ic)} className={`flex size-9 items-center justify-center rounded-[8px] ring-1 ring-inset ${e.icon === ic ? 'bg-[var(--br-100)] ring-[var(--br-600)] text-[var(--br-700)]' : 'ring-cm-ob text-cm-t2 hover:bg-cm-pov2'}`}><MsIcon name={ic} size={20} /></button>
                 ))}</div>
               </Field>
               <Field label="Riječi za pretragu" hint="Kako ljudi to kažu: npr. „restoran, apartman, zvjezdice“."><input className={input} value={e.keywords} disabled={ro} onChange={(x) => set('keywords', x.target.value)} /></Field>
@@ -109,12 +110,12 @@ export default function LifeEventEditor({ params }: { params: Promise<{ id: stri
           <Card>
             <CardHeader title="Objava" />
             <div className="space-y-4 p-4 md:p-6 text-[14px]">
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={e.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Vidljivo u listi, na stranici i u pretrazi.</span></span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={e.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-[#171717]">Sadržaj provjeren</span><span className="block text-[#525252]">Uklanja oznaku „u pripremi“. Potvrđuje urednik nakon provjere s nadležnim sektorom.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={e.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-cm-t1">Prikaži na portalu</span><span className="block text-cm-t2">Vidljivo u listi, na stranici i u pretrazi.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={e.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-cm-t1">Sadržaj provjeren</span><span className="block text-cm-t2">Uklanja oznaku „u pripremi“. Potvrđuje urednik nakon provjere s nadležnim sektorom.</span></span></label>
               <Field label="Redoslijed u listi"><input type="number" min={0} className={`${input} !w-28`} value={e.position} disabled={ro} onChange={(x) => set('position', Number(x.target.value))} /></Field>
             </div>
           </Card>
-          {canDelete && <button type="button" className={`${btnSecondary} w-full !text-[#b42318]`} onClick={remove}><Trash01 />Obriši situaciju</button>}
+          {canDelete && <button type="button" className={`${btnSecondary} w-full !text-cm-er`} onClick={remove}><Trash01 />Obriši situaciju</button>}
         </div>
       </div>
       {toast.node}

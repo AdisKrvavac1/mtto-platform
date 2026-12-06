@@ -45,14 +45,14 @@ export default function ProtectedAreasAdmin() {
         {regId && <Link href={`/admin/registri/${regId}`} className={btnPrimary}><Edit05 />Uredi u registru</Link>}
       </PageTitle>
       <Card className="overflow-hidden">
-        {!rows ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-[#f5f5f5]" /> : rows.length === 0 ? <EmptyState icon={Globe04} title="Registar zaštićenih područja je prazan" /> : (
+        {!rows ? <div className="m-6 h-40 animate-pulse rounded-[12px] bg-cm-hover" /> : rows.length === 0 ? <EmptyState icon={Globe04} title="Registar zaštićenih područja je prazan" /> : (
           <div className="overflow-x-auto"><table className="w-full min-w-[760px]">
             <thead><tr><th className={th}>Područje</th><th className={th}>Na karti</th><th className={th}>Izvor granice</th><th className={th}></th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className={tr}>
-                <td className={td}><span className="font-medium text-[#171717]">{r.naziv}</span>{r.kategorija && <span className="block text-[12px] text-[#737373]">{r.kategorija}</span>}</td>
+                <td className={td}><span className="font-medium text-cm-t1">{r.naziv}</span>{r.kategorija && <span className="block text-[12px] text-cm-t3">{r.kategorija}</span>}</td>
                 <td className={td}>{r.vertices ? <Badge tone="success" dot>Granica · {r.vertices} tačaka</Badge> : r.lat != null ? <Badge tone="gray" dot>Samo tačka</Badge> : <Badge tone="warning" dot>Nema lokacije</Badge>}</td>
-                <td className={td}>{r.source ? <>{r.source}<span className="block text-[12px] text-[#737373]">{dateShort(r.boundaryUpdatedAt)}</span></> : '—'}</td>
+                <td className={td}>{r.source ? <>{r.source}<span className="block text-[12px] text-cm-t3">{dateShort(r.boundaryUpdatedAt)}</span></> : '—'}</td>
                 <td className={`${td} text-right`}>
                   <span className="inline-flex gap-2">
                     <a href={`/registri/zasticena-podrucja/${r.id}`} target="_blank" className={btnSecondary} aria-label={`${r.naziv} na portalu`}><LinkExternal01 /></a>
@@ -70,7 +70,7 @@ export default function ProtectedAreasAdmin() {
           <CardHeader title={`Granica: ${target.naziv}`} description="GeoJSON s poligonom (Polygon, MultiPolygon, Feature ili FeatureCollection) u WGS84 (EPSG:4326). Shapefile ili KML pretvorite u GeoJSON, npr. u QGIS-u." />
           <form onSubmit={upload} className="space-y-4 px-6 pb-6">
             <Field label="Datoteka" required>
-              <div className="flex items-center gap-3"><button type="button" className={btnSecondary} onClick={() => fileIn.current?.click()}><UploadCloud02 />Odaberi .geojson</button><span className="text-[14px] text-[#525252]">{file ? `${file.name} (${Math.round(file.size / 1024)} KB)` : 'Nije odabrana'}</span></div>
+              <div className="flex items-center gap-3"><button type="button" className={btnSecondary} onClick={() => fileIn.current?.click()}><UploadCloud02 />Odaberi .geojson</button><span className="text-[14px] text-cm-t2">{file ? `${file.name} (${Math.round(file.size / 1024)} KB)` : 'Nije odabrana'}</span></div>
               <input ref={fileIn} type="file" accept=".geojson,.json,application/geo+json,application/json" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </Field>
             <Field label="Izvor granice" required hint="Odakle je granica, npr. „Prostorni plan HNK, 2026.“ ili broj akta o proglašenju."><input className={input} value={source} onChange={(e) => setSource(e.target.value)} /></Field>

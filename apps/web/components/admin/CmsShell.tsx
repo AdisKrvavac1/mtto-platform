@@ -6,8 +6,9 @@ import { useSearchParams } from 'next/navigation';
 import { DOC_SUBNAV, type SubLink } from '@/lib/docFolders';
 import CommandPalette from './CommandPalette';
 import NotificationBell from './NotificationBell';
+import { CmsTopbarContext } from '@mtto/ui/cms';
 import { can, getUser, hasFeature, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
-import { AlertTriangle, Bus, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, ChevronLeftDouble, Pin02, Server01 } from '@untitledui/icons';
+import { AlertTriangle, Bus, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, Server01, ArrowUpRight } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 type Item = { href: string; label: string; icon: Icon; perm?: Module; sub?: SubLink[]; keywords?: string; feature?: string; platform?: boolean };
@@ -19,7 +20,7 @@ export const NAV: Group[] = [
     { href: '/admin', label: 'Kontrolna ploča', icon: BarChartSquare02, perm: 'kontrolna', keywords: 'dashboard pocetna' },
     { href: '/admin/kalendar', label: 'Kalendar', icon: Calendar, perm: 'kalendar', keywords: 'dogadjaji sastanci rokovi' },
   ] },
-  { key: 'sadrzaj', label: 'Objave i sadržaj', items: [
+  { key: 'sadrzaj', label: 'Sadržaj portala', items: [
     { href: '/admin/objave', label: 'Objave i vijesti', icon: Announcement01, perm: 'objave', keywords: 'vijesti saopcenja' },
     { href: '/admin/pozivi', label: 'Javni pozivi', icon: Ticket01, perm: 'pozivi', keywords: 'konkursi grantovi' },
     { href: '/admin/konsultacije', label: 'Javne konsultacije', icon: MessageChatSquare, perm: 'objave' },
@@ -50,7 +51,21 @@ export const NAV: Group[] = [
 ];
 export const ALL_ITEMS: Item[] = [...NAV.flatMap((g) => g.items), { href: '/admin/postavke', label: 'Postavke', icon: Settings01, keywords: 'profil zaposleni radne grupe obavijesti' }, { href: '/admin/postavke?tab=portal', label: 'Izgled portala', icon: LayoutAlt01, perm: 'portal', keywords: 'naslovna footer zaglavlje meni postavke' }, { href: '/admin/sigurnost', label: 'Sigurnost naloga', icon: ShieldTick, keywords: 'lozinka 2fa' }];
 
-const LS = { pin: 'mtto_nav_pinned', closed: 'mtto_nav_closed', open: 'mtto_nav_open_sub' };
+const LS = { closed: 'mtto_nav_closed', open: 'mtto_nav_open_sub' };
+/** Stare vrijednosti akcenta (prije redizajna) → novi akcenti iz Figme. */
+const AKCENT: Record<string, string> = { tamnoplava: 'navy', plava: 'cijan', zelena: 'eko', ljubicasta: 'indigo', navy: 'navy', indigo: 'indigo', cijan: 'cijan', eko: 'eko', zlatna: 'zlatna' };
+export const akcentOf = (v?: string | null) => AKCENT[v ?? ''] ?? 'indigo';
+/** Tema: izbor korisnika; „sistem“ prati postavku uređaja. */
+function useTema(pref?: string) {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    if (pref !== 'sistem') { setDark(pref === 'tamna'); return; }
+    const m = window.matchMedia('(prefers-color-scheme: dark)');
+    const f = () => setDark(m.matches); f(); m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, [pref]);
+  return dark ? 'tamna' : 'svijetla';
+}
 const ls = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} } };
 
 export default function CmsShell({ children }: { children: React.ReactNode }) {
@@ -59,8 +74,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<CmsUser | null>(null);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
-  const [pinned, setPinned] = useState(true);
-  const [hover, setHover] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [closed, setClosed] = useState<string[]>([]);
   const [subOpen, setSubOpen] = useState<string[]>([]);
   const [palette, setPalette] = useState(false);
@@ -73,7 +87,6 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
     setReady(true);
   }, [isLogin, router, path]);
   useEffect(() => {
-    setPinned(ls.get(LS.pin) !== '0');
     try { setClosed(JSON.parse(ls.get(LS.closed) ?? '[]')); setSubOpen(JSON.parse(ls.get(LS.open) ?? '[]')); } catch {}
   }, []);
 
@@ -90,7 +103,7 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('keydown', k);
   }, []);
   useEffect(() => {
-    setHover(false);
+    setMenu(false);
     // otvori grupu i podmeni stranice na koju se prešlo; strelica ih poslije može sklopiti
     const g = NAV.find((x) => x.items.some((i) => (i.href === '/admin' ? path === '/admin' : path.startsWith(i.href))));
     const it = g?.items.find((i) => i.sub && path.startsWith(i.href));
@@ -106,98 +119,127 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
     router.replace(sp);
   }, [user, path, router]);
 
-  if (isLogin) return <div className="cms-theme">{children}</div>;
-  if (!ready) return <div className="cms-theme flex min-h-screen items-center justify-center text-[14px] text-[#525252]">Učitavanje…</div>;
+  const tema = useTema(user?.ui?.theme);
+  const akcent = akcentOf(user?.ui?.accent ?? user?.tenant?.theme?.cmsAccent);
+  const gustina = user?.ui?.density === 'compact' ? 'kompaktno' : 'udobno';
+  const theme = { 'data-tema': tema, 'data-akcent': akcent, 'data-gustina': gustina } as const;
+  if (isLogin) return <div className="cms-theme" {...theme} data-tema="svijetla">{children}</div>;
+  if (!ready) return <div className="cms-theme flex min-h-screen items-center justify-center bg-cm-app text-[14px] text-cm-t2" {...theme}>Učitavanje…</div>;
 
   const active = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
   const name = user?.name ?? 'Urednik MTTO';
   const ini = name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const visible = (i: Item) => (i.platform ? !!user?.platformAdmin : !i.perm || !user?.permissions || can(user, i.perm)) && (!i.feature || hasFeature(user, i.feature));
-  // akcentna boja: izbor korisnika, pa boja institucije (administrator platforme), pa tamnoplava portala
-  const accent = user?.ui?.accent ?? user?.tenant?.theme?.cmsAccent ?? 'tamnoplava';
-  // logo institucije; nova institucija bez logotipa dobija svoj kratki naziv, ne logo MTTO-a
-  const logo = user?.tenant?.theme?.logo ?? (user?.tenant && user.tenant.id !== 'mtto' ? `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='36'><text x='0' y='25' font-family='Inter,Arial' font-size='18' font-weight='600' fill='#062343'>${user.tenant.shortName.replace(/[<&]/g, '')}</text></svg>`)}` : '/mtto-logo.svg');
+  const short = user?.tenant?.shortName ?? 'MTTO';
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter(visible) })).filter((g) => g.items.length);
-  // rail = suženi meni (samo ikone) kad meni nije zakačen; širi se na prelaz mišem ili fokus
-  const rail = !pinned && !hover && !open;
   const toggleGroup = (k: string) => { const n = closed.includes(k) ? closed.filter((x) => x !== k) : [...closed, k]; setClosed(n); ls.set(LS.closed, JSON.stringify(n)); };
   const toggleSub = (h: string) => { const n = subOpen.includes(h) ? subOpen.filter((x) => x !== h) : [...subOpen, h]; setSubOpen(n); ls.set(LS.open, JSON.stringify(n)); };
-  const togglePin = () => { const n = !pinned; setPinned(n); setHover(false); ls.set(LS.pin, n ? '1' : '0'); };
-  const item = (on: boolean) => `group flex items-center gap-3 rounded-[6px] py-1.5 text-[15px] leading-6 font-semibold transition-colors ${rail ? 'justify-center px-2' : 'px-3'} ${on ? 'bg-[#fafafa] text-[#262626]' : 'text-[#404040] hover:bg-[#fafafa] hover:text-[#262626]'}`;
+  // C / Stavka menija: aktivna = pozadina „aktivno“ i tekst brenda
+  const item = (on: boolean) => `group flex items-center gap-2.5 rounded-cm-k px-2.5 py-2 text-[14px] leading-5 transition-colors ${on ? 'bg-cm-akt font-semibold text-cm-tb' : 'font-medium text-cm-t1 hover:bg-cm-hover'}`;
   const settingsOn = path.startsWith('/admin/postavke') || path.startsWith('/admin/sigurnost');
+  const avatar = (sz: number) => user?.avatarId ? <img src={`/api/media/${user.avatarId}`} alt="" className="shrink-0 rounded-full object-cover" style={{ width: sz, height: sz }} /> : <span className="flex shrink-0 items-center justify-center rounded-full bg-cm-brb text-[12px] font-semibold text-cm-tb" style={{ width: sz, height: sz }}>{ini}</span>;
+  const signOut = async () => { await logout(); router.replace('/admin/prijava'); };
+
+  // C / Gornja traka (desni dio): pretraga ⌘K, obavijesti, korisnik — prikazuje je naslov stranice (PageTitle)
+  const controls = (
+    <>
+      <button type="button" onClick={() => setPalette(true)} className="flex h-[var(--cm-visina-kontrola)] w-[260px] items-center gap-2 rounded-cm-k border border-cm-ob bg-cm-pov pl-3 pr-2.5 text-left text-[14px] text-cm-t3 hover:border-cm-obj" aria-label="Pretraga (Ctrl+K)">
+        <SearchLg size={16} className="shrink-0 text-cm-i2" /><span className="flex-1 truncate">Pretraga</span><kbd className="rounded-[4px] border border-cm-ob bg-cm-pov2 px-1.5 text-[12px] leading-[18px] font-medium text-cm-t3">⌘K</kbd>
+      </button>
+      <NotificationBell boxed />
+      <div className="relative">
+        <button type="button" onClick={() => setMenu(!menu)} aria-haspopup="menu" aria-expanded={menu} className="flex h-[var(--cm-visina-kontrola)] items-center gap-2 rounded-cm-k border border-cm-ob bg-cm-pov pl-1.5 pr-3 hover:bg-cm-hover">
+          {avatar(26)}<span className="max-w-[160px] truncate text-[14px] font-medium text-cm-t1">{name}</span><ChevronDown size={16} className="text-cm-i2" />
+        </button>
+        {menu && (
+          <div role="menu" className="absolute right-0 top-[calc(100%+6px)] z-[60] w-[240px] overflow-hidden rounded-cm-c border border-cm-ob bg-cm-pov p-1.5 shadow-[0_12px_24px_-6px_rgba(0,0,0,0.18)]" onMouseLeave={() => setMenu(false)}>
+            <p className="truncate px-2.5 pb-2 pt-1.5 text-[12px] text-cm-t3" title={user?.email}>{user?.email}</p>
+            <Link role="menuitem" href="/admin/postavke" className="flex items-center gap-2.5 rounded-cm-k px-2.5 py-2 text-[14px] font-medium text-cm-t1 hover:bg-cm-hover"><Settings01 size={16} className="text-cm-i2" />Postavke</Link>
+            <Link role="menuitem" href="/admin/sigurnost" className="flex items-center gap-2.5 rounded-cm-k px-2.5 py-2 text-[14px] font-medium text-cm-t1 hover:bg-cm-hover"><ShieldTick size={16} className="text-cm-i2" />Sigurnost naloga{user && !user.mfaEnabled && <span className="ml-auto size-2 rounded-full bg-cm-up" title="Uključite dvofaktorsku prijavu" />}</Link>
+            <button role="menuitem" type="button" onClick={signOut} className="flex w-full items-center gap-2.5 rounded-cm-k px-2.5 py-2 text-left text-[14px] font-medium text-cm-er hover:bg-cm-er-bg"><LogOut01 size={16} />Odjava</button>
+          </div>
+        )}
+      </div>
+    </>
+  );
 
   return (
-    <div className={`cms-theme min-h-screen bg-white ${user?.ui?.density === 'compact' ? 'cms-compact' : ''} ${accent !== 'tamnoplava' ? `cms-accent-${accent}` : ''}`}>
-      <aside onMouseEnter={() => !pinned && setHover(true)} onMouseLeave={() => !pinned && setHover(false)} onFocus={() => !pinned && setHover(true)}
-        className={`fixed left-0 top-0 z-50 flex h-full flex-col border-r border-[#e5e5e5] bg-white transition-[width,transform] duration-200 ${open ? 'w-[296px] translate-x-0' : '-translate-x-full lg:translate-x-0'} ${rail ? 'lg:w-[68px]' : 'lg:w-[280px]'} ${!pinned && hover ? 'lg:shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]' : ''}`} aria-label="Navigacija CMS-a">
-        <div className={`flex items-center gap-2 pt-6 lg:pt-8 ${rail ? 'flex-col px-3' : 'px-5'}`}>
-          <Link href="/admin" className="flex min-w-0 items-center" aria-label="MTTO CMS – kontrolna ploča">{rail ? <img src={logo} alt="" className="h-8 w-8 object-cover object-left" /> : <img src={logo} alt={user?.tenant?.shortName ?? 'Ministarstvo trgovine, turizma i zaštite okoliša HNK'} className="h-9 w-auto" />}</Link>
-          {user?.tenant?.demo && !rail && <span className="ml-2 shrink-0 rounded-[6px] bg-[#fef0c7] px-1.5 py-0.5 text-[11px] font-semibold text-[#93370d]" title="Demo institucija: podaci nisu stvarni">DEMO</span>}
-          <span className={rail ? '' : 'ml-auto flex items-center gap-0.5'}>
-            <button type="button" onClick={() => setPalette(true)} className="rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa] hover:text-[#404040]" aria-label="Pretraga (Ctrl+K)" title="Pretraga (Ctrl+K)"><SearchLg size={20} /></button>
-            <span className="hidden lg:inline-flex"><NotificationBell /></span>
-            {!rail && <button type="button" onClick={togglePin} className="hidden rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa] hover:text-[#404040] lg:inline-flex" aria-pressed={pinned} aria-label={pinned ? 'Automatski sakrij meni' : 'Zakači meni'} title={pinned ? 'Automatski sakrij meni' : 'Zakači meni'}>{pinned ? <ChevronLeftDouble size={20} /> : <Pin02 size={20} />}</button>}
-            {!rail && <button type="button" className="rounded-[8px] p-2 text-[#a3a3a3] hover:bg-[#fafafa] lg:hidden" onClick={() => setOpen(false)} aria-label="Zatvori meni"><XClose size={20} /></button>}
-          </span>
-        </div>
-        <nav className={`mt-5 flex-1 overflow-y-auto overflow-x-hidden ${rail ? 'px-3' : 'px-4'}`}>
-          {groups.map((g, gi) => {
-            const shut = !!g.label && closed.includes(g.key);
-            return (
-              <div key={g.key} className={gi ? (rail ? 'mt-2 border-t border-[#f0f0f0] pt-2' : 'mt-3') : ''}>
-                {g.label && !rail && (
-                  <button type="button" onClick={() => toggleGroup(g.key)} aria-expanded={!shut} className="flex w-full items-center justify-between rounded-[6px] px-3 py-1 text-[12px] leading-[18px] font-semibold text-[#737373] hover:text-[#404040]">
-                    {g.label}<ChevronDown size={16} className={`text-[#a3a3a3] transition-transform ${shut ? '-rotate-90' : ''}`} />
-                  </button>
-                )}
-                {!shut && (
-                  <ul className="flex flex-col gap-0.5">
-                    {g.items.map((i) => {
-                      const on = active(i.href);
-                      const expanded = !!i.sub && subOpen.includes(i.href);
-                      return (
-                        <li key={i.href}>
-                          <div className="flex items-center">
-                            <Link href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`${item(on)} min-w-0 flex-1`} title={rail ? i.label : undefined} aria-label={rail ? i.label : undefined}>
-                              <i.icon size={20} className={`shrink-0 ${on ? 'text-[#737373]' : 'text-[#a3a3a3] group-hover:text-[#737373]'}`} />
-                              {!rail && <span className="flex-1 truncate">{i.label}</span>}
-                            </Link>
-                            {i.sub && !rail && <button type="button" onClick={() => toggleSub(i.href)} aria-expanded={expanded} aria-label={`${expanded ? 'Sklopi' : 'Otvori'} podmeni: ${i.label}`} className="ml-0.5 rounded-[6px] p-1.5 text-[#a3a3a3] hover:bg-[#fafafa] hover:text-[#525252]"><ChevronDown size={16} className={`transition-transform ${expanded ? '' : '-rotate-90'}`} /></button>}
-                          </div>
-                          {expanded && !rail && <Suspense fallback={null}><SubNav links={i.sub!} onPick={() => setOpen(false)} /></Suspense>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-        <div className={`flex flex-col gap-3 pb-6 pt-4 ${rail ? 'px-3' : 'px-4'}`}>
-          <ul className="flex flex-col gap-0.5">
-            <li><a href="/" target="_blank" rel="noopener" className={item(false)} title={rail ? 'Javni portal' : undefined}><LinkExternal01 size={20} className="shrink-0 text-[#a3a3a3]" />{!rail && <span className="flex-1">Javni portal</span>}</a></li>
-            <li><Link href="/admin/postavke" aria-current={settingsOn ? 'page' : undefined} className={item(settingsOn)} title={rail ? 'Postavke' : undefined}><span className="relative shrink-0"><Settings01 size={20} className="text-[#a3a3a3]" />{rail && user && !user.mfaEnabled && <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-[#f79009]" />}</span>{!rail && <span className="flex-1">Postavke</span>}{!rail && user && !user.mfaEnabled && <span className="size-2 rounded-full bg-[#f79009]" aria-label="Dvofaktorska prijava nije uključena" title="Uključite dvofaktorsku prijavu" />}</Link></li>
-          </ul>
-          <div className={`relative flex items-center gap-3 rounded-[12px] ring-1 ring-inset ring-[#e5e5e5] ${rail ? 'justify-center p-1.5' : 'p-3'}`}>
-            {user?.avatarId ? <img src={`/api/media/${user.avatarId}`} alt="" className="size-10 shrink-0 rounded-full object-cover ring-1 ring-black/10" /> : <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--br-50)] text-[14px] font-semibold text-[var(--br-600)] ring-1 ring-inset ring-black/10">{ini}<span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-[#17b26a] ring-[1.5px] ring-white" /></span>}
-            {!rail && <><span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] leading-5 font-semibold text-[#171717]">{name}</span><span className="flex min-w-0 items-center gap-1.5 text-[14px] leading-5 text-[#525252]" title={user?.email}><span className="truncate">{user?.roleLabel ?? user?.email ?? 'Urednik'}</span><span className="shrink-0 rounded-full bg-[#ecfdf3] px-1.5 text-[11px] leading-4 font-medium text-[#067647] ring-1 ring-inset ring-[#abefc6]" title="Demo okruženje: demo zapisi se brišu prije puštanja u rad">Demo</span></span></span>
-            <button type="button" onClick={async () => { await logout(); router.replace('/admin/prijava'); }} className="rounded-[6px] p-1.5 text-[#a3a3a3] hover:bg-[#fafafa] hover:text-[#d92d20]" title="Odjava" aria-label="Odjava"><LogOut01 size={20} /></button></>}
+    <div className="cms-theme min-h-screen bg-cm-app text-cm-t2 lg:p-5" {...theme}>
+      <div className="flex min-h-screen bg-cm-okvir lg:h-[calc(100vh-40px)] lg:min-h-0 lg:overflow-hidden lg:rounded-cm-o lg:border lg:border-cm-ob">
+        {/* C / Bočni meni */}
+        <aside className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col gap-0.5 border-r border-cm-ob bg-cm-pov px-3.5 pb-4 pt-5 transition-transform duration-200 lg:static lg:z-auto lg:w-[248px] lg:shrink-0 lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`} aria-label="Navigacija CMS-a">
+          <div className="flex items-center gap-2.5 px-2 pb-4">
+            <Link href="/admin" className="flex min-w-0 items-center gap-2.5" aria-label={`${short} CMS – kontrolna ploča`}>
+              <span className="flex size-[30px] shrink-0 items-center justify-center rounded-[8px] bg-cm-br text-[14px] font-semibold text-cm-tnb">{short.slice(0, 1)}</span>
+              <span className="truncate text-[18px] leading-7 font-semibold text-cm-t1">{short} CMS</span>
+            </Link>
+            {user?.tenant?.demo && <span className="shrink-0 rounded-[4px] bg-cm-up-bg px-1.5 py-0.5 text-[12px] leading-[18px] font-semibold text-cm-up" title="Demo institucija: podaci nisu stvarni">Demo</span>}
+            <button type="button" className="ml-auto rounded-cm-k p-1.5 text-cm-i2 hover:bg-cm-hover lg:hidden" onClick={() => setOpen(false)} aria-label="Zatvori meni"><XClose size={20} /></button>
           </div>
-        </div>
-      </aside>
-      {open && <div className="fixed inset-0 z-40 bg-[#0a0d12]/70 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} />}
+          <nav className="-mx-1 flex-1 overflow-y-auto px-1">
+            {groups.map((g, gi) => {
+              const shut = !!g.label && closed.includes(g.key);
+              return (
+                <div key={g.key} className={gi ? 'mt-3' : ''}>
+                  {g.label && (
+                    <button type="button" onClick={() => toggleGroup(g.key)} aria-expanded={!shut} className="group/g flex w-full items-center justify-between px-2.5 pb-1.5 pt-1 text-left text-[12px] leading-[18px] font-semibold uppercase tracking-[0.02em] text-cm-t3 hover:text-cm-t2">
+                      {g.label}<ChevronDown size={14} className={`opacity-0 transition group-hover/g:opacity-100 ${shut ? '-rotate-90 opacity-100' : ''}`} />
+                    </button>
+                  )}
+                  {!shut && (
+                    <ul className="flex flex-col gap-0.5">
+                      {g.items.map((i) => {
+                        const on = active(i.href);
+                        const expanded = !!i.sub && subOpen.includes(i.href);
+                        return (
+                          <li key={i.href}>
+                            <div className="flex items-center">
+                              <Link href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`${item(on)} min-w-0 flex-1`}>
+                                <i.icon size={18} className={`shrink-0 ${on ? 'text-cm-tb' : 'text-cm-i1'}`} />
+                                <span className="flex-1 truncate">{i.label}</span>
+                              </Link>
+                              {i.sub && <button type="button" onClick={() => toggleSub(i.href)} aria-expanded={expanded} aria-label={`${expanded ? 'Sklopi' : 'Otvori'} podmeni: ${i.label}`} className="ml-0.5 rounded-[6px] p-1.5 text-cm-i2 hover:bg-cm-hover"><ChevronDown size={16} className={`transition-transform ${expanded ? '' : '-rotate-90'}`} /></button>}
+                            </div>
+                            {expanded && <Suspense fallback={null}><SubNav links={i.sub!} onPick={() => setOpen(false)} /></Suspense>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+            <ul className="mt-3 flex flex-col gap-0.5">
+              <li><Link href="/admin/postavke" onClick={() => setOpen(false)} aria-current={settingsOn ? 'page' : undefined} className={item(settingsOn)}><Settings01 size={18} className={settingsOn ? 'text-cm-tb' : 'text-cm-i1'} /><span className="flex-1">Postavke</span>{user && !user.mfaEnabled && <span className="size-2 rounded-full bg-cm-up" aria-label="Dvofaktorska prijava nije uključena" title="Uključite dvofaktorsku prijavu" />}</Link></li>
+            </ul>
+          </nav>
+          {/* Kartica „Javni portal“ */}
+          <div className="mt-3 flex flex-col gap-2 rounded-[12px] bg-cm-akt p-3.5">
+            <p className="text-[14px] leading-5 font-semibold text-cm-t1">Javni portal</p>
+            <p className="text-[12px] leading-[18px] text-cm-t2">Pogledajte kako izmjene izgledaju građanima.</p>
+            <a href="/" target="_blank" rel="noopener" className="flex items-center justify-center gap-1.5 rounded-[6px] bg-cm-t1 px-3 py-2 text-[12px] leading-[18px] font-semibold text-cm-pov hover:opacity-90">Otvori portal<ArrowUpRight size={14} /></a>
+          </div>
+          <div className="mt-3 flex items-center gap-2.5 border-t border-cm-ob px-2 pt-3">
+            {avatar(32)}
+            <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] leading-5 font-semibold text-cm-t1">{name}</span><span className="truncate text-[12px] leading-[18px] text-cm-t3" title={user?.email}>{user?.roleLabel ?? user?.email ?? 'Urednik'}</span></span>
+            <button type="button" onClick={signOut} className="rounded-[6px] p-1.5 text-cm-i2 hover:bg-cm-er-bg hover:text-cm-er" title="Odjava" aria-label="Odjava"><LogOut01 size={18} /></button>
+          </div>
+        </aside>
+        {open && <div className="fixed inset-0 z-40 bg-cm-overlay/60 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} />}
 
-      <div className={`transition-[padding] duration-200 ${pinned ? 'lg:pl-[280px]' : 'lg:pl-[68px]'}`}>
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-[#e5e5e5] bg-white px-4 lg:hidden">
-          <Link href="/admin"><img src={logo} alt={user?.tenant?.shortName ?? 'MTTO CMS'} className="h-8 w-auto" /></Link>{user?.tenant?.demo && <span className="ml-2 rounded-[6px] bg-[#fef0c7] px-1.5 py-0.5 text-[11px] font-semibold text-[#93370d]">DEMO</span>}
-          <span className="flex items-center gap-1">
-            <button type="button" className="rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa]" onClick={() => setPalette(true)} aria-label="Pretraga"><SearchLg size={22} /></button>
-            <NotificationBell size={22} />
-            <button type="button" className="rounded-[8px] p-2 text-[#737373] hover:bg-[#fafafa]" onClick={() => setOpen(true)} aria-label="Otvori meni"><Menu02 size={24} /></button>
-          </span>
-        </header>
-        <main className="min-h-screen w-full bg-white"><div className="mx-auto max-w-[1600px] px-4 pb-12 pt-8 md:px-8">{children}</div></main>
+        <div className="flex min-w-0 flex-1 flex-col lg:overflow-y-auto">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-cm-ob bg-cm-pov px-4 lg:hidden">
+            <button type="button" className="-ml-1.5 rounded-cm-k p-2 text-cm-i1 hover:bg-cm-hover" onClick={() => setOpen(true)} aria-label="Otvori meni"><Menu02 size={22} /></button>
+            <Link href="/admin" className="flex min-w-0 items-center gap-2"><span className="flex size-7 shrink-0 items-center justify-center rounded-[7px] bg-cm-br text-[13px] font-semibold text-cm-tnb">{short.slice(0, 1)}</span><span className="truncate text-[16px] font-semibold text-cm-t1">{short} CMS</span></Link>
+            <span className="ml-auto flex items-center gap-1">
+              <button type="button" className="rounded-cm-k p-2 text-cm-i1 hover:bg-cm-hover" onClick={() => setPalette(true)} aria-label="Pretraga"><SearchLg size={20} /></button>
+              <NotificationBell size={20} />
+            </span>
+          </header>
+          <main className="w-full flex-1"><div className="mx-auto max-w-[1600px] px-4 pb-12 pt-5 md:px-7 md:pt-6">
+            <CmsTopbarContext.Provider value={controls}>{children}</CmsTopbarContext.Provider>
+          </div></main>
+        </div>
       </div>
       {palette && <CommandPalette items={ALL_ITEMS.filter(visible)} onClose={() => setPalette(false)} onGo={(h) => { setPalette(false); setOpen(false); router.push(h); }} />}
     </div>
@@ -209,12 +251,12 @@ function SubNav({ links, onPick }: { links: SubLink[]; onPick: () => void }) {
   const sp = useSearchParams();
   const cur = sp.get('mapa') ? `mapa=${sp.get('mapa')}` : sp.get('filter') ? `filter=${sp.get('filter')}` : '';
   return (
-    <ul className="mb-1 ml-[22px] mt-0.5 flex flex-col gap-0.5 border-l border-[#e5e5e5] pl-3">
+    <ul className="mb-1 ml-[22px] mt-0.5 flex flex-col gap-0.5 border-l border-cm-ob pl-3">
       {links.map((l) => (
         <li key={l.key}>
-          {l.group && <p className="px-2 pb-0.5 pt-2 text-[12px] leading-[18px] font-semibold text-[#737373]">{l.group}</p>}
+          {l.group && <p className="px-2 pb-0.5 pt-2 text-[12px] leading-[18px] font-semibold text-cm-t3">{l.group}</p>}
           <Link href={l.href} onClick={onPick} aria-current={cur === l.key ? 'page' : undefined}
-            className={`block truncate rounded-[6px] px-2 py-1 text-[14px] leading-5 font-medium ${cur === l.key ? 'bg-[#fafafa] text-[#262626]' : 'text-[#525252] hover:bg-[#fafafa] hover:text-[#262626]'}`}>{l.label}</Link>
+            className={`block truncate rounded-[6px] px-2 py-1 text-[13px] leading-5 font-medium ${cur === l.key ? 'bg-cm-akt text-cm-tb' : 'text-cm-t2 hover:bg-cm-hover hover:text-cm-t1'}`}>{l.label}</Link>
         </li>
       ))}
     </ul>

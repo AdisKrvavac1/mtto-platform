@@ -10,7 +10,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 - `packages/ui` (`@mtto/ui`): dizajn sistem.
   - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
   - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
-- Odluke su zapisane u `docs/adr/` (0001–0039, indeks u README). Runbook je u `docs/runbook/`.
+- Odluke su zapisane u `docs/adr/` (0001–0040, indeks u README). Runbook je u `docs/runbook/`.
 
 ## Komande
 
@@ -44,10 +44,10 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
   - **Referenca (stanje koda)**: snimci 65 stranica (desktop 1440 i mobilni 390), obični slojevi.
 - Inventar dizajna iz koda (Sheets): https://claude.ai/artifact/TjHtvUaFr7qmmdSKa2U9ym
 - Glavni nalazi inventara: dvije sive palete, 72 boje van tokena, veličine 13/15/28 px van skale, dvije biblioteke ikona (Untitled UI i Material Symbols), SiteHeader i SiteFooter u po 4 verzije.
-- **Stari kod za brisanje nakon unifikacije:** `apps/web/components/stitch`, `components/figma`, stari `components/site` (SiteHeader i SiteFooter), `app/stitch.css` i Material tokeni u `app/tokens.css`. Aktivne portal komponente su u `components/uui`.
-- Material Symbols ikone mijenjaju `display`, pa za centriranje trebaju omotač (span).
+- **CMS tema (ADR 0040):** Figma „CMS — redizajn (Opcija 1)“ (368:64210). Tokeni `cms` u `tokens.json` → varijable `--cm-*` na `.cms-theme`, atributi `data-tema` (svijetla/tamna), `data-gustina` (kompaktno), `data-akcent` (navy, indigo, cijan, eko, zlatna; zadano indigo). U CMS-u koristi Tailwind `cm-*` boje i `rounded-cm-k/c/o`, nikad hex. Kontrole zaglavlja dolaze kroz `PageTitle` (`CmsTopbarContext`).
+- Obrisani su `components/stitch`, `components/figma`, stari SiteHeader/SiteFooter, `stitch.css`, Material Symbols (ikone: Untitled UI, `lib/msIcon.tsx`) i fontovi osim Inter. Ostaje za brisanje: Material tokeni `--c-*` u `app/tokens.css` (još ih koriste neke portal stranice). Aktivne portal komponente su u `components/uui`.
 
-## Stanje (3. 12. 2026.)
+## Stanje (6. 12. 2026.)
 
 - Završeni su sprintovi do Sprinta 10 i Sprint 13 (F4-11 obavijesti s web pushom, F4-12 otvoreni podaci, F4-13 zaštita podataka). Svi CI-jevi su zeleni, a zadnji commit je deployan.
 - Katalog modula po instituciji (ADR 0037): `apps/api/src/catalog.ts`, tabela `tenant_features`, stranica `/admin/platforma` samo za administratora platforme (dodjela: env `PLATFORM_ADMIN_EMAILS` na Renderu, primjenjuje se pri pokretanju; nepostojeći nalog se otvara kao ADMIN u MTTO s linkom za aktivaciju; ili `npm run platform-admin -w apps/api -- grant <email>`; oduzimanje samo skriptom `revoke`; traži MFA). Nova admin ruta resornog modula unutar zajedničkog prava dobija `@Feature('<modul>')`; javne rute modula također.
@@ -63,7 +63,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 
 ## Sljedeće (dogovoreni redoslijed)
 
-0. **U toku:** korisnik unificira dizajn sistem u Figmi i radi strukturne izmjene stranica. Kad pošalje link, izmjene se prenose u `tokens.json` i komponente, stari kod se briše, a šabloni stranica se grade od komponenti.
+0. **U toku:** redizajn CMS-a po Figmi 368:64210. Faza 1 gotova (tokeni, tamna tema, gustina, akcenti, okvir, kontrolna ploča, čišćenje CSS-a). Faza 2: ekrani redom kao u Figmi (Objave, Uredi/Nova objava, Životne situacije, Dokumenti, Multimedija, Lokacije, Javni registri, Okolišne dozvole, E-pisarnica, Obrasci, Javni pozivi, Eko-rizik, Korisnici i dnevnik, Resorni odjeli, Sigurnost naloga) i mobilna donja navigacija.
 1. Temelji: CodeQL, SBOM, Dependabot i greške iz preglednika su gotovi (ADR 0021). Sentry radi (EU, projekat mtto-platform, SENTRY_DSN na Renderu). UptimeRobot prati naslovnu i /api/health (API i baza) svakih 5 min, obavijesti idu Adisu. Staging odgođen (trošak).
 2. Zajedničko: gotovo (ADR 0022–0025). Web push radi (VAPID ključevi na Renderu).
 3. Turizam: F4-01 gotovo (ADR 0026). Ostaje F4-02 (čeka P0-14).

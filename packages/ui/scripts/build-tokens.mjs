@@ -22,12 +22,26 @@ const block = (sel, lines) => `${sel} {\n${lines.map((l) => `  ${l}`).join('\n')
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');
 const scaleVars = (name) => Object.entries(t.color[name]).flatMap(([k, v]) => [`--br-${k}: ${v};`, `--br-rgb-${k}: ${rgb(v)};`]);
 const brand = (theme) => [...scaleVars(t.brand[theme]), `--br-ring: ${t.brand.ring[theme]};`, `--br-ring2: ${t.brand.ring2[theme]};`];
-const btn = ([bg, hover]) => [`--cms-accent: ${bg};`, `--cms-accent-hover: ${hover};`];
-const accents = Object.entries(strip(t.brand.cmsAccents)).map(([name, a]) =>
-  block(`.cms-theme.cms-accent-${name}`, [...scaleVars(a.scale), `--br-ring: ${a.ring};`, `--br-ring2: ${a.ring.replace('.25)', '.4)')};`, ...btn(a.button)])).join('');
 const green = Object.entries(t.color.green).map(([k, v]) => `--gr-${k}: ${v};`);
 
-const css = HEAD + block(':root', root) + '\n/* Brand skala: CMS = tamnoplava portala, javni portal = plava; .cms-accent-* = izbor korisnika u CMS-u */\n' + block('.cms-theme', [...brand('cms'), ...btn(t.brand.cmsButton)]) + block('.uui-theme', brand('portal')) + block('.cms-theme, .uui-theme', green) + accents;
+// CMS (Figma „CMS — redizajn“): akcent → --akcent-*, a --br-* u CMS-u je alias na akcent da postojeće komponente prate izbor
+const c = t.cms;
+const akcent = (scale) => Object.entries(t.color[scale]).map(([k, v]) => `--akcent-${k}: ${v}; --akcent-rgb-${k}: ${rgb(v)};`);
+const brAlias = Object.keys(t.color.indigo).flatMap((k) => [`--br-${k}: var(--akcent-${k});`, `--br-rgb-${k}: var(--akcent-rgb-${k});`]);
+const val = (v) => (v.startsWith('@') ? `var(--akcent-${v.slice(1)})` : v);
+const tema = (i) => Object.entries(strip(c.tema)).map(([k, v]) => `--cm-${k}: ${val(v[i])};`);
+const gustina = (i) => Object.entries(c.gustina).map(([k, v]) => `--cm-${k}: ${v[i]};`);
+const cms = [
+  block('.cms-theme', [...akcent(t.color[c.akcenti[c.zadaniAkcent]] ? c.akcenti[c.zadaniAkcent] : 'indigo'), ...brAlias,
+    '--br-ring: rgb(var(--akcent-rgb-500) / .25);', '--br-ring2: rgb(var(--akcent-rgb-500) / .4);',
+    '--cms-accent: var(--cm-brend-primarna);', '--cms-accent-hover: var(--cm-brend-primarna-hover);',
+    ...tema(0), ...gustina(0), 'color-scheme: light;']),
+  ...Object.entries(c.akcenti).map(([id, scale]) => block(`.cms-theme[data-akcent="${id}"]`, akcent(scale))),
+  block('.cms-theme[data-tema="tamna"]', [...tema(1), 'color-scheme: dark;']),
+  block('.cms-theme[data-gustina="kompaktno"]', gustina(1)),
+].join('');
+
+const css = HEAD + block(':root', root) + '\n/* Javni portal: plava brand skala */\n' + block('.uui-theme', brand('portal')) + block('.cms-theme, .uui-theme', green) + '\n/* CMS: tema, gustina i akcent (Figma 368:64210) */\n' + cms;
 writeFileSync(join(dir, 'tokens.css'), css);
 
 const ts = `${HEAD}export const tokens = ${JSON.stringify({ color: Object.fromEntries(Object.entries(strip(t.color)).map(([k, v]) => [k, strip(v)])), radius: t.radius, shadow: t.shadow, font: t.font, text: strip(t.text), layout: t.layout, motion: t.motion }, null, 2)} as const;\n\nexport type ColorScale = keyof typeof tokens.color;\n/** CSS varijabla za token, npr. cssVar('gray', 600) → var(--mtto-gray-600) */\nexport const cssVar = (scale: ColorScale, step: string | number) => \`var(--mtto-\${scale}-\${step})\`;\n`;

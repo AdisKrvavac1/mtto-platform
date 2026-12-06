@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import MapSection from '@/components/site/MapSection';
-import InquiryForm from '@/components/figma/InquiryForm';
+import InquiryForm from '@/components/uui/InquiryForm';
 import { apiSafe, type MapPoint } from '@/lib/api';
 import { Badge, Card, Container, FeaturedIcon, GRAD, HB1, HB2, Head, PageHero } from '@/components/uui';
 import { AlertTriangle, ArrowRight, Building07, CheckCircle, Clock, File06, Mail01, MarkerPin02, Phone01, Scales02, ShieldTick, ShoppingBag02, Sun, Ticket01, Waves } from '@untitledui/icons';

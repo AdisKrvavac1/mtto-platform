@@ -1,6 +1,6 @@
 # 0036 — Primarna boja CMS-a: tamnoplava portala
 
-Status: Prihvaćena (3. 12. 2026.)
+Status: Prihvaćena (3. 12. 2026.). Akcentne boje zamijenio ADR 0040.
 
 ## Kontekst
 CMS je koristio ljubičastu skalu Untitled UI, koja se ne veže za boje portala ni Ministarstva. Probno su ponuđene četiri boje glavnih dugmadi (tamnoplava, plava, zelena, ljubičasta). Izabrana je tamnoplava portala.

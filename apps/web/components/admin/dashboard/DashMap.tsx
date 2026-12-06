@@ -28,5 +28,5 @@ export default function DashMap({ places }: { places: Place[] }) {
     }
   }
   useEffect(draw, [places]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div ref={ref} className="relative h-[360px] w-full overflow-hidden rounded-b-[12px] bg-[#f5f5f5]" />;
+  return <div ref={ref} className="relative h-[360px] w-full overflow-hidden rounded-b-[12px] bg-cm-hover" />;
 }

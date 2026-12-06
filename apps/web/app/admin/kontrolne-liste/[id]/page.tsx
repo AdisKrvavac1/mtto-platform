@@ -21,7 +21,7 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
   const [c, setC] = useState<CL | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { adminFetch<CL>(`/admin/checklists/${id}`).then(setC).catch((x) => toast.err(x.message)); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!c) return <div className="h-64 animate-pulse rounded-[12px] bg-[#f5f5f5]">{toast.node}</div>;
+  if (!c) return <div className="h-64 animate-pulse rounded-[12px] bg-cm-hover">{toast.node}</div>;
   const set = <K extends keyof CL>(k: K, v: CL[K]) => setC({ ...c, [k]: v });
   const setSec = (si: number, p: Partial<ChecklistSection>) => set('sections', c.sections.map((s, k) => (k === si ? { ...s, ...p } : s)));
   const setItem = (si: number, ii: number, p: Partial<ChecklistItem>) => setSec(si, { items: c.sections[si].items.map((it, k) => (k === ii ? { ...it, ...p } : it)) });
@@ -51,12 +51,12 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
         <div className="space-y-6 xl:col-span-8">
           {c.sections.map((s, si) => (
             <Card key={si}>
-              <div className="flex items-center gap-3 border-b border-[#e5e5e5] p-4 md:px-6">
+              <div className="flex items-center gap-3 border-b border-cm-ob p-4 md:px-6">
                 <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--br-100)] text-[14px] font-semibold text-[var(--br-700)]">{si + 1}</span>
                 <input aria-label={`Naziv cjeline ${si + 1}`} className={`${input} font-semibold`} value={s.title} disabled={ro} onChange={(x) => setSec(si, { title: x.target.value })} placeholder="Naziv cjeline, npr. Cijene" />
-                {!ro && <button type="button" className={`${iconBtn} hover:!text-[#d92d20]`} aria-label="Ukloni cjelinu" disabled={c.sections.length === 1} onClick={() => set('sections', c.sections.filter((_, k) => k !== si))}><Trash01 /></button>}
+                {!ro && <button type="button" className={`${iconBtn} hover:!text-cm-er`} aria-label="Ukloni cjelinu" disabled={c.sections.length === 1} onClick={() => set('sections', c.sections.filter((_, k) => k !== si))}><Trash01 /></button>}
               </div>
-              <ol className="divide-y divide-[#e5e5e5]">
+              <ol className="divide-y divide-cm-ob">
                 {s.items.map((it, ii) => (
                   <li key={ii} className="flex gap-3 p-4 md:px-6">
                     <div className="min-w-0 flex-1 space-y-2">
@@ -70,12 +70,12 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
                     {!ro && <div className="flex shrink-0 flex-col gap-1">
                       <button type="button" className={iconBtn} aria-label="Pomjeri gore" disabled={ii === 0} onClick={() => moveItem(si, ii, -1)}><ArrowUp /></button>
                       <button type="button" className={iconBtn} aria-label="Pomjeri dolje" disabled={ii === s.items.length - 1} onClick={() => moveItem(si, ii, 1)}><ArrowDown /></button>
-                      <button type="button" className={`${iconBtn} hover:!text-[#d92d20]`} aria-label="Ukloni pitanje" disabled={s.items.length === 1} onClick={() => setSec(si, { items: s.items.filter((_, k) => k !== ii) })}><Trash01 /></button>
+                      <button type="button" className={`${iconBtn} hover:!text-cm-er`} aria-label="Ukloni pitanje" disabled={s.items.length === 1} onClick={() => setSec(si, { items: s.items.filter((_, k) => k !== ii) })}><Trash01 /></button>
                     </div>}
                   </li>
                 ))}
               </ol>
-              {!ro && <div className="border-t border-[#e5e5e5] p-4 md:px-6"><button type="button" className={btnSecondary} onClick={() => setSec(si, { items: [...s.items, { id: '', text: '' }] })}><Plus />Dodaj pitanje</button></div>}
+              {!ro && <div className="border-t border-cm-ob p-4 md:px-6"><button type="button" className={btnSecondary} onClick={() => setSec(si, { items: [...s.items, { id: '', text: '' }] })}><Plus />Dodaj pitanje</button></div>}
             </Card>
           ))}
           {!ro && <button type="button" className={btnSecondary} onClick={() => set('sections', [...c.sections, { title: '', items: [{ id: '', text: '' }] }])}><Plus />Dodaj cjelinu</button>}
@@ -102,11 +102,11 @@ export default function ChecklistEditor({ params }: { params: Promise<{ id: stri
           <Card>
             <CardHeader title="Objava" />
             <div className="space-y-4 p-4 text-[14px] md:p-6">
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-[#171717]">Prikaži na portalu</span><span className="block text-[#525252]">Lista je dostupna na stranici Samoprocjena.</span></span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-[#171717]">Sadržaj provjeren</span><span className="block text-[#525252]">Uklanja oznaku „u pripremi“. Potvrđuje administrator nakon provjere sa sektorom i inspekcijom.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.published} disabled={ro} onChange={(x) => set('published', x.target.checked)} /><span><span className="font-medium text-cm-t1">Prikaži na portalu</span><span className="block text-cm-t2">Lista je dostupna na stranici Samoprocjena.</span></span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 size-4 accent-[var(--br-600)]" checked={c.verified} disabled={!canVerify} onChange={(x) => set('verified', x.target.checked)} /><span><span className="font-medium text-cm-t1">Sadržaj provjeren</span><span className="block text-cm-t2">Uklanja oznaku „u pripremi“. Potvrđuje administrator nakon provjere sa sektorom i inspekcijom.</span></span></label>
             </div>
           </Card>
-          {canDelete && <button type="button" className={`${btnSecondary} w-full !text-[#b42318]`} onClick={remove}><Trash01 />Obriši listu</button>}
+          {canDelete && <button type="button" className={`${btnSecondary} w-full !text-cm-er`} onClick={remove}><Trash01 />Obriši listu</button>}
         </div>
       </div>
       {toast.node}
