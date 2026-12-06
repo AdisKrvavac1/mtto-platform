@@ -86,3 +86,26 @@ export function EkoCard({ icon, title, when, label, value, unit, pill, pillTone,
     </Link>
   );
 }
+
+/** Kartica brze veze (Figma: ikona + zelena oznaka, naslov, opis, podnožje s meta podatkom i linkom). */
+export function LinkCard({ icon, tag, tagTone = 'success', title, text, meta, cta, href }: { icon: ReactNode; tag?: string; tagTone?: 'success' | 'gray' | 'warning' | 'brand'; title: string; text: ReactNode; meta?: ReactNode; cta: string; href: string }) {
+  const tone = { success: 'bg-[#dcfae6] text-[#067647]', gray: 'bg-[#f5f5f5] text-[#525252]', warning: 'bg-[#fef0c7] text-[#93370d]', brand: 'bg-[var(--br-50)] text-[var(--br-700)]' }[tagTone];
+  return (
+    <div className="flex flex-col rounded-[16px] border border-[#e5e5e5] bg-white p-6">
+      <span className="flex items-start justify-between gap-3"><span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]">{icon}</span>{tag && <span className={cx('inline-flex items-center gap-1.5 rounded-[4px] px-2 py-0.5 text-[11px] leading-4 font-semibold uppercase tracking-[0.06em]', tone)}><span aria-hidden className="size-1.5 bg-current" />{tag}</span>}</span>
+      <h3 className="mt-5 text-[18px] leading-7 font-semibold text-[#171717]">{title}</h3>
+      <p className="mt-1 flex-1 text-[14px] leading-5 text-[#525252]">{text}</p>
+      <span className="mt-5 flex items-center justify-between gap-3 border-t border-[#e5e5e5] pt-4 text-[13px]"><span className="flex items-center gap-1.5 text-[#525252]">{meta}</span><Link href={href} className="inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--br-700)] hover:underline">{cta}<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M7 17 17 7M7 7h10v10" /></svg></Link></span>
+    </div>
+  );
+}
+
+/** Info traka (plavi okvir s ikonom i). */
+export function InfoNote({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cx('flex items-start gap-3 rounded-[10px] border border-[var(--br-100)] bg-white px-4 py-3.5 text-[14px] leading-5 text-[var(--br-800)]', className)}>
+      <svg viewBox="0 0 24 24" className="mt-px size-5 shrink-0 text-[var(--br-700)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+      <span>{children}</span>
+    </p>
+  );
+}
