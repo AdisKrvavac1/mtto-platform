@@ -7,7 +7,7 @@ export default function NewForm() {
   const canPublish = useCan('predmeti', 'publish');
   return (
     <>
-      <PageTitle kicker="Obrazac postaje dostupan na portalu kad ga označite kao aktivan." crumbs={['E-pisarnica', 'Obrasci', 'Novi obrazac']} title="Novi obrazac" />
+      <PageTitle kicker="Obrasci › Obrazac postaje dostupan na portalu kad ga označite kao aktivan." title="Novi obrazac" />
       {canPublish ? <FormSettings canPublish /> : <p className="text-[16px] text-cm-t2">Obrasce kreira administrator.</p>}
     </>
   );

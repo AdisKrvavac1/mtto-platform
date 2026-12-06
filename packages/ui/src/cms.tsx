@@ -341,6 +341,31 @@ export function FormField({ label, hint, children, required, count }: { label: R
 
 export const btnSm = 'inline-flex h-8 items-center justify-center gap-1.5 rounded-[6px] px-3 text-[12px] leading-[18px] font-semibold [&_svg]:size-4 disabled:opacity-45';
 
+/** C / Modal: ikona, naslov, opis, sadržaj i dugmad (Figma „Dodijeli referenta“). */
+export function Modal({ open, onClose, icon: I, title, sub, children, actions }: { open: boolean; onClose: () => void; icon?: Icon; title: string; sub?: ReactNode; children?: ReactNode; actions?: ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <>
+      <div className="fixed inset-0 z-[55] bg-cm-overlay/50 backdrop-blur-[1px]" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label={title} className="fixed left-1/2 top-1/2 z-[56] flex w-[calc(100%-32px)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-[16px] border border-cm-ob bg-cm-pov p-6 shadow-[0_24px_48px_-12px_rgba(10,13,18,0.18)]">
+        <div className="flex items-start gap-3">
+          {I && <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cm-in-bg text-cm-in"><I size={20} /></span>}
+          <div className="min-w-0 flex-1"><h2 className="text-[18px] leading-7 font-semibold text-cm-t1">{title}</h2>{sub && <p className="mt-0.5 text-[14px] leading-5 text-cm-t2">{sub}</p>}</div>
+          <button type="button" onClick={onClose} className="-mr-1 -mt-1 rounded-[6px] p-1.5 text-cm-i2 hover:bg-cm-hover" aria-label="Zatvori"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+        </div>
+        {children}
+        {actions && <div className="btn-row flex justify-end gap-2.5">{actions}</div>}
+      </div>
+    </>
+  );
+}
+
 /** C / Potvrdni okvir (odabir redova). */
 export const checkbox = 'size-[18px] cursor-pointer rounded-[4px] border-cm-obj bg-cm-pov text-[var(--cm-brend-primarna)] focus:ring-[var(--br-ring)]';
 

@@ -3,9 +3,8 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { adminFetch, useCan } from '@/lib/adminApi';
 import type { CmsForm } from '@/lib/cases';
-import { Badge, PageTitle, btnSecondary, useToast } from '@/components/admin/ui';
+import { PageTitle, useToast } from '@/components/admin/ui';
 import FormSettings from '@/components/admin/FormSettings';
-import { LinkExternal01 } from '@untitledui/icons';
 
 export default function FormPage() {
   const { id } = useParams<{ id: string }>();
@@ -16,10 +15,7 @@ export default function FormPage() {
   if (!f) return <><div className="h-64 animate-pulse rounded-[12px] bg-cm-hover" />{toast.node}</>;
   return (
     <>
-      <PageTitle kicker={`Rok ${f.slaDays} dana · adresa /e-usluge/obrasci/${f.slug}`} crumbs={['E-pisarnica', 'Obrasci', f.title]} title={f.title}
-        badge={f.active ? <Badge tone="success" dot>Aktivan</Badge> : <Badge tone="gray">Isključen</Badge>}>
-        {f.active && <a className={btnSecondary} href={`/e-usluge/obrasci/${f.slug}`} target="_blank" rel="noopener"><LinkExternal01 />Na portalu</a>}
-      </PageTitle>
+      <PageTitle kicker={`Obrasci › Rok ${f.slaDays} dana · adresa /e-usluge/obrasci/${f.slug}`} title={f.title} />
       <FormSettings key={f.updatedAt} form={f} canPublish={canPublish} onSaved={setF} />
     </>
   );

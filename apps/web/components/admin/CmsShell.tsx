@@ -147,6 +147,9 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
   const item = (on: boolean) => `group flex items-center gap-2.5 rounded-cm-k px-2.5 py-2 text-[14px] leading-5 transition-colors ${on ? 'bg-cm-akt font-semibold text-cm-tb' : 'font-medium text-cm-t1 hover:bg-cm-hover'}`;
   const settingsOn = path.startsWith('/admin/postavke') || path.startsWith('/admin/sigurnost');
   const avatar = (sz: number) => user?.avatarId ? <img src={`/api/media/${user.avatarId}`} alt="" className="shrink-0 rounded-full object-cover" style={{ width: sz, height: sz }} /> : <span className="flex shrink-0 items-center justify-center rounded-full bg-cm-brb text-[12px] font-semibold text-cm-tb" style={{ width: sz, height: sz }}>{ini}</span>;
+  // Sažeti meni (samo ikone) na ekranima s vlastitom listom uz sadržaj, npr. spis predmeta (Figma „E-pisarnica · predmet“)
+  const rail = /^\/admin\/predmeti\/(?!obrasci)[^/]+$/.test(path);
+  const R = (c: string) => (rail ? c : '');
   const signOut = async () => { await logout(); router.replace('/admin/prijava'); };
 
   // C / Gornja traka (desni dio): pretraga ⌘K, obavijesti, korisnik — prikazuje je naslov stranice (PageTitle)
@@ -176,13 +179,13 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
     <div className="cms-theme min-h-screen bg-cm-app text-cm-t2 lg:p-5" {...theme}>
       <div className="flex min-h-screen bg-cm-okvir lg:h-[calc(100vh-40px)] lg:min-h-0 lg:overflow-hidden lg:rounded-cm-o lg:border lg:border-cm-ob">
         {/* C / Bočni meni */}
-        <aside className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col gap-0.5 border-r border-cm-ob bg-cm-pov px-3.5 pb-4 pt-5 transition-transform duration-200 lg:static lg:z-auto lg:w-[248px] lg:shrink-0 lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`} aria-label="Navigacija CMS-a">
-          <div className="flex items-center gap-2.5 px-2 pb-4">
+        <aside className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col gap-0.5 border-r border-cm-ob bg-cm-pov px-3.5 pb-4 pt-5 transition-transform duration-200 lg:static lg:z-auto lg:w-[248px] lg:shrink-0 lg:translate-x-0 ${R('lg:!w-16 lg:!px-2.5')} ${open ? 'translate-x-0' : '-translate-x-full'}`} aria-label="Navigacija CMS-a">
+          <div className={`flex items-center gap-2.5 px-2 pb-4 ${R('lg:justify-center lg:px-0')}`}>
             <Link href="/admin" className="flex min-w-0 items-center gap-2.5" aria-label={`${short} CMS – kontrolna ploča`}>
               <span className="flex size-[30px] shrink-0 items-center justify-center rounded-[8px] bg-cm-br text-[14px] font-semibold text-cm-tnb">{short.slice(0, 1)}</span>
-              <span className="truncate text-[18px] leading-7 font-semibold text-cm-t1">{short} CMS</span>
+              <span className={`truncate text-[18px] leading-7 font-semibold text-cm-t1 ${R('lg:hidden')}`}>{short} CMS</span>
             </Link>
-            {user?.tenant?.demo && <span className="shrink-0 rounded-[4px] bg-cm-up-bg px-1.5 py-0.5 text-[12px] leading-[18px] font-semibold text-cm-up" title="Demo institucija: podaci nisu stvarni">Demo</span>}
+            {user?.tenant?.demo && !rail && <span className="shrink-0 rounded-[4px] bg-cm-up-bg px-1.5 py-0.5 text-[12px] leading-[18px] font-semibold text-cm-up" title="Demo institucija: podaci nisu stvarni">Demo</span>}
             <button type="button" className="ml-auto rounded-cm-k p-1.5 text-cm-i2 hover:bg-cm-hover lg:hidden" onClick={() => setOpen(false)} aria-label="Zatvori meni"><XClose size={20} /></button>
           </div>
           <nav className="-mx-1 flex-1 overflow-y-auto px-1">
@@ -190,12 +193,13 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
               const shut = !!g.label && closed.includes(g.key);
               return (
                 <div key={g.key} className={gi ? 'mt-3' : ''}>
+                  {rail && gi > 0 && <div className="mx-2 mb-3 hidden h-px bg-cm-ob lg:block" />}
                   {g.label && (
-                    <button type="button" onClick={() => toggleGroup(g.key)} aria-expanded={!shut} className="group/g flex w-full items-center justify-between px-2.5 pb-1.5 pt-1 text-left text-[12px] leading-[18px] font-semibold uppercase tracking-[0.02em] text-cm-t3 hover:text-cm-t2">
+                    <button type="button" onClick={() => toggleGroup(g.key)} aria-expanded={!shut} className={`group/g flex w-full items-center justify-between px-2.5 pb-1.5 pt-1 text-left text-[12px] leading-[18px] font-semibold uppercase tracking-[0.02em] text-cm-t3 hover:text-cm-t2 ${R('lg:hidden')}`}>
                       {g.label}<ChevronDown size={14} className={`opacity-0 transition group-hover/g:opacity-100 ${shut ? '-rotate-90 opacity-100' : ''}`} />
                     </button>
                   )}
-                  {!shut && (
+                  {(!shut || rail) && (
                     <ul className="flex flex-col gap-0.5">
                       {g.items.map((i) => {
                         const on = active(i.href);
@@ -203,11 +207,11 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
                         return (
                           <li key={i.href}>
                             <div className="flex items-center">
-                              <Link href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`${item(on)} min-w-0 flex-1`}>
+                              <Link href={i.href} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} title={rail ? i.label : undefined} className={`${item(on)} min-w-0 flex-1 ${R('lg:justify-center lg:px-0')}`}>
                                 <i.icon size={18} className={`shrink-0 ${on ? 'text-cm-tb' : 'text-cm-i1'}`} />
-                                <span className="flex-1 truncate">{i.label}</span>
+                                <span className={`flex-1 truncate ${R('lg:sr-only')}`}>{i.label}</span>
                               </Link>
-                              {i.sub && <button type="button" onClick={() => toggleSub(i.href)} aria-expanded={expanded} aria-label={`${expanded ? 'Sklopi' : 'Otvori'} podmeni: ${i.label}`} className="ml-0.5 rounded-[6px] p-1.5 text-cm-i2 hover:bg-cm-hover"><ChevronDown size={16} className={`transition-transform ${expanded ? '' : '-rotate-90'}`} /></button>}
+                              {i.sub && !rail && <button type="button" onClick={() => toggleSub(i.href)} aria-expanded={expanded} aria-label={`${expanded ? 'Sklopi' : 'Otvori'} podmeni: ${i.label}`} className="ml-0.5 rounded-[6px] p-1.5 text-cm-i2 hover:bg-cm-hover"><ChevronDown size={16} className={`transition-transform ${expanded ? '' : '-rotate-90'}`} /></button>}
                             </div>
                             {expanded && <Suspense fallback={null}><SubNav links={i.sub!} onPick={() => setOpen(false)} /></Suspense>}
                           </li>
@@ -219,19 +223,19 @@ export default function CmsShell({ children }: { children: React.ReactNode }) {
               );
             })}
             <ul className="mt-3 flex flex-col gap-0.5">
-              <li><Link href="/admin/postavke" onClick={() => setOpen(false)} aria-current={settingsOn ? 'page' : undefined} className={item(settingsOn)}><Settings01 size={18} className={settingsOn ? 'text-cm-tb' : 'text-cm-i1'} /><span className="flex-1">Postavke</span>{user && !user.mfaEnabled && <span className="size-2 rounded-full bg-cm-up" aria-label="Dvofaktorska prijava nije uključena" title="Uključite dvofaktorsku prijavu" />}</Link></li>
+              <li><Link href="/admin/postavke" onClick={() => setOpen(false)} aria-current={settingsOn ? 'page' : undefined} title={rail ? 'Postavke' : undefined} className={`${item(settingsOn)} ${R('lg:justify-center lg:px-0')}`}><Settings01 size={18} className={settingsOn ? 'text-cm-tb' : 'text-cm-i1'} /><span className={`flex-1 ${R('lg:sr-only')}`}>Postavke</span>{user && !user.mfaEnabled && <span className="size-2 rounded-full bg-cm-up" aria-label="Dvofaktorska prijava nije uključena" title="Uključite dvofaktorsku prijavu" />}</Link></li>
             </ul>
           </nav>
           {/* Kartica „Javni portal“ */}
-          <div className="mt-3 flex flex-col gap-2 rounded-[12px] bg-cm-akt p-3.5">
+          <div className={`mt-3 flex flex-col gap-2 rounded-[12px] bg-cm-akt p-3.5 ${R('lg:hidden')}`}>
             <p className="text-[14px] leading-5 font-semibold text-cm-t1">Javni portal</p>
             <p className="text-[12px] leading-[18px] text-cm-t2">Pogledajte kako izmjene izgledaju građanima.</p>
             <a href="/" target="_blank" rel="noopener" className="flex items-center justify-center gap-1.5 rounded-[6px] bg-cm-t1 px-3 py-2 text-[12px] leading-[18px] font-semibold text-cm-pov hover:opacity-90">Otvori portal<ArrowUpRight size={14} /></a>
           </div>
-          <div className="mt-3 flex items-center gap-2.5 border-t border-cm-ob px-2 pt-3">
+          <div className={`mt-3 flex items-center gap-2.5 border-t border-cm-ob px-2 pt-3 ${R('lg:justify-center lg:px-0')}`}>
             {avatar(32)}
-            <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] leading-5 font-semibold text-cm-t1">{name}</span><span className="truncate text-[12px] leading-[18px] text-cm-t3" title={user?.email}>{user?.roleLabel ?? user?.email ?? 'Urednik'}</span></span>
-            <button type="button" onClick={signOut} className="rounded-[6px] p-1.5 text-cm-i2 hover:bg-cm-er-bg hover:text-cm-er" title="Odjava" aria-label="Odjava"><LogOut01 size={18} /></button>
+            <span className={`flex min-w-0 flex-1 flex-col ${R('lg:hidden')}`}><span className="truncate text-[14px] leading-5 font-semibold text-cm-t1">{name}</span><span className="truncate text-[12px] leading-[18px] text-cm-t3" title={user?.email}>{user?.roleLabel ?? user?.email ?? 'Urednik'}</span></span>
+            <button type="button" onClick={signOut} className={`rounded-[6px] p-1.5 text-cm-i2 hover:bg-cm-er-bg hover:text-cm-er ${R('lg:hidden')}`} title="Odjava" aria-label="Odjava"><LogOut01 size={18} /></button>
           </div>
         </aside>
         {open && <div className="fixed inset-0 z-40 bg-cm-overlay/60 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} />}

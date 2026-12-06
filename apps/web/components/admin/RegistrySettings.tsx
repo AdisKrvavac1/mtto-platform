@@ -71,7 +71,7 @@ export default function RegistrySettings({ registry, canPublish, onSaved }: { re
             <div className="border-t border-cm-ob pt-3"><Switch checked={s.geo} disabled={locked} onChange={(v) => set('geo', v)} label="Zapisi imaju lokaciju" hint="Unos koordinata i prikaz zapisa na karti." /></div>
           </Panel>
           <Panel title={`Polja · ${fields.length}`} sub="Redoslijed polja je redoslijed u formi, tabeli i CSV-u. Ključ polja se ne mijenja nakon kreiranja.">
-            <div className="-mx-[var(--cm-padding-kartica)] -mb-[var(--cm-padding-kartica)]"><FieldsEditor fields={fields} setFields={setFields} locked={locked} flags={FLAGS} /></div>
+            <FieldsEditor fields={fields} setFields={setFields} locked={locked} flags={FLAGS} />
           </Panel>
         </div>
         <Panel title="Prikaz" sub="Naslov zapisa u tabeli, dosjeu i na karti." className="lg:sticky lg:top-0">
