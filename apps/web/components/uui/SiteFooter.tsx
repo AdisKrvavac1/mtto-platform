@@ -5,12 +5,17 @@ import { DEFAULT_FOOTER, SOCIAL, type FooterBlock } from '@/lib/siteBlocks';
 
 
 
+/** ?v= mijenja adresu nakon ispravke okvira štita (12/2026), da preglednici ne prikažu staru keširanu verziju. */
+const WHITE_LOGO = '/mtto-logo-bijeli.svg?v=2';
+
 export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER, logo, orgName }: { lang?: Lang; footer?: FooterBlock; logo?: string; orgName?: string }) {
   const tr = translator(lang);
   const f = footer;
   const social = f.social.filter((s) => s.url && SOCIAL[s.network]);
   const tel = `tel:${f.phone.replace(/[^+\d]/g, '')}`;
   const lang0 = lang;
+  // MTTO (bez orgName) i zadani logo: uvijek bijela verzija znaka (Figma D / Logo, Boja=Bijela); ostale institucije: njihov logo, posvijetljen
+  const white = !orgName || !logo || logo === '/mtto-logo.svg';
   return (
     <footer className="bg-[var(--br-900)] text-white">
       {/* 12 · Footer (Figma 276:66410 desktop, 276:66784 mobilni) */}
@@ -30,7 +35,7 @@ export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER, logo,
         )}
         <div className="flex flex-col gap-9 lg:flex-row lg:gap-6">
           <div className="flex flex-col gap-9 lg:w-[329px] lg:shrink-0 lg:gap-5">
-            {orgName && !logo ? <span className="text-[18px] leading-7 font-semibold text-white">{orgName}</span> : <img src={!logo || logo === '/mtto-logo.svg' ? '/mtto-logo-bijeli.svg' : logo} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className={`h-12 w-auto self-start lg:h-[42px]${logo && logo !== '/mtto-logo.svg' ? ' brightness-0 invert' : ''}`} />}
+            {orgName && !logo ? <span className="text-[18px] leading-7 font-semibold text-white">{orgName}</span> : <img src={white ? WHITE_LOGO : logo} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className={`h-12 w-auto max-w-full self-start object-contain object-left lg:h-[42px]${white ? '' : ' brightness-0 invert'}`} />}
             <p className="text-[14px] leading-5 text-[var(--br-200)]">{tr(f.about)}</p>
             {f.phone && <a href={tel} className="self-start whitespace-pre text-[14px] leading-5 text-[var(--br-200)] hover:text-white">{tr(f.phoneLabel)}  {f.phone}</a>}
           </div>

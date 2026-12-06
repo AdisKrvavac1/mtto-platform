@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { api, type Permit } from '@/lib/api';
 import { PERMIT_STATUS, dateLong, dateShort, daysUntil, fileExt, fileSize } from '@/lib/format';
 import MapSection from '@/components/site/MapSection';
+import { Note } from '@/components/home/D';
 import { PageHero, HB1, HB2, Badge, Button, Card, Container, Feature, Section, SectionHeader, TableCard, td, th } from '@/components/uui';
-import { AlertTriangle, Building07, Calendar, ClipboardCheck, Download01, File06, Map01, Trash03, Wind01 } from '@untitledui/icons';
+import { AlertTriangle, Building07, ClipboardCheck, Download01, File06, Map01, Trash03, Wind01 } from '@untitledui/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,7 +101,7 @@ export default async function PermitDossier({ params }: { params: Promise<{ id: 
             </table>
           </TableCard>
         </div>
-        <p className="mt-8 flex items-center gap-2 text-[14px] text-[#737373]"><Calendar size={16} />Javnost ima pravo uvida u podatke o okolišu prema Aarhuškoj konvenciji. Zahtjev za uvid u spis šalje se putem <Link href="/kontakt#upit" className="font-semibold text-[var(--br-700)]">obrasca za upit</Link>.</p>
+        <Note className="mt-8">Javnost ima pravo uvida u podatke o okolišu prema Aarhuškoj konvenciji. Zahtjev za uvid u spis šalje se putem <Link href="/kontakt#upit" className="font-semibold underline underline-offset-2">obrasca za upit</Link>.</Note>
       </Section>
     </>
   );
