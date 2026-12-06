@@ -346,3 +346,28 @@ export function SelectField({ label, name, value, options, all }: { label: strin
     </label>
   );
 }
+/** D / Harmonika: pitanje 18/600, dugme 30 (zlatno kad je otvoreno), odgovor 16. */
+export function Accordion({ items, firstOpen = true }: { items: { q: string; a: ReactNode }[]; firstOpen?: boolean }) {
+  return (
+    <div className="flex flex-col">
+      {items.map((r, i) => (
+        <details key={r.q} open={firstOpen && i === 0} className="group border-b border-[#e5e5e5] py-5">
+          <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[18px] leading-7 font-semibold text-[#171717] group-open:text-[var(--br-700)] [&::-webkit-details-marker]:hidden">
+            {r.q}
+            <span aria-hidden className="flex size-[30px] shrink-0 items-center justify-center rounded-[6px] bg-[var(--br-50)] text-[var(--br-700)] group-open:bg-[var(--mtto-institution-herzeg-gold)] group-open:text-[var(--br-900)]"><svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14" /><path d="M12 5v14" className="group-open:hidden" /></svg></span>
+          </summary>
+          <div className="mt-3 text-[16px] leading-6 text-[#525252]">{r.a}</div>
+        </details>
+      ))}
+    </div>
+  );
+}
+/** D / Datum — stavka: kvadrat 56 (plavo nedjelja, zeleno praznik), naziv 16/600, opis 14. */
+export function DateItem({ date, title, text, green }: { date: Date; title: string; text: ReactNode; green?: boolean }) {
+  return (
+    <div className="flex items-center gap-4 rounded-[16px] border border-[#d4d4d4] bg-white p-3">
+      <span className={cx('flex size-14 shrink-0 flex-col items-center justify-center rounded-[12px]', green ? 'bg-[#c7e6d3] text-[#0f5533]' : 'bg-[var(--br-50)] text-[var(--br-700)]')}><b className="text-[20px] leading-[30px] font-semibold">{date.getDate()}</b><span className="text-[12px] leading-[18px] font-medium">{date.getMonth() + 1}.</span></span>
+      <span className="flex min-w-0 flex-col gap-0.5"><b className="text-[16px] leading-6 font-semibold text-[#171717]">{title}</b><span className="text-[14px] leading-5 text-[#525252]">{text}</span></span>
+    </div>
+  );
+}
