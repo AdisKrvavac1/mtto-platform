@@ -3,18 +3,20 @@
 import Link from 'next/link';
 import { apiSafe } from '@/lib/api';
 import type { RegEntry } from '@/lib/registry';
-import { Badge, Card, Container, Faq, GRAD, HB1, HB2, Head, PageHero } from '@/components/uui';
-import { ArrowUpRight, BookOpen01, Building07, File06, Users01 } from '@untitledui/icons';
+import { BlogTag, PageHero } from '@/components/uui';
+import { Accordion, BottomActs, Bullets, RegTable, ServiceCard, Stats, Sub } from '@/components/home/D';
+import { BookOpen01, Building07, Receipt } from '@untitledui/icons';
 
 export const metadata = { title: 'Boravišna taksa i prijava gostiju', description: 'Kako se prijavljuju gosti i plaća boravišna taksa u kantonu: prijava.ba, turističke zajednice, obaveze smještaja.' };
 export const dynamic = 'force-dynamic';
 
 const STEPS: [string, string][] = [
-  ['Registrujte objekat u sistemu', 'Smještajni objekat dobija pristup aplikaciji prijava.ba preko turističke zajednice na čijem je području.'],
-  ['Prijavite gosta pri dolasku', 'Podatke o gostu unosite u prijava.ba. Strane goste aplikacija može prijaviti i službi za poslove sa strancima.'],
-  ['Naplatite boravišnu taksu', 'Taksu plaća gost uz cijenu smještaja, prema propisanom iznosu za mjesto boravka.'],
-  ['Odjavite gosta i uplatite taksu', 'Pri odlasku gosta odjavite ga u aplikaciji; prikupljenu taksu uplaćujete na propisani račun u propisanom roku.'],
+  ['Registrujte objekat u sistemu', 'pristup prijava.ba dobijate preko turističke zajednice na čijem je području objekat.'],
+  ['Prijavite gosta pri dolasku', 'podatke o gostu unosite u prijava.ba.'],
+  ['Naplatite boravišnu taksu', 'plaća je gost uz cijenu smještaja, prema propisanom iznosu za mjesto boravka.'],
+  ['Odjavite gosta i uplatite taksu', 'na propisani račun u propisanom roku.'],
 ];
+const GUIDE = 'https://hercegovina.ba/wp-content/uploads/2024/09/Korisnicko-uputstvo-HNZ_K.pdf';
 
 export default async function TouristTax() {
   const tz = await apiSafe<{ items: RegEntry[] }>('/registries/turisticke-zajednice/entries?limit=50', { items: [] });
@@ -23,87 +25,60 @@ export default async function TouristTax() {
       <PageHero
         crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Turizam i baština', href: '/turizam-i-bastina' }, { label: 'Boravišna taksa' }]}
         eyebrow="Za smještajne objekte" title="Boravišna taksa i prijava gostiju"
-        actions={<><a href="https://www.prijava.ba" target="_blank" rel="noopener" className={HB1}><ArrowUpRight size={20} />Otvori prijava.ba</a><Link href="/registri/turisticke-zajednice" className={HB2}><Users01 size={20} />Turističke zajednice</Link></>}
+        search={{ action: '/pretraga', placeholder: 'Pretraži upute' }}
+        actions={<Link href="/registri/turisticke-zajednice">Turističke zajednice</Link>}
       >
         Gosti se u kantonu prijavljuju elektronski, preko aplikacije prijava.ba. Prijavu i boravišnu taksu vode turističke zajednice; Ministarstvo ne prima prijave gostiju.
       </PageHero>
 
-      <section className="bg-white py-16 md:py-20">
-        <Container>
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <div>
-              <Head k="Prijava gostiju" t="Obavezna elektronska prijava" />
-              <div className="mt-6 space-y-4 text-[16px] leading-7 text-[#404040]">
-                <p>Prijava.ba je web aplikacija kojom smještajni objekti prijavljuju i odjavljuju goste u turističkim zajednicama, a strane goste po želji i službi za poslove sa strancima.</p>
-                <p>U Hercegovačko-neretvanskom kantonu elektronska prijava preko prijava.ba je obavezna. Prema Turističkoj zajednici kantona, do 15. septembra 2026. u sistemu je bilo evidentirano 704 subjekta iz svih devet općina i gradova.</p>
-                <p>Pristup i pomoć pri radu daje turistička zajednica na čijem je području objekat.</p>
-              </div>
-              <ol className="mt-10 grid gap-4 sm:grid-cols-2">
-                {STEPS.map(([t, d], i) => (
-                  <li key={t} className="rounded-[12px] p-5 ring-1 ring-inset ring-[#e5e5e5]">
-                    <span className="flex size-8 items-center justify-center rounded-full bg-[var(--br-50)] text-[14px] font-semibold text-[var(--br-700)]">{i + 1}</span>
-                    <p className="mt-3 text-[16px] font-semibold text-[#171717]">{t}</p>
-                    <p className="mt-1 text-[14px] leading-5 text-[#525252]">{d}</p>
-                  </li>
-                ))}
-              </ol>
+      {/* 04 · Prijava gostiju (Figma 320:86915) */}
+      <Sub>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-16">
+          <div className="flex flex-col gap-4 lg:flex-1">
+            <div className="flex flex-col gap-3">
+              <p className="text-[14px] leading-5 font-semibold text-[var(--br-600)]">Prijava gostiju</p>
+              <h2 className="text-[30px] leading-[38px] font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]">Obavezna elektronska prijava</h2>
+              <p className="text-[16px] leading-6 text-[#525252] lg:text-[18px] lg:leading-7">Prijava.ba je web aplikacija kojom smještajni objekti prijavljuju i odjavljuju goste u turističkim zajednicama, a strane goste po želji i službi za poslove sa strancima.</p>
             </div>
-            <div className="space-y-4">
-              <div className={`rounded-[16px] p-6 text-white ${GRAD}`}>
-                <BookOpen01 size={24} />
-                <p className="mt-4 text-[18px] font-semibold">Korisničko uputstvo</p>
-                <p className="mt-1 text-[14px] text-[var(--br-100)]">Uputstvo za prijava.ba za smještajne objekte u kantonu (Turistička zajednica HNK, PDF).</p>
-                <a href="https://hercegovina.ba/wp-content/uploads/2024/09/Korisnicko-uputstvo-HNZ_K.pdf" target="_blank" rel="noopener" className={`mt-5 w-full ${HB1}`}><File06 size={20} />Preuzmi uputstvo</a>
-              </div>
-              <Card className="p-6">
-                <p className="text-[16px] font-semibold text-[#171717]">Iznos boravišne takse</p>
-                <p className="mt-2 text-[14px] text-[#525252]">Iznos zavisi od mjesta i propisa koji ga utvrđuje. Tačan iznos za vaš objekat potvrđuje turistička zajednica.</p>
-                <div className="mt-3"><Badge tone="gray">Iznose objavljuje Ministarstvo</Badge></div>
-              </Card>
-              <Card className="p-6">
-                <p className="text-[16px] font-semibold text-[#171717]">Kategorizacija objekta</p>
-                <p className="mt-2 text-[14px] text-[#525252]">Prije prijave gostiju objekat mora imati rješenje o kategorizaciji.</p>
-                <div className="mt-4 flex flex-col gap-2">
-                  <Link href="/e-usluge/obrasci/zahtjev-za-kategorizaciju" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline">Zahtjev za kategorizaciju</Link>
-                  <Link href="/registri/ugostiteljski-objekti" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline">Registar kategoriziranih objekata</Link>
-                </div>
-              </Card>
-            </div>
+            <Stats cols="max-lg:!grid-cols-1 lg:grid-cols-1" items={[['704', 'subjekta evidentirano u sistemu do 15. 9. 2026. (izvor: Turistička zajednica HNK)']]} />
+            <Bullets items={['Pristup i pomoć pri radu daje turistička zajednica na čijem je području objekat.']} />
           </div>
-        </Container>
-      </section>
+          <div className="flex flex-col gap-3 lg:w-[520px] lg:shrink-0">
+            <ol className="flex flex-col gap-3">
+              {STEPS.map(([t, x], i) => <li key={t} className="flex gap-4 text-[18px] leading-[31px] text-[#404040]"><span className="mt-0.5 flex h-7 min-w-[27px] shrink-0 items-center justify-center rounded-[6px] bg-[var(--br-700)] text-[14px] leading-5 font-semibold text-white">{i + 1}</span><span><b className="font-semibold text-[#171717]">{t}</b> — {x}</span></li>)}
+            </ol>
+            <div className="flex flex-col gap-3 pt-3"><BottomActs acts={[{ label: 'Otvori prijava.ba', href: 'https://www.prijava.ba', v: 'primary', arrow: true, external: true }, { label: 'Preuzmi uputstvo', href: GUIDE, v: 'secondary', external: true }]} /></div>
+          </div>
+        </div>
+      </Sub>
 
-      <section className="bg-[#fafafa] py-16 md:py-20">
-        <Container>
-          <Head k="Kontakt" t="Turističke zajednice" s="Za pristup prijava.ba, uplatu takse i pitanja o prijavi gostiju." action={<Link href="/registri/turisticke-zajednice" className="text-[14px] font-semibold text-[var(--br-700)] hover:underline">Cijeli upisnik</Link>} />
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {tz.items.map((e) => (
-              <Link key={e.id} href={`/registri/turisticke-zajednice/${e.id}`} className="rounded-[12px] bg-white p-5 ring-1 ring-inset ring-[#e5e5e5] hover:shadow-[0_12px_16px_-4px_rgba(10,13,18,0.08)]">
-                <Building07 size={20} className="text-[var(--br-600)]" />
-                <p className="mt-3 text-[16px] font-semibold text-[#171717]">{e.data.naziv}</p>
-                <p className="mt-1 text-[14px] text-[#525252]">{e.data.opcina}</p>
-                <div className="mt-3">{e.data.status === 'Aktivna' ? <Badge tone="success" dot>Aktivna</Badge> : <Badge tone="gray">{e.data.status}</Badge>}</div>
-              </Link>
-            ))}
-          </div>
-          <p className="mt-4 text-[12px] text-[#737373]">Upisnik se dopunjava; kontakte i status potvrđuje Ministarstvo.</p>
-        </Container>
-      </section>
+      {/* 05 · Iznos i kategorizacija */}
+      <Sub bg="bg-[var(--br-25)]">
+        <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
+          <ServiceCard icon={<BookOpen01 size={22} />} tag="Turistička zajednica" title="Korisničko uputstvo" text="Uputstvo za prijava.ba za smještajne objekte u kantonu (Turistička zajednica HNK)." meta="PDF" cta="Preuzmi uputstvo" href={GUIDE} />
+          <ServiceCard icon={<Receipt size={22} />} tag="Iznose objavljuje Ministarstvo" tagTone="gray" title="Iznos boravišne takse" text="Iznos zavisi od mjesta i propisa koji ga utvrđuje. Tačan iznos za vaš objekat potvrđuje turistička zajednica." meta="provjeriti s Ministarstvom" cta="Turističke zajednice" href="/registri/turisticke-zajednice" />
+          <ServiceCard icon={<Building07 size={22} />} tag="Online" title="Kategorizacija objekta" text="Prije prijave gostiju objekat mora imati rješenje o kategorizaciji." meta="Rok: 30 dana" cta="Zahtjev za kategorizaciju" href="/e-usluge/obrasci/zahtjev-za-kategorizaciju" />
+        </div>
+      </Sub>
 
-      <section className="bg-white py-16 md:py-20">
-        <Container>
-          <Head k="Pitanja" t="Najčešća pitanja" />
-          <div className="mt-8">
-            <Faq items={[
-              { q: 'Da li Ministarstvo prima prijave gostiju?', a: 'Ne. Gosti se prijavljuju u prijava.ba, a sistem vode turističke zajednice. Ministarstvo vodi kategorizaciju objekata i nadzor.' },
-              { q: 'Ko plaća boravišnu taksu?', a: 'Gost koji koristi smještaj izvan mjesta prebivališta, uz izuzetke i umanjenja koje propisuju važeći propisi. Smještajni objekat taksu naplaćuje i uplaćuje.' },
-              { q: 'Koliko iznosi taksa?', a: 'Iznos zavisi od mjesta. Turistička zajednica na čijem je području objekat daje važeći iznos; Ministarstvo će ga objaviti i na ovoj stranici.' },
-              { q: 'Kako dobiti pristup prijava.ba?', a: <>Obratite se turističkoj zajednici svog mjesta. Kontakti su u <Link className="font-medium text-[var(--br-700)] underline" href="/registri/turisticke-zajednice">upisniku turističkih zajednica</Link>.</> },
-              { q: 'Šta ako objekat nema rješenje o kategorizaciji?', a: <>Prvo podnesite <Link className="font-medium text-[var(--br-700)] underline" href="/e-usluge/obrasci/zahtjev-za-kategorizaciju">zahtjev za kategorizaciju</Link>.</> },
-            ]} />
-          </div>
-        </Container>
-      </section>
+      {/* 06 · Turističke zajednice */}
+      <Sub bg="bg-[var(--br-900)]" dark gap="gap-6" eyebrow="Kontakt" title="Turističke zajednice" text="Za pristup prijava.ba, uplatu takse i pitanja o prijavi gostiju. Upisnik se dopunjava; kontakte i status potvrđuje Ministarstvo." acts={[{ label: 'Cijeli upisnik', href: '/registri/turisticke-zajednice', v: 'outlineDark', arrow: true }]}>
+        <RegTable head={['Turistička zajednica', 'Područje', 'Kontakt', 'Status']} empty="Upisnik je trenutno prazan."
+          rows={tz.items.map((e) => ({ key: e.id, href: `/registri/turisticke-zajednice/${e.id}`, title: e.data.naziv, meta: 'Upisnik turističkih zajednica', c2: e.data.opcina, c3: e.data.telefon || e.data.email || e.data.kontakt || '—', status: <BlogTag tone={e.data.status === 'Aktivna' ? 'success' : 'gray'}>{e.data.status ?? '—'}</BlogTag> }))} />
+      </Sub>
+
+      {/* 07 · Pitanja */}
+      <Sub eyebrow="Pitanja" title="Najčešća pitanja">
+        <div className="max-w-[840px]">
+          <Accordion items={[
+            { q: 'Da li Ministarstvo prima prijave gostiju?', a: 'Ne. Gosti se prijavljuju u prijava.ba, a sistem vode turističke zajednice. Ministarstvo vodi kategorizaciju objekata i nadzor.' },
+            { q: 'Ko plaća boravišnu taksu?', a: 'Gost koji koristi smještaj izvan mjesta prebivališta, uz izuzetke i umanjenja koje propisuju važeći propisi. Smještajni objekat taksu naplaćuje i uplaćuje.' },
+            { q: 'Koliko iznosi taksa?', a: 'Iznos zavisi od mjesta. Turistička zajednica na čijem je području objekat daje važeći iznos; Ministarstvo će ga objaviti i na ovoj stranici.' },
+            { q: 'Kako dobiti pristup prijava.ba?', a: <>Obratite se turističkoj zajednici svog mjesta. Kontakti su u <Link className="font-medium text-[var(--br-700)] underline" href="/registri/turisticke-zajednice">upisniku turističkih zajednica</Link>.</> },
+            { q: 'Šta ako objekat nema rješenje o kategorizaciji?', a: <>Prvo podnesite <Link className="font-medium text-[var(--br-700)] underline" href="/e-usluge/obrasci/zahtjev-za-kategorizaciju">zahtjev za kategorizaciju</Link>.</> },
+          ]} />
+        </div>
+      </Sub>
     </>
   );
 }
