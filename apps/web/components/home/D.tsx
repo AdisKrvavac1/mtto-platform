@@ -333,7 +333,7 @@ export function RegTable({ head, rows, empty = 'Nema zapisa.', bordered }: { hea
           const cls = cx('group flex flex-col gap-1.5 py-4 lg:grid lg:items-center lg:gap-6 lg:px-6 lg:py-[18px]', grid, r.href && 'lg:hover:bg-[var(--br-25)]');
           return <li key={r.key} className="border-b border-[#d4d4d4] last:border-0">{r.href ? <Link href={r.href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
         })}
-        {rows.length === 0 && <li className="px-6 py-10 text-center text-[15px] text-[#525252]">{empty}</li>}
+        {rows.length === 0 && empty && <li className="px-6 py-10 text-center text-[15px] text-[#525252]">{empty}</li>}
       </ul>
     </div>
   );
