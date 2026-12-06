@@ -26,10 +26,10 @@ export const dbtn = {
 export function DHead({ eyebrow, title, text, actions, dark, eyebrowColor }: { eyebrow?: string; title: ReactNode; text?: ReactNode; actions?: ReactNode; dark?: boolean; eyebrowColor?: string }) {
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div className="flex max-w-[640px] flex-col gap-3">
+      <div className="flex max-w-[880px] flex-col gap-3">
         {eyebrow && <p className="text-[13px] leading-5 font-semibold" style={{ color: eyebrowColor ?? (dark ? GOLD : 'var(--br-600)') }}>{eyebrow}</p>}
         <h2 className={cx('text-[30px] leading-[38px] font-semibold tracking-[-0.02em] md:text-[36px] md:leading-[44px]', dark ? 'text-white' : 'text-[#171717]')}>{title}</h2>
-        {text && <p className={cx('text-[16px] leading-6', dark ? 'text-[var(--br-200)]' : 'text-[#525252]')}>{text}</p>}
+        {text && <p className={cx('max-w-[640px] text-[16px] leading-6', dark ? 'text-[var(--br-200)]' : 'text-[#525252]')}>{text}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
     </div>

@@ -92,8 +92,8 @@ function HumanCheck() {
   );
 }
 
-export default function EcoReportForm() {
-  const [kind, setKind] = useState('');
+export default function EcoReportForm({ initialKind = '' }: { initialKind?: string }) {
+  const [kind, setKind] = useState(initialKind);
   useEffect(() => { const v = new URLSearchParams(window.location.search).get('vrsta'); if (v && KINDS.some(([k]) => k === v)) setKind(v); }, []);
   const [pos, setPos] = useState<{ lat: number | null; lng: number | null }>({ lat: null, lng: null });
   const [pickKey, setPickKey] = useState(0);

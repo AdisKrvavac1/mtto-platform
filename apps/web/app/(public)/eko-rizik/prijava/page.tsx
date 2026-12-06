@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import EcoReportForm from '@/components/risk/EcoReportForm';
+import { KINDS } from '@/lib/reportKinds';
 import { Card, Container, FeaturedIcon, PageHero } from '@/components/uui';
 import { AlertTriangle, ArrowRight, Edit05, FileSearch02, Map01, PhoneCall01 } from '@untitledui/icons';
 
@@ -11,7 +12,9 @@ const STEPS = [
   [Map01, 'Objava na karti', 'Potvrđene prijave prikazuju se na karti Eko-rizik, bez ličnih podataka.'],
 ] as const;
 
-export default function PrijavaIncidentaPage() {
+export default async function PrijavaIncidentaPage({ searchParams }: { searchParams: Promise<{ vrsta?: string }> }) {
+  const { vrsta } = await searchParams;
+  const initialKind = KINDS.some(([k]) => k === vrsta) ? vrsta! : '';
   return (
     <>
       <PageHero crumbs={[{ label: 'Naslovna', href: '/' }, { label: 'Eko-rizik HNK', href: '/eko-rizik' }, { label: 'Prijava incidenta' }]} eyebrow="Eko-alarm · prijava građana" title="Prijavite ekološki incident">
@@ -21,7 +24,7 @@ export default function PrijavaIncidentaPage() {
       <section className="bg-white py-12 md:py-16">
         <Container>
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-8"><EcoReportForm /></div>
+            <div className="min-w-0 lg:col-span-8"><EcoReportForm initialKind={initialKind} /></div>
             <aside className="flex flex-col gap-6 lg:sticky lg:top-[112px] lg:col-span-4">
               <div className="rounded-[12px] bg-[#fef3f2] p-5 ring-1 ring-inset ring-[#fecdca]">
                 <p className="flex items-center gap-2 text-[16px] font-semibold text-[#b42318]"><PhoneCall01 size={20} />Hitni slučaj?</p>
