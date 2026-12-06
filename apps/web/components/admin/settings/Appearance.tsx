@@ -41,7 +41,7 @@ export default function Appearance({ toast }: { toast: { ok: (m: string) => void
   return (
     <div>
       <SectionHead title="Izgled CMS-a" sub="Važi samo za vaš nalog, na svim uređajima. Promjena se vidi odmah; spremite je da ostane."><button type="button" className={btnPrimary} disabled={busy} onClick={save}>{busy ? 'Spremanje…' : 'Spremi'}</button></SectionHead>
-      <Row label="Tema" hint="Tamna tema je ugodnija za rad uveče. „Prema uređaju“ prati postavku računara ili telefona.">
+      <Row wide label="Tema" hint="Tamna tema je ugodnija za rad uveče. „Prema uređaju“ prati postavku računara ili telefona.">
         <div className="grid gap-3 sm:grid-cols-3">
           {([['svijetla', 'Svijetla', '#f8fafc', '#ffffff', '#111827'], ['tamna', 'Tamna', '#0d1424', '#141d2e', '#f1f5f9'], ['sistem', 'Prema uređaju', 'linear-gradient(90deg,#f8fafc 50%,#0d1424 50%)', 'transparent', '#6b7280']] as const).map(([v, l, bg, card, fg]) => (
             <label key={v} className={opt(ui.theme === v)}>
@@ -51,8 +51,8 @@ export default function Appearance({ toast }: { toast: { ok: (m: string) => void
           ))}
         </div>
       </Row>
-      <Row label="Akcentna boja" hint="Glavna dugmad, aktivna stavka menija, linkovi i fokus. Bez vašeg izbora vrijedi boja institucije (zadano indigo).">
-        <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <Row wide label="Akcentna boja" hint="Glavna dugmad, aktivna stavka menija, linkovi i fokus. Bez vašeg izbora vrijedi boja institucije (zadano indigo).">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {ACCENTS.map(([v, l, c, soft]) => (
             <label key={v} className={opt(ui.accent === v)}>
               <span className="flex items-center gap-2 text-[14px] font-semibold text-cm-t1">{radio('accent', ui.accent === v, () => set({ ...ui, accent: v }))}{l}</span>
@@ -62,7 +62,7 @@ export default function Appearance({ toast }: { toast: { ok: (m: string) => void
           ))}
         </div>
       </Row>
-      <Row label="Gustina sučelja" hint="Kompaktno prikazuje više redova; zgodno za duge tabele i predmete.">
+      <Row wide label="Gustina sučelja" hint="Kompaktno prikazuje više redova; zgodno za duge tabele i predmete.">
         <div className="grid gap-3 sm:grid-cols-2">
           {([['normal', 'Udobno', 'Kontrole 38 px, više prostora. Zadano za urednike.'], ['compact', 'Kompaktno', 'Kontrole 32 px, manji razmaci. Za rad s dugim tabelama.']] as const).map(([v, l, h]) => (
             <label key={v} className={opt(ui.density === v)}><span className="flex items-center gap-2 text-[14px] font-semibold text-cm-t1">{radio('density', ui.density === v, () => set({ ...ui, density: v }))}{l}</span><span className="pl-6 text-[14px] text-cm-t2">{h}</span></label>

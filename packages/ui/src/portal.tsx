@@ -287,13 +287,13 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <div className="flex min-w-0 max-w-[760px] flex-1 flex-col gap-3 lg:gap-4">
             {eyebrow && <span className="flex items-center gap-2.5 overflow-hidden whitespace-nowrap text-[14px] font-semibold text-[var(--br-200)]"><span aria-hidden className="h-0.5 w-5 shrink-0 bg-[var(--mtto-institution-herzeg-gold)] lg:w-7" /><span className="truncate">{eyebrow}</span></span>}
-            <h1 className="text-[36px] leading-[44px] tracking-[-0.02em] font-semibold text-white lg:text-[56px] lg:leading-[64px]">{title}</h1>
+            <h1 className="text-[30px] leading-[38px] tracking-[-0.02em] font-semibold text-white lg:text-[56px] lg:leading-[64px]">{title}</h1>
             {children && <div className="max-w-[640px] text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7">{children}</div>}
           </div>
           {(actions || search) && (
             <div className="flex flex-col gap-3 lg:w-[420px] lg:shrink-0">
               {search && (
-                <form action={search.action} method="get" role="search" className="flex h-16 items-center gap-2.5 rounded-[6px] bg-white py-2 pl-4 pr-2 lg:h-14">
+                <form action={search.action} method="get" role="search" className="flex h-[52px] items-center gap-2.5 rounded-[6px] bg-white py-1.5 pl-4 pr-1.5 lg:h-14 lg:py-2 lg:pr-2">
                   <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-[#737373]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
                   <label className="sr-only" htmlFor="hero-q">{search.label ?? search.placeholder}</label>
                   {Object.entries(search.hidden ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}

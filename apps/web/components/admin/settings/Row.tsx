@@ -1,7 +1,7 @@
 // Red obrasca po uzoru na Untitled UI Settings: oznaka lijevo (280 px), polje desno (do 512 px), razdjelnik ispod.
-export function Row({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
+export function Row({ label, hint, required, wide, children }: { label: string; hint?: string; required?: boolean; wide?: boolean; children: React.ReactNode }) {
   return (
-    <div className="grid gap-x-8 gap-y-2 border-b border-cm-ob py-5 lg:grid-cols-[280px_minmax(0,512px)]">
+    <div className={`grid gap-x-8 gap-y-2 border-b border-cm-ob py-5 ${wide ? 'lg:grid-cols-[280px_minmax(0,1fr)]' : 'lg:grid-cols-[280px_minmax(0,512px)]'}`}>
       <div><p className="text-[14px] leading-5 font-semibold text-cm-t2">{label}{required && <span className="text-[var(--br-600)]"> *</span>}</p>{hint && <p className="text-[14px] leading-5 text-cm-t2">{hint}</p>}</div>
       <div className="min-w-0">{children}</div>
     </div>

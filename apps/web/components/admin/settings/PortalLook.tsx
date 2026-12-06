@@ -14,7 +14,7 @@ const defaults = () => defaultsFor(typeof window !== 'undefined' ? getUser()?.te
 const fmt = (d: string) => new Intl.DateTimeFormat('bs-BA', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sarajevo' }).format(new Date(d));
 
 const HELP: Partial<Record<SectionId, string>> = {
-  hero: 'Nadnaslov, naslov, tekst, dva dugmeta, tri fotografije i kartica pretrage s brzim linkovima.',
+  hero: 'Slider fotografija preko cijele širine (boja i prozirnost preklopa), nadnaslov, naslov, tekst i dva dugmeta.',
   sectors: 'Zaglavlje sekcije, dugme i kartice sektora (ikona, fotografija, naziv, opis, link).',
   news: 'Istaknuta i tri najnovije vijesti dolaze iz Objava; ovdje su zaglavlje, dugmad i tekstovi.',
   registers: 'Tamna sekcija s karticama registara; brojevi zapisa se upisuju sami.',

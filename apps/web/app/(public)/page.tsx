@@ -7,16 +7,15 @@ import MapSection from '@/components/site/MapSection';
 import { CategoryBadge, FileTypeIcon } from '@/components/uui';
 import EkoLive, { type AirStation } from '@/components/home/EkoLive';
 import AreasCarousel from '@/components/home/AreasCarousel';
-import HeroSlider from '@/components/home/HeroSlider';
+import HeroFull from '@/components/home/HeroFull';
 import { getBlock } from '@/lib/siteBlocks.server';
-import { sectionsOf, type HomeBlock, type SectionId } from '@/lib/siteBlocks';
+import { SECTOR_TEXTURES, TEXTURE_BY_ICON, sectionsOf, type HomeBlock, type SectionId } from '@/lib/siteBlocks';
 import { iconOf } from '@/lib/siteIcons';
 import { Pill, type PillTone } from '@/components/home/ui';
-import { Btn, type Act, CYAN, EkoCard, GOLD, Mark, Photo, Scroll, Sec, StatusBanner, cx, dbtn } from '@/components/home/D';
-import HeroSearchInput from '@/components/home/HeroSearchInput';
+import { Btn, type Act, CYAN, EkoCard, GOLD, Mark, Photo, Scroll, Sec, StatusBanner, cx } from '@/components/home/D';
 import { IcoRijeka, IcoUpozorenje, IcoZrak } from '@/components/home/Icons';
 import { aqiClass } from '@/lib/risk';
-import { ArrowUpRight, SearchLg } from '@untitledui/icons';
+import { ArrowUpRight } from '@untitledui/icons';
 import { filterByFeatures, linkAllowed } from '@/lib/features';
 import { getFeatures } from '@/lib/features.server';
 
@@ -134,50 +133,23 @@ export default async function Home() {
     // 03 · Hero (Figma 241:64812 desktop / 251:65211 mobilni)
     hero: ({ hero: h }) => {
       const sl = h.slides.filter((x) => x.src);
-      const tile = (x: { src: string; srcMobile?: string; alt?: string } | undefined, cls: string) => (
-        <div className={cx('relative overflow-hidden bg-[var(--br-600)]', cls)}>
-          {x?.src && <img src={x.src} alt={x.alt ?? ''} className="absolute inset-0 size-full object-cover" />}
-          <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,13,26,0)_0%,rgba(2,13,26,0.65)_100%)]" />
-          {x?.alt && <span className="absolute left-5 top-5 flex items-center gap-1.5 rounded-[6px] bg-[var(--br-900)] py-[5px] pl-2.5 pr-3 text-[12px] leading-[18px] font-semibold text-white lg:gap-2 lg:py-1.5 lg:pl-3 lg:pr-3.5"><span className="size-1.5 rounded-full" style={{ background: CYAN }} />{x.alt}</span>}
-        </div>
-      );
-      const chips = (h.chips ?? []).filter((c) => c.label && c.href && linkAllowed(c.href, features));
-      const search = h.showSearch !== false;
+      const btn = 'w-full lg:h-[52px] lg:w-auto lg:px-[22px] lg:text-[16px] lg:leading-6';
       return (
-        <section key="hero" className="relative isolate overflow-hidden bg-[var(--br-700)]">
-          <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute -top-[140px] left-[120px] -z-10 hidden h-[1176px] w-[1440px] max-w-none lg:block" />
-          <img src="/portal/izohipse.svg" alt="" aria-hidden className="pointer-events-none absolute left-0 top-0 -z-10 h-[900px] w-[390px] max-w-none object-cover lg:hidden" />
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 pb-12 pt-10 lg:gap-16 lg:px-20 lg:py-24">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="flex flex-col gap-6 lg:gap-7">
-                {(h.badgeText || h.badge) && <p className="flex items-center gap-2 text-[12px] leading-[18px] font-semibold text-[var(--br-200)] lg:gap-2.5 lg:text-[14px] lg:leading-5 lg:tracking-[0.04em]"><span aria-hidden className="h-0.5 w-5 lg:w-7" style={{ background: GOLD }} /><span className="lg:hidden">{h.badgeTextShort || h.badgeText}</span><span className="hidden lg:inline">{h.badgeText || h.badge}</span></p>}
-                <h1 className="text-[42px] leading-[1.02] font-semibold tracking-[-0.035em] text-white lg:w-[800px] lg:text-[84px] lg:leading-[0.98]">{h.title} {h.titleAccent && <span className="font-normal" style={{ color: CYAN }}>{h.titleAccent}</span>}</h1>
-              </div>
-              <div className="flex flex-col gap-6 lg:w-[380px] lg:gap-7 lg:pb-2.5">
-                {h.text && <p className="text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7"><span className="lg:hidden">{h.textShort || h.text}</span><span className="hidden lg:inline">{h.text}</span></p>}
-                <div className="flex flex-col gap-2.5 lg:items-start lg:gap-3">
-                  {h.primaryLabel && h.primaryHref && <Btn a={{ label: h.primaryLabel, href: h.primaryHref, v: 'gold', arrow: true }} size="lg" className="w-full lg:w-auto" />}
-                  {h.secondaryLabel && h.secondaryHref && <Btn a={{ label: h.secondaryLabel, href: h.secondaryHref, v: 'outlineDark' }} size="lg" className="w-full lg:w-auto" />}
-                </div>
-              </div>
+        <HeroFull key="hero" slides={sl} interval={h.interval} overlayColor={h.overlayColor} overlayOpacity={h.overlayOpacity}>
+          <div className="flex flex-1 flex-col gap-6 lg:min-h-[591px] lg:flex-none lg:gap-8">
+            <div className="flex flex-col gap-7">
+              {(h.badgeText || h.badge) && <p className="flex items-center gap-2 text-[12px] leading-[18px] font-semibold tracking-[0.04em] text-[var(--br-25)] lg:gap-2.5 lg:text-[14px] lg:leading-5 lg:text-[var(--br-50)]"><span aria-hidden className="h-0.5 w-5 lg:w-7" style={{ background: GOLD }} /><span className="lg:hidden">{h.badgeTextShort || h.badgeText || h.badge}</span><span className="hidden lg:inline">{h.badgeText || h.badge}</span></p>}
+              <h1 className="text-[44px] leading-[1.1] font-semibold tracking-[-0.035em] text-white lg:max-w-[926px] lg:text-[80px] lg:leading-[0.98]">{h.title} {h.titleAccent && <span style={{ color: CYAN }}>{h.titleAccent}</span>}</h1>
             </div>
-            <div className="flex flex-col items-center">
-              <div className={cx('flex w-full gap-4', search && '-mb-8 lg:-mb-[52px]')}>
-                {tile(sl[0], 'h-[260px] flex-1 rounded-[20px] lg:h-[520px] lg:rounded-[24px]')}
-                <div className="hidden w-[488px] shrink-0 flex-col gap-4 lg:flex">{tile(sl[1], 'h-[252px] rounded-[24px]')}{tile(sl[2], 'h-[252px] rounded-[24px]')}</div>
+            <div className="flex flex-1 flex-col justify-between gap-8 pb-2.5 lg:max-w-[711px] lg:flex-none lg:justify-start">
+              {h.text && <p className="text-[16px] leading-6 text-[var(--br-25)] lg:min-h-[88px] lg:text-[18px] lg:leading-7"><span className="lg:hidden">{h.textShort || h.text}</span><span className="hidden lg:inline">{h.text}</span></p>}
+              <div className="flex flex-col gap-3 lg:flex-row">
+                {h.primaryLabel && h.primaryHref && <Btn a={{ label: h.primaryLabel, href: h.primaryHref, v: 'gold', arrow: true }} className={btn} />}
+                {h.secondaryLabel && h.secondaryHref && <Btn a={{ label: h.secondaryLabel, href: h.secondaryHref, v: 'outlineDark' }} className={btn} />}
               </div>
-              {search && <form action="/pretraga" role="search" className="relative flex w-[calc(100%-24px)] flex-col gap-2.5 rounded-[12px] bg-white p-3.5 shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)] lg:w-[1040px] lg:flex-row lg:items-center lg:gap-4 lg:py-3 lg:pl-6 lg:pr-3">
-                <label className="flex h-12 items-center gap-2.5 rounded-[6px] bg-[var(--br-50)] px-3 lg:h-auto lg:flex-1 lg:gap-4 lg:bg-transparent lg:p-0">
-                  <SearchLg size={22} className="size-[18px] shrink-0 text-[var(--br-700)] lg:size-[22px]" />
-                  <span className="sr-only">Pretraga portala</span>
-                  <HeroSearchInput placeholder={h.searchPlaceholder} placeholderShort={h.searchPlaceholderShort} />
-                </label>
-                <span className="flex flex-wrap gap-1.5 lg:gap-2">{chips.map(({ label: l, href: hr }) => <Link key={l} href={hr} className="rounded-[6px] bg-[var(--br-50)] px-2.5 py-[5px] text-[12px] leading-[18px] font-semibold text-[var(--br-700)] hover:bg-[var(--br-100)] lg:px-3 lg:py-1.5 lg:text-[14px] lg:leading-5 lg:font-medium">{l}</Link>)}</span>
-                <button className={cx(dbtn.lg, dbtn.primary, 'hidden lg:inline-flex')}>{h.searchButton || 'Traži'}</button>
-              </form>}
             </div>
           </div>
-        </section>
+        </HeroFull>
       );
     },
 
@@ -185,11 +157,12 @@ export default async function Home() {
     sectors: ({ sectors: s }) => (
       <Sec key="sectors" eyebrow={s.eyebrow} title={s.title} text={s.text} acts={s.moreLabel && s.moreHref ? [{ label: s.moreLabel, href: s.moreHref, v: 'secondary' }] : []}>
         <Scroll dots={s.items.length}>
-          {s.items.map((x) => {
+          {s.items.map((x, i) => {
             const I = iconOf(x.icon);
+            const bg = x.img || TEXTURE_BY_ICON[x.icon] || SECTOR_TEXTURES[i % SECTOR_TEXTURES.length];
             return (
-              <Link key={x.title} href={x.href || '/'} className="group relative flex w-[272px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-[#e5e5e5] bg-white transition-colors hover:border-[var(--br-200)] lg:w-auto">
-                <span className="relative block h-[168px] overflow-hidden bg-[var(--br-50)]">{x.img && <img src={x.img} alt={x.alt ?? ''} className="absolute inset-0 size-full object-cover" />}<span aria-hidden className="absolute inset-0 bg-[var(--br-900)] opacity-0 transition-opacity group-hover:opacity-20" /></span>
+              <Link key={x.title} href={x.href || '/'} className="group relative flex w-[308px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-[#e5e5e5] bg-white transition-colors hover:border-[var(--br-200)] lg:w-auto">
+                <span className="relative block h-[168px] overflow-hidden bg-[var(--br-50)]"><img src={bg} alt={x.img ? x.alt ?? '' : ''} className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span aria-hidden className="absolute inset-0 bg-[var(--br-900)] opacity-0 transition-opacity group-hover:opacity-20" /></span>
                 <span className="absolute left-6 top-[143px] flex size-[50px] items-center justify-center rounded-[14px] border border-[#e5e5e5] bg-white text-[var(--br-900)] transition-colors group-hover:border-[var(--mtto-institution-herzeg-gold)] group-hover:bg-[var(--mtto-institution-herzeg-gold)]"><I size={22} /></span>
                 <span className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-10">
                   <span className="text-[20px] leading-[30px] font-semibold text-[#171717] group-hover:text-[var(--br-600)]">{x.title}</span>
@@ -372,7 +345,7 @@ export default async function Home() {
           <div className="mx-auto flex max-w-[1440px] flex-col gap-16 px-5 py-14 lg:flex-row lg:items-center lg:px-20 lg:py-[112px]">
             <div className="flex flex-col gap-5 lg:w-[607px] lg:shrink-0 lg:gap-6">
               <span className="inline-flex items-center gap-2 self-start rounded-[6px] bg-[var(--br-600)] px-2.5 py-1 text-[12px] leading-[18px] font-semibold text-white lg:px-3 lg:py-[5px]"><span className="size-2 rounded-full" style={{ background: GOLD }} />{c.badge || 'Javni poziv'}{until && ` · ${until}`}</span>
-              <h2 className="text-[30px] leading-[38px] font-semibold text-white lg:text-[48px] lg:leading-[60px]">{title}</h2>
+              <h2 className="text-[24px] leading-8 font-semibold text-white lg:text-[36px] lg:leading-[44px]">{title}</h2>
               {text && <p className="text-[16px] leading-6 text-[var(--br-200)] lg:text-[18px] lg:leading-7">{text}</p>}
               <div className="flex flex-col gap-2.5 lg:flex-row lg:gap-3 lg:pt-2">
                 {c.primaryLabel && primary && <Btn a={{ label: c.primaryLabel, href: primary, v: 'gold', arrow: true }} size="lg" className="w-full lg:w-auto" />}

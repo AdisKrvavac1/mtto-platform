@@ -87,7 +87,7 @@ export default async function ArticleView({ post, preview = false }: { post: Art
 
       <section className="bg-white pb-16 pt-10 md:pb-24 md:pt-14">
         <div className={`${WRAP} grid gap-10 lg:grid-cols-[minmax(0,760px)_392px] lg:grid-rows-[auto_1fr] lg:justify-between lg:gap-x-12 lg:gap-y-6`}>
-          <article className="order-2 min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <article className="order-1 min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
             {post.excerpt && <p className="mb-6 text-[20px] leading-[30px] text-[#171717]">{post.excerpt}</p>}
             <div className="prose-uui" lang={post.translated ? post.lang : 'bs'} dangerouslySetInnerHTML={{ __html: html }} />
 
@@ -121,7 +121,7 @@ export default async function ArticleView({ post, preview = false }: { post: Art
             </div>
           </article>
 
-          <div id="prijava" className="order-1 scroll-mt-28 self-start rounded-[20px] border border-[#e5e5e5] bg-[var(--br-25)] p-7 lg:col-start-2 lg:row-start-1 lg:p-6">
+          <div id="prijava" className="order-2 scroll-mt-28 self-start rounded-[20px] border border-[#e5e5e5] bg-[var(--br-25)] p-7 lg:col-start-2 lg:row-start-1 lg:p-6">
               <h2 className="text-[24px] leading-8 font-semibold text-[#171717] lg:text-[20px] lg:leading-[30px]">Ključne informacije</h2>
               <dl className="mt-4 divide-y divide-[#e5e5e5]">
                 {keyRows.map(([k, v]) => (

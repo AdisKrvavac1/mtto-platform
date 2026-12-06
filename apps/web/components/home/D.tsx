@@ -125,10 +125,10 @@ export function Btn({ a, size = 'md', className }: { a: Act; size?: 'sm' | 'md' 
   return a.external || /^(https?:|mailto:|tel:|\/api\/)|\/izvoz|\/csv|\.(csv|ics|json)(\?|$)/.test(a.href) ? <a href={a.href} className={cls} {...(a.external ? { target: '_blank', rel: 'noopener' } : {})}>{body}</a> : <Link href={a.href} className={cls}>{body}</Link>;
 }
 const primFirst = (acts: Act[]) => [...acts].sort((x, y) => Number(['primary', 'gold'].includes(y.v ?? '')) - Number(['primary', 'gold'].includes(x.v ?? '')));
-/** Mobilna dugmad sekcije: puna širina, 52 px, primarno prvo. */
+/** Mobilna dugmad sekcije: puna širina, 40 px (Figma 12/2026), primarno prvo. */
 export function MobileActs({ acts, className }: { acts?: Act[]; className?: string }) {
   if (!acts?.length) return null;
-  return <div className={cx('flex flex-col gap-2.5 lg:hidden', className)}>{primFirst(acts).map((a) => <Btn key={a.label} a={a} size="lg" className="w-full" />)}</div>;
+  return <div className={cx('flex flex-col gap-2.5 lg:hidden', className)}>{primFirst(acts).map((a) => <Btn key={a.label} a={a} size="md" className="w-full" />)}</div>;
 }
 /** Sekcija: pozadina, 112/80 (desktop) i 56/20 (mobilni); zaglavlje + sadržaj + mobilna dugmad. */
 export function Sec({ id, bg = 'bg-white', dark, eyebrow, title, text, acts, children, className, gap = 'gap-7 lg:gap-12' }: { id?: string; bg?: string; dark?: boolean; eyebrow?: string; title?: ReactNode; text?: ReactNode; acts?: Act[]; children?: ReactNode; className?: string; gap?: string }) {

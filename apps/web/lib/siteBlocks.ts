@@ -12,6 +12,9 @@ export type NavLinks = { title: string; items: Link[] };
 export type NavSpot = { title: string; text: string; label: string; href: string };
 export type Nav = { label: string; href?: string; hidden?: boolean; groups?: NavGroup[]; links?: NavLinks; feature?: NavFeature; spot?: NavSpot; match?: string[] };
 export const MEGA_MAX = 4;
+/** Apstraktne teksture kartica sektora (stil Figma „Tekstura — izohipse krša“); rezerva kad kartica nema fotografiju. */
+export const SECTOR_TEXTURES = ['/portal/sektor-trgovina.svg', '/portal/sektor-turizam.svg', '/portal/sektor-okolis.svg', '/portal/sektor-inspekcija.svg'];
+export const TEXTURE_BY_ICON: Record<string, string> = { bag: SECTOR_TEXTURES[0], cart: SECTOR_TEXTURES[0], 'map-fold': SECTOR_TEXTURES[1], sun: SECTOR_TEXTURES[1], leaf: SECTOR_TEXTURES[2], waves: SECTOR_TEXTURES[2], 'shield-check': SECTOR_TEXTURES[3], shield: SECTOR_TEXTURES[3] };
 
 export type HeaderBlock = { topText: string; showAqi: boolean; showRisk: boolean; showClock: boolean; nav: Nav[] };
 
@@ -35,6 +38,7 @@ export type StatusBlock = { show: boolean; icon?: string; title: string; text: s
 export type HomeBlock = {
   sections: { id: SectionId; enabled: boolean }[];
   hero: { badge: string; badgeText: string; badgeTextShort?: string; textShort?: string; badgeHref: string; title: string; titleAccent: string; text: string; primaryLabel: string; primaryHref: string; primaryIcon: string; secondaryLabel: string; secondaryHref: string; secondaryIcon: string; interval: number; overlayColor: string; overlayOpacity: number; slides: Img[];
+    /** @deprecated stara kartica pretrage u heroju (prije Figme 12/2026, hero 448:88431); više se ne prikazuje */
     showSearch?: boolean; searchPlaceholder?: string; searchPlaceholderShort?: string; searchButton?: string; chips?: Link[] };
   destinations: { cta: string; items: Card[] };
   sectors: { eyebrow?: string; icon: string; title: string; text: string; cta: string; moreLabel?: string; moreHref?: string; items: (Omit<IconCard, 'cta'> & { img?: string; alt?: string })[] };
@@ -47,7 +51,7 @@ export type HomeBlock = {
 };
 
 export const SECTION_LABEL: Record<SectionId, string> = {
-  hero: 'Hero, fotografije i pretraga', destinations: 'Destinacije (stari dizajn)', sectors: 'Sektori', news: 'Vijesti',
+  hero: 'Hero (slider fotografija)', destinations: 'Destinacije (stari dizajn)', sectors: 'Sektori', news: 'Vijesti',
   eko: 'Eko-monitoring i Status predmeta', areas: 'Zaštićena područja', gis: 'Kontakt i karta', registers: 'Službeni registri', cta: 'Istaknuti javni poziv',
 };
 
@@ -134,21 +138,20 @@ export const DEFAULT_HOME: HomeBlock = {
   // redoslijed sekcija po Figmi 241:64609 (žuti banner Status predmeta ide odmah iza eko-monitoringa)
   sections: (['hero', 'sectors', 'news', 'registers', 'eko', 'areas', 'gis', 'cta', 'destinations'] as SectionId[]).map((id) => ({ id, enabled: id !== 'destinations' })),
   hero: {
-    badge: '', badgeText: 'Hercegovačko-neretvanski kanton · od Makljena do Jadrana', badgeTextShort: 'HNK · od Makljena do Jadrana', badgeHref: '',
+    badge: '', badgeText: 'HNK · od Makljena do Jadrana', badgeTextShort: '', badgeHref: '',
     title: 'Prirodna baština, održivi turizam i', titleAccent: 'transparentna uprava.',
     text: 'Ravnoteža turističkog rasta, očuvanja kraških krajolika i smaragdnog kanjona Neretve — uz europske standarde zaštite prirode i otvorenu, digitalnu upravu.',
-    textShort: 'Ravnoteža turističkog rasta, očuvanja kraških krajolika i smaragdnog kanjona Neretve — uz otvorenu, digitalnu upravu.',
-    primaryLabel: 'Usluge za građane i firme', primaryHref: '/e-usluge', primaryIcon: '',
+    textShort: '',
+    primaryLabel: 'Centar e-usluga', primaryHref: '/e-usluge', primaryIcon: '',
     secondaryLabel: 'Najnovije vijesti', secondaryHref: '/vijesti', secondaryIcon: '',
-    interval: 5,
-    overlayColor: '#020d1a',
-    overlayOpacity: 65,
-    showSearch: true, searchPlaceholder: 'Pretražite usluge, obrasce, registre i dokumente…', searchPlaceholderShort: 'Usluge, obrasci, registri…', searchButton: 'Traži',
-    chips: [{ label: 'e-Usluge', href: '/e-usluge' }, { label: 'Javni pozivi', href: '/javni-pozivi' }, { label: 'Okolišne dozvole', href: '/registri/okolisne-dozvole' }],
+    interval: 6,
+    overlayColor: '#171717',
+    overlayOpacity: 60,
     slides: [
+      { src: '/hero/blagaj.jpg', srcMobile: '/hero/blagaj-m.jpg', alt: 'Vrelo Bune, Blagaj' },
       { src: '/hero/neretva.jpg', srcMobile: '/hero/neretva-m.jpg', alt: 'Kanjon Neretve' },
       { src: '/fig/pa-blidinje.jpg', alt: 'Park prirode Blidinje' },
-      { src: '/fig/tile-hutovo.jpg', alt: 'Park prirode Hutovo blato' },
+      { src: '/hero/pocitelj.jpg', srcMobile: '/hero/pocitelj-m.jpg', alt: 'Počitelj' },
     ],
   },
   destinations: {
@@ -162,10 +165,10 @@ export const DEFAULT_HOME: HomeBlock = {
   sectors: {
     eyebrow: 'Resori ministarstva', icon: '', title: 'Četiri temeljna sektora ministarstva', text: 'Svaki resor djeluje kroz specijalizirane odjele s jasno definiranim zakonskim nadležnostima.', cta: 'Nadležnosti', moreLabel: 'Organizacija ministarstva', moreHref: '/o-nama',
     items: [
-      { icon: 'bag', title: 'Unutarnja trgovina', text: 'Radno vrijeme, zaštita potrošača i samoprocjena trgovaca.', href: '/trgovina' },
-      { icon: 'map-fold', title: 'Turizam i ugostiteljstvo', text: 'Kategorizacija objekata, turistički vodiči i turističke zajednice.', href: '/turizam-i-bastina' },
-      { icon: 'leaf', title: 'Zaštita okoliša', text: 'Okolišne dozvole, otpad, zaštićena područja i kvalitet zraka.', href: '/zastita-okolisa' },
-      { icon: 'shield-check', title: 'Inspekcija', text: 'Nadzor i prijava nepravilnosti ili okolišnog incidenta.', href: '/inspekcija' },
+      { icon: 'bag', img: '/portal/sektor-trgovina.svg', alt: '', title: 'Unutarnja trgovina', text: 'Radno vrijeme, zaštita potrošača i samoprocjena trgovaca.', href: '/trgovina' },
+      { icon: 'map-fold', img: '/portal/sektor-turizam.svg', alt: '', title: 'Turizam i ugostiteljstvo', text: 'Kategorizacija objekata, turistički vodiči i turističke zajednice.', href: '/turizam-i-bastina' },
+      { icon: 'leaf', img: '/portal/sektor-okolis.svg', alt: '', title: 'Zaštita okoliša', text: 'Okolišne dozvole, otpad, zaštićena područja i kvalitet zraka.', href: '/zastita-okolisa' },
+      { icon: 'shield-check', img: '/portal/sektor-inspekcija.svg', alt: '', title: 'Inspekcija', text: 'Nadzor i prijava nepravilnosti ili okolišnog incidenta.', href: '/inspekcija' },
     ],
   },
   news: {
@@ -299,7 +302,6 @@ export function neutralDefaults(t: { name: string; shortName?: string }): { home
       primaryLabel: 'Elektronski zahtjevi', primaryHref: '/e-usluge/obrasci', primaryIcon: 'edit',
       secondaryLabel: 'Sve vijesti', secondaryHref: '/vijesti', secondaryIcon: 'globe',
       slides: [], overlayColor: '#062343', overlayOpacity: 100,
-      chips: [{ label: 'Elektronski zahtjevi', href: '/e-usluge/obrasci' }, { label: 'Javni pozivi', href: '/javni-pozivi' }],
     },
     destinations: { ...DEFAULT_HOME.destinations, items: [] },
     sectors: { ...DEFAULT_HOME.sectors, eyebrow: '', title: 'Sektori', text: '', moreLabel: 'O nama', items: [] },

@@ -29,16 +29,16 @@ export default function SiteFooter({ lang = 'bs', footer = DEFAULT_FOOTER, logo,
           </div>
         )}
         <div className="flex flex-col gap-9 lg:flex-row lg:gap-6">
-          <div className="flex flex-col gap-5 lg:w-[260px] lg:shrink-0">
-            {orgName && !logo ? <span className="text-[18px] leading-7 font-semibold text-white">{orgName}</span> : <img src={!logo || logo === '/mtto-logo.svg' ? '/mtto-logo-bijeli.svg' : logo} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className={`h-[42px] w-auto self-start${logo && logo !== '/mtto-logo.svg' ? ' brightness-0 invert' : ''}`} />}
+          <div className="flex flex-col gap-9 lg:w-[329px] lg:shrink-0 lg:gap-5">
+            {orgName && !logo ? <span className="text-[18px] leading-7 font-semibold text-white">{orgName}</span> : <img src={!logo || logo === '/mtto-logo.svg' ? '/mtto-logo-bijeli.svg' : logo} alt={orgName ?? tr('Ministarstvo trgovine, turizma i zaštite okoliša HNK')} className={`h-12 w-auto self-start lg:h-[42px]${logo && logo !== '/mtto-logo.svg' ? ' brightness-0 invert' : ''}`} />}
             <p className="text-[14px] leading-5 text-[var(--br-200)]">{tr(f.about)}</p>
             {f.phone && <a href={tel} className="self-start whitespace-pre text-[14px] leading-5 text-[var(--br-200)] hover:text-white">{tr(f.phoneLabel)}  {f.phone}</a>}
           </div>
-          <nav aria-label={tr('Linkovi u podnožju')} className="grid grid-cols-2 gap-x-5 gap-y-9 lg:flex lg:flex-1 lg:gap-6 [&>*]:lg:w-[180px]">
+          <nav aria-label={tr('Linkovi u podnožju')} className="grid grid-cols-2 gap-x-5 gap-y-7 lg:flex lg:flex-1 lg:gap-6 [&>*]:lg:min-w-0 [&>*]:lg:flex-1">
             {f.columns.map((c) => (
               <div key={c.title} className="flex flex-col gap-2.5 lg:gap-3">
-                <h3 className="text-[14px] leading-5 font-semibold text-[var(--mtto-institution-herzeg-gold)]">{tr(c.title)}</h3>
-                <ul className="flex flex-col gap-2.5 lg:gap-3">{c.links.map((l) => <li key={l.label + l.href}><Link href={l.href} className="whitespace-nowrap text-[16px] leading-6 font-medium text-white transition-colors hover:text-[var(--mtto-institution-herzeg-gold)]">{tr(l.label)}</Link></li>)}</ul>
+                <h3 className="text-[14px] leading-5 font-semibold tracking-[0.04em] text-[var(--mtto-institution-herzeg-gold)]">{tr(c.title)}</h3>
+                <ul className="flex flex-col gap-2.5 lg:gap-3">{c.links.map((l) => <li key={l.label + l.href}><Link href={l.href} className="whitespace-nowrap text-[16px] leading-6 font-medium lg:text-[14px] lg:leading-5 text-white transition-colors hover:text-[var(--mtto-institution-herzeg-gold)]">{tr(l.label)}</Link></li>)}</ul>
               </div>
             ))}
           </nav>
