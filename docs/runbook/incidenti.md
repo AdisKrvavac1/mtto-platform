@@ -19,6 +19,7 @@ Kontakti uloga (telefon, e-mail) se ne upisuju u repozitorij (javan je). Drže s
 
 | Izvor | Šta javlja | Gdje |
 |---|---|---|
+| Aplikacijski WAF | Blokirani skeneri, napadi u adresi, prekoračenja i privremene blokade IP-a | Render logovi, poruka `WAF` |
 | Obrazac `/sigurnost` i `/.well-known/security.txt` | Prijave propusta izvana | Evidencija incidenata + obavještenje svim administratorima |
 | UptimeRobot | Portal ili `/api/health` (API, baza) ne odgovara 5 min | E-mail Adisu |
 | Sentry (EU) | Greške servera i preglednika | E-mail Adisu |
@@ -64,7 +65,7 @@ npm run incident -w apps/api -- otkljucaj <email>              # poslije: novi l
 | Preuzet nalog administratora ili sumnja na više naloga | `odjavi-sve`, zatim nova vrijednost `JWT_SECRET` na Renderu i redeploy (poništava i sesije koje skripta ne vidi) |
 | Izmijenjen sadržaj portala | `u-izradi <institucija> da`, vraćanje verzija ili kopije, pa isključiti |
 | Procurio ključ | Rotacija (tabela ispod), pregled korištenja kod pružaoca |
-| DDoS ili preopterećenje | Render metrika, ograničenje zahtjeva već radi po IP-u; F4-15 WAF još nije uveden |
+| DDoS ili preopterećenje | Render metrika i logovi (`"msg":"WAF"`); mrežni DDoS zaustavlja Renderov Cloudflare. Aplikacijski WAF (ADR 0042) već ograničava po IP-u; za napadača upisati adresu ili mrežu u `WAF_BLOCK_IPS`, a granice spustiti s `WAF_PAGE_LIMIT` / `WAF_TOTAL_LIMIT` (Render env, restart). Kad je domena na vlastitom Cloudflareu: „Under Attack“ režim |
 | Ranjiva zavisnost | Zakrpa kroz Dependabot PR ili ručno, CI, deploy |
 
 Rotacija tajni (sve su samo u Render env i GitHub secrets; nikad u kodu):

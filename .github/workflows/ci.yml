@@ -65,6 +65,8 @@ jobs:
           retention-days: 14
       - name: Web – provjera tipova
         run: npx tsc --noEmit -p apps/web
+      - name: Web – testovi (WAF)
+        run: npm test -w apps/web
       - name: Web – produkcijski build
         run: npm run build -w apps/web
       - name: Ranjivosti u zavisnostima (produkcija)

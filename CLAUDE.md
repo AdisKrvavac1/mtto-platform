@@ -10,7 +10,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 - `packages/ui` (`@mtto/ui`): dizajn sistem.
   - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
   - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
-- Odluke su zapisane u `docs/adr/` (0001–0041, indeks u README). Runbook je u `docs/runbook/` (rezervne kopije, incidenti).
+- Odluke su zapisane u `docs/adr/` (0001–0042, indeks u README). Runbook je u `docs/runbook/` (rezervne kopije, incidenti).
 
 ## Komande
 
@@ -57,6 +57,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 - Pilot resornog modula za drugo ministarstvo: red vožnje (ADR 0038, modul `promet`, `apps/api/src/transport.ts`, `/red-voznje`, `/admin/red-voznje`). Zadano isključen; demo institucija ga dobija skriptom `platform-admin demo`.
 - Izgled portala (naslovna, zaglavlje, footer) uređuje se u CMS-u (Postavke → Izgled portala, `/admin/postavke?tab=portal`; stari `/admin/izgled-portala` preusmjerava; tabela site_blocks). Builder pokriva svaki element naslovne po Figmi (shema u `lib/siteSchema.ts`): hero (Figma 448:88431 / 448:89358: slider fotografija preko cijele širine, `components/home/HeroFull.tsx`, boja i prozirnost preklopa, tekstovi desktop/mobilni, 2 dugmeta; stara kartica pretrage u heroju je uklonjena), dugmad svih sekcija (`moreLabel/Href` + `secondaryLabel/Href`, prazno = bez dugmeta), fotografija ili tekstura i ikona kartica sektora (apstraktne teksture `public/portal/sektor-*.svg` u stilu „Tekstura — izohipse krša“, generator `/home/claude/gen/tex.py` nije u repou; rezerva po ikoni), naslovi i linkovi eko kartica, žuti banner Status predmeta (`eko.status`), kartice područja s oznakom, redovi kontakta (`gis.rows`, ikona + link) i prikaz karte. „Destinacije“ se ne nude u builderu. Mega meni: lijevi stupac `links` + do 4 stavke po grupi (`MEGA_MAX`), bez brzih kartica; zadane vrijednosti su u `apps/web/lib/siteBlocks.ts`.
 - Incidenti (F3-05, ADR 0041, runbook `docs/runbook/incidenti.md`): evidencija u CMS-u `/admin/incidenti` (modul `zastita`, rok 72 h za Agenciju po čl. 35 ZZLP BiH, nacrt obavještenja), javna prijava `/sigurnost` i `/.well-known/security.txt` (`SECURITY_CONTACT` na Renderu kad Ministarstvo otvori adresu), hitne mjere `npm run incident -w apps/api -- stanje|zakljucaj|otkljucaj|odjavi-sve|u-izradi`.
+- WAF (F4-15, ADR 0042): `apps/web/lib/waf.ts` u `middleware.ts` (matcher sve osim `_next/static|_next/image`, jezički prefiksi samo na stranicama portala): skenerske putanje, napadi u adresi, ograničenje po IP-u (300 stranica / 1500 zahtjeva u minuti), privremena blokada. Env `WAF_MODE` (block/log/off; `log` za pentest), `WAF_BLOCK_IPS`, `WAF_ALLOW_IPS`, `WAF_PAGE_LIMIT`, `WAF_TOTAL_LIMIT`. Testovi: `npm test -w apps/web`. Mrežni DDoS: Renderov Cloudflare; vlastiti Cloudflare tek nakon prelaska domene.
 - API rute nemaju prefiks (`/subscriptions`); web ih poslužuje pod `/api/…`. Lokalno: ALTCHA_ENABLED=false za testiranje obrazaca curl-om.
 - F2-09 Umami je blokiran dok platforma ne prođe tehnički prijem (bez dodatnih troškova). Poslije ide na Render Frankfurt.
 - Pitanja za Ministarstvo: Google Doc „MTTO platforma: pitanja i podaci za Ministarstvo“ (https://docs.google.com/document/d/1r_1W_coMNDO34A_7UWkLh81ktdNMLNXBZ-CdcEZjAAM). Oznake A1–F4 i G1–G10 ostaju iste; odgovorena pitanja se premještaju u „Riješena pitanja“, nova idu u odgovarajuću cjelinu. Ažurirati uz svaki sprint.
@@ -72,6 +73,6 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 4. Trgovina: gotovo (ADR 0027). Čeka Ministarstvo: propisi uz pitanja samoprocjene, ko unosi cijene i sastav korpe.
 5. Okoliš: gotovo (ADR 0028). Čeka Ministarstvo: nadležnost i službene granice zaštićenih područja, rokovi konsultacija.
 6. Inspekcija: F4-09 i F4-10 gotovo (ADR 0029). Keycloak F4-14 odgođen (zaseban servis ~2 GB, kad dođe druga aplikacija ili eID).
-7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F4-15 WAF, F3-06 uklanjanje demo podataka, obuka, pentest, domena. F3-05 incidenti gotovo 7. 12. (čeka uloge i kontakte od Ministarstva). CSP je obavezan od 4. 12. (kršenja se i dalje javljaju na /api/csp-report).
+7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F3-06 uklanjanje demo podataka, obuka, pentest, domena. F3-05 incidenti i F4-15 WAF gotovi 7. 12. (incidenti čekaju uloge i kontakte od Ministarstva; Cloudflare nakon domene). CSP je obavezan od 4. 12. (kršenja se i dalje javljaju na /api/csp-report).
 
 Otvorena pitanja za Ministarstvo: potvrda životnih situacija, stvarni budžet i javne nabavke, službenik za informisanje (ZOSPI), indeks-registar, te P0-12 i P0-15.
