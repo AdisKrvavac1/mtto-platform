@@ -42,20 +42,36 @@ export default async function ONamaPage() {
 
       {/* KABINET (Figma 296:70755) */}
       <Sub id="kabinet" bg="bg-[var(--br-25)]" eyebrow="Izvršno vodstvo" title="Kabinet ministra i upravljanje" text="Strateške smjernice usmjerene su ka otvorenoj upravi, digitalizaciji postupaka i strogoj zaštiti javnog interesa.">
-          <div className="grid gap-4 md:grid-cols-2">
-            {([['Ministar — Emil Balavac', 'Rukovodi radom Ministarstva, predlaže propise iz nadležnosti resora i odgovoran je Vladi HNK.', 'ministar@mtto.gov.ba', '+387 36 551 823'], ['Tajništvo ministarstva — Vesna Krešić', 'Koordinacija rada sektora i najava sastanaka.', 'tajnik@mtto.gov.ba', '+387 36 552 807']] as const).map(([t, x, m, p]) => (
-              <div key={t} className="flex items-center gap-4 rounded-[12px] border border-[#e5e5e5] bg-white p-5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><Building07 size={20} /></span>
-                <span><b className="block text-[16px] leading-6 font-semibold text-[#171717]">{t}</b><span className="mt-1 block text-[14px] leading-5 text-[#525252]">{x} <a href={`mailto:${m}`} className="hover:text-[var(--br-700)] hover:underline">{m}</a> · <a href={tel(p)} className="whitespace-nowrap hover:text-[var(--br-700)] hover:underline">{p}</a></span></span>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-6">
+            {/* Kartica ministra: službena fotografija (Vlada HNK) */}
+            <article className="flex flex-col overflow-hidden rounded-[20px] border border-[#e5e5e5] bg-white sm:flex-row">
+              <img src="/ministar-balavac.webp" alt="Emil Balavac, ministar trgovine, turizma i zaštite okoliša HNK" width={800} height={1024} loading="lazy" className="aspect-square w-full object-cover object-top sm:aspect-[4/5] sm:w-[240px] sm:shrink-0 lg:w-[260px]" />
+              <div className="flex flex-1 flex-col gap-4 p-5 lg:p-8">
+                <span className="self-start rounded-[4px] bg-[var(--br-50)] px-2 py-0.5 text-[12px] leading-[18px] font-semibold text-[var(--br-700)]">Ministar</span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-[24px] leading-8 font-semibold text-[#171717] lg:text-[30px] lg:leading-[38px]">Emil Balavac</h3>
+                  <p className="text-[16px] leading-6 text-[#525252]">Ministar trgovine, turizma i zaštite okoliša Hercegovačko-neretvanskog kantona</p>
+                </div>
+                <p className="text-[16px] leading-6 text-[#404040]">Rukovodi radom Ministarstva, predlaže propise iz nadležnosti resora i odgovoran je Vladi HNK.</p>
+                <div className="mt-auto flex flex-col gap-2 border-t border-[#e5e5e5] pt-4 text-[14px] leading-5 text-[#525252]">
+                  <a href="mailto:ministar@mtto.gov.ba" className="font-semibold text-[var(--br-700)] hover:underline">ministar@mtto.gov.ba</a>
+                  <a href={tel('+387 36 551 823')} className="whitespace-nowrap hover:text-[var(--br-700)] hover:underline">+387 36 551 823</a>
+                </div>
               </div>
-            ))}
-          </div>
-          <div className="flex flex-col gap-3">
-          <p className="text-[14px] leading-5 font-semibold text-[var(--br-600)]">Strateški stupovi mandata</p>
-          <h3 className="text-[30px] leading-[38px] font-semibold text-[#171717]">Prioriteti</h3>
-          <ul className=" flex flex-col gap-3 text-[16px] leading-6 text-[#404040] lg:text-[18px] lg:leading-7">
-            {['Slobodna nedjelja i dostojanstvo radnika u trgovini', 'Europski standardi zaštite okoliša i voda', 'Digitalizacija registara i javnih usluga'].map((x) => <li key={x} className="flex items-start gap-3"><span aria-hidden className="mt-2 size-2 shrink-0 lg:mt-2.5 bg-[var(--mtto-institution-herzeg-gold)]" />{x}</li>)}
-          </ul>
+            </article>
+            <div className="flex flex-col gap-6">
+              <div className="flex items-center gap-4 rounded-[12px] border border-[#e5e5e5] bg-white p-5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><Building07 size={20} /></span>
+                <span><b className="block text-[16px] leading-6 font-semibold text-[#171717]">Tajništvo ministarstva — Vesna Krešić</b><span className="mt-1 block text-[14px] leading-5 text-[#525252]">Koordinacija rada sektora i najava sastanaka. <a href="mailto:tajnik@mtto.gov.ba" className="hover:text-[var(--br-700)] hover:underline">tajnik@mtto.gov.ba</a> · <a href={tel('+387 36 552 807')} className="whitespace-nowrap hover:text-[var(--br-700)] hover:underline">+387 36 552 807</a></span></span>
+              </div>
+              <div className="flex flex-col gap-3">
+                <p className="text-[14px] leading-5 font-semibold text-[var(--br-600)]">Strateški stupovi mandata</p>
+                <h3 className="text-[30px] leading-[38px] font-semibold text-[#171717]">Prioriteti</h3>
+                <ul className="flex flex-col gap-3 text-[16px] leading-6 text-[#404040] lg:text-[18px] lg:leading-7">
+                  {['Slobodna nedjelja i dostojanstvo radnika u trgovini', 'Europski standardi zaštite okoliša i voda', 'Digitalizacija registara i javnih usluga'].map((x) => <li key={x} className="flex items-start gap-3"><span aria-hidden className="mt-2 size-2 shrink-0 lg:mt-2.5 bg-[var(--mtto-institution-herzeg-gold)]" />{x}</li>)}
+                </ul>
+              </div>
+            </div>
           </div>
       </Sub>
 

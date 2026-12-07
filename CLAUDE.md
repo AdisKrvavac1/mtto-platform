@@ -6,7 +6,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 ## Stack i struktura
 
 - `apps/web`: Next.js 15 (App Router). Javni portal je u `app/(public)`, CMS u `app/admin`.
-- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0040) i pokreću se same pri startu.
+- `apps/api`: NestJS + Postgres (PostGIS, RLS po tenantu). Migracije su u `apps/api/src/migrations/` (0001–0041) i pokreću se same pri startu.
 - `packages/ui` (`@mtto/ui`): dizajn sistem.
   - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
   - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
