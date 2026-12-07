@@ -10,7 +10,7 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 - `packages/ui` (`@mtto/ui`): dizajn sistem.
   - `src/tokens/tokens.json` je jedini izvor tokena. `npm run tokens -w packages/ui` generiše `tokens.css` i `tokens.ts`.
   - Komponente su u `src/portal.tsx` i `src/cms.tsx`; Storybook i axe testovi idu uz njih.
-- Odluke su zapisane u `docs/adr/` (0001–0042, indeks u README). Runbook je u `docs/runbook/` (rezervne kopije, incidenti).
+- Odluke su zapisane u `docs/adr/` (0001–0042, indeks u README). Runbook je u `docs/runbook/` (rezervne kopije, incidenti, popis demo podataka).
 
 ## Komande
 
@@ -73,6 +73,6 @@ Izvođač: CBD (Adis). Odgovaraj na bosanskom. Korisnik vodi rad sprint po sprin
 4. Trgovina: gotovo (ADR 0027). Čeka Ministarstvo: propisi uz pitanja samoprocjene, ko unosi cijene i sastav korpe.
 5. Okoliš: gotovo (ADR 0028). Čeka Ministarstvo: nadležnost i službene granice zaštićenih područja, rokovi konsultacija.
 6. Inspekcija: F4-09 i F4-10 gotovo (ADR 0029). Keycloak F4-14 odgođen (zaseban servis ~2 GB, kad dođe druga aplikacija ili eID).
-7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F3-06 uklanjanje demo podataka, obuka, pentest, domena. F3-05 incidenti i F4-15 WAF gotovi 7. 12. (incidenti čekaju uloge i kontakte od Ministarstva; Cloudflare nakon domene). CSP je obavezan od 4. 12. (kršenja se i dalje javljaju na /api/csp-report).
+7. Prije puštanja u rad: F3-01 migracija, F3-02 WCAG, F3-06 uklanjanje demo podataka (popis u `docs/runbook/demo-podaci.md`; ne brisati dok ministar ne pregleda platformu), obuka, pentest, domena. F3-05 incidenti i F4-15 WAF gotovi 7. 12. (incidenti čekaju uloge i kontakte od Ministarstva; Cloudflare nakon domene). CSP je obavezan od 4. 12. (kršenja se i dalje javljaju na /api/csp-report).
 
 Otvorena pitanja za Ministarstvo: potvrda životnih situacija, stvarni budžet i javne nabavke, službenik za informisanje (ZOSPI), indeks-registar, te P0-12 i P0-15.
