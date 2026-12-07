@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@mtto/ui/tokens.css';
 import '@mtto/ui/styles.css';
-import './tokens.css';
 import './globals.css';
 import { htmlLang } from '@/lib/i18n';
 import { getLang } from '@/lib/lang.server';
@@ -28,7 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   return (
     <html lang={htmlLang(lang)}>
-      <body className="bg-background font-body-regular text-body min-h-screen">{children}</body>
+      <body className="min-h-screen bg-white text-[#525252]">{children}</body>
     </html>
   );
 }

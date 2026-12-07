@@ -1,59 +1,7 @@
-/* Zajednička osnova za CMS i portal (Inter, tipografija). Boje CMS-a dolaze iz tokena teme (--cm-*, @mtto/ui/tokens.css); --c-* ostaju za stare portal klase.
+/* Zajednička osnova za CMS i portal (Inter, tipografija). Boje CMS-a dolaze iz tokena teme (--cm-*), portala iz --br-* (@mtto/ui/tokens.css).
    Prije: CMS tema prema Untitled UI PRO (v8) – neutralna siva skala, Inter, radijusi 6/8/12, brand skala var(--br-*) (zadano tamnoplava portala, korisnik može izabrati drugu).
    Primjenjuje se samo unutar .cms-theme (CmsShell), javni portal ostaje na svojim tokenima. */
 .cms-theme, .uui-theme {
-  --c-background: 255 255 255;
-  --c-surface: 255 255 255;
-  --c-surface-bright: 255 255 255;
-  --c-slate-surface: 250 250 250;
-  --c-surface-container-lowest: 255 255 255;
-  --c-surface-container-low: 250 250 250;
-  --c-surface-container: 245 245 245;
-  --c-surface-container-high: 229 229 229;
-  --c-surface-container-highest: 229 229 229;
-  --c-surface-variant: 245 245 245;
-  --c-surface-dim: 229 229 229;
-  --c-text-heading: 23 23 23;
-  --c-on-surface: 23 23 23;
-  --c-on-background: 23 23 23;
-  --c-text-body: 82 82 82;
-  --c-on-surface-variant: 82 82 82;
-  --c-outline: 115 115 115;
-  --c-outline-variant: 212 212 212;
-  --c-slate-border: 229 229 229;
-  --c-primary: var(--br-rgb-600);
-  --c-primary-container: var(--br-rgb-700);
-  --c-on-primary: 255 255 255;
-  --c-institutional-navy-deep: 255 255 255;
-  --c-primary-fixed: var(--br-rgb-50);
-  --c-primary-fixed-dim: var(--br-rgb-200);
-  --c-surface-tint: var(--br-rgb-500);
-  --c-on-primary-fixed: var(--br-rgb-900);
-  --c-on-primary-fixed-variant: var(--br-rgb-700);
-  --c-mtto-primary: var(--br-rgb-600);
-  --c-inverse-primary: var(--br-rgb-200);
-  --c-secondary: 7 148 85;
-  --c-on-secondary: 255 255 255;
-  --c-secondary-container: 220 250 230;
-  --c-on-secondary-container: 6 118 71;
-  --c-secondary-fixed: 171 239 198;
-  --c-secondary-fixed-dim: 117 224 167;
-  --c-eko-green: 7 148 85;
-  --c-eko-green-light: 236 253 243;
-  --c-eko-green-border: 171 239 198;
-  --c-emerald-light: 236 253 243;
-  --c-error: 217 45 32;
-  --c-on-error: 255 255 255;
-  --c-error-container: 254 243 242;
-  --c-on-error-container: 180 35 24;
-  --c-tertiary: 147 55 13;
-  --c-tertiary-container: 254 240 199;
-  --c-on-tertiary-container: 220 104 3;
-  --c-tertiary-fixed: 254 240 199;
-  --c-tertiary-fixed-dim: 254 200 75;
-  --c-on-tertiary-fixed-variant: 181 71 8;
-  --c-amber-light: 255 250 235;
-  --c-herzeg-gold-soft: 255 250 235;
   --r-sm: 6px;
   --r-lg: 8px;
   --r-xl: 12px;
@@ -124,9 +72,7 @@
 .overflow-x-auto { position: relative; }
 
 /* ───── Brand skale: CMS = Untitled Purple, javni portal = Untitled Blue (+ Green za akcije i status) ───── */
-.uui-theme { /* --br-* i --gr-* dolaze iz @mtto/ui/tokens.css */
-  --c-primary: 21 112 239; --c-primary-container: 23 92 211; --c-surface-tint: 83 177 253; --c-primary-fixed: 239 248 255; --c-primary-fixed-dim: 178 221 255;
-  --c-on-primary-fixed: 25 65 133; --c-on-primary-fixed-variant: 23 92 211; --c-mtto-primary: 21 112 239; --c-inverse-primary: 178 221 255; }
+/* .uui-theme: --br-* i --gr-* dolaze iz @mtto/ui/tokens.css */
 
 /* Grid stavke ne smiju širiti stupac preko ekrana (Safari/iOS „grid blowout“) */
 .uui-theme .grid > *, .cms-theme .grid > * { min-width: 0; }

@@ -9,7 +9,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
+  body { overscroll-behavior: none; -webkit-font-smoothing: antialiased; font-family: var(--font-sans), system-ui, sans-serif; }
 }
 
 /* Tekst objava: .prose-uui u cms-theme.css (stari .prose-mtto, .prose-figma i Material Symbols uklonjeni) */

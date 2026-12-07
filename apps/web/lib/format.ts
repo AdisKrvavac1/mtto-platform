@@ -45,9 +45,9 @@ export function daysUntil(d?: string | null) {
 export const POST_TYPE: Record<string, string> = { VIJEST: 'Vijest', JAVNI_POZIV: 'Javni poziv', SAOPCENJE: 'Saopćenje' };
 export const DOC_TYPE: Record<string, string> = { ZAKON: 'Zakon', PRAVILNIK: 'Pravilnik', ODLUKA: 'Odluka / rješenje', OBRAZAC: 'Obrazac', UPUTSTVO: 'Uputstvo', IZVJESTAJ: 'Izvještaj', OSTALO: 'Ostalo' };
 export const PERMIT_STATUS: Record<string, { label: string; cls: string }> = {
-  VAZECA: { label: 'Važeća', cls: 'bg-eko-green-light text-eko-green border border-eko-green-border' },
-  U_OBNOVI: { label: 'U obnovi', cls: 'bg-herzeg-gold-soft text-[#786000] border border-herzeg-gold' },
-  ISTEKLA: { label: 'Istekla', cls: 'bg-error-container text-on-error-container border border-error/20' },
+  VAZECA: { label: 'Važeća', cls: 'bg-[#ecfdf3] text-[#067647] border border-[#abefc6]' },
+  U_OBNOVI: { label: 'U obnovi', cls: 'bg-[#fffbe6] text-[#786000] border border-[var(--mtto-institution-herzeg-gold)]' },
+  ISTEKLA: { label: 'Istekla', cls: 'bg-[#fef3f2] text-[#b42318] border border-[#fecdca]' },
 };
 
 /** Kratki datum na karticama vijesti (Figma: „27. nov 2026“). */
