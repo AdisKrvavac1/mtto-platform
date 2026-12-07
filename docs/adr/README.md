@@ -45,3 +45,4 @@ Odluka se ne briše; kad se promijeni, piše se nova koja zamjenjuje staru.
 | [0038](0038-pilot-red-voznje.md) | Pilot resornog modula: red vožnje (Ministarstvo prometa i veza) | Prihvaćena (pilot) |
 | [0039](0039-u-izradi.md) | Režim „U izradi“ po instituciji | Prihvaćena |
 | [0040](0040-tema-cms-a.md) | Tema CMS-a: svijetla/tamna, gustina i pet akcenata | Prihvaćena |
+| [0041](0041-incidenti-i-security-txt.md) | Odgovor na incidente, prijava propusta i security.txt | Prihvaćena |

@@ -733,6 +733,37 @@ export interface Sectors {
   verified: Generated<boolean>;
 }
 
+export interface SecurityIncidents {
+  affectedRecords: number | null;
+  affectedSubjects: number | null;
+  affectedUrl: Generated<string>;
+  agencyNotifiedAt: Timestamp | null;
+  agencyNotRequired: string | null;
+  agencyReminderAt: Timestamp | null;
+  assigneeId: string | null;
+  category: Generated<string>;
+  closedAt: Timestamp | null;
+  consequences: Generated<string>;
+  createdAt: Generated<Timestamp>;
+  description: Generated<string>;
+  detectedAt: Generated<Timestamp>;
+  id: string;
+  lessons: Generated<string>;
+  measures: Generated<string>;
+  number: string;
+  personalData: Generated<boolean>;
+  reporterEmail: string | null;
+  reporterName: string | null;
+  severity: string | null;
+  source: Generated<string>;
+  status: Generated<string>;
+  subjectsNotifiedAt: Timestamp | null;
+  tenantId: Generated<string>;
+  timeline: Generated<Json>;
+  title: string;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface SiteBlockHistory {
   data: Json;
   id: string;
@@ -939,6 +970,7 @@ export interface DB {
   search_queries: SearchQueries;
   search_state: SearchState;
   sectors: Sectors;
+  security_incidents: SecurityIncidents;
   site_block_history: SiteBlockHistory;
   site_blocks: SiteBlocks;
   source_cache: SourceCache;

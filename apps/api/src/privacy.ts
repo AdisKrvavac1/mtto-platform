@@ -40,6 +40,9 @@ export const RULES: Rule[] = [
     sql: `DELETE FROM mail_outbox WHERE "status" IN ('POSLANO','NEUSPJELO') AND "createdAt" < now() - interval '90 days'` },
   { key: 'eko-prijave-kontakt', data: 'Ime i e-mail podnosioca prijave okolišnog incidenta', purpose: 'Povratna informacija podnosiocu', keep: '12 mjeseci od zatvaranja prijave', action: 'Anonimizacija',
     sql: `UPDATE eco_reports SET "contactName"=NULL, "contactEmail"=NULL WHERE "status" IN ('RIJESENO','ODBACENO') AND "updatedAt" < now() - interval '12 months' AND ("contactName" IS NOT NULL OR "contactEmail" IS NOT NULL)` },
+  { key: 'sigurnosne-prijave-kontakt', data: 'Ime i e-mail osobe koja je prijavila sigurnosni propust', purpose: 'Potvrda prijema i dogovor oko otklanjanja propusta', keep: '12 mjeseci od zatvaranja prijave', action: 'Anonimizacija',
+    sql: `UPDATE security_incidents SET "reporterName"=NULL, "reporterEmail"=NULL WHERE "closedAt" < now() - interval '12 months' AND ("reporterName" IS NOT NULL OR "reporterEmail" IS NOT NULL)` },
+  { key: 'incidenti', data: 'Evidencija sigurnosnih incidenata i povreda ličnih podataka (bez kontakta prijavioca)', purpose: 'Dokaz o povredama i poduzetim mjerama (čl. 35 st. 5 Zakona o zaštiti ličnih podataka)', keep: 'Trajno', action: 'Trajno' },
   { key: 'pretraga-upiti', data: 'Upiti iz pretrage portala (bez podataka o korisniku)', purpose: 'Poboljšanje pretrage', keep: '13 mjeseci', action: 'Brisanje',
     sql: `DELETE FROM search_queries WHERE "day" < now() - interval '13 months'` },
   { key: 'pozivnice', data: 'Link za aktivaciju naloga službenika', purpose: 'Aktivacija naloga', keep: 'Do isteka (72 sata)', action: 'Brisanje',
@@ -128,13 +131,14 @@ export class PrivacyAdminController {
   async lookup(@Query('email') raw: string, @Req() req: any) {
     const email = String(raw ?? '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new BadRequestException('Upišite tačnu e-mail adresu.');
-    const [cases, eco, subs, mail] = await Promise.all([
+    const [cases, eco, subs, mail, incidents] = await Promise.all([
       this.db.q(`SELECT "id","number","status","createdAt" FROM cases WHERE lower("applicantEmail")=$1 ORDER BY "createdAt" DESC LIMIT 50`, [email]),
       this.db.q(`SELECT "id","code","status","createdAt" FROM eco_reports WHERE lower("contactEmail")=$1 ORDER BY "createdAt" DESC LIMIT 50`, [email]),
       this.db.q(`SELECT "id","status","topics","createdAt" FROM subscribers WHERE "email"=$1`, [email]),
       this.db.count(`SELECT count(*) n FROM mail_outbox WHERE "to"=$1`, [email]),
+      this.db.q(`SELECT "id","number","status","createdAt" FROM security_incidents WHERE lower("reporterEmail")=$1 ORDER BY "createdAt" DESC LIMIT 50`, [email]),
     ]);
     await this.audit.log(req, { action: 'Pretražio/la lične podatke po e-mail adresi', entity: 'zastita', entityId: 'pretraga', target: maskEmail(email) });
-    return { email: maskEmail(email), cases, ecoReports: eco, subscriptions: subs, mails: mail };
+    return { email: maskEmail(email), cases, ecoReports: eco, subscriptions: subs, mails: mail, securityReports: incidents };
   }
 }

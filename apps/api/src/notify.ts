@@ -17,10 +17,11 @@ export const KINDS = {
   odobrenja: 'Objave: čeka odobrenje, vraćeno, objavljeno',
   predmeti: 'E-pisarnica: dodijeljen predmet, dopuna podnosioca',
   rokovi: 'Rokovi: predmeti i dozvole koje ističu',
+  sigurnost: 'Sigurnost: prijave propusta i incidenti (samo administratori)',
 } as const;
 export type Kind = keyof typeof KINDS;
 export type Prefs = Record<Kind, { email: boolean; push: boolean }>;
-const DEFAULT: Prefs = { kalendar: { email: true, push: false }, obavijesti: { email: true, push: false }, odobrenja: { email: true, push: false }, predmeti: { email: true, push: false }, rokovi: { email: true, push: false } };
+const DEFAULT: Prefs = { kalendar: { email: true, push: false }, obavijesti: { email: true, push: false }, odobrenja: { email: true, push: false }, predmeti: { email: true, push: false }, rokovi: { email: true, push: false }, sigurnost: { email: true, push: true } };
 const site = () => (process.env.PUBLIC_URL || 'https://mtto-platform.onrender.com').replace(/\/$/, '');
 
 /** Postavke iz baze (i stari oblik { kalendar: true }) u puni oblik. */

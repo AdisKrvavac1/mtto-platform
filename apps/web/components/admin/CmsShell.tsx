@@ -8,7 +8,7 @@ import CommandPalette from './CommandPalette';
 import NotificationBell from './NotificationBell';
 import { CmsTopbarContext } from '@mtto/ui/cms';
 import { can, getUser, hasFeature, isSignedIn, logout, refreshUser, type CmsUser, type Module } from '@/lib/adminApi';
-import { File06, Home02, AlertTriangle, Bus, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, Server01, ArrowUpRight } from '@untitledui/icons';
+import { File06, Home02, AlertTriangle, AlertOctagon, Bus, ClipboardCheck, Globe04, MessageChatSquare, Announcement01, BarChartSquare02, Building07, ClockRewind, Folder, Image01, Inbox01, LinkExternal01, LogOut01, Map01, Menu02, SearchLg, Database01, ShieldTick, Users01, XClose, Ticket01, Compass03, LayoutAlt01, Mail01, Lock01, Calendar, Settings01, ChevronDown, Server01, ArrowUpRight } from '@untitledui/icons';
 
 type Icon = React.FC<React.SVGProps<SVGSVGElement> & { size?: number }>;
 type Item = { href: string; label: string; icon: Icon; perm?: Module; sub?: SubLink[]; keywords?: string; feature?: string; platform?: boolean };
@@ -46,6 +46,7 @@ export const NAV: Group[] = [
   { key: 'admin', label: 'Administracija', items: [
     { href: '/admin/korisnici', label: 'Korisnici i dnevnik', icon: Users01, perm: 'korisnici', keywords: 'uloge prava dnevnik' },
     { href: '/admin/zastita-podataka', label: 'Zaštita podataka', icon: Lock01, perm: 'zastita', keywords: 'gdpr licni podaci' },
+    { href: '/admin/incidenti', label: 'Sigurnosni incidenti', icon: AlertOctagon, perm: 'zastita', keywords: 'incident propust povreda podataka agencija security' },
     { href: '/admin/platforma', label: 'Institucije i moduli', icon: Server01, platform: true, keywords: 'tenant ministarstva katalog modula platforma' },
   ] },
 ];

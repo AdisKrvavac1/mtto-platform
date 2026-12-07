@@ -8,6 +8,7 @@
     "dev": "tsc -p tsconfig.json && node dist/main.js",
     "db:seed": "node dist/seed.js",
     "platform-admin": "node dist/platform-admin.js",
+    "incident": "node dist/incident.js",
     "render:start": "node dist/seed.js --if-empty && node dist/main.js",
     "test": "tsc -p tsconfig.json && node --test 'dist/**/*.test.js'",
     "typecheck": "tsc -p tsconfig.json --noEmit",
