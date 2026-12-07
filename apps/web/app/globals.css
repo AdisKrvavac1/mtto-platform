@@ -34,3 +34,6 @@
   .eko-particle, .eko-flow { animation: none; }
   .eko-particle { opacity: 0.35; }
 }
+
+/* WCAG 1.4.1: linkovi u atribuciji karte (MapLibre) se razlikuju i bez boje */
+.maplibregl-ctrl-attrib a { text-decoration: underline; }

@@ -10,7 +10,7 @@ export const dwrap = 'mx-auto w-full max-w-[1440px] px-3 lg:px-20';
 export const GOLD = 'var(--mtto-institution-herzeg-gold)';
 export const CYAN = 'var(--mtto-institution-neretva-cyan)';
 
-const base = 'inline-flex items-center justify-center gap-2 rounded-[6px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--br-ring2)]';
+const base = 'inline-flex items-center justify-center gap-2 rounded-[6px] font-semibold whitespace-nowrap transition-colors';
 /** Pravac D / Dugme: sm 36, md 40, lg 52. */
 export const dbtn = {
   sm: `${base} h-9 px-3.5 text-[14px] leading-5`,
@@ -71,7 +71,7 @@ export function Bars({ values, labels }: { values: (number | null)[]; labels: st
       <div className="flex h-[88px] items-end gap-1" aria-hidden>
         {values.map((v, i) => <span key={i} className="min-w-0 flex-1 rounded-[3px]" style={{ height: `${Math.max(4, ((v ?? 0) / max) * 83)}px`, background: i === values.length - 1 ? CYAN : 'var(--br-100)' }} />)}
       </div>
-      <div className="flex justify-between text-[12px] leading-[18px] font-medium text-[#737373]">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
+      <div className="flex justify-between text-[12px] leading-[18px] font-medium text-[#6b6b6b]">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
     </>
   );
 }
@@ -82,11 +82,11 @@ export function EkoCard({ icon, title, when, label, value, unit, pill, pillTone,
   const dot = { ok: 'bg-[#17b26a]', warn: 'bg-[#f79009]', err: 'bg-[#f04438]', gray: 'bg-[#a3a3a3]' }[pillTone];
   return (
     <Link href={href} scroll={!href.startsWith('?')} aria-current={active ? 'true' : undefined} className={cx('flex w-[300px] shrink-0 snap-start flex-col gap-4 rounded-[24px] bg-white p-6 ring-inset transition-shadow hover:ring-1 hover:ring-[var(--br-300)] lg:w-auto', active && '!ring-2 !ring-[var(--br-700)]')}>
-      <span className="flex items-center gap-2"><span className="text-[var(--br-600)]">{icon}</span><span className="flex-1 text-[16px] leading-6 font-semibold text-[var(--br-600)]">{title}</span><span className="text-[14px] leading-5 font-medium text-[#737373]">{when}</span></span>
-      <span className="flex flex-col gap-0.5"><span className="text-[12px] leading-[18px] font-semibold text-[#737373]">{label}</span><span className="flex items-baseline gap-1.5"><span className="text-[48px] leading-[60px] font-semibold text-[#171717]">{value}</span>{unit && <span className="text-[18px] leading-7 font-semibold text-[#737373]">{unit}</span>}</span></span>
+      <span className="flex items-center gap-2"><span className="text-[var(--br-600)]">{icon}</span><span className="flex-1 text-[16px] leading-6 font-semibold text-[var(--br-600)]">{title}</span><span className="text-[14px] leading-5 font-medium text-[#6b6b6b]">{when}</span></span>
+      <span className="flex flex-col gap-0.5"><span className="text-[12px] leading-[18px] font-semibold text-[#6b6b6b]">{label}</span><span className="flex items-baseline gap-1.5"><span className="text-[48px] leading-[60px] font-semibold text-[#171717]">{value}</span>{unit && <span className="text-[18px] leading-7 font-semibold text-[#6b6b6b]">{unit}</span>}</span></span>
       <span className={cx('inline-flex items-center gap-1.5 self-start rounded-[6px] px-2.5 py-1 text-[12px] leading-[18px] font-semibold', tone)}><span className={cx('size-2 rounded-full', dot)} />{pill}</span>
       <Bars values={bars} labels={labels} />
-      <span className="text-[12px] leading-[18px] text-[#737373]">{source}</span>
+      <span className="text-[12px] leading-[18px] text-[#6b6b6b]">{source}</span>
     </Link>
   );
 }
@@ -217,7 +217,7 @@ export function NewsRow({ href, img, tag, date, title }: { href: string; img?: s
   return (
     <Link href={href} className="group flex gap-3.5 border-t border-[#e5e5e5] py-4">
       <Photo src={img} className="h-[72px] w-24 shrink-0 rounded-[10px] !border-0" />
-      <span className="flex min-w-0 flex-col gap-1.5"><span className="flex flex-wrap items-center gap-2">{tag}<span className="text-[12px] leading-[18px] font-medium text-[#737373]">{date}</span></span><span className="text-[16px] leading-6 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{title}</span></span>
+      <span className="flex min-w-0 flex-col gap-1.5"><span className="flex flex-wrap items-center gap-2">{tag}<span className="text-[12px] leading-[18px] font-medium text-[#6b6b6b]">{date}</span></span><span className="text-[16px] leading-6 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{title}</span></span>
     </Link>
   );
 }
@@ -265,14 +265,14 @@ export function NewsCard({ href, img, tag, date, title, text }: { href: string; 
       <span className="relative block"><Photo src={img} className="h-[200px] rounded-[16px] border border-[var(--br-200)]" />
         <span aria-hidden className="absolute inset-0 rounded-[16px] bg-[var(--br-900)] opacity-0 transition-opacity group-hover:opacity-30" />
         <span className="absolute left-4 top-4 hidden items-center gap-1.5 rounded-[6px] bg-[var(--mtto-institution-herzeg-gold)] py-2 pl-3.5 pr-3 text-[14px] leading-5 font-semibold text-[var(--br-900)] group-hover:inline-flex">Pročitaj<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M7 17 17 7M7 7h10v10" /></svg></span></span>
-      <span className="flex flex-wrap items-center gap-2.5">{tag}<span className="text-[12px] leading-[18px] font-medium text-[#737373]">{date}</span></span>
+      <span className="flex flex-wrap items-center gap-2.5">{tag}<span className="text-[12px] leading-[18px] font-medium text-[#6b6b6b]">{date}</span></span>
       <span className="text-[18px] leading-7 font-semibold text-[#171717] group-hover:text-[var(--br-600)]">{title}</span>
       {text && <span className="line-clamp-2 text-[14px] leading-5 text-[#525252]">{text}</span>}
     </Link>
   );
 }
 /** D / Polje (oznaka 14/600 + polje 48 px). */
-export const fieldCls = 'h-12 w-full rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:border-[var(--br-600)] focus:outline-none focus:ring-4 focus:ring-[var(--br-ring)]';
+export const fieldCls = 'h-12 w-full rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[16px] leading-6 text-[#171717] placeholder:text-[#6b6b6b] focus:border-[var(--br-600)] focus:outline-none focus:ring-4 focus:ring-[var(--br-ring)]';
 export const labelCls = 'text-[14px] leading-5 font-semibold text-[#404040]';
 /** Dugmad na dnu sadržaja sekcije: desktop 40 px u redu, mobilni puna širina 52 px. */
 export function BottomActs({ acts }: { acts: Act[] }) {
@@ -319,7 +319,7 @@ export function RegTable({ head, rows, empty = 'Nema zapisa.', bordered }: { hea
   const grid = 'lg:grid-cols-[596px_220px_minmax(0,1fr)_120px_20px]';
   return (
     <div className={cx('overflow-hidden rounded-[20px] bg-white px-4 lg:px-0', bordered && 'border border-[#d4d4d4]')}>
-      <div className={cx('hidden gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#737373] lg:grid', grid)}>{head.map((h) => <span key={h}>{h}</span>)}<span /></div>
+      <div className={cx('hidden gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b] lg:grid', grid)}>{head.map((h) => <span key={h}>{h}</span>)}<span /></div>
       <ul>
         {rows.map((r) => {
           const body = (
@@ -343,7 +343,7 @@ export function RegTable({ head, rows, empty = 'Nema zapisa.', bordered }: { hea
 export function SelectField({ label, name, value, options, all }: { label: string; name: string; value?: string; options: [string, string][]; all: string }) {
   return (
     <label className="flex min-w-0 flex-1 flex-col gap-1.5"><span className={labelCls}>{label}</span>
-      <span className="relative"><select name={name} defaultValue={value ?? ''} className={cx(fieldCls, 'appearance-none !bg-none pr-10')}><option value="">{all}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><svg viewBox="0 0 24 24" className="pointer-events-none absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-[#737373]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg></span>
+      <span className="relative"><select name={name} defaultValue={value ?? ''} className={cx(fieldCls, 'appearance-none !bg-none pr-10')}><option value="">{all}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><svg viewBox="0 0 24 24" className="pointer-events-none absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-[#6b6b6b]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg></span>
     </label>
   );
 }

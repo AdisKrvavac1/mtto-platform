@@ -83,7 +83,10 @@
 .cms-theme .shadow-sm, .cms-theme .shadow, .uui-theme .shadow-sm, .cms-theme .shadow { box-shadow: var(--uui-shadow-xs); }
 .cms-theme .shadow-lg, .cms-theme .shadow-xl, .uui-theme .shadow-lg, .cms-theme .shadow-xl { box-shadow: var(--uui-shadow-lg); }
 /* Fokus */
-.cms-theme :focus-visible, .uui-theme :focus-visible { outline: 2px solid var(--br-600); outline-offset: 2px; }
+.cms-theme :focus-visible { outline: 2px solid var(--br-600); outline-offset: 2px; }
+/* Portal: dvobojni fokus (WCAG 2.4.7 / 2.4.11) — bijeli prsten uz element i tamnoplavi obrub oko njega,
+   vidljiv i na bijelim i na tamnim sekcijama (hero, registri, javni poziv, footer). */
+.uui-theme :focus-visible { outline: 2px solid var(--br-700); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
 .uui-theme input:focus, .uui-theme select:focus, .uui-theme textarea:focus { border-color: var(--br-300) !important; box-shadow: 0 0 0 4px var(--br-ring) !important; outline: none; }
 .cms-theme input:focus, .cms-theme select:focus, .cms-theme textarea:focus { border-color: var(--cm-obrub-fokus) !important; box-shadow: 0 0 0 3px var(--br-ring) !important; outline: none; }
 .cms-theme :focus-visible { outline-color: var(--cm-obrub-fokus); }

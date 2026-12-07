@@ -125,7 +125,7 @@ export default function RiskMap({ data, height = 560, dark = false }: { data: Ri
         <span className="ml-auto"><ViewToggle view={view} onChange={setView} dark={dark} /></span>
       </div>
       {view === 'tabela' && (
-        <div className="overflow-x-auto" style={{ maxHeight: height }}>
+        <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="overflow-x-auto" style={{ maxHeight: height }}>
           <table className={`w-full min-w-[720px] text-left text-[14px] ${dark ? 'text-white' : 'text-[#002042]'}`}>
             <caption className="sr-only">Podaci prikazani na karti rizika</caption>
             <thead className={`sticky top-0 text-[12px] font-semibold ${dark ? 'bg-[#0b1c30] text-white/70' : 'bg-[#f8f9ff] text-[#43474f]'}`}><tr><th className="px-4 py-3">Vrsta</th><th className="px-4 py-3">Naziv</th><th className="px-4 py-3">Mjesto</th><th className="px-4 py-3">Detalji</th><th className="px-4 py-3">Vrijeme</th></tr></thead>

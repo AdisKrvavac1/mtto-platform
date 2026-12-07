@@ -9,7 +9,7 @@ import { Database01, Download01, FilterLines } from '@untitledui/icons';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Cijene i opskrbljenost', description: 'Cijene i dostupnost osnovnih proizvoda u trgovinama HNK, po datumu praćenja i općini.' };
 
-const chg = (n: number | null) => (n == null ? 'text-[#737373]' : n > 0 ? 'text-[#d92d20]' : n < 0 ? 'text-[var(--gr-700,#067647)]' : 'text-[#737373]');
+const chg = (n: number | null) => (n == null ? 'text-[#6b6b6b]' : n > 0 ? 'text-[#d92d20]' : n < 0 ? 'text-[var(--gr-700,#067647)]' : 'text-[#6b6b6b]');
 
 export default async function PricesPage({ searchParams }: { searchParams: Promise<{ opcina?: string }> }) {
   const { opcina } = await searchParams;
@@ -52,7 +52,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                     {basketChange != null && <Badge tone={basketChange > 0 ? 'error' : 'success'} size="md">{pct(basketChange)} od {dateLong(first.datum)}</Badge>}
                   </div>
                   <div className="mt-6"><BasketChart series={p.basket.series} /></div>
-                  {p.basket.products.length > 0 && <p className="mt-4 text-[12px] text-[#737373]">Korpa: {p.basket.products.join(', ')}. Ulaze proizvodi s cijenom u svakom prikazanom praćenju.</p>}
+                  {p.basket.products.length > 0 && <p className="mt-4 text-[12px] text-[#6b6b6b]">Korpa: {p.basket.products.join(', ')}. Ulaze proizvodi s cijenom u svakom prikazanom praćenju.</p>}
                 </Card>
                 <Card className="p-6">
                   <h2 className="text-[18px] font-semibold text-[#171717]">Opskrbljenost</h2>
@@ -60,7 +60,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                   {scarce.length === 0 ? <p className="mt-4 text-[14px] text-[#067647]">Svi praćeni proizvodi bili su dostupni u najmanje 80 % objekata.</p> : (
                     <ul className="mt-4 flex flex-col gap-3">{scarce.map((x) => (
                       <li key={x.proizvod + x.jedinica}>
-                        <div className="flex justify-between text-[14px]"><span className="font-medium text-[#171717]">{x.proizvod} <span className="text-[#737373]">{x.jedinica}</span></span><span className="font-semibold text-[#b54708]">{x.dostupnost} %</span></div>
+                        <div className="flex justify-between text-[14px]"><span className="font-medium text-[#171717]">{x.proizvod} <span className="text-[#6b6b6b]">{x.jedinica}</span></span><span className="font-semibold text-[#b54708]">{x.dostupnost} %</span></div>
                         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#f5f5f5]"><div className="h-full rounded-full bg-[#f79009]" style={{ width: `${x.dostupnost}%` }} /></div>
                       </li>
                     ))}</ul>
@@ -73,14 +73,14 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                   <div><h2 className="text-[18px] font-semibold text-[#171717]">Cijene po proizvodu</h2><p className="text-[14px] text-[#525252]">Praćenje {dateLong(p.lastDate)}{opcina ? `, ${opcina}` : ', cijeli kanton'}. Promjena je u odnosu na prethodno praćenje.</p></div>
                   <a href={`/api/registries/${p.registry?.slug}/export.csv`} className="inline-flex h-10 items-center gap-1.5 rounded-[8px] bg-white px-3.5 text-[14px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]"><Download01 size={20} />Svi podaci (CSV)</a>
                 </div>
-                <div className="overflow-x-auto">
+                <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="overflow-x-auto">
                   <table className="w-full min-w-[720px] text-[14px]">
                     <thead><tr className="bg-[#fafafa] text-left text-[12px] font-medium text-[#525252]">
                       <th className="px-6 py-3">Proizvod</th><th className="px-6 py-3 text-right">Prosjek</th><th className="px-6 py-3 text-right">Najniža</th><th className="px-6 py-3 text-right">Najviša</th><th className="px-6 py-3 text-right">Promjena</th><th className="px-6 py-3 text-right">Dostupnost</th>
                     </tr></thead>
                     <tbody>{p.products.map((x) => (
                       <tr key={x.proizvod + x.jedinica} className="border-t border-[#e5e5e5]">
-                        <td className="px-6 py-3"><b className="font-semibold text-[#171717]">{x.proizvod}</b> <span className="text-[#737373]">{x.jedinica}</span>{x.kategorija && <span className="block text-[12px] text-[#737373]">{x.kategorija}</span>}</td>
+                        <td className="px-6 py-3"><b className="font-semibold text-[#171717]">{x.proizvod}</b> <span className="text-[#6b6b6b]">{x.jedinica}</span>{x.kategorija && <span className="block text-[12px] text-[#6b6b6b]">{x.kategorija}</span>}</td>
                         <td className="px-6 py-3 text-right font-semibold text-[#171717]">{km(x.avg)} KM</td>
                         <td className="px-6 py-3 text-right text-[#525252]">{km(x.min)}</td>
                         <td className="px-6 py-3 text-right text-[#525252]">{km(x.max)}</td>

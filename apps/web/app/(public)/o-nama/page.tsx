@@ -67,7 +67,7 @@ export default async function ONamaPage() {
                 <span className="flex size-10 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><I size={20} /></span>
                 <h3 className="mt-5 text-[18px] leading-7 font-semibold text-[#171717]">{s.title}</h3>
                 <p className="mt-2 text-[14px] leading-5 text-[#525252]">{s.tags.length ? s.tags.join(', ') : s.text}</p>
-                {s.person && <p className="mt-2 text-[13px] text-[#737373]">Kontakt: {s.person}{s.phone ? ` · ${s.phone}` : ''}</p>}
+                {s.person && <p className="mt-2 text-[13px] text-[#6b6b6b]">Kontakt: {s.person}{s.phone ? ` · ${s.phone}` : ''}</p>}
                 {(s.phone || s.email) && <a href={s.email ? `mailto:${s.email}` : tel(s.phone)} className="mt-auto inline-flex items-center gap-1 pt-5 text-[14px] font-semibold text-[var(--br-700)]">Kontakt sektora<ArrowUpRight size={16} /></a>}
               </div>
             ); })}

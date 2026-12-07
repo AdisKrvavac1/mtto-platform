@@ -40,6 +40,7 @@ export default async function TurizamPage({ searchParams }: { searchParams: Prom
 
       {/* 04 · Brzi pristup (Figma 318:86963) */}
       <Sub>
+        <h2 className="sr-only">Brzi pristup</h2>
         <div className="grid gap-4 lg:grid-cols-4 lg:gap-6">
           <ServiceCard icon={<Ticket01 size={22} />} tag={call ? (open ? 'Otvoren' : 'Zatvoren') : 'Nema poziva'} tagTone={open ? 'success' : 'gray'} title="Javni natječaj" text={call ? 'Sufinansiranje festivala i manifestacija od značaja za turizam.' : 'Trenutno nema objavljenih poziva iz oblasti turizma.'} meta={call?.deadline ? `Rok: ${dateShort(call.deadline).replace(/\.$/, '.')}` : '—'} cta="Javni pozivi" href="/javni-pozivi" />
           <ServiceCard icon={<Building07 size={22} />} tag="Online" title="Zahtjev za kategorizaciju" text="Podnesite zahtjev elektronski i pratite ga brojem predmeta." meta="Rok: 30 dana" cta="Podnesi zahtjev" href="/e-usluge/obrasci/zahtjev-za-kategorizaciju" />
@@ -61,7 +62,7 @@ export default async function TurizamPage({ searchParams }: { searchParams: Prom
       {/* 07 · Registar objekata */}
       <Sub id="registri" gap="gap-6" eyebrow="Javni popisi i evidencije" title="Službeni registri u sektoru turizma i ugostiteljstva" text="Centralna baza kategoriziranih objekata, licenciranih vodiča i turističkih agencija u nadležnosti Ministarstva." acts={[{ label: `Cijeli registar (${facilities.length})`, href: '/registri/ugostiteljski-objekti', v: 'secondary', arrow: true }]}>
         <div className="overflow-hidden rounded-[20px] border border-[#d4d4d4] bg-white px-4 lg:px-0">
-          <div className="hidden grid-cols-[594px_minmax(0,1fr)_120px_120px_20px] gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#737373] lg:grid"><span>Objekat</span><span>Vrsta · Općina</span><span>Kategorija</span><span>Status</span><span /></div>
+          <div className="hidden grid-cols-[594px_minmax(0,1fr)_120px_120px_20px] gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b] lg:grid"><span>Objekat</span><span>Vrsta · Općina</span><span>Kategorija</span><span>Status</span><span /></div>
           <ul>
             {rows.map((f) => (
               <li key={f.id} className="border-b border-[#d4d4d4] last:border-0"><Link href={`/registri/ugostiteljski-objekti?q=${encodeURIComponent(f.name)}`} className="group flex flex-col gap-1.5 py-4 lg:grid lg:grid-cols-[594px_minmax(0,1fr)_120px_120px_20px] lg:items-center lg:gap-6 lg:px-6 lg:py-[18px] lg:hover:bg-[var(--br-25)]">
@@ -93,8 +94,8 @@ export default async function TurizamPage({ searchParams }: { searchParams: Prom
               <div className="flex flex-wrap gap-2"><BlogTag tone="navy">Javni poziv</BlogTag><BlogTag tone={open ? 'success' : 'gray'}>{open ? 'Otvoren' : 'Zatvoren'}</BlogTag>{call.isDemo && <BlogTag tone="warning">Demo</BlogTag>}</div>
               <Link href={`/vijesti/${call.slug}`} className="text-[20px] leading-[30px] font-semibold text-[#171717] after:absolute after:inset-0 group-hover:text-[var(--br-700)]">{call.title}</Link>
               <dl className="flex flex-col gap-2 border-t border-[#e5e5e5] pt-3.5 text-[14px] leading-5">
-                {call.deadline && <div className="flex justify-between gap-4"><dt className="font-medium text-[#737373]">Rok prijave</dt><dd className="font-semibold text-[#171717]">{dateShort(call.deadline)}</dd></div>}
-                <div className="flex justify-between gap-4"><dt className="font-medium text-[#737373]">Status</dt><dd className="text-right font-semibold text-[#171717]">{open ? (left !== null ? `Otvoren · još ${left} dana` : 'Otvoren') : 'Zatvoren poziv'}</dd></div>
+                {call.deadline && <div className="flex justify-between gap-4"><dt className="font-medium text-[#6b6b6b]">Rok prijave</dt><dd className="font-semibold text-[#171717]">{dateShort(call.deadline)}</dd></div>}
+                <div className="flex justify-between gap-4"><dt className="font-medium text-[#6b6b6b]">Status</dt><dd className="text-right font-semibold text-[#171717]">{open ? (left !== null ? `Otvoren · još ${left} dana` : 'Otvoren') : 'Zatvoren poziv'}</dd></div>
               </dl>
               <span className="inline-flex items-center gap-1.5 pt-1 text-[14px] leading-5 font-semibold text-[var(--br-700)]">Tekst javnog poziva<ArrowUpRight size={16} /></span>
             </div>

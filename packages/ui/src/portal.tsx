@@ -33,7 +33,7 @@ export function Button({ href, children, variant = 'primary', size = 'md', icon:
     tertiary: 'text-[#525252] hover:bg-[#fafafa] hover:text-[#404040]',
     link: '!h-auto !px-0 text-[var(--br-700)] hover:text-[var(--br-800)]',
   }[variant];
-  const cls = cx('inline-flex items-center justify-center rounded-[8px] font-semibold leading-6 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--br-ring2)] disabled:opacity-50 disabled:pointer-events-none', sz, v, className);
+  const cls = cx('inline-flex items-center justify-center rounded-[8px] font-semibold leading-6 whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none', sz, v, className);
   const inner = (<>{I && <I size={20} className={variant === 'secondary' ? 'text-[#a3a3a3]' : ''} />}<span className="px-0.5">{children}</span>{IR && <IR size={20} />}</>);
   if (href) return external || /^(https?:|mailto:|tel:)/.test(href)
     ? <a href={href} className={cls} title={title} {...(/^https?:/.test(href) ? { target: '_blank', rel: 'noopener' } : {})}>{inner}</a>
@@ -178,7 +178,7 @@ export function TableCard({ title, badge, description, actions, children, footer
           {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
         </div>
       )}
-      <div className="overflow-x-auto">{children}</div>
+      <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="overflow-x-auto">{children}</div>
       {footer && <div className="border-t border-[#e5e5e5] px-4 py-3 md:px-6">{footer}</div>}
     </Card>
   );
@@ -229,7 +229,7 @@ export function ImageCard({ href, image, title, text, badge }: { href: string; i
 }
 
 /** Untitled input/select klase (forme filtera na javnim stranicama). */
-export const inputCls = 'h-10 w-full rounded-[8px] bg-white px-3 text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] border border-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[var(--br-300)] focus:ring-4 focus:ring-[var(--br-ring)]';
+export const inputCls = 'h-10 w-full rounded-[8px] bg-white px-3 text-[16px] leading-6 text-[#171717] placeholder:text-[#6b6b6b] border border-[#d4d4d4] shadow-[0_1px_2px_rgba(10,13,18,0.05)] focus:outline-none focus:border-[var(--br-300)] focus:ring-4 focus:ring-[var(--br-ring)]';
 export const labelCls = 'text-[14px] leading-5 font-medium text-[#404040]';
 
 /** Bijeli "filter bar" s pretragom i padajućim izbornicima. */
@@ -293,11 +293,11 @@ export function PageHero({ crumbs, eyebrow, title, children, stats, actions, sea
           {(actions || search) && (
             <div className="flex flex-col gap-3 lg:w-[420px] lg:shrink-0">
               {search && (
-                <form action={search.action} method="get" role="search" className="flex h-[52px] items-center gap-2.5 rounded-[6px] bg-white py-1.5 pl-4 pr-1.5 lg:h-14 lg:py-2 lg:pr-2">
-                  <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-[#737373]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+                <form action={search.action} method="get" role="search" className="flex h-[52px] items-center gap-2.5 rounded-[6px] bg-white py-1.5 pl-4 pr-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white lg:h-14 lg:py-2 lg:pr-2">
+                  <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-[#6b6b6b]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
                   <label className="sr-only" htmlFor="hero-q">{search.label ?? search.placeholder}</label>
                   {Object.entries(search.hidden ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-                  <input id="hero-q" name={search.name ?? 'q'} type="search" placeholder={search.placeholder} className="h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:outline-none" />
+                  <input id="hero-q" name={search.name ?? 'q'} type="search" placeholder={search.placeholder} className="h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] leading-6 text-[#171717] placeholder:text-[#6b6b6b] focus:outline-none" />
                   <button type="submit" className="inline-flex h-10 shrink-0 items-center rounded-[6px] bg-[var(--br-700)] px-4 text-[14px] leading-5 font-semibold text-white hover:bg-[var(--br-600)]">Traži</button>
                 </form>
               )}
@@ -462,7 +462,7 @@ export function BlogCard({ p, label, tags, author }: { p: PostLike; label?: stri
         {p.coverImage ? <img src={p.coverImage} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <Cover />}
         <span aria-hidden className="absolute bottom-3 left-3 hidden items-center gap-1 rounded-[6px] bg-[var(--mtto-institution-herzeg-gold)] px-2.5 py-1 text-[12px] font-semibold text-[var(--br-900)] group-hover:inline-flex">Pročitaj<ArrowUpRight size={14} /></span>
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-[12px] leading-[18px] text-[#737373]">{tags ?? <span className="font-semibold text-[var(--br-700)]">{label || p.category}</span>}{p.publishedAt && <span>{new Date(p.publishedAt).toLocaleDateString('bs-BA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Sarajevo' })}</span>}</div>
+      <div className="flex flex-wrap items-center gap-2 text-[12px] leading-[18px] text-[#6b6b6b]">{tags ?? <span className="font-semibold text-[var(--br-700)]">{label || p.category}</span>}{p.publishedAt && <span>{new Date(p.publishedAt).toLocaleDateString('bs-BA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Sarajevo' })}</span>}</div>
       <Link href={`/vijesti/${p.slug}`} className="after:absolute after:inset-0">
         <h3 className="text-[18px] leading-7 font-semibold text-[#171717] line-clamp-2 group-hover:text-[var(--br-700)] group-hover:underline">{p.title}</h3>
       </Link>

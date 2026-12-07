@@ -23,7 +23,7 @@ function remaining(validUntil: string) {
   if (d < 0) return { t: 'Istekla', c: 'text-[#d92d20]' };
   if (d < 60) return { t: `Ističe za ${d} dana`, c: 'text-[#d92d20]' };
   const m = Math.round(d / 30.4);
-  return { t: m >= 12 ? `Još ${Math.floor(m / 12)} god. ${m % 12} mj.` : `Još ${m} mj.`, c: 'text-[#737373]' };
+  return { t: m >= 12 ? `Još ${Math.floor(m / 12)} god. ${m % 12} mj.` : `Još ${m} mj.`, c: 'text-[#6b6b6b]' };
 }
 
 export default async function PermitsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {

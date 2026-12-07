@@ -98,7 +98,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
         <div className="mx-auto flex w-full max-w-[1440px] flex-col px-3 pb-10 pt-8 lg:gap-12 lg:px-20 lg:pb-24 lg:pt-16">
           <div className="flex items-center justify-between gap-4 pb-4 lg:items-end lg:pb-0">
             <h2 className="text-[24px] leading-8 font-semibold text-[#171717] lg:text-[30px] lg:leading-[38px]">{isCalls ? 'Svi javni pozivi' : 'Sve objave'}</h2>
-            {total > 0 && <p className="text-[12px] leading-[18px] font-medium text-[#737373] lg:text-[14px] lg:leading-5"><span className="max-lg:hidden">Prikazano </span>{offset + 1}–{offset + items.length} od {total}</p>}
+            {total > 0 && <p className="text-[12px] leading-[18px] font-medium text-[#6b6b6b] lg:text-[14px] lg:leading-5"><span className="max-lg:hidden">Prikazano </span>{offset + 1}–{offset + items.length} od {total}</p>}
           </div>
           {sp.q && <p className="pb-4 text-[16px] text-[#525252] lg:-mt-6 lg:pb-0">Rezultati za „<b className="text-[#171717]">{sp.q}</b>”: {total}. <Link href={link({ q: undefined, page: undefined })} className="font-semibold text-[var(--br-700)]">Poništi pretragu</Link></p>}
           {rest.length > 0 && (
@@ -156,12 +156,12 @@ function FeaturedRow({ p, tags, kind, date }: { p: PostListItem; tags: React.Rea
   return (
     <>
       <article className="hidden items-center gap-12 rounded-[24px] border border-[#e5e5e5] bg-white py-4 pl-4 pr-12 lg:flex">
-        <Link href={href} className="group block w-[620px] shrink-0"><Photo src={p.coverImage} alt="" className="h-[400px] rounded-[16px] !border-0" /></Link>
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="group block w-[620px] shrink-0"><Photo src={p.coverImage} alt="" className="h-[400px] rounded-[16px] !border-0" /></Link>
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <div className="flex flex-wrap gap-2">{tags}<BlogTag tone="brand">{kind}</BlogTag></div>
           <Link href={href} className="text-[30px] leading-[38px] font-semibold text-[#171717] hover:text-[var(--br-600)]">{p.title}</Link>
           {p.excerpt && <p className="line-clamp-3 text-[18px] leading-7 text-[#525252]">{p.excerpt}</p>}
-          <p className="text-[14px] leading-5 font-medium text-[#737373]">{dateFull(p.publishedAt)}{p.category ? ` · ${p.category}` : ''}</p>
+          <p className="text-[14px] leading-5 font-medium text-[#6b6b6b]">{dateFull(p.publishedAt)}{p.category ? ` · ${p.category}` : ''}</p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Link href={href} className={cx(dbtn.md, dbtn.primary)}>Pročitaj objavu<ArrowRight size={16} /></Link>
             {call && <Link href={`${href}#prijava`} className={cx(dbtn.md, dbtn.secondary)}>Prijavi projekt online</Link>}

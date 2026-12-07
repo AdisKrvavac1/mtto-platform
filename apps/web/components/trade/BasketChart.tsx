@@ -3,7 +3,7 @@ import { km } from '@/lib/trade';
 
 /** F4-04: ukupna cijena korpe po datumu praćenja (SVG, bez biblioteke). */
 export default function BasketChart({ series }: { series: { datum: string; total: number }[] }) {
-  if (series.length < 2) return <p className="py-10 text-center text-[14px] text-[#737373]">Grafikon se prikazuje kad postoje bar dva praćenja.</p>;
+  if (series.length < 2) return <p className="py-10 text-center text-[14px] text-[#6b6b6b]">Grafikon se prikazuje kad postoje bar dva praćenja.</p>;
   const W = 640, H = 240, P = 28;
   const vals = series.map((s) => s.total);
   const pad = Math.max(0.2, (Math.max(...vals) - Math.min(...vals)) * 0.2);
@@ -21,7 +21,7 @@ export default function BasketChart({ series }: { series: { datum: string; total
         <path d={line} fill="none" stroke="#1570EF" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {vals.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === vals.length - 1 ? 6 : 4} fill="#fff" stroke="#1570EF" strokeWidth="2.5" />)}
       </svg>
-      <div className="mt-2 flex justify-between px-6 text-[12px] font-medium text-[#737373]">{series.map((s) => <span key={s.datum}>{dateShort(s.datum)}</span>)}</div>
+      <div className="mt-2 flex justify-between px-6 text-[12px] font-medium text-[#6b6b6b]">{series.map((s) => <span key={s.datum}>{dateShort(s.datum)}</span>)}</div>
     </>
   );
 }

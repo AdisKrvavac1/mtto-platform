@@ -45,6 +45,7 @@ export default async function OkolisPage({ searchParams }: { searchParams: Promi
 
       {/* 04 · Brzi pristup (Figma 321:89038) */}
       <Sub>
+        <h2 className="sr-only">Brzi pristup</h2>
         <div className="grid gap-4 lg:grid-cols-4 lg:gap-6">
           <ServiceCard icon={<Ticket01 size={22} />} tag="Natječaji" title="Javni pozivi" text="Eko-fond i sufinanciranje projekata zaštite okoliša." meta={openCall ? 'Otvoren poziv' : 'Otvoreni pozivi'} cta="Javni pozivi" href="/javni-pozivi" />
           <ServiceCard icon={<MessageChatSquare size={22} />} tag="Online" title="Javne konsultacije" text="Primjedbe na nacrte propisa i okolišne dozvole." meta="Aarhuška konvencija" cta="Konsultacije" href="/javne-konsultacije" />
@@ -91,7 +92,7 @@ export default async function OkolisPage({ searchParams }: { searchParams: Promi
       {/* 10 · Registri (tamno) */}
       <Sub bg="bg-[var(--br-900)]" dark gap="gap-6" eyebrow="Javne baze podataka" title="Službeni registri i e-usluge zaštite okoliša" text="Pretražite registrirane subjekte, izdane dozvole i preuzmite podatke za istraživanje." acts={[{ label: 'Puni registar s filterima', href: '/registri/okolisne-dozvole', v: 'gold', arrow: true }, { label: 'Izvoz CSV', href: '/registri/okolisne-dozvole/izvoz?format=csv', v: 'outlineDark' }]}>
         <div className="overflow-hidden rounded-[20px] bg-white px-4 lg:px-0">
-          <div className="hidden grid-cols-[596px_minmax(0,1fr)_120px_120px_20px] gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#737373] lg:grid"><span>Pravni subjekt / operater</span><span>Općina · Djelatnost</span><span>Važi do</span><span>Status</span><span /></div>
+          <div className="hidden grid-cols-[596px_minmax(0,1fr)_120px_120px_20px] gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b] lg:grid"><span>Pravni subjekt / operater</span><span>Općina · Djelatnost</span><span>Važi do</span><span>Status</span><span /></div>
           <ul>
             {shown.map((p) => { const [sl, tone] = PERMIT_ST[p.status] ?? PERMIT_ST.VAZECA; return (
               <li key={p.id} className="border-b border-[#d4d4d4] last:border-0"><Link href={`/registri/okolisne-dozvole/${p.id}`} className="group flex flex-col gap-1.5 py-4 lg:grid lg:grid-cols-[596px_minmax(0,1fr)_120px_120px_20px] lg:items-center lg:gap-6 lg:px-6 lg:py-[18px] lg:hover:bg-[var(--br-25)]">

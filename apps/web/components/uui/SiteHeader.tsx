@@ -28,7 +28,7 @@ function MegaPanel({ n, onClose }: { n: Nav; onClose: () => void }) {
     <div className="flex gap-6 rounded-[20px] border border-[#d4d4d4] bg-white p-6 shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)]">
       {n.groups!.map((g) => (
         <div key={g.title} className="flex w-[260px] flex-col gap-0.5">
-          <p className="pb-2 pl-3 text-[14px] font-semibold uppercase tracking-[0.06em] text-[#737373]">{g.title}</p>
+          <p className="pb-2 pl-3 text-[14px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b]">{g.title}</p>
           {g.items.slice(0, MEGA_MAX).map((i) => (
             <Link key={i.href + i.label} href={i.href} onClick={onClose} className="flex h-10 items-center justify-between gap-2 rounded-[6px] px-3 text-[14px] leading-5 font-medium text-[#404040] transition-colors hover:bg-[var(--br-25)] hover:text-[var(--br-700)]">
               {i.label}{i.badge && <span className="rounded-[4px] border border-[#fedf89] bg-[#fffaeb] px-1.5 py-0.5 text-[11px] leading-4 font-semibold uppercase tracking-[0.06em] text-[#93370d]">{i.badge}</span>}
@@ -95,11 +95,19 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
   const [menuTop, setMenuTop] = useState(112);
   const toggleMenu = () => { setMenuTop(Math.max(0, Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 112))); setOpen((o) => !o); };
   const headerRef = useRef<HTMLElement>(null);
+  // tastatura: otvoren mobilni meni dobija fokus na prvoj stavci, Escape ga zatvara i vraća fokus na dugme (WCAG 2.1.2, 2.4.3)
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const openRef = useRef(false);
+  useEffect(() => {
+    openRef.current = open;
+    if (open) { const t = setTimeout(() => panel.current?.querySelector<HTMLElement>('a[href], button')?.focus(), 60); return () => clearTimeout(t); }
+  }, [open]);
   useEffect(() => { setOpen(false); setMega(null); setSearch(false); }, [path]);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
   useEffect(() => {
     const out = (e: MouseEvent) => { if (!headerRef.current?.contains(e.target as Node)) { setMega(null); setSearch(false); } };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMega(null); setOpen(false); setSearch(false); } };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (openRef.current) menuBtn.current?.focus(); setMega(null); setOpen(false); setSearch(false); } };
     document.addEventListener('mousedown', out); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', out); document.removeEventListener('keydown', esc); };
   }, []);
@@ -136,7 +144,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
               className={`hidden size-10 items-center justify-center rounded-[6px] border text-[var(--br-700)] transition-colors lg:flex ${search ? 'border-[var(--br-300)] bg-[var(--br-50)]' : 'border-[#e5e5e5] bg-white hover:bg-[var(--br-25)]'}`}>{search ? <XClose size={22} /> : <SearchLg size={22} />}</button>
             <button type="button" onClick={() => { setOpen(false); setSearch((v) => !v); }} aria-label={tr('Pretraga')} className="flex size-[46px] items-center justify-center rounded-[6px] border border-[#e5e5e5] bg-white text-[var(--br-700)] lg:hidden">{search ? <XClose size={22} /> : <SearchLg size={22} />}</button>
             {eko && <Link href="/eko-rizik/prijava" className="hidden h-10 items-center gap-2 rounded-[6px] bg-[var(--br-700)] px-4 text-[14px] leading-5 font-semibold text-white transition-colors hover:bg-[var(--br-600)] lg:flex">{tr('Prijavi ekološki incident')}<ArrowRight size={16} /></Link>}
-            <button type="button" className="flex size-11 items-center justify-center rounded-[6px] bg-[var(--br-700)] text-white lg:hidden" onClick={() => { setSearch(false); toggleMenu(); }} aria-label={tr(open ? 'Zatvori meni' : 'Otvori meni')} aria-expanded={open}>{open ? <XClose size={22} /> : <Menu02 size={22} />}</button>
+            <button ref={menuBtn} type="button" className="flex size-11 items-center justify-center rounded-[6px] bg-[var(--br-700)] text-white lg:hidden" onClick={() => { setSearch(false); toggleMenu(); }} aria-label={tr(open ? 'Zatvori meni' : 'Otvori meni')} aria-expanded={open}>{open ? <XClose size={22} /> : <Menu02 size={22} />}</button>
           </div>
         </div>
         <div className="hidden border-t border-[#d4d4d4] lg:block">
@@ -158,9 +166,9 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
       </header>
 
       {/* D / Mobilni meni (Figma 306:64683) */}
-      <div style={{ top: menuTop }} className={`fixed inset-x-0 bottom-0 z-[70] lg:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
+      <div style={{ top: menuTop }} className={`fixed inset-x-0 bottom-0 z-[70] lg:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open} inert={!open}>
         <div className={`absolute inset-0 bg-[#0a0d12]/50 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => setOpen(false)} />
-        <div role="dialog" aria-label="Meni" className={`relative max-h-full overflow-y-auto bg-white px-3 pb-8 pt-2 transition-all duration-300 ${open ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'}`}>
+        <div ref={panel} role="dialog" aria-label="Meni" className={`relative max-h-full overflow-y-auto bg-white px-3 pb-8 pt-2 transition-all duration-300 ${open ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'}`}>
           <ul className="flex flex-col">
             {nav.map((n) => (
               <li key={n.label}>
@@ -174,7 +182,7 @@ export default function SiteHeader({ info, lang = 'bs', header, features, logo, 
                       <div className="flex flex-col gap-0.5 pb-3 pt-2">
                         {n.groups.map((g) => (
                           <div key={g.title} className="flex flex-col gap-0.5">
-                            <p className="pb-1.5 pl-3 pt-2 text-[14px] font-semibold uppercase tracking-[0.06em] text-[#737373]">{g.title}</p>
+                            <p className="pb-1.5 pl-3 pt-2 text-[14px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b]">{g.title}</p>
                             {g.items.slice(0, MEGA_MAX).map((i) => <Link key={i.href + i.label} href={i.href} className="flex h-10 items-center justify-between rounded-[6px] px-3 text-[14px] leading-5 font-medium text-[#404040] hover:bg-[var(--br-25)]">{i.label}{i.badge && <span className="rounded-[4px] border border-[#fedf89] bg-[#fffaeb] px-1.5 py-0.5 text-[11px] leading-4 font-semibold uppercase tracking-[0.06em] text-[#93370d]">{i.badge}</span>}</Link>)}
                           </div>
                         ))}

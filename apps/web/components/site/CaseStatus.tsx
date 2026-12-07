@@ -7,7 +7,7 @@ import { Badge } from '@/components/uui';
 import { FilePicker, HumanCheck, btnP, fieldCls, labelCls } from '@/components/site/CaseForm';
 import { AlertCircle, ArrowRight, CheckCircle, Send01 } from '@untitledui/icons';
 
-const dField = 'h-12 w-full rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:border-[var(--br-600)] focus:outline-none focus:ring-4 focus:ring-[var(--br-ring)]';
+const dField = 'h-12 w-full rounded-[6px] border border-[#d4d4d4] bg-white px-3.5 text-[16px] leading-6 text-[#171717] placeholder:text-[#6b6b6b] focus:border-[var(--br-600)] focus:outline-none focus:ring-4 focus:ring-[var(--br-ring)]';
 
 type Ev = { kind: string; toStatus: CaseStatus | null; statusLabel: string | null; note: string; createdAt: string };
 type St = { number: string; form: string; status: CaseStatus; statusLabel: string; receivedAt: string; dueAt: string; closedAt: string | null; canSupplement: boolean; events: Ev[] };
@@ -40,8 +40,8 @@ export default function CaseStatusLookup() {
         <form onSubmit={look} className="flex flex-col gap-5 rounded-[20px] bg-[var(--br-25)] p-5 lg:flex-1 lg:p-8">
           <div className="flex flex-col gap-3"><p className="text-[14px] leading-5 font-semibold text-[var(--br-600)]">Provjera</p><h2 className="text-[30px] leading-[38px] font-semibold text-[#171717] lg:text-[36px] lg:leading-[44px]">Unesite podatke s potvrde o prijemu</h2></div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <div className="flex flex-col gap-1.5"><label htmlFor="broj" className="text-[14px] leading-5 font-semibold text-[#404040]">Broj predmeta</label><input id="broj" className={dField} value={number} onChange={(e) => setNumber(e.target.value)} placeholder="npr. UP/1-07-128/26" required autoComplete="off" /><span className="text-[14px] leading-5 text-[#737373]">Nalazi se na potvrdi o prijemu.</span></div>
-            <div className="flex flex-col gap-1.5"><label htmlFor="kod" className="text-[14px] leading-5 font-semibold text-[#404040]">Kod za praćenje</label><input id="kod" className={dField} value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kod s potvrde o prijemu" required autoComplete="off" /><span className="text-[14px] leading-5 text-[#737373]">Dobijate ga odmah po podnošenju zahtjeva.</span></div>
+            <div className="flex flex-col gap-1.5"><label htmlFor="broj" className="text-[14px] leading-5 font-semibold text-[#404040]">Broj predmeta</label><input id="broj" className={dField} value={number} onChange={(e) => setNumber(e.target.value)} placeholder="npr. UP/1-07-128/26" required autoComplete="off" /><span className="text-[14px] leading-5 text-[#6b6b6b]">Nalazi se na potvrdi o prijemu.</span></div>
+            <div className="flex flex-col gap-1.5"><label htmlFor="kod" className="text-[14px] leading-5 font-semibold text-[#404040]">Kod za praćenje</label><input id="kod" className={dField} value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kod s potvrde o prijemu" required autoComplete="off" /><span className="text-[14px] leading-5 text-[#6b6b6b]">Dobijate ga odmah po podnošenju zahtjeva.</span></div>
           </div>
           {err && <p className="flex items-start gap-2 text-[14px] text-[#b42318]" role="alert"><AlertCircle size={20} className="shrink-0" />{err}</p>}
           <div className="flex flex-col gap-3 lg:flex-row">
@@ -73,7 +73,7 @@ export default function CaseStatusLookup() {
             {st.events.map((e, i) => (
               <li key={i} className="relative border-l border-[#e5e5e5] pb-5 pl-5 last:pb-0">
                 <span className="absolute -left-[5px] top-[7px] size-[9px] rounded-full bg-[var(--br-600)]" />
-                <p className="text-[14px] font-medium text-[#171717]">{e.statusLabel ?? STEP[e.kind] ?? 'Korak'} <span className="font-normal text-[#737373]">· {dateTime(e.createdAt)}</span></p>
+                <p className="text-[14px] font-medium text-[#171717]">{e.statusLabel ?? STEP[e.kind] ?? 'Korak'} <span className="font-normal text-[#6b6b6b]">· {dateTime(e.createdAt)}</span></p>
                 {e.note && <p className="mt-1 whitespace-pre-wrap text-[14px] text-[#404040]">{e.note}</p>}
               </li>
             ))}

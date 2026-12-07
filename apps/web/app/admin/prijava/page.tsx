@@ -75,7 +75,7 @@ export default function LoginPage() {
                 <label className="flex flex-col gap-1.5"><span className={lbl}>E-mail</span><input className={fld} type="email" autoComplete="username" placeholder="ime.prezime@mtto.gov.ba" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
                 <label className="flex flex-col gap-1.5"><span className={lbl}>Lozinka</span>
                   <span className="relative"><input className={`${fld} pr-11`} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} />
-                    <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? 'Sakrij lozinku' : 'Prikaži lozinku'} className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-[#737373] hover:text-[#404040]">{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></span>
+                    <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? 'Sakrij lozinku' : 'Prikaži lozinku'} className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-[6px] text-[#6b6b6b] hover:text-[#404040]">{show ? <EyeOff size={16} /> : <Eye size={16} />}</button></span>
                   <span className="text-[14px] leading-5 text-[#737373]">Sesija traje 8 sati.</span>
                 </label>
               </>

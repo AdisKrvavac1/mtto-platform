@@ -7,7 +7,7 @@ import type { RegField } from '@/lib/registry';
 import { dateLong } from '@/lib/format';
 import { AlertCircle, CheckCircle, Copy01, File06, Printer, Send01, UploadCloud02, XClose } from '@untitledui/icons';
 
-export const fieldCls = 'w-full rounded-[8px] border border-[#d4d4d4] bg-white px-[14px] text-[16px] leading-6 text-[#171717] shadow-[0_1px_2px_rgba(10,13,18,0.05)] placeholder:text-[#737373] focus:border-[var(--br-300)] focus:outline-none focus:ring-4 focus:ring-[var(--br-100)] aria-[invalid=true]:border-[#fda29b]';
+export const fieldCls = 'w-full rounded-[8px] border border-[#d4d4d4] bg-white px-[14px] text-[16px] leading-6 text-[#171717] shadow-[0_1px_2px_rgba(10,13,18,0.05)] placeholder:text-[#6b6b6b] focus:border-[var(--br-300)] focus:outline-none focus:ring-4 focus:ring-[var(--br-100)] aria-[invalid=true]:border-[#fda29b]';
 export const labelCls = 'text-[14px] font-medium leading-5 text-[#404040]';
 export const btnP = 'inline-flex h-11 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-[18px] text-[16px] font-semibold text-white hover:bg-[var(--br-700)] disabled:opacity-60';
 export const btnS = 'inline-flex h-11 items-center justify-center gap-1.5 rounded-[8px] bg-white px-4 text-[16px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa]';
@@ -37,9 +37,9 @@ export function FilePicker({ files, setFiles, required, hint }: { files: File[];
       {hint && <p className="mt-1 text-[14px] text-[#525252]">{hint}</p>}
       <div className="mt-2 flex flex-col items-center gap-2 rounded-[12px] border border-dashed border-[#d4d4d4] px-6 py-6 text-center"
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); add(e.dataTransfer.files); }}>
-        <UploadCloud02 size={24} className="text-[#737373]" />
+        <UploadCloud02 size={24} className="text-[#6b6b6b]" />
         <p className="text-[14px] text-[#525252]"><button type="button" className="font-semibold text-[var(--br-700)] hover:underline" onClick={() => inp.current?.click()}>Odaberite datoteke</button> ili ih prevucite ovdje</p>
-        <p className="text-[12px] text-[#737373]">PDF ili fotografija, do {MAX} datoteka po {MAX_MB} MB</p>
+        <p className="text-[12px] text-[#6b6b6b]">PDF ili fotografija, do {MAX} datoteka po {MAX_MB} MB</p>
         <input ref={inp} type="file" multiple accept=".pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
       </div>
       {err && <p className="mt-2 text-[14px] text-[#d92d20]" role="alert">{err}</p>}
@@ -47,7 +47,7 @@ export function FilePicker({ files, setFiles, required, hint }: { files: File[];
         <ul className="mt-3 space-y-2">
           {files.map((f, i) => (
             <li key={i} className="flex items-center gap-2 rounded-[8px] px-3 py-2 text-[14px] ring-1 ring-inset ring-[#e5e5e5]">
-              <File06 size={18} className="shrink-0 text-[#a3a3a3]" /><span className="min-w-0 flex-1 truncate">{f.name}</span><span className="text-[#737373]">{(f.size / 1024 / 1024).toFixed(1)} MB</span>
+              <File06 size={18} className="shrink-0 text-[#a3a3a3]" /><span className="min-w-0 flex-1 truncate">{f.name}</span><span className="text-[#6b6b6b]">{(f.size / 1024 / 1024).toFixed(1)} MB</span>
               <button type="button" aria-label={`Ukloni ${f.name}`} className="rounded p-1 text-[#a3a3a3] hover:bg-[#fafafa] hover:text-[#525252]" onClick={() => setFiles(files.filter((_, j) => j !== i))}><XClose size={16} /></button>
             </li>
           ))}

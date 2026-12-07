@@ -10,7 +10,7 @@ const LocationPicker = dynamic(() => import('@/components/admin/LocationPicker')
 
 const MUNICIPALITIES = ['Čapljina', 'Čitluk', 'Jablanica', 'Konjic', 'Mostar', 'Neum', 'Prozor-Rama', 'Ravno', 'Stolac'];
 const label = 'text-[14px] leading-5 font-semibold text-[#404040]';
-const field = 'bg-white h-12 px-[14px] rounded-[6px] border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[var(--br-600)] focus:ring-4 focus:ring-[var(--br-ring)] w-full';
+const field = 'bg-white h-12 px-[14px] rounded-[6px] border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#6b6b6b] focus:outline-none focus:border-[var(--br-600)] focus:ring-4 focus:ring-[var(--br-ring)] w-full';
 const card = 'bg-white rounded-[20px]';
 const btn = 'inline-flex items-center justify-center gap-1.5 rounded-[8px] font-semibold border-2 border-white/10 shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_-2px_0_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18)]';
 const btnP = `${btn} bg-[var(--br-600)] hover:bg-[var(--br-700)] text-white`;
@@ -50,7 +50,7 @@ function PhotoField({ photos, setPhotos, setErr }: { photos: Photo[]; setPhotos:
   const pick = `${btnS} relative h-10 px-3.5 text-[14px] cursor-pointer has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[var(--br-ring)]`;
   return (
     <div className="flex flex-col gap-[8px]">
-      <span className={label}>Fotografije <span className="font-normal text-[#737373]">(do {MAX_PHOTOS}, preporučeno)</span></span>
+      <span className={label}>Fotografije <span className="font-normal text-[#6b6b6b]">(do {MAX_PHOTOS}, preporučeno)</span></span>
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
@@ -72,11 +72,11 @@ function PhotoField({ photos, setPhotos, setErr }: { photos: Photo[]; setPhotos:
               <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ''; }} /></label>
             <label className={pick}><ImagePlus size={18} /><span className="md:hidden">Iz galerije</span><span className="hidden md:inline">Odaberi fotografije</span>
               <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ''; }} /></label>
-            <span className="hidden text-[14px] text-[#737373] md:inline">ili ih prevucite ovdje</span>
-            {busy && <span className="text-[14px] text-[#737373]">Obrađujem…</span>}
+            <span className="hidden text-[14px] text-[#6b6b6b] md:inline">ili ih prevucite ovdje</span>
+            {busy && <span className="text-[14px] text-[#6b6b6b]">Obrađujem…</span>}
           </div>
         )}
-        <p className="text-[12px] leading-[18px] text-[#737373]">JPG, PNG ili WEBP. Fotografije se smanjuju prije slanja, a podaci o lokaciji iz same fotografije se uklanjaju. Fotografiju vidi inspekcija; javno se prikazuje samo ako je Ministarstvo odobri.</p>
+        <p className="text-[12px] leading-[18px] text-[#6b6b6b]">JPG, PNG ili WEBP. Fotografije se smanjuju prije slanja, a podaci o lokaciji iz same fotografije se uklanjaju. Fotografiju vidi inspekcija; javno se prikazuje samo ako je Ministarstvo odobri.</p>
       </div>
     </div>
   );
@@ -166,18 +166,18 @@ export default function EcoReportForm({ initialKind = '' }: { initialKind?: stri
       </div>
       <div className="flex flex-col gap-[8px]">
         <div className="flex flex-wrap items-center justify-between gap-[8px]">
-          <span className={label}>Lokacija na karti <span className="font-normal text-[#737373]">(preporučeno)</span></span>
+          <span className={label}>Lokacija na karti <span className="font-normal text-[#6b6b6b]">(preporučeno)</span></span>
           <button type="button" onClick={locate} className={`${btnS} h-9 px-3 text-[14px]`}><Target04 size={16} />Koristi moju lokaciju</button>
         </div>
         <LocationPicker key={pickKey} lat={pos.lat} lng={pos.lng} onChange={(lat, lng) => setPos({ lat, lng })} height={280} />
-        <p className="text-[14px] text-[#737373]">{pos.lat != null ? `Odabrano: ${pos.lat}° N, ${pos.lng}° E` : ''}</p>
+        <p className="text-[14px] text-[#6b6b6b]">{pos.lat != null ? `Odabrano: ${pos.lat}° N, ${pos.lng}° E` : ''}</p>
       </div>
       <label className="flex flex-col gap-[4px]"><span className={label}>Opis <span className="text-[var(--br-600)]">*</span></span>
         <textarea required name="description" rows={5} minLength={15} maxLength={2000} placeholder="Šta ste uočili, kada i koliko je izraženo…" className={`${field} h-auto py-[12px] leading-[24px]`} /></label>
       <PhotoField photos={photos} setPhotos={setPhotos} setErr={setErr} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-[16px]">
-        <label className="flex flex-col gap-[4px]"><span className={label}>Ime i prezime <span className="font-normal text-[#737373]">(opcionalno)</span></span><input name="contactName" autoComplete="name" className={field} /></label>
-        <label className="flex flex-col gap-[4px]"><span className={label}>E-pošta za povratnu informaciju <span className="font-normal text-[#737373]">(opcionalno)</span></span><input type="email" name="contactEmail" autoComplete="email" className={field} /></label>
+        <label className="flex flex-col gap-[4px]"><span className={label}>Ime i prezime <span className="font-normal text-[#6b6b6b]">(opcionalno)</span></span><input name="contactName" autoComplete="name" className={field} /></label>
+        <label className="flex flex-col gap-[4px]"><span className={label}>E-pošta za povratnu informaciju <span className="font-normal text-[#6b6b6b]">(opcionalno)</span></span><input type="email" name="contactEmail" autoComplete="email" className={field} /></label>
       </div>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <p className="text-[14px] leading-5 text-[#525252]">Prijava može biti anonimna. Lični podaci se koriste samo za povratnu informaciju i ne objavljuju se.</p>

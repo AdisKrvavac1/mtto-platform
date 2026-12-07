@@ -54,7 +54,7 @@ export default async function ConsultationPage({ params }: { params: Promise<{ s
                     {c.comments.map((m, i) => (
                       <li key={m.id}>
                         <Card className="p-6">
-                          <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[14px] font-semibold text-[#171717]">{i + 1}. {m.author}{m.section && <span className="font-normal text-[#737373]"> · {m.section}</span>}</p><Badge tone={COMMENT_STATUS[m.status]?.tone ?? 'gray'}>{m.statusLabel}</Badge></div>
+                          <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[14px] font-semibold text-[#171717]">{i + 1}. {m.author}{m.section && <span className="font-normal text-[#6b6b6b]"> · {m.section}</span>}</p><Badge tone={COMMENT_STATUS[m.status]?.tone ?? 'gray'}>{m.statusLabel}</Badge></div>
                           <p className="mt-3 whitespace-pre-line text-[16px] leading-6 text-[#404040]">{m.text}</p>
                           {m.response && <div className="mt-4 border-l-2 border-[var(--br-300)] pl-4"><p className="text-[12px] font-semibold text-[var(--br-700)]">Odgovor Ministarstva</p><p className="mt-1 whitespace-pre-line text-[14px] leading-5 text-[#404040]">{m.response}</p></div>}
                         </Card>

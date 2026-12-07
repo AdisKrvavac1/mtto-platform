@@ -95,7 +95,7 @@ export default async function AirPage({ searchParams }: { searchParams: Promise<
             {last24.length > 1 ? <div className="flex flex-col gap-2"><Bars values={last24.map((h) => h[pol])} labels={[fmtTime(last24[0].ts), fmtTime(last24.at(-1)!.ts)]} /></div> : <Note>Za ovu lokaciju još nema satnih podataka.</Note>}
             <RegTable bordered head={['Dan', 'Najlošiji indeks', 'PM10 / PM2.5 prosjek', 'Status']}
               rows={sel.days.slice(-7).map((x) => { const b = bandOf(d.bands, x.aqiMax); return { key: x.date, title: `${day(x.date)}${x.forecast ? ' · prognoza' : ''}`, meta: `O₃ maks. 8 h ${nf(x.o3Max8h)} · NO₂ maks. 1 h ${nf(x.no2Max)}`, c2: nf(x.aqiMax), c3: <span className={(x.pm10Mean ?? 0) > 50 ? 'font-semibold text-[#b42318]' : ''}>{nf(x.pm10Mean, 1)} / {nf(x.pm25Mean, 1)}</span>, status: <BlogTag tone={tone(b)}>{b?.label ?? '—'}</BlogTag> }; })} />
-            <p className="text-[14px] leading-5 text-[#737373]">Vrijednosti u µg/m³. {hours.source === 'AMS' ? 'Izmjereno na stanici Ministarstva.' : 'Procjena modela Copernicus CAMS (prostorna rezolucija oko 10 km), nije službeno mjerenje.'}</p>
+            <p className="text-[14px] leading-5 text-[#6b6b6b]">Vrijednosti u µg/m³. {hours.source === 'AMS' ? 'Izmjereno na stanici Ministarstva.' : 'Procjena modela Copernicus CAMS (prostorna rezolucija oko 10 km), nije službeno mjerenje.'}</p>
           </div>
         </section>
       )}
@@ -118,7 +118,7 @@ export default async function AirPage({ searchParams }: { searchParams: Promise<
       <Sub eyebrow="Propisi" title="Granične vrijednosti i pragovi" text="Pravilnik o načinu vršenja monitoringa kvaliteta zraka (Službene novine FBiH 1/12, 9/16).">
         <RegTable bordered head={['Materija · period', 'Granična', 'Dozvoljeno prekoračenja', 'Status']}
           rows={d.thresholds.map((t, i) => ({ key: String(i), title: d.pollutants[t.pol] ?? t.pol, meta: `${t.period}${t.info || t.alarm ? ` · upozorenje / uzbuna ${[t.info, t.alarm].filter(Boolean).join(' / ')}` : ''}`, c2: `${t.limit} ${t.unit ?? 'µg/m³'}`, c3: t.allowed ?? '—', status: <BlogTag tone="brand">Pravilnik</BlogTag> }))} />
-        <p className="text-[14px] leading-5 text-[#737373]">Prag uzbune za SO₂ i NO₂ važi kad je prekoračen tri sata zaredom. Za ozon je 120 µg/m³ ciljna 8-satna vrijednost.</p>
+        <p className="text-[14px] leading-5 text-[#6b6b6b]">Prag uzbune za SO₂ i NO₂ važi kad je prekoračen tri sata zaredom. Za ozon je 120 µg/m³ ciljna 8-satna vrijednost.</p>
       </Sub>
 
       {/* 10 · Otvoreni podaci */}

@@ -33,9 +33,9 @@ export default async function EkoRizikPage() {
 
   const lsTone = (st: string) => (st === 'AKTIVNO' ? 'red' : st === 'SANIRANO' ? 'success' : 'warning') as 'red' | 'success' | 'warning';
   const darkStat = (v: string, l: string, href?: string) => {
-    const inner = <><dt className="text-[14px] leading-5 font-medium text-[var(--br-200)]">{l}</dt><dd className="whitespace-nowrap text-[30px] leading-[38px] font-semibold text-white">{v}</dd></>;
+    const inner = <><span className="text-[14px] leading-5 font-medium text-[var(--br-200)]">{l}</span><span className="whitespace-nowrap text-[30px] leading-[38px] font-semibold text-white">{v}</span></>;
     const cls = 'flex min-w-0 flex-col-reverse justify-end gap-1 rounded-[16px] bg-[var(--br-800)] px-6 py-5';
-    return href ? <a key={l} href={href} className={cx(cls, 'hover:bg-[var(--br-700)]')}>{inner}</a> : <div key={l} className={cls}>{inner}</div>;
+    return <li key={l} className="flex">{href ? <a href={href} className={cx(cls, 'w-full hover:bg-[var(--br-700)]')}>{inner}</a> : <div className={cx(cls, 'w-full')}>{inner}</div>}</li>;
   };
   return (
     <>
@@ -113,7 +113,7 @@ export default async function EkoRizikPage() {
 
       {/* 10 · Hitni brojevi */}
       <Sub bg="bg-[var(--br-900)]" dark gap="gap-6" eyebrow="Hitni brojevi" title="Pozovite odmah" text="Izvori: NASA FIRMS (VIIRS), EFFIS – Copernicus EMS, Meteoalarm / FHMZ, Copernicus GloFAS putem Open-Meteo, registar klizišta i prijave građana MTTO. Stranica služi za informisanje i ne zamjenjuje službena upozorenja nadležnih službi.">
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">{[['121', 'Civilna zaštita'], ['123', 'Vatrogasci'], ['124', 'Hitna pomoć'], ['122', 'Policija']].map(([n, l]) => darkStat(n, l, `tel:${n}`))}</dl>
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">{[['121', 'Civilna zaštita'], ['123', 'Vatrogasci'], ['124', 'Hitna pomoć'], ['122', 'Policija']].map(([n, l]) => darkStat(n, l, `tel:${n}`))}</ul>
       </Sub>
     </>
   );

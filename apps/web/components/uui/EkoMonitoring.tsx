@@ -69,7 +69,7 @@ export default function EkoMonitoring({ risk, title = 'Eko-monitoring uživo', i
             </div>
             <div className="min-h-5 flex-1" />
             <Link href="/eko-rizik/prijava" className={`${green} h-11 w-full text-[16px]`}><Send01 size={20} />Prijavi incident</Link>
-            <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-[#737373]"><span>Hitno:</span>{[['123', 'vatrogasci'], ['121', 'civilna zaštita'], ['124', 'hitna']].map(([n, l]) => <a key={n} href={`tel:${n}`} className="font-semibold text-[#404040] hover:text-[var(--br-700)]">{n} <span className="font-normal text-[#737373]">{l}</span></a>)}</p>
+            <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-[#6b6b6b]"><span>Hitno:</span>{[['123', 'vatrogasci'], ['121', 'civilna zaštita'], ['124', 'hitna']].map(([n, l]) => <a key={n} href={`tel:${n}`} className="font-semibold text-[#404040] hover:text-[var(--br-700)]">{n} <span className="font-normal text-[#6b6b6b]">{l}</span></a>)}</p>
           </div>
           </div>
         </Container>

@@ -111,7 +111,7 @@ export default function MapView({ points, height = 520, compact = false, fill = 
             type="button"
             onClick={() => setActive((a) => ({ ...a, [k]: !a[k] }))}
             aria-pressed={active[k]}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-button text-button border transition-colors ${active[k] ? 'bg-surface-container-high text-primary border-transparent' : 'bg-transparent text-outline border-slate-border line-through'}`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-[14px] leading-5 font-semibold border transition-colors ${active[k] ? 'bg-[var(--br-50)] text-[var(--br-800)] border-[var(--br-200)]' : 'bg-white text-[#525252] border-[#d4d4d4] line-through'}`}
           >
             <span className="w-2.5 h-2.5 rounded-full" style={{ background: LAYERS[k].color }} />
             {LAYERS[k].label}
@@ -177,7 +177,7 @@ export function ViewToggle({ view, onChange, dark = false }: { view: 'karta' | '
     <div role="group" aria-label="Prikaz" className={`inline-flex rounded-lg p-0.5 ring-1 ring-inset ${dark ? 'ring-white/20' : 'ring-slate-border'}`}>
       {(['karta', 'tabela'] as const).map((v) => (
         <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)}
-          className={`rounded-md px-3 py-1 text-[13px] font-semibold capitalize ${view === v ? (dark ? 'bg-white/15 text-white' : 'bg-surface-container-high text-primary') : dark ? 'text-white/70 hover:text-white' : 'text-on-surface-variant hover:text-primary'}`}>
+          className={`rounded-md px-3 py-1 text-[13px] font-semibold capitalize ${view === v ? (dark ? 'bg-white/15 text-white' : 'bg-[var(--br-50)] text-[var(--br-800)]') : dark ? 'text-white/80 hover:text-white' : 'text-[#525252] hover:text-[var(--br-800)]'}`}>
           {v === 'karta' ? 'Karta' : 'Tabela'}
         </button>
       ))}
@@ -187,7 +187,7 @@ export function ViewToggle({ view, onChange, dark = false }: { view: 'karta' | '
 
 function PointsTable({ points }: { points: MapPoint[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-[14px]">
         <caption className="sr-only">Lokacije prikazane na karti</caption>
         <thead className="bg-surface-container-low text-[12px] font-semibold text-on-surface-variant"><tr><th className="px-4 py-3">Naziv</th><th className="px-4 py-3">Sloj</th><th className="px-4 py-3">Opis</th><th className="px-4 py-3">Koordinate</th></tr></thead>

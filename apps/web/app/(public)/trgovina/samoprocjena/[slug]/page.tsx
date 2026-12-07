@@ -31,7 +31,7 @@ export default async function ChecklistPage({ params }: { params: Promise<{ slug
             </p>
           )}
           <SelfAssessment list={c} />
-          <p className="mt-10 text-[12px] text-[#737373]">Ažurirano {dateLong(c.updatedAt)} Samoprocjena ne zamjenjuje inspekcijski nadzor niti pravni savjet.</p>
+          <p className="mt-10 text-[12px] text-[#6b6b6b]">Ažurirano {dateLong(c.updatedAt)} Samoprocjena ne zamjenjuje inspekcijski nadzor niti pravni savjet.</p>
         </Container>
       </section>
     </>

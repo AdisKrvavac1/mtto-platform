@@ -40,15 +40,15 @@ export default async function InspectionChecklist({ params }: { params: Promise<
                 <ol className="divide-y divide-[#e5e5e5]">
                   {s.items.map((it, ii) => (
                     <li key={it.id} className="flex gap-4 px-6 py-4">
-                      <span className="w-8 shrink-0 text-[14px] font-semibold text-[#737373]">{si + 1}.{ii + 1}</span>
-                      <div><p className="text-[16px] leading-6 text-[#171717]">{it.text}</p>{it.hint && <p className="mt-1 text-[14px] text-[#525252]">{it.hint}</p>}{it.legal && <p className="mt-1 text-[12px] text-[#737373]">{it.legal}</p>}</div>
+                      <span className="w-8 shrink-0 text-[14px] font-semibold text-[#6b6b6b]">{si + 1}.{ii + 1}</span>
+                      <div><p className="text-[16px] leading-6 text-[#171717]">{it.text}</p>{it.hint && <p className="mt-1 text-[14px] text-[#525252]">{it.hint}</p>}{it.legal && <p className="mt-1 text-[12px] text-[#6b6b6b]">{it.legal}</p>}</div>
                     </li>
                   ))}
                 </ol>
               </section>
             ))}
           </div>
-          <p className="mt-10 text-[12px] text-[#737373]">Ažurirano {dateLong(c.updatedAt)} Lista pokazuje šta se provjerava; ne zamjenjuje propis.</p>
+          <p className="mt-10 text-[12px] text-[#6b6b6b]">Ažurirano {dateLong(c.updatedAt)} Lista pokazuje šta se provjerava; ne zamjenjuje propis.</p>
         </Container>
       </section>
     </>

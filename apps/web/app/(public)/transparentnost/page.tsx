@@ -68,7 +68,7 @@ export default async function Transparency() {
           <div className="lg:w-[400px] lg:shrink-0">
             <ServiceCard icon={<BarChart07 size={22} />} tag="Iz e-pisarnice" title="Zahtjevi po godinama" text={d.foi.length ? (
               <table className="w-full text-left text-[14px]">
-                <thead className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#737373]"><tr className="border-b border-[#e5e5e5]"><th className="py-2">God.</th><th className="py-2 text-right">Prim.</th><th className="py-2 text-right">Rij.</th><th className="py-2 text-right">U roku</th><th className="py-2 text-right">Odb.</th></tr></thead>
+                <thead className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b]"><tr className="border-b border-[#e5e5e5]"><th className="py-2">God.</th><th className="py-2 text-right">Prim.</th><th className="py-2 text-right">Rij.</th><th className="py-2 text-right">U roku</th><th className="py-2 text-right">Odb.</th></tr></thead>
                 <tbody className="divide-y divide-[#f0f0f0] tabular-nums text-[#404040]">{d.foi.map((f) => <tr key={f.year}><td className="py-2 font-semibold">{f.year}</td><td className="py-2 text-right">{f.received}</td><td className="py-2 text-right">{f.closed}</td><td className="py-2 text-right">{f.closed ? `${pct(f.onTime, f.closed)} %` : '—'}</td><td className="py-2 text-right">{f.refused}</td></tr>)}</tbody>
               </table>
             ) : 'Elektronski zahtjevi primaju se od pokretanja portala. Statistika se prikazuje čim stigne prvi zahtjev.'} meta="Rok: 15 dana" cta="Indeks-registar" href="/registri/indeks-registar" />
@@ -101,7 +101,7 @@ export default async function Transparency() {
         </dl>
         {d.procurement.latest.length > 0 && (
           <div className="overflow-hidden rounded-[20px] bg-white px-4 lg:px-0">
-            <div className="hidden grid-cols-[596px_minmax(0,1fr)_140px_120px_20px] gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#737373] lg:grid"><span>Predmet · Postupak</span><span>Dobavljač</span><span>Vrijednost</span><span>Status</span><span /></div>
+            <div className="hidden grid-cols-[596px_minmax(0,1fr)_140px_120px_20px] gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b] lg:grid"><span>Predmet · Postupak</span><span>Dobavljač</span><span>Vrijednost</span><span>Status</span><span /></div>
             <ul>{d.procurement.latest.map((p) => (
               <li key={p.id} className="border-b border-[#d4d4d4] last:border-0"><Link href={`/registri/javne-nabavke/${p.id}`} className="group flex flex-col gap-1.5 py-4 lg:grid lg:grid-cols-[596px_minmax(0,1fr)_140px_120px_20px] lg:items-center lg:gap-6 lg:px-6 lg:py-[18px] lg:hover:bg-[var(--br-25)]">
                 <span className="lg:hidden"><BlogTag tone={STATUS_TONE[p.status] ?? 'gray'}>{p.status}</BlogTag></span>

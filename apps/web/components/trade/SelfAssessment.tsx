@@ -25,7 +25,7 @@ export default function SelfAssessment({ list }: { list: Checklist }) {
             <legend className="sr-only">{s.title}</legend>
             <div className="flex items-center justify-between gap-3 border-b border-[#e5e5e5] px-6 py-4">
               <h2 className="text-[18px] leading-7 font-semibold text-[#171717]">{si + 1}. {s.title}</h2>
-              <span className="text-[14px] text-[#737373]">{s.items.filter((i) => ans[i.id]).length} / {s.items.length}</span>
+              <span className="text-[14px] text-[#6b6b6b]">{s.items.filter((i) => ans[i.id]).length} / {s.items.length}</span>
             </div>
             <ol className="divide-y divide-[#e5e5e5]">
               {s.items.map((it) => (
@@ -33,7 +33,7 @@ export default function SelfAssessment({ list }: { list: Checklist }) {
                   <div className="min-w-0">
                     <p id={`q-${it.id}`} className="text-[16px] leading-6 text-[#171717]">{it.text}</p>
                     {it.hint && <p className="mt-1 text-[14px] text-[#525252]">{it.hint}</p>}
-                    {(it.legal || it.link) && <p className="mt-1 text-[12px] text-[#737373]">{it.legal}{it.link && <> · <Link href={it.link} className="font-semibold text-[var(--br-700)] hover:underline">Više</Link></>}</p>}
+                    {(it.legal || it.link) && <p className="mt-1 text-[12px] text-[#6b6b6b]">{it.legal}{it.link && <> · <Link href={it.link} className="font-semibold text-[var(--br-700)] hover:underline">Više</Link></>}</p>}
                   </div>
                   <div role="radiogroup" aria-labelledby={`q-${it.id}`} className="flex w-full shrink-0 overflow-hidden rounded-[8px] ring-1 ring-inset ring-[#d4d4d4] md:inline-flex md:w-auto print:hidden">
                     {OPTS.map(([v, l]) => {
@@ -59,14 +59,14 @@ export default function SelfAssessment({ list }: { list: Checklist }) {
           {fix.length > 0 ? (
             <div className="mt-5 border-t border-[#e5e5e5] pt-5">
               <p className="flex items-center gap-2 text-[16px] font-semibold text-[#b42318]"><AlertTriangle size={20} />Za ispraviti ({fix.length})</p>
-              <ul className="mt-3 flex flex-col gap-3">{fix.map((i) => <li key={i.id} className="text-[14px] text-[#404040]">{i.text}{i.legal && <span className="block text-[12px] text-[#737373]">{i.legal}</span>}</li>)}</ul>
+              <ul className="mt-3 flex flex-col gap-3">{fix.map((i) => <li key={i.id} className="text-[14px] text-[#404040]">{i.text}{i.legal && <span className="block text-[12px] text-[#6b6b6b]">{i.legal}</span>}</li>)}</ul>
             </div>
           ) : done && <p className="mt-5 flex items-center gap-2 border-t border-[#e5e5e5] pt-5 text-[16px] font-semibold text-[#067647]"><CheckCircle size={20} />Sve provjere su usklađene.</p>}
           <div className="mt-6 flex flex-wrap gap-2 print:hidden">
             <button type="button" onClick={() => window.print()} disabled={!answered} className="inline-flex h-10 items-center gap-1.5 rounded-[8px] bg-[var(--br-600)] px-3.5 text-[14px] font-semibold text-white hover:bg-[var(--br-700)] disabled:opacity-50"><Printer size={20} />Odštampaj</button>
             <button type="button" onClick={() => setAns({})} disabled={!answered} className="inline-flex h-10 items-center gap-1.5 rounded-[8px] bg-white px-3.5 text-[14px] font-semibold text-[#404040] ring-1 ring-inset ring-[#d4d4d4] hover:bg-[#fafafa] disabled:opacity-50"><RefreshCcw01 size={20} />Počni ispočetka</button>
           </div>
-          <p className="mt-4 text-[12px] text-[#737373]">Odgovori se ne šalju Ministarstvu i ne čuvaju se: nestaju kad zatvorite stranicu.</p>
+          <p className="mt-4 text-[12px] text-[#6b6b6b]">Odgovori se ne šalju Ministarstvu i ne čuvaju se: nestaju kad zatvorite stranicu.</p>
         </div>
       </aside>
     </div>

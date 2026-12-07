@@ -36,7 +36,7 @@ export default async function Privacy() {
             <div className="flex flex-col gap-4">
               <h2 className={H2}>Šta prikupljamo i koliko dugo čuvamo</h2>
               <p className={P}>Podatke prikupljamo samo kad ih sami unesete: u elektronskom zahtjevu, prijavi incidenta ili inspekciji, ili pri pretplati na obavijesti. Rokove ispod sistem provodi automatski, svake noći.</p>
-              <div className="overflow-x-auto rounded-[12px] border border-[#e5e5e5]">
+              <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="overflow-x-auto rounded-[12px] border border-[#e5e5e5]">
                 <table className="w-full min-w-[640px] text-left text-[14px] leading-5">
                   <thead className="bg-[#fafafa] text-[12px] leading-[18px] font-semibold text-[#525252]"><tr><th className="px-5 py-3">Podaci</th><th className="px-5 py-3">Svrha</th><th className="px-5 py-3">Rok čuvanja</th></tr></thead>
                   <tbody>{rules.map((r) => (

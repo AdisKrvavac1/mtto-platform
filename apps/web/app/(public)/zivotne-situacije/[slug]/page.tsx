@@ -62,14 +62,14 @@ export default async function LifeEventPage({ params }: { params: Promise<{ slug
                 <ul className="mt-3 space-y-2 text-[14px]">{e.links.map((l) => <li key={l.url}><Link href={l.url} className="font-medium text-[var(--br-700)] hover:underline">{l.label}</Link></li>)}</ul>
               </div>
             )}
-            {e.contact && <div className="flex gap-3 rounded-[12px] bg-white p-5 ring-1 ring-inset ring-[#e5e5e5]"><Building07 size={20} className="mt-0.5 shrink-0 text-[#a3a3a3]" /><div><p className="text-[12px] text-[#737373]">Nadležni</p><p className="text-[14px] font-medium text-[#171717]">{e.contact}</p><Link href="/o-nama" className="mt-1 inline-block text-[14px] font-semibold text-[var(--br-700)]">Kontakti</Link></div></div>}
+            {e.contact && <div className="flex gap-3 rounded-[12px] bg-white p-5 ring-1 ring-inset ring-[#e5e5e5]"><Building07 size={20} className="mt-0.5 shrink-0 text-[#a3a3a3]" /><div><p className="text-[12px] text-[#6b6b6b]">Nadležni</p><p className="text-[14px] font-medium text-[#171717]">{e.contact}</p><Link href="/o-nama" className="mt-1 inline-block text-[14px] font-semibold text-[var(--br-700)]">Kontakti</Link></div></div>}
             {e.related.length > 0 && (
               <div className="rounded-[12px] bg-white p-5 ring-1 ring-inset ring-[#e5e5e5]">
                 <p className="text-[14px] font-semibold text-[#171717]">Slične situacije</p>
                 <ul className="mt-3 space-y-2 text-[14px]">{e.related.map((r) => <li key={r.slug}><Link href={`/zivotne-situacije/${r.slug}`} className="flex items-center gap-2 font-medium text-[#404040] hover:text-[var(--br-700)]"><MsIcon name={r.icon} size={18} className="text-[#a3a3a3]" />{r.title}</Link></li>)}</ul>
               </div>
             )}
-            <p className="text-[12px] text-[#737373]">Ažurirano {dateLong(e.updatedAt)}</p>
+            <p className="text-[12px] text-[#6b6b6b]">Ažurirano {dateLong(e.updatedAt)}</p>
           </aside>
         </div>
       </Container>

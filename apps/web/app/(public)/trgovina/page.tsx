@@ -117,15 +117,15 @@ export default async function TrgovinaPage() {
               <div className="mt-6"><BasketChart series={series} /></div>
             </div>
             <div className="overflow-hidden rounded-[16px] border border-[#e5e5e5]">
-              <div className="overflow-x-auto">
+              <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="overflow-x-auto">
                 <table className="w-full min-w-[460px] text-[14px]">
-                  <thead><tr className="bg-[var(--br-25)] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-[#737373]"><th className="px-5 py-3">Proizvod</th><th className="px-5 py-3 text-right">Prosjek</th><th className="px-5 py-3 text-right">Promjena</th></tr></thead>
+                  <thead><tr className="bg-[var(--br-25)] text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b]"><th className="px-5 py-3">Proizvod</th><th className="px-5 py-3 text-right">Prosjek</th><th className="px-5 py-3 text-right">Promjena</th></tr></thead>
                   <tbody>
                     {prices.products.slice(0, 10).map((x) => (
                       <tr key={x.proizvod + x.jedinica} className="border-t border-[#e5e5e5]">
-                        <td className="px-5 py-3"><b className="font-semibold text-[#171717]">{x.proizvod}</b> <span className="text-[#737373]">{x.jedinica}</span></td>
+                        <td className="px-5 py-3"><b className="font-semibold text-[#171717]">{x.proizvod}</b> <span className="text-[#6b6b6b]">{x.jedinica}</span></td>
                         <td className="px-5 py-3 text-right font-semibold text-[#171717]">{km(x.avg)} KM</td>
-                        <td className={`px-5 py-3 text-right font-semibold ${x.change == null ? 'text-[#737373]' : x.change > 0 ? 'text-[#d92d20]' : x.change < 0 ? 'text-[#067647]' : 'text-[#737373]'}`}>{pct(x.change)}</td>
+                        <td className={`px-5 py-3 text-right font-semibold ${x.change == null ? 'text-[#6b6b6b]' : x.change > 0 ? 'text-[#d92d20]' : x.change < 0 ? 'text-[#067647]' : 'text-[#6b6b6b]'}`}>{pct(x.change)}</td>
                       </tr>
                     ))}
                   </tbody>

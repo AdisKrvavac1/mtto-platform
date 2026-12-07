@@ -172,7 +172,7 @@ export default async function Home() {
             <Link href={`/vijesti/${f.slug}`} className="group flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
               <Photo src={f.coverImage} className="h-[200px] rounded-[16px] border border-[var(--br-200)] lg:h-[360px] lg:w-[540px] lg:shrink-0" />
               <span className="flex flex-col gap-4">
-                <span className="flex items-center gap-2.5"><span className="hidden lg:inline-flex"><Mark solid>{tagOf(f)}</Mark></span><span className="lg:hidden"><Mark>{tagOf(f)}</Mark></span><span className="text-[12px] leading-[18px] font-medium text-[#737373]">{meta(f)}{f.isDemo && ' · Demo'}</span></span>
+                <span className="flex items-center gap-2.5"><span className="hidden lg:inline-flex"><Mark solid>{tagOf(f)}</Mark></span><span className="lg:hidden"><Mark>{tagOf(f)}</Mark></span><span className="text-[12px] leading-[18px] font-medium text-[#6b6b6b]">{meta(f)}{f.isDemo && ' · Demo'}</span></span>
                 <span className="text-[18px] leading-7 font-semibold text-[#171717] group-hover:text-[var(--br-700)] lg:text-[24px] lg:leading-8">{f.title}</span>
                 {f.excerpt && <span className="text-[14px] leading-5 text-[#525252] lg:text-[16px] lg:leading-6">{f.excerpt}</span>}
                 <span className="hidden items-center gap-1.5 pt-2 text-[16px] leading-6 font-semibold text-[var(--br-700)] lg:inline-flex">{n.readLabel || 'Pročitaj objavu'}<ArrowUpRight size={18} /></span>
@@ -188,7 +188,7 @@ export default async function Home() {
                     <span className="relative block"><Photo src={p.coverImage} className="h-[200px] rounded-[16px] border border-[var(--br-200)]" />
                       <span aria-hidden className="absolute inset-0 rounded-[16px] bg-[var(--br-900)] opacity-0 transition-opacity group-hover:opacity-30" />
                       <span className="absolute left-4 top-4 hidden items-center gap-1.5 rounded-[6px] py-2 pl-3.5 pr-3 text-[14px] leading-5 font-semibold text-[var(--br-900)] group-hover:inline-flex" style={{ background: GOLD }}>Pročitaj<ArrowUpRight size={16} /></span></span>
-                    <span className="flex items-center gap-2.5"><Mark>{tagOf(p)}</Mark><span className="text-[12px] leading-[18px] font-medium text-[#737373]">{dateShort(p.publishedAt)}{p.isDemo && ' · Demo'}</span></span>
+                    <span className="flex items-center gap-2.5"><Mark>{tagOf(p)}</Mark><span className="text-[12px] leading-[18px] font-medium text-[#6b6b6b]">{dateShort(p.publishedAt)}{p.isDemo && ' · Demo'}</span></span>
                     <span className="text-[18px] leading-7 font-semibold text-[#171717] group-hover:text-[var(--br-600)]">{p.title}</span>
                     {p.excerpt && <span className="line-clamp-2 text-[14px] leading-5 text-[#525252]">{p.excerpt}</span>}
                   </Link>
@@ -287,7 +287,7 @@ export default async function Home() {
                   return (
                     <div key={i} className="flex items-center gap-3.5">
                       <span className="hidden size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-[var(--br-50)] text-[var(--br-700)] lg:flex"><I size={18} /></span>
-                      <span className="flex flex-col gap-0.5"><span className="text-[12px] leading-[18px] font-semibold text-[#737373]">{x.label}</span><span className="text-[16px] leading-6 font-semibold text-[#171717]">{x.href ? <a href={x.href} {...(/^https?:/.test(x.href) ? { target: '_blank', rel: 'noopener' } : {})} className="hover:text-[var(--br-700)]">{x.value}</a> : x.value}</span></span>
+                      <span className="flex flex-col gap-0.5"><span className="text-[12px] leading-[18px] font-semibold text-[#6b6b6b]">{x.label}</span><span className="text-[16px] leading-6 font-semibold text-[#171717]">{x.href ? <a href={x.href} {...(/^https?:/.test(x.href) ? { target: '_blank', rel: 'noopener' } : {})} className="hover:text-[var(--br-700)]">{x.value}</a> : x.value}</span></span>
                     </div>
                   );
                 })}

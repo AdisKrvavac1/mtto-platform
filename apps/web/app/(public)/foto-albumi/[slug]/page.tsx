@@ -55,7 +55,7 @@ export default async function Page({ params }: P) {
             <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
               {photos.map((p, i) => (
                 <figure key={p.id} className="flex flex-col gap-2">
-                  <a href={mediaUrl(p.id)} target="_blank" className="group block overflow-hidden rounded-[20px]"><img src={mediaUrl(p.id)} alt={p.alt} loading={i > 2 ? 'lazy' : undefined} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /></a>
+                  <a href={mediaUrl(p.id)} target="_blank" rel="noopener" aria-label={`${p.alt || `Fotografija ${i + 1}`} — puna veličina (novi prozor)`} className="group block overflow-hidden rounded-[20px]"><img src={mediaUrl(p.id)} alt={p.alt} loading={i > 2 ? 'lazy' : undefined} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /></a>
                   <figcaption className="text-[14px] leading-5 text-[#525252]">{[p.caption, credit(p)].filter(Boolean).join(' · ')}</figcaption>
                 </figure>
               ))}

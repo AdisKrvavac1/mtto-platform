@@ -69,9 +69,9 @@ export default async function ArticleView({ post, preview = false }: { post: Art
 
           <div className="mt-6 flex items-start justify-between gap-4 border-t border-[#e5e5e5] pt-4 lg:mt-8 lg:items-center lg:pt-5">
             <ul className="flex flex-col gap-1 lg:flex-row lg:flex-wrap lg:gap-x-6 lg:gap-y-2">
-              <li className={`flex items-center gap-2 ${tag}`}><Calendar size={16} className="text-[#737373]" />{post.publishedAt ? dateLong(post.publishedAt) : 'još nije objavljeno'}</li>
-              <li className={`flex items-center gap-2 ${tag}`}><Clock size={16} className="text-[#737373]" />{readMin} min čitanja</li>
-              <li className={`flex items-center gap-2 max-lg:hidden ${tag}`}><Building07 size={16} className="text-[#737373]" />{sector}</li>
+              <li className={`flex items-center gap-2 ${tag}`}><Calendar size={16} className="text-[#6b6b6b]" />{post.publishedAt ? dateLong(post.publishedAt) : 'još nije objavljeno'}</li>
+              <li className={`flex items-center gap-2 ${tag}`}><Clock size={16} className="text-[#6b6b6b]" />{readMin} min čitanja</li>
+              <li className={`flex items-center gap-2 max-lg:hidden ${tag}`}><Building07 size={16} className="text-[#6b6b6b]" />{sector}</li>
             </ul>
             {!preview && <ShareButtons url={url} title={post.title} mini />}
           </div>
@@ -79,7 +79,7 @@ export default async function ArticleView({ post, preview = false }: { post: Art
           {post.coverImage && (
             <figure className="mt-8 md:mt-10">
               <div className="aspect-[16/10] overflow-hidden rounded-[16px] border border-[var(--br-100)] bg-[var(--br-50)] md:aspect-[1280/540]"><img src={post.coverImage} alt="" className="size-full object-cover" /></div>
-              <figcaption className="mt-2 text-[12px] text-[#737373]">Foto: MTTO HNK</figcaption>
+              <figcaption className="mt-2 text-[12px] text-[#6b6b6b]">Foto: MTTO HNK</figcaption>
             </figure>
           )}
         </div>
@@ -93,13 +93,13 @@ export default async function ArticleView({ post, preview = false }: { post: Art
 
             {post.documents.length > 0 && (
               <div id="dokumenti" className="mt-12 scroll-mt-28">
-                <div className="flex items-end justify-between gap-4"><h2 className="text-[24px] leading-8 font-semibold text-[#171717]">Dokumentacija</h2><span className="hidden text-[13px] text-[#737373] sm:block">{downloads.toLocaleString('bs-BA')} preuzimanja</span></div>
+                <div className="flex items-end justify-between gap-4"><h2 className="text-[24px] leading-8 font-semibold text-[#171717]">Dokumentacija</h2><span className="hidden text-[13px] text-[#6b6b6b] sm:block">{downloads.toLocaleString('bs-BA')} preuzimanja</span></div>
                 <ul className="mt-5 flex flex-col gap-3">
                   {post.documents.map((d) => (
                     <li key={d.id}>
                       <a href={`/api/documents/${d.id}/file`} target="_blank" rel="noopener" className="group flex items-center gap-3 rounded-[10px] border border-[#e5e5e5] bg-white p-3 pr-4 hover:border-[var(--br-300)]">
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-[var(--br-50)] text-[var(--br-700)]"><File06 size={20} /></span>
-                        <span className="min-w-0 flex-1"><span className="block truncate text-[14px] leading-5 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{d.title}{d.isDemo && <span className="ml-2 align-middle"><BlogTag tone="warning">Demo</BlogTag></span>}</span><span className="block text-[12px] leading-[18px] text-[#737373]">{fileExt(d.fileName).toUpperCase()} · {fileSize(d.size)}{d.number ? ` · ${d.number}` : ''} · {DOC_TYPE[d.docType] ?? d.docType}</span></span>
+                        <span className="min-w-0 flex-1"><span className="block truncate text-[14px] leading-5 font-semibold text-[#171717] group-hover:text-[var(--br-700)]">{d.title}{d.isDemo && <span className="ml-2 align-middle"><BlogTag tone="warning">Demo</BlogTag></span>}</span><span className="block text-[12px] leading-[18px] text-[#6b6b6b]">{fileExt(d.fileName).toUpperCase()} · {fileSize(d.size)}{d.number ? ` · ${d.number}` : ''} · {DOC_TYPE[d.docType] ?? d.docType}</span></span>
                         <Download01 size={20} className="shrink-0 text-[var(--br-700)]" aria-label={`Preuzmi ${fileExt(d.fileName)}`} />
                       </a>
                     </li>

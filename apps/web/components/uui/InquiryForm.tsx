@@ -11,7 +11,7 @@ const SECTORS = [
 const KINDS = ['Opći upit građana ili privrede', 'Zahtjev za slobodan pristup informacijama (ZOSPI)', 'Prijedlog ili primjedba'];
 
 const label = 'text-[14px] leading-5 font-semibold text-[#404040]';
-const field = 'bg-white h-12 px-[14px] rounded-[6px] border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[var(--br-600)] focus:ring-4 focus:ring-[var(--br-ring)] w-full';
+const field = 'bg-white h-12 px-[14px] rounded-[6px] border border-[#d4d4d4] text-[16px] leading-6 text-[#171717] placeholder:text-[#6b6b6b] focus:outline-none focus:border-[var(--br-600)] focus:ring-4 focus:ring-[var(--br-ring)] w-full';
 
 /** Upit se šalje putem korisnikovog e-mail klijenta na službenu adresu sektora (bez pohrane podataka na portalu). */
 export default function InquiryForm() {
@@ -39,7 +39,7 @@ export default function InquiryForm() {
       </div>
       <label className="flex flex-col gap-1.5"><span className={label}>Sadržaj upita ili zahtjeva *</span>
         <textarea required name="message" placeholder="Opišite upit ili informaciju koju tražite." className={`${field} h-[140px] resize-y py-3`} />
-        <span className="flex items-center gap-1.5 text-[14px] leading-5 text-[#737373]" role="status">{sent && <CheckCircle size={16} className="text-[#079455]" />}{sent ? 'Otvoren je vaš e-mail program s pripremljenom porukom.' : 'Poruka se šalje putem vašeg e-mail programa na službenu adresu.'}</span>
+        <span className="flex items-center gap-1.5 text-[14px] leading-5 text-[#6b6b6b]" role="status">{sent && <CheckCircle size={16} className="text-[#079455]" />}{sent ? 'Otvoren je vaš e-mail program s pripremljenom porukom.' : 'Poruka se šalje putem vašeg e-mail programa na službenu adresu.'}</span>
       </label>
       <label className="flex items-start gap-3">
         <input required type="checkbox" className="mt-1 size-5 shrink-0 rounded-[4px] border-[#d4d4d4] text-[var(--br-700)] focus:ring-[var(--br-ring)]" />

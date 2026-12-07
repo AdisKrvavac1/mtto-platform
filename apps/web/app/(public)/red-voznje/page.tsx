@@ -58,14 +58,14 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
               {res.trips.length === 0 ? (
                 <Card className="mt-4 p-8 text-center"><Bus size={28} className="mx-auto text-[#a3a3a3]" /><p className="mt-4 text-[16px] text-[#525252]">Nema polazaka za ovaj dan. Provjerite nazive stanica i smjer, ili izaberite drugi dan.</p></Card>
               ) : (
-                <div className="mt-4 overflow-x-auto rounded-[12px] ring-1 ring-[#e5e5e5]">
+                <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="mt-4 overflow-x-auto rounded-[12px] ring-1 ring-[#e5e5e5]">
                   <table className="w-full min-w-[560px] text-left text-[14px]">
                     <thead className="bg-[#fafafa] text-[12px] font-semibold text-[#525252]"><tr><th scope="col" className="px-4 py-3">Polazak</th><th scope="col" className="px-4 py-3">Dolazak</th><th scope="col" className="px-4 py-3">Trajanje</th><th scope="col" className="px-4 py-3">Linija</th><th scope="col" className="px-4 py-3">Prijevoznik</th></tr></thead>
                     <tbody className="divide-y divide-[#e5e5e5]">
                       {res.trips.map((t, k) => (
                         <tr key={k}>
-                          <td className="px-4 py-3 text-[16px] font-semibold text-[#171717] tabular-nums">{t.departs}<span className="block text-[12px] font-normal text-[#737373]">{t.from}</span></td>
-                          <td className="px-4 py-3 text-[16px] text-[#171717] tabular-nums">{t.arrives}{t.nextDay && <span className="ml-1 text-[12px] text-[#737373]">(sutra)</span>}<span className="block text-[12px] text-[#737373]">{t.to}</span></td>
+                          <td className="px-4 py-3 text-[16px] font-semibold text-[#171717] tabular-nums">{t.departs}<span className="block text-[12px] font-normal text-[#6b6b6b]">{t.from}</span></td>
+                          <td className="px-4 py-3 text-[16px] text-[#171717] tabular-nums">{t.arrives}{t.nextDay && <span className="ml-1 text-[12px] text-[#6b6b6b]">(sutra)</span>}<span className="block text-[12px] text-[#6b6b6b]">{t.to}</span></td>
                           <td className="px-4 py-3 text-[#525252]">{dur(t.minutes)}</td>
                           <td className="px-4 py-3"><span className="font-semibold text-[#404040]">{t.code}</span> <span className="text-[#525252]">{t.name}</span></td>
                           <td className="px-4 py-3 text-[#525252]">{t.carrier || '—'}</td>
@@ -89,9 +89,9 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                     {l.carrier && <p className="text-[14px] text-[#525252]">{l.carrier}</p>}
                     <details className="mt-3 group">
                       <summary className="cursor-pointer text-[14px] font-semibold text-[var(--br-700)]">Stanice i polasci</summary>
-                      <ol className="mt-3 space-y-1 text-[14px] text-[#404040]">{l.stops.map((s, k) => <li key={k} className="flex justify-between gap-3"><span>{s.name}</span><span className="tabular-nums text-[#737373]">+{s.min} min</span></li>)}</ol>
+                      <ol className="mt-3 space-y-1 text-[14px] text-[#404040]">{l.stops.map((s, k) => <li key={k} className="flex justify-between gap-3"><span>{s.name}</span><span className="tabular-nums text-[#6b6b6b]">+{s.min} min</span></li>)}</ol>
                       <p className="mt-3 text-[12px] font-semibold text-[#525252]">Polasci s prve stanice (R radni dan, S subota, N nedjelja i praznik)</p>
-                      <ul className="mt-1 flex flex-wrap gap-1.5">{l.departures.map((d, k) => <li key={k} className="rounded-[6px] bg-[#f5f5f5] px-2 py-1 text-[12px] leading-[18px] tabular-nums text-[#404040]">{d.time} <span className="text-[#737373]">{daysLabel(d.days)}</span></li>)}</ul>
+                      <ul className="mt-1 flex flex-wrap gap-1.5">{l.departures.map((d, k) => <li key={k} className="rounded-[6px] bg-[#f5f5f5] px-2 py-1 text-[12px] leading-[18px] tabular-nums text-[#404040]">{d.time} <span className="text-[#6b6b6b]">{daysLabel(d.days)}</span></li>)}</ul>
                       {l.note && <p className="mt-3 text-[12px] leading-[18px] text-[#525252]">{l.note}</p>}
                     </details>
                   </Card>

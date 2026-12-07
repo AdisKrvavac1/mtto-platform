@@ -64,7 +64,7 @@ export default async function InspectionPage({ searchParams }: { searchParams: P
         {rows.length === 0 ? <p className="text-[16px] text-[#525252]">Za {year}. još nema upisanog plana ni izvještaja.</p> : (
           <>
             <div className="overflow-hidden rounded-[20px] border border-[#d4d4d4] bg-white px-4 lg:px-0">
-              <div className="hidden grid-cols-[594px_220px_minmax(0,1fr)_120px_20px] gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#737373] lg:grid"><span>Područje · plan / izvršeno</span><span>Subjekata s nepravilnostima</span><span>Naloga · kazne</span><span>Status</span><span /></div>
+              <div className="hidden grid-cols-[594px_220px_minmax(0,1fr)_120px_20px] gap-6 border-b border-[#d4d4d4] bg-[var(--br-25)] px-6 py-3 text-[11px] leading-[14px] font-semibold uppercase tracking-[0.06em] text-[#6b6b6b] lg:grid"><span>Područje · plan / izvršeno</span><span>Subjekata s nepravilnostima</span><span>Naloga · kazne</span><span>Status</span><span /></div>
               <ul>
                 {rows.map((r) => (
                   <li key={r.key} className="flex flex-col gap-1.5 border-b border-[#d4d4d4] py-4 last:border-0 lg:grid lg:grid-cols-[594px_220px_minmax(0,1fr)_120px_20px] lg:items-center lg:gap-6 lg:px-6 lg:py-[18px]">

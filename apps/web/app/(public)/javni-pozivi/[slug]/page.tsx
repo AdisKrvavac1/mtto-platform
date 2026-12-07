@@ -49,19 +49,19 @@ export default async function CallPage({ params }: { params: Promise<{ slug: str
                 <div>
                   <h2 className="text-[24px] font-semibold text-[#171717]">Lista korisnika</h2>
                   {c.resultsNote && <div className="mt-2 space-y-3 text-[16px] leading-6 text-[#525252]">{paras(c.resultsNote)}</div>}
-                  <div className="mt-6 overflow-x-auto rounded-[12px] ring-1 ring-inset ring-[#e5e5e5]">
+                  <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="mt-6 overflow-x-auto rounded-[12px] ring-1 ring-inset ring-[#e5e5e5]">
                     <table className="w-full min-w-[600px] text-left text-[14px]">
                       <caption className="sr-only">Korisnici sredstava i iznosi</caption>
                       <thead className="bg-[#fafafa] text-[12px] font-medium text-[#525252]"><tr><th className="w-12 px-4 py-3">R. br.</th><th className="px-4 py-3">Korisnik</th><th className="px-4 py-3">Općina</th><th className="px-4 py-3">Projekat</th><th className="px-4 py-3 text-right">Iznos</th></tr></thead>
                       <tbody className="divide-y divide-[#e5e5e5]">
                         {c.awards.map((a, i) => (
-                          <tr key={i}><td className="px-4 py-3 tabular-nums text-[#737373]">{i + 1}.</td><td className="px-4 py-3 font-medium text-[#171717]">{a.beneficiary}</td><td className="px-4 py-3 text-[#525252]">{a.municipality ?? '—'}</td><td className="px-4 py-3 text-[#525252]">{a.project || '—'}</td><td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">{km(a.amount)}</td></tr>
+                          <tr key={i}><td className="px-4 py-3 tabular-nums text-[#6b6b6b]">{i + 1}.</td><td className="px-4 py-3 font-medium text-[#171717]">{a.beneficiary}</td><td className="px-4 py-3 text-[#525252]">{a.municipality ?? '—'}</td><td className="px-4 py-3 text-[#525252]">{a.project || '—'}</td><td className="px-4 py-3 text-right font-medium tabular-nums text-[#171717]">{km(a.amount)}</td></tr>
                         ))}
                       </tbody>
                       <tfoot className="bg-[#fafafa] font-semibold text-[#171717]"><tr><td className="px-4 py-3" colSpan={4}>Ukupno {c.awards.length} korisnika</td><td className="px-4 py-3 text-right tabular-nums">{km(c.awarded)}</td></tr></tfoot>
                     </table>
                   </div>
-                  {c.awards.some((a) => a.beneficiaryType === 'FIZICKO') && <p className="mt-2 text-[12px] text-[#737373]">Fizička lica se zbog zaštite ličnih podataka prikazuju bez imena.</p>}
+                  {c.awards.some((a) => a.beneficiaryType === 'FIZICKO') && <p className="mt-2 text-[12px] text-[#6b6b6b]">Fizička lica se zbog zaštite ličnih podataka prikazuju bez imena.</p>}
                 </div>
               )}
               <div>
@@ -78,7 +78,7 @@ export default async function CallPage({ params }: { params: Promise<{ slug: str
                 <div>
                   <h2 className="text-[24px] font-semibold text-[#171717]">Dokumenti</h2>
                   <ul className="mt-4 divide-y divide-[#e5e5e5] rounded-[12px] ring-1 ring-inset ring-[#e5e5e5]">
-                    {c.documents.map((d) => <li key={d.url}><a href={d.url} className="flex items-center gap-3 px-5 py-4 text-[14px] font-medium text-[#171717] hover:bg-[#fafafa]" target={d.url.startsWith('http') ? '_blank' : undefined} rel="noopener"><File06 size={20} className="text-[#737373]" />{d.title}<Download01 size={18} className="ml-auto text-[#a3a3a3]" /></a></li>)}
+                    {c.documents.map((d) => <li key={d.url}><a href={d.url} className="flex items-center gap-3 px-5 py-4 text-[14px] font-medium text-[#171717] hover:bg-[#fafafa]" target={d.url.startsWith('http') ? '_blank' : undefined} rel="noopener"><File06 size={20} className="text-[#6b6b6b]" />{d.title}<Download01 size={18} className="ml-auto text-[#a3a3a3]" /></a></li>)}
                   </ul>
                 </div>
               )}
@@ -87,11 +87,11 @@ export default async function CallPage({ params }: { params: Promise<{ slug: str
             <aside className="space-y-4 text-[14px] text-[#525252] lg:sticky lg:top-24 lg:self-start">
               <div className="rounded-[12px] bg-white p-5 ring-1 ring-inset ring-[#e5e5e5]">
                 <Badge tone={p.tone} dot>{p.label}</Badge>
-                <dl className="mt-4 space-y-3">
-                  <div className="flex gap-3"><Calendar size={18} className="mt-0.5 shrink-0 text-[#a3a3a3]" /><div><dt className="text-[12px] text-[#737373]">Prijave</dt><dd className="font-medium text-[#171717]">{dateLong(c.opensAt)} – {dateLong(c.closesAt)}</dd>
-                    {c.phase === 'OTVOREN' && <dd className={left <= 7 ? 'font-medium text-[#b54708]' : 'text-[#067647]'}>{left <= 0 ? 'Rok ističe danas' : `Još ${left} ${left === 1 ? 'dan' : 'dana'}`}</dd>}</div></div>
-                  {c.contact && <div className="flex gap-3"><Mail01 size={18} className="mt-0.5 shrink-0 text-[#a3a3a3]" /><div><dt className="text-[12px] text-[#737373]">Kontakt</dt><dd className="text-[#171717]">{c.contact}</dd></div></div>}
-                </dl>
+                <div className="mt-4 space-y-3">
+                  <div className="flex gap-3"><Calendar size={18} className="mt-0.5 shrink-0 text-[#a3a3a3]" /><div><p className="text-[12px] text-[#6b6b6b]">Prijave</p><p className="font-medium text-[#171717]">{dateLong(c.opensAt)} – {dateLong(c.closesAt)}</p>
+                    {c.phase === 'OTVOREN' && <p className={left <= 7 ? 'font-medium text-[#b54708]' : 'text-[#067647]'}>{left <= 0 ? 'Rok ističe danas' : `Još ${left} ${left === 1 ? 'dan' : 'dana'}`}</p>}</div></div>
+                  {c.contact && <div className="flex gap-3"><Mail01 size={18} className="mt-0.5 shrink-0 text-[#a3a3a3]" /><div><p className="text-[12px] text-[#6b6b6b]">Kontakt</p><p className="text-[#171717]">{c.contact}</p></div></div>}
+                </div>
                 {canApply ? (
                   <>
                     <Link href={`/e-usluge/obrasci/${c.form!.slug}`} className="mt-5 flex h-11 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--br-600)] text-[16px] font-semibold text-white hover:bg-[var(--br-700)]"><Send01 size={20} />Prijavi se online</Link>

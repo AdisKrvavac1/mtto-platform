@@ -15,7 +15,7 @@ export default function ErrorView({ error, reset, area }: { error: Error & { dig
           <button type="button" onClick={reset} className="inline-flex h-11 items-center justify-center rounded-[8px] bg-[var(--br-600)] px-4 text-[16px] font-semibold text-white hover:bg-[var(--br-700)]">Pokušaj ponovo</button>
           <a href={area === 'cms' ? '/admin' : '/'} className="inline-flex h-11 items-center justify-center rounded-[8px] border border-[#d4d4d4] bg-white px-4 text-[16px] font-semibold text-[#404040] hover:bg-[#fafafa]">{area === 'cms' ? 'Kontrolna ploča' : 'Naslovna'}</a>
         </div>
-        {error.digest && <p className="mt-6 text-[12px] leading-[18px] text-[#737373]">Oznaka greške: <code>{error.digest}</code></p>}
+        {error.digest && <p className="mt-6 text-[12px] leading-[18px] text-[#6b6b6b]">Oznaka greške: <code>{error.digest}</code></p>}
       </div>
     </section>
   );

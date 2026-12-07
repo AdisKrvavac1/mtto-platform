@@ -73,7 +73,7 @@ export default async function PermitDossier({ params }: { params: Promise<{ id: 
             {p.lat != null && p.lng != null ? (
               <>
                 <div className="overflow-hidden rounded-[8px]"><MapSection compact title={false} height={280} points={[{ id: p.id, layer: 'DOZVOLA', name: p.operator, description: p.facility, lat: p.lat, lng: p.lng, link: null }]} /></div>
-                <p className="text-[14px] text-[#737373]">{p.lat.toFixed(4)}° N, {p.lng.toFixed(4)}° E</p>
+                <p className="text-[14px] text-[#6b6b6b]">{p.lat.toFixed(4)}° N, {p.lng.toFixed(4)}° E</p>
               </>
             ) : <p className="text-[14px] text-[#525252]">Lokacija nije unesena.</p>}
             <Button href="/mapa" variant="secondary" icon={Map01} className="w-full">Otvori interaktivnu kartu</Button>

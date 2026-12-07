@@ -38,9 +38,9 @@ export default function ProtectedAreas({ points, more = true }: { points: MapPoi
                 <p className="mt-3 text-[24px] font-semibold text-[#171717]">Blidinje i Masna Luka</p>
                 <p className="mt-2 text-[14px] text-[#525252]">Planinski plato između Čvrsnice i Vran planine, stanište munike i nekropole stećaka.</p>
                 <img src="/fig/pa-blidinje.jpg" alt="Park prirode Blidinje" className="mt-4 aspect-[16/8] w-full rounded-[12px] object-cover" />
-                <dl className="mt-4 grid grid-cols-2 gap-3 text-[14px]">{[['Površina', '364 km²'], ['Općine', 'Posušje, Tomislavgrad, Jablanica']].map(([a, b]) => <div key={a} className="rounded-[8px] bg-[#fafafa] p-3"><dt className="text-[12px] text-[#737373]">{a}</dt><dd className="font-semibold text-[#171717]">{b}</dd></div>)}</dl>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-[14px]">{[['Površina', '364 km²'], ['Općine', 'Posušje, Tomislavgrad, Jablanica']].map(([a, b]) => <div key={a} className="rounded-[8px] bg-[#fafafa] p-3"><dt className="text-[12px] text-[#6b6b6b]">{a}</dt><dd className="font-semibold text-[#171717]">{b}</dd></div>)}</dl>
                 <Link href="/mapa" className={`${btn} ${skeu} mt-4 h-11 w-full bg-[var(--br-600)] text-[16px] text-white hover:bg-[var(--br-700)]`}><MarkerPin02 size={20} />Otvori punu GIS kartu</Link>
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] text-[#737373]"><Download01 size={14} />Preuzimanje KML sloja – Faza 2</p>
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] text-[#6b6b6b]"><Download01 size={14} />Preuzimanje KML sloja – Faza 2</p>
               </div>
             </div>
           </Card>

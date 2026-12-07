@@ -56,7 +56,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           const on = sp[k] === f.key;
           return <li key={f.key}><Link href={link({ [k]: on ? undefined : f.key, stranica: undefined })} aria-current={on ? 'true' : undefined} scroll={false}
             className={`flex items-center justify-between gap-3 rounded-[6px] px-2.5 py-1.5 text-[14px] ${on ? 'bg-[var(--br-50)] font-semibold text-[var(--br-700)]' : 'text-[#404040] hover:bg-[#fafafa]'}`}>
-            <span>{f.label}</span><span className="tabular-nums text-[#737373]">{f.count}</span></Link></li>;
+            <span>{f.label}</span><span className="tabular-nums text-[#6b6b6b]">{f.count}</span></Link></li>;
         })}
       </ul>
     </fieldset>
@@ -119,7 +119,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               <ol className="divide-y divide-[#f0f0f0]">
                 {r.items.map((it) => (
                   <li key={it.url} className="py-5">
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#737373]">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#6b6b6b]">
                       <span className="font-semibold text-[var(--br-700)]">{it.kindLabel}</span>
                       {it.meta && <><span aria-hidden>·</span><span>{it.meta}</span></>}
                       {it.sector && <><span aria-hidden>·</span><span>{it.sector}</span></>}
@@ -134,7 +134,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {r.pages > 1 && (
                 <nav aria-label="Stranice rezultata" className="mt-6 flex items-center justify-between border-t border-[#e5e5e5] pt-4 text-[14px] font-semibold">
                   {r.page > 1 ? <Link href={link({ stranica: String(r.page - 1) })} className="text-[var(--br-700)]">Prethodna</Link> : <span />}
-                  <span className="font-normal text-[#737373]">Stranica {r.page} od {r.pages}</span>
+                  <span className="font-normal text-[#6b6b6b]">Stranica {r.page} od {r.pages}</span>
                   {r.page < r.pages ? <Link href={link({ stranica: String(r.page + 1) })} className="inline-flex items-center gap-1 text-[var(--br-700)]">Sljedeća<ArrowRight size={16} /></Link> : <span />}
                 </nav>
               )}

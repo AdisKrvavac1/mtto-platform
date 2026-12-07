@@ -28,7 +28,7 @@ function CallCard({ c }: { c: CallListItem }) {
       <div className="flex flex-wrap gap-2"><BlogTag tone="navy">Javni poziv</BlogTag><BlogTag tone={PTONE[p.tone]}>{c.phase === 'OTVOREN' ? 'Otvoren' : p.label}</BlogTag></div>
       <Link href={`/javni-pozivi/${c.slug}`} className="text-[20px] leading-[30px] font-semibold text-[#171717] after:absolute after:inset-0 group-hover:text-[var(--br-700)]">{c.title}</Link>
       <dl className="flex flex-col gap-2 border-t border-[#e5e5e5] pt-3.5 text-[14px] leading-5">
-        {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="font-medium text-[#737373]">{k}</dt><dd className="text-right font-semibold text-[#171717]">{v}</dd></div>)}
+        {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="font-medium text-[#6b6b6b]">{k}</dt><dd className="text-right font-semibold text-[#171717]">{v}</dd></div>)}
       </dl>
       <span className="inline-flex items-center gap-1.5 pt-1 text-[14px] leading-5 font-semibold text-[var(--br-700)]">Detalji i prijava<ArrowUpRight size={16} /></span>
     </li>

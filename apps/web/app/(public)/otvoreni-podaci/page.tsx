@@ -46,7 +46,7 @@ export default async function OpenData() {
                     <div className="flex flex-col gap-2">
                       <Link href={rel(s['dcat:landingPage']['@id'])} className="text-[18px] leading-7 font-semibold text-[#171717] hover:text-[var(--br-700)]">{s['dct:title']['@value']}</Link>
                       <p className="text-[16px] leading-6 text-[#525252]">{s['dct:description']['@value']}</p>
-                      {s['dct:modified'] && <p className="text-[14px] leading-5 text-[#737373]">Ažurirano {dateShort(s['dct:modified']['@value'])}</p>}
+                      {s['dct:modified'] && <p className="text-[14px] leading-5 text-[#6b6b6b]">Ažurirano {dateShort(s['dct:modified']['@value'])}</p>}
                     </div>
                     <div className="mt-auto flex flex-wrap gap-2">
                       {s['dcat:distribution'].map((d) => <a key={d['dcat:downloadURL']['@id']} href={rel(d['dcat:downloadURL']['@id'])} className="rounded-full hover:opacity-80"><BlogTag tone={fmt(d) === 'CSV' ? 'success' : fmt(d) === 'RSS' ? 'warning' : 'brand'}>{d['dct:title']}</BlogTag></a>)}
@@ -62,11 +62,11 @@ export default async function OpenData() {
                 <h2 className="text-[24px] leading-8 font-semibold text-[#171717] md:text-[30px] md:leading-[38px]">Javni API</h2>
                 <p className="mt-2 max-w-[768px] text-[16px] leading-6 text-[#525252]">Sve rute su samo za čitanje i ne traže prijavu. Osnovna adresa je <code className="rounded bg-[#f5f5f5] px-1.5 py-0.5 text-[14px]">/api</code>, a ograničenje je 300 zahtjeva u minuti po IP adresi. Potpun opis je u <a href="/api/openapi.json" className="font-semibold text-[var(--br-700)] hover:underline">OpenAPI 3.1 specifikaciji</a>.</p>
               </div>
-              <div className="overflow-x-auto rounded-[12px] border border-[#e5e5e5]">
+              <div tabIndex={0} role="region" aria-label="Tabela, može se pomjerati vodoravno" className="overflow-x-auto rounded-[12px] border border-[#e5e5e5]">
                 <table className="w-full min-w-[640px] text-left text-[14px] leading-5">
                   <thead className="bg-[#fafafa] text-[12px] leading-[18px] font-semibold text-[#525252]"><tr><th className="px-6 py-3">Ruta</th><th className="px-6 py-3">Opis</th><th className="px-6 py-3">Područje</th></tr></thead>
                   <tbody>{tags.flatMap((t) => routes.filter(([, o]) => o.get.tags[0] === t).map(([p, o]) => (
-                    <tr key={p} className="border-t border-[#e5e5e5]"><td className="px-6 py-3"><code className="whitespace-nowrap font-mono text-[13px] text-[#171717]"><span className="mr-2 font-semibold text-[#067647]">GET</span>{p}</code></td><td className="px-6 py-3 text-[#525252]">{o.get.summary}</td><td className="px-6 py-3 text-[#737373]">{t}</td></tr>
+                    <tr key={p} className="border-t border-[#e5e5e5]"><td className="px-6 py-3"><code className="whitespace-nowrap font-mono text-[13px] text-[#171717]"><span className="mr-2 font-semibold text-[#067647]">GET</span>{p}</code></td><td className="px-6 py-3 text-[#525252]">{o.get.summary}</td><td className="px-6 py-3 text-[#6b6b6b]">{t}</td></tr>
                   )))}</tbody>
                 </table>
               </div>

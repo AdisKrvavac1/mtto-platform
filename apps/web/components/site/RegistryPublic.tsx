@@ -142,7 +142,7 @@ export function OpenData({ slug, csv }: { slug: string; csv: string }) {
   return (
     <div className="mt-12 flex flex-col gap-4 rounded-[16px] bg-[#fafafa] p-6 ring-1 ring-inset ring-[#e5e5e5] md:flex-row md:items-center md:justify-between">
       <div>
-        <p className="flex items-center gap-2 text-[16px] font-semibold text-[#171717]"><Code02 size={20} className="text-[#737373]" />Otvoreni podaci</p>
+        <p className="flex items-center gap-2 text-[16px] font-semibold text-[#171717]"><Code02 size={20} className="text-[#6b6b6b]" />Otvoreni podaci</p>
         <p className="mt-1 text-[14px] text-[#525252]">Registar je dostupan i kao JSON za aplikacije i istraživače: <code className="rounded bg-white px-1.5 py-0.5 text-[13px] ring-1 ring-inset ring-[#e5e5e5]">/api/registries/{slug}/entries</code> (filteri <code>f.polje=vrijednost</code>, <code>q</code>, <code>page</code>).</p>
       </div>
       <div className="flex shrink-0 gap-3">
@@ -183,11 +183,11 @@ export async function RegistryDossier({ slug, id, back }: { slug: string; id: st
                   </div>
                 ))}
               </dl>
-              {reg.legalBasis && <p className="mt-6 text-[14px] text-[#737373]">Pravni osnov: {reg.legalBasis}</p>}
+              {reg.legalBasis && <p className="mt-6 text-[14px] text-[#6b6b6b]">Pravni osnov: {reg.legalBasis}</p>}
             </Card>
             {e.lat != null && e.lng != null && (
               <Card className="overflow-hidden p-6 lg:col-span-5">
-                <h2 className="flex items-center gap-2 text-[20px] font-semibold text-[#171717]"><MarkerPin02 size={20} className="text-[#737373]" />Lokacija</h2>
+                <h2 className="flex items-center gap-2 text-[20px] font-semibold text-[#171717]"><MarkerPin02 size={20} className="text-[#6b6b6b]" />Lokacija</h2>
                 <div className="mt-4 overflow-hidden rounded-[8px]"><MapSection compact title={false} height={320} points={[{ id: e.id, layer: layerOf(reg.sector), name: title, description: reg.name, lat: e.lat, lng: e.lng, link: null }]} /></div>
                 <p className="mt-3 text-[14px] text-[#525252]">{e.lat.toFixed(5)}, {e.lng.toFixed(5)}</p>
               </Card>
