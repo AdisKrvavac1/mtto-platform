@@ -17,7 +17,11 @@ export function makePool() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL nije postavljen');
   const local = /localhost|127\.0\.0\.1/.test(url) || url.includes('sslmode=disable');
-  return new Pool({ connectionString: url, max: 10, ssl: local ? false : { rejectUnauthorized: false } });
+  const pool = new Pool({ connectionString: url, max: 10, connectionTimeoutMillis: 10_000, ssl: local ? false : { rejectUnauthorized: false } });
+  // Baza može prekinuti konekcije (održavanje ili restart na Renderu, kod 57P01). Greška slobodne konekcije u bazenu
+  // bez ovog slušača ruši cijeli proces; ovako se konekcija odbacuje, a sljedeći upit otvara novu (incident 8. 12. 2026).
+  pool.on('error', (e: any) => console.error(JSON.stringify({ level: 'warn', msg: 'Konekcija s bazom prekinuta; otvara se nova', code: e?.code, error: e?.message, time: new Date().toISOString() })));
+  return pool;
 }
 
 /* ───── F1-11: institucija (tenant) uz svaki upit ─────
