@@ -6,6 +6,7 @@
  *   npm run incident -w apps/api -- odjavi-sve [institucija]       poništava sve sesije (svi se moraju ponovo prijaviti)
  *   npm run incident -w apps/api -- zakljucaj <email>              deaktivira nalog i odmah ga odjavljuje
  *   npm run incident -w apps/api -- otkljucaj <email>              ponovo aktivira nalog (lozinku zatim promijeniti)
+ *   npm run incident -w apps/api -- ponisti-mfa <email>            briše drugi faktor (izgubljen telefon, nema drugog administratora); lozinka ostaje
  *   npm run incident -w apps/api -- u-izradi <institucija> da|ne   portal i CMS samo za administratora platforme (ADR 0039)
  *
  * Svaka radnja se upisuje u dnevnik aktivnosti institucije kao „Skripta za incidente“.
@@ -60,6 +61,15 @@ async function main() {
       for (const u of r) await log(u.tenantId, lock ? 'Hitna mjera: nalog deaktiviran i odjavljen' : 'Hitna mjera: nalog ponovo aktiviran', u.email);
       console.log(lock ? `Deaktiviran i odjavljen: ${r.map((u) => `${u.email} (${u.tenantId})`).join(', ')}.`
         : `Ponovo aktiviran: ${r.map((u) => `${u.email} (${u.tenantId})`).join(', ')}. Ako je nalog bio preuzet, administrator mu šalje novi link za aktivaciju (nova lozinka i MFA).`);
+    } else if (cmd === 'ponisti-mfa') {
+      const email = String(a1 ?? '').trim().toLowerCase();
+      if (!email) throw new Error('Navedite e-mail korisnika.');
+      const r = await db.q<{ email: string; tenantId: string }>(
+        `UPDATE users SET "mfaEnabled"=false, "mfaSecret"=NULL, "mfaPendingSecret"=NULL, "mfaLastStep"=0, "mfaRecovery"='[]'::jsonb,
+          "failedLogins"=0, "lockedUntil"=NULL, "sessionVersion"="sessionVersion"+1 WHERE lower("email")=$1 RETURNING "email","tenantId"`, [email]);
+      if (!r.length) throw new Error(`Korisnik ${email} ne postoji.`);
+      for (const u of r) await log(u.tenantId, 'Hitna mjera: poništen drugi faktor (MFA)', u.email);
+      console.log(`Poništen drugi faktor: ${r.map((u) => `${u.email} (${u.tenantId})`).join(', ')}. Lozinka je ista. Odmah se prijavite i ponovo uključite dvofaktorsku prijavu; do tada nalog štiti samo lozinka.`);
     } else if (cmd === 'u-izradi') {
       const tenant = String(a1 ?? '').trim();
       if (!tenant || !['da', 'ne'].includes(String(a2))) throw new Error('Upotreba: u-izradi <institucija> da|ne');
@@ -68,7 +78,7 @@ async function main() {
       await log(tenant, a2 === 'da' ? 'Hitna mjera: uključen režim „U izradi“' : 'Isključen režim „U izradi“');
       console.log(`„U izradi“ za ${tenant}: ${a2 === 'da' ? 'uključeno' : 'isključeno'}. Primjenjuje se najkasnije za 60 sekundi.`);
     } else {
-      console.log('Upotreba: incident stanje [sati] | odjavi-sve [institucija] | zakljucaj <email> | otkljucaj <email> | u-izradi <institucija> da|ne');
+      console.log('Upotreba: incident stanje [sati] | odjavi-sve [institucija] | zakljucaj <email> | otkljucaj <email> | ponisti-mfa <email> | u-izradi <institucija> da|ne');
       process.exitCode = 1;
     }
   });

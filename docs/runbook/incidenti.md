@@ -57,12 +57,14 @@ npm run incident -w apps/api -- zakljucaj <email>              # deaktivira nalo
 npm run incident -w apps/api -- odjavi-sve [institucija]       # svi se moraju ponovo prijaviti
 npm run incident -w apps/api -- u-izradi <institucija> da|ne   # portal i CMS samo za administratora platforme (do 60 s)
 npm run incident -w apps/api -- otkljucaj <email>              # poslije: novi link za aktivaciju iz CMS-a (nova lozinka i MFA)
+npm run incident -w apps/api -- ponisti-mfa <email>            # briše drugi faktor, lozinka ostaje; odmah se prijaviti i ponovo uključiti MFA
 ```
 
 | Situacija | Mjera |
 |---|---|
 | Preuzet nalog službenika | `zakljucaj`, pregled dnevnika za taj nalog, vraćanje izmijenjenih objava iz verzija |
 | Preuzet nalog administratora ili sumnja na više naloga | `odjavi-sve`, zatim nova vrijednost `JWT_SECRET` na Renderu i redeploy (poništava i sesije koje skripta ne vidi) |
+| Izgubljen telefon ili kod ne prolazi | Drugi administrator: novi link za aktivaciju u CMS-u. Ako ga nema: `ponisti-mfa`, uz prethodnu provjeru ko to traži |
 | Izmijenjen sadržaj portala | `u-izradi <institucija> da`, vraćanje verzija ili kopije, pa isključiti |
 | Procurio ključ | Rotacija (tabela ispod), pregled korištenja kod pružaoca |
 | DDoS ili preopterećenje | Render metrika i logovi (`"msg":"WAF"`); mrežni DDoS zaustavlja Renderov Cloudflare. Aplikacijski WAF (ADR 0042) već ograničava po IP-u; za napadača upisati adresu ili mrežu u `WAF_BLOCK_IPS`, a granice spustiti s `WAF_PAGE_LIMIT` / `WAF_TOTAL_LIMIT` (Render env, restart). Kad je domena na vlastitom Cloudflareu: „Under Attack“ režim |
