@@ -43,11 +43,13 @@ test('incidenti: izmjena provjerava vrijednosti i zatvaranje', () => {
 });
 
 test('incidenti: nacrt obavještenja Agenciji ima sadržaj iz čl. 35 st. 3', () => {
-  const r: any = { number: 'INC-2026-001', detectedAt: '2026-12-06T12:00:00Z', description: 'Javno dostupan izvoz pretplatnika.', category: 'CURENJE_PODATAKA',
+  const r: any = { number: 'INC-2026-001', detectedAt: new Date(Date.now() - 3_600_000).toISOString(), description: 'Javno dostupan izvoz pretplatnika.', category: 'CURENJE_PODATAKA',
     affectedSubjects: 120, affectedRecords: null, consequences: '', measures: 'Link uklonjen, ključ zamijenjen.', personalData: true, agencyNotifiedAt: null, agencyNotRequired: null };
   const t = agencyNotice(r, 'Ministarstvo (test)', '');
   for (const s of ['a) Priroda povrede', 'b) Kontakt', 'c) Vjerovatne posljedice', 'd) Poduzete i predložene mjere', 'oko 120', '[približan broj zapisa]', 'Link uklonjen', 'provjeriti s Ministarstvom']) assert.ok(t.includes(s), s);
   assert.ok(!t.includes('Razlog kašnjenja'));
+  // nakon isteka 72 h nacrt mora tražiti razlog kašnjenja
+  assert.ok(agencyNotice({ ...r, detectedAt: new Date(Date.now() - 73 * 3_600_000).toISOString() }, 'Ministarstvo (test)', '').includes('Razlog kašnjenja'));
 });
 
 test('incidenti: javna prijava, broj i obavještenje administratora', { skip: !process.env.DATABASE_URL }, async () => {
